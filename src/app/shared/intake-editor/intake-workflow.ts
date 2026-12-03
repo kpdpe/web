@@ -44,7 +44,29 @@ const medicalInformationPatterns: readonly RegExp[] = [
   /\b(?:drug|substance|alcohol|tobacco)\s+use\b/i,
 ];
 
-function hasRestrictedMedicalQuestion(fields: readonly RegistrationField[]): boolean {
+/**
+ * Mirrors GOVERNMENT_ID_REQUEST_PATTERNS in
+ * registration-additional-info.component.ts, which blocks these at question
+ * creation. The Save and Preview gate checks the same phrases so a question
+ * already in a draft (created before that check, or edited) is still blocked.
+ */
+const governmentIdRequestPatterns: readonly RegExp[] = [
+  /\bgovernment[\s-]*id/,
+  /\bgovt\.?[\s-]*id/,
+  /\bgov[\s-]*id\b/,
+  /\bgovernment[\s-]*identifier/,
+  /\bgovernment[\s-]*issued/,
+  /\bgovernment[\s-]*identification/,
+  /\bnational[\s-]*id\b/,
+  /\bsocial[\s-]*security/,
+  /\bssn\b/,
+  /\bdriver'?s[\s-]*licen[cs]e/,
+  /\bdriving[\s-]*licen[cs]e/,
+  /\bpassport/,
+  /\bstate[\s-]*id\b/,
+];
+
+function hasRestrictedQuestion(fields: readonly RegistrationField[]): boolean {
   return fields.some((field) => {
     if (field['enabled'] === false) return false;
     const optionLabels = Array.isArray(field.list_items)
@@ -58,7 +80,11 @@ function hasRestrictedMedicalQuestion(fields: readonly RegistrationField[]): boo
     ]
       .filter((value): value is string => typeof value === 'string')
       .join(' ');
-    return medicalInformationPatterns.some((pattern) => pattern.test(prompt));
+    const normalized = prompt.toLowerCase().replace(/[’‘]/g, "'");
+    return (
+      medicalInformationPatterns.some((pattern) => pattern.test(prompt)) ||
+      governmentIdRequestPatterns.some((pattern) => pattern.test(normalized))
+    );
   });
 }
 
@@ -104,7 +130,7 @@ export function saveIntakeSettings(workflow: IntakeWorkflow): void {
   const intakeValues = workflow.form.getRawValue();
   if (
     intakeValues.additionalInformationEnabled &&
-    hasRestrictedMedicalQuestion(intakeValues.additionalInformationFields)
+    hasRestrictedQuestion(intakeValues.additionalInformationFields)
   ) {
     workflow.status('error', restrictedQuestionMessage);
     return;
