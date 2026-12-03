@@ -252,6 +252,28 @@ describe('Additional information data requests', () => {
     });
   });
 
+  it('blocks Government ID questions in campaign drafts with a validation message', () => {
+    editor.source = 'campaign';
+    editor.moduleId = 'campaign-1';
+    const publish = vi.spyOn(editor.draftFieldsChange, 'emit');
+    editor.openEditor();
+    editor.form.patchValue({ label: 'Please provide your Government ID number', type: 'Text' });
+    editor.saveField();
+    expect(editor.fieldError()).toContain('Government ID');
+    expect(publish).not.toHaveBeenCalled();
+    expect(editor.fields()).toHaveLength(0);
+  });
+
+  it('still allows campaign questions that do not request a government ID', () => {
+    editor.source = 'campaign';
+    editor.moduleId = 'campaign-1';
+    editor.openEditor();
+    editor.form.patchValue({ label: 'Any dietary requirements?', type: 'Text' });
+    editor.saveField();
+    expect(editor.fieldError()).toBe('');
+    expect(editor.fields()).toHaveLength(1);
+  });
+
   it('keeps campaign drafts local with stable IDs when editing and new IDs when duplicating', () => {
     editor.source = 'campaign';
     editor.moduleId = 'campaign-1';
