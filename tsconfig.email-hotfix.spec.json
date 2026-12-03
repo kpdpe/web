@@ -1,0 +1,19 @@
+{
+  "extends": "./tsconfig.spec.json",
+  "include": [
+    "src/**/*.d.ts",
+    "src/app/shared/email-builder/email-template-library.component.spec.ts",
+    "src/app/features/crm/crm-template-editor.spec.ts",
+    "src/app/features/crm/crm-template-body.spec.ts",
+    "src/app/features/crm/crm-feedback.component.spec.ts",
+    "src/app/features/crm/crm.service.spec.ts",
+    "src/app/features/crm/marketing-template.spec.ts",
+    "src/app/features/crm/crm-ui-settings.spec.ts",
+    "src/app/shared/email-builder/email-resource-catalog.service.spec.ts",
+    "src/app/shared/contacts/bulk-contact-picker.component.spec.ts",
+    "src/app/shared/email-builder/assistant-workflow.spec.ts",
+    "src/app/shared/email-builder/email-ai-proposal.spec.ts",
+    "src/app/shared/email-builder/email-ai-proposal.service.spec.ts",
+    "src/app/shared/email-builder/email-featured-resource.spec.ts"
+  ]
+}

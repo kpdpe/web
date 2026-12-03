@@ -1,0 +1,545 @@
+<section class="promotions-dashboard" aria-labelledby="marketing-section-heading">
+  <header class="promotions-heading">
+    <div>
+      <h2 id="marketing-section-heading">{{ codesPage() ? 'Promo Codes' : 'Promotions & Discounts' }}</h2>
+      <p>Manage platform-funded promo codes and track their financial impact.</p>
+    </div>
+    <div class="promotions-heading-actions">
+      @if (!codesPage()) {
+      <ejs-daterangepicker
+        placeholder="All time"
+        [enabled]="!!snapshot()?.time_zone"
+        (change)="changeRange($event)"
+        aria-label="Reporting date range"
+      />
+      }
+      @if (codesPage() && !showCreate()) {
+      <button ejs-button cssClass="e-success promo-green-action platform-action-secondary" type="button" (click)="showCreate.set(true)">
+        <span aria-hidden="true">＋</span> Create Promo Code
+      </button>
+      }
+    </div>
+  </header>
+  @if (!codesPage()) {
+  <ejs-tab
+    cssClass="promotions-tabs"
+    overflowMode="Scrollable"
+    [selectedItem]="tabs.indexOf(activeTab())"
+    (selected)="selectTab(tabs[$event.selectedIndex])"
+  >
+    <e-tabitems>
+      @for (tab of tabs; track tab) {
+        <e-tabitem [header]="{ text: tab }" />
+      }
+    </e-tabitems>
+  </ejs-tab>
+  }
+  @if (notice()) {
+    <p class="alert alert-success" role="status">{{ notice() }}</p>
+  }
+  @if (showCreate()) {
+    <section class="promotions-card promotions-create" aria-labelledby="create-promo-title">
+      <h3 id="create-promo-title">Create Promo Code</h3>
+      <p>Issued by the platform. New codes become active when saved.</p>
+      <form [formGroup]="createForm" (ngSubmit)="createPromo()">
+        <div class="row">
+          <div class="col-md-6">
+            <label for="promo-code-input">Code</label
+            ><ejs-textbox
+              id="promo-code-input"
+              formControlName="code"
+              placeholder="e.g. WELCOME50"
+            />
+          </div>
+          <div class="col-md-6">
+            <label for="promo-purpose-input">Campaign / purpose</label
+            ><ejs-textbox
+              id="promo-purpose-input"
+              formControlName="description"
+              placeholder="Describe the promotion"
+            />
+          </div>
+          <div class="col-md-6">
+            <label for="promo-target-input">Discount type</label
+            ><ejs-dropdownlist
+              id="promo-target-input"
+              formControlName="target"
+              [dataSource]="targets"
+              [fields]="fields"
+            />
+          </div>
+          <div class="col-md-6">
+            <label for="promo-percent-input">Discount percentage</label
+            ><ejs-numerictextbox
+              id="promo-percent-input"
+              formControlName="percent"
+              [min]="1"
+              [max]="100"
+              [decimals]="0"
+              format="n0"
+            />
+          </div>
+          @if (createForm.controls.target.value === 'platform_fee') {
+            <div class="col-md-6">
+              <label for="promo-duration-input">Benefit duration (days)</label
+              ><ejs-numerictextbox
+                id="promo-duration-input"
+                formControlName="duration"
+                [min]="1"
+                [max]="36500"
+                [decimals]="0"
+                format="n0"
+              />
+            </div>
+          }
+          <div class="col-md-6">
+            <label for="promo-start-input">Available from (optional)</label
+            ><ejs-datepicker id="promo-start-input" formControlName="starts" />
+          </div>
+          <div class="col-md-6">
+            <label for="promo-end-input">Available until (optional)</label
+            ><ejs-datepicker id="promo-end-input" formControlName="ends" />
+          </div>
+        </div>
+        <p>
+          Dates use
+          {{ snapshot()?.time_zone || 'the platform organization time zone (not configured)' }}. End
+          dates expire at the start of the selected day.
+        </p>
+        @if (createError()) {
+          <p role="alert" class="alert alert-danger">{{ createError() }}</p>
+        }
+        <div class="promotions-form-actions">
+          <button ejs-button type="button" [disabled]="saving()" (click)="showCreate.set(false)" class="platform-action-stop" iconCss="bi bi-x-lg">
+            Cancel</button><button ejs-button cssClass="e-success promo-green-action platform-action-forward" type="submit" [disabled]="saving()" iconCss="bi bi-save">
+            {{ saving() ? 'Saving…' : 'Create Promo Code' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  }
+  @if (loading()) {
+    <div class="promotions-card promotions-state" role="status">
+      <span class="promotions-loader" aria-hidden="true"></span> Loading promotions —
+      {{ loadedPages() }} pages received.
+    </div>
+  }
+  @if (error()) {
+    <div class="promotions-card promotions-state" role="alert">
+      <p>{{ error() }}</p>
+      <button ejs-button (click)="load()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">Retry</button>
+    </div>
+  }
+  @if (codesPage()) {
+    <div class="promotions-filters"><div>
+      <label>Search — issuing organization</label>
+      <div class="promo-organization-search-row">
+      <ejs-textbox [value]="ownerSearch()" (input)="ownerSearch.set($event.value || '')"
+        (keydown.enter)="searchOrganization()" aria-label="Issuing organization ID" />
+      <button ejs-button cssClass="e-success promo-green-action platform-action-secondary" type="button" [disabled]="loading()"
+        (click)="searchOrganization()" iconCss="bi bi-search">Search</button>
+      </div>
+    </div></div>
+  }
+  @if (snapshot()) {
+    @if (
+      !codesPage() && (activeTab() !== 'Overview' || currencies().length > 1 || code() || redeemingOrganization())
+    ) {
+      <div class="promotions-filters">
+        <div>
+          <label>Promo code</label
+          ><ejs-dropdownlist
+            [dataSource]="codes()"
+            [fields]="fields"
+            [value]="code()"
+            (change)="code.set($event.value)"
+          />
+        </div>
+        <div>
+          <label>Redeeming organization</label
+          ><ejs-dropdownlist
+            [dataSource]="organizations()"
+            [fields]="fields"
+            [value]="redeemingOrganization()"
+            (change)="redeemingOrganization.set($event.value)"
+          />
+        </div>
+        @if (currencies().length > 1) {
+          <div>
+            <label>Currency</label
+            ><ejs-dropdownlist
+              [dataSource]="currencies()"
+              [fields]="fields"
+              [value]="currency()"
+              (change)="currency.set($event.value)"
+            />
+          </div>
+        }
+        <div>
+          <label>Search</label
+          ><ejs-textbox
+            placeholder="Organization, code or transaction"
+            [value]="search()"
+            (input)="search.set($event.value || '')"
+            [showClearButton]="true"
+          />
+        </div>
+      </div>
+    }
+    @if (activeTab() === 'Overview' || activeTab() === 'Analytics') {
+      <div class="promotions-metrics">
+        <article class="promotions-card promotions-metric">
+          <span class="promotions-metric-icon blue bi bi-tag" aria-hidden="true"></span>
+          <div>
+            <strong>{{ money(totalDiscounts()) }}</strong>
+            <h3>Total Discounts Given</h3>
+            <p>Recorded · selected period</p>
+          </div>
+        </article>
+        <article class="promotions-card promotions-metric">
+          <span class="promotions-metric-icon green bi bi-bar-chart-fill" aria-hidden="true"></span>
+          <div>
+            <strong>{{ money(monthDiscounts()) }}</strong>
+            <h3>Discounts This Month</h3>
+            <p>Within the selected period</p>
+          </div>
+        </article>
+        <article class="promotions-card promotions-metric">
+          <span class="promotions-metric-icon purple bi bi-people-fill" aria-hidden="true"></span>
+          <div>
+            <strong>{{ successful().length | number }}</strong>
+            <h3>Total Redemptions</h3>
+            <p>Successful recorded applications</p>
+          </div>
+        </article>
+        <article class="promotions-card promotions-metric">
+          <span class="promotions-metric-icon amber bi bi-tag" aria-hidden="true"></span>
+          <div>
+            <strong>{{ activeCodes() | number }}</strong>
+            <h3>Active Promo Codes</h3>
+            <p>Currently available</p>
+          </div>
+        </article>
+      </div>
+      <div class="promotions-charts">
+        <article class="promotions-card">
+          <h3>Monthly Platform Discount Expense</h3>
+          @if (trend().length) {
+            <ejs-chart
+              height="240px"
+              [primaryXAxis]="chartAxis"
+              [primaryYAxis]="chartYAxis"
+              [tooltip]="{ enable: true }"
+              ><e-series-collection
+                ><e-series
+                  [dataSource]="trend()"
+                  type="Column"
+                  xName="label"
+                  yName="amount"
+                  fill="#3795fb"
+                  name="Discount" /></e-series-collection
+            ></ejs-chart>
+          } @else {
+            <div class="promotions-chart-empty">
+              <span class="bi bi-bar-chart" aria-hidden="true"></span>
+              <p>No recorded discount amounts to chart</p>
+              <small
+                >Charts appear when amount, currency and time-zone evidence is available.</small
+              >
+            </div>
+          }
+        </article>
+        <article class="promotions-card">
+          <h3>Discount by Type</h3>
+          @if (breakdown().length) {
+            <ejs-accumulationchart
+              height="240px"
+              [legendSettings]="{ visible: true, position: 'Right' }"
+              [tooltip]="{ enable: true }"
+              ><e-accumulation-series-collection
+                ><e-accumulation-series
+                  [dataSource]="breakdown()"
+                  [palettes]="palette"
+                  xName="label"
+                  yName="amount"
+                  innerRadius="65%"
+                  type="Pie" /></e-accumulation-series-collection
+            ></ejs-accumulationchart>
+          } @else {
+            <div class="promotions-chart-empty">
+              <span class="promotions-empty-ring" aria-hidden="true"></span>
+              <p>No recorded discount breakdown</p>
+              <small>Subscription · platform fees · other</small>
+            </div>
+          }
+        </article>
+      </div>
+    }
+    @if (activeTab() === 'Overview' || activeTab() === 'Promo Codes') {
+      <article class="promotions-card">
+        <div class="promotions-card-heading">
+          <h3>{{ activeTab() === 'Overview' ? 'Top Promo Codes' : 'Promo Codes' }}</h3>
+          <span>{{ inventory().length }} codes</span>
+        </div>
+        <ng-container
+          *ngTemplateOutlet="promoTable; context: { preview: activeTab() === 'Overview' }"
+        />
+        @if (activeTab() === 'Overview') {
+          <button
+            ejs-button
+            cssClass="e-flat promotions-view-all platform-action-secondary"
+            (click)="selectTab('Promo Codes')"
+          >
+            View all promo codes <span aria-hidden="true">→</span>
+          </button>
+        }
+      </article>
+    }
+    @if (activeTab() === 'Overview') {
+      <div class="promotions-details">
+        <article class="promotions-card">
+          <h3>Recent Redemptions</h3>
+          <ng-container *ngTemplateOutlet="redemptionTable; context: { preview: true }" /><button
+            ejs-button
+            cssClass="e-flat promotions-view-all platform-action-secondary"
+            (click)="selectTab('Redemptions')"
+          >
+            View all redemptions <span aria-hidden="true">→</span>
+          </button>
+        </article>
+        <article class="promotions-card">
+          <h3>Discount by Organization (Top 5)</h3>
+          <ng-container *ngTemplateOutlet="organizationTable; context: { preview: true }" /><button
+            ejs-button
+            cssClass="e-flat promotions-view-all platform-action-secondary"
+            (click)="selectTab('Organizations')"
+          >
+            View all organizations <span aria-hidden="true">→</span>
+          </button>
+        </article>
+      </div>
+    }
+    @if (activeTab() === 'Redemptions') {
+      <article class="promotions-card">
+        <div class="promotions-card-heading">
+          <h3>Redemptions</h3>
+          <button ejs-button (click)="export()" iconCss="bi bi-download" class="platform-action-secondary">Export Excel</button>
+        </div>
+        <ng-container *ngTemplateOutlet="redemptionTable; context: { preview: false }" />
+      </article>
+    }
+    @if (activeTab() === 'Organizations') {
+      <article class="promotions-card">
+        <h3>Redeeming Organizations</h3>
+        <ng-container *ngTemplateOutlet="organizationTable; context: { preview: false }" />
+      </article>
+    }
+    <footer class="promotions-footnote">
+      <span>{{ codesPage() ? "Promo codes for the searched issuing organization" : "Platform owner: 00000000-0000-0000-0000-000000000000" }}</span
+      ><button ejs-button cssClass="promo-refresh-action platform-action-secondary" (click)="load()" iconCss="bi bi-arrow-clockwise">Refresh data</button>
+      <p>
+        Only recorded usage is included. Missing amounts or currency display —.
+        {{ missingAmounts() }} successful records lack monetary evidence. Amounts are gross recorded
+        discounts; refunds are not netted.
+      </p>
+    </footer>
+  }
+</section>
+<ng-template #promoTable let-preview="preview">
+  <div class="table-responsive">
+    <ejs-grid
+      class="campaign-sync-grid"
+      [dataSource]="preview ? topCodes() : inventory()"
+      [allowPaging]="!preview"
+      [pageSettings]="pageSettings"
+      [allowSorting]="true"
+      ><e-columns>
+        <e-column textAlign="Left" headerTextAlign="Left" field="code" headerText="Code" width="150"
+          ><ng-template #template let-data
+            ><button ejs-button cssClass="e-flat promotions-code-link platform-action-secondary" (click)="drillCode(data.id)" iconCss="bi bi-code-square">
+              {{ data.code }}
+            </button></ng-template
+          ></e-column
+        >
+        <e-column
+          textAlign="Left"
+          headerTextAlign="Left"
+          field="description"
+          headerText="Campaign / Purpose"
+          width="210"
+          ><ng-template #template let-data>{{ data.description || '—' }}</ng-template></e-column
+        >
+        <e-column
+          textAlign="Left"
+          headerTextAlign="Left"
+          field="type"
+          headerText="Discount Type"
+          width="200"
+          ><ng-template #template let-data
+            >{{ data.type }}<small class="promotions-subline">{{ data.terms }}</small></ng-template
+          ></e-column
+        >
+        <e-column
+          [visible]="!codesPage()"
+          field="redemptions"
+          headerText="Redemptions"
+          width="120"
+          textAlign="Right"
+          headerTextAlign="Right"
+        />
+        <e-column
+          [visible]="!codesPage()"
+          field="amount"
+          headerText="Discount Given"
+          width="140"
+          textAlign="Right"
+          headerTextAlign="Right"
+          ><ng-template #template let-data>{{ money(data.amount) }}</ng-template></e-column
+        >
+        <e-column
+          textAlign="Left"
+          headerTextAlign="Left"
+          field="status"
+          headerText="Status"
+          width="110"
+          ><ng-template #template let-data
+            ><span
+              class="promotions-status"
+              [class.active]="data.status === 'Active'"
+              [class.expired]="data.status === 'Expired'"
+              [class.paused]="data.status === 'Paused'"
+              >{{ data.status }}</span
+            ></ng-template
+          ></e-column
+        >
+      </e-columns></ejs-grid
+    >
+  </div>
+</ng-template>
+<ng-template #redemptionTable let-preview="preview">
+  <div class="table-responsive">
+    <ejs-grid
+      #ledger
+      class="campaign-sync-grid"
+      [dataSource]="preview ? recent() : redemptions()"
+      [allowPaging]="!preview"
+      [allowSorting]="true"
+      [allowExcelExport]="true"
+      [pageSettings]="pageSettings"
+      [sortSettings]="{ columns: [{ field: 'date', direction: 'Descending' }] }"
+      ><e-columns>
+        <e-column
+          textAlign="Left"
+          headerTextAlign="Left"
+          field="date"
+          headerText="Date"
+          width="175"
+          [sortComparer]="compareGridDates(grid, 'date')"
+          ><ng-template #template let-data>{{ formatDate(data.date) }}</ng-template></e-column
+        >
+        <e-column
+          textAlign="Left"
+          headerTextAlign="Left"
+          field="organization"
+          headerText="Organization"
+          width="200"
+        />
+        <e-column
+          textAlign="Left"
+          headerTextAlign="Left"
+          field="promo_code"
+          headerText="Code"
+          width="140"
+        />
+        <e-column
+          textAlign="Left"
+          headerTextAlign="Left"
+          field="type"
+          headerText="Discount Type"
+          width="160"
+        />
+        <e-column
+          [visible]="!codesPage()"
+          field="amount"
+          headerText="Amount"
+          width="130"
+          textAlign="Right"
+          headerTextAlign="Right"
+          ><ng-template #template let-data>{{
+            data.currency === 'UNKNOWN'
+              ? data.amount == null
+                ? '—'
+                : (data.amount | number: '1.2-2') + ' (currency unknown)'
+              : money(data.amount)
+          }}</ng-template></e-column
+        >
+        @if (!preview) {
+          <e-column
+            textAlign="Left"
+            headerTextAlign="Left"
+            field="id"
+            headerText="Transaction"
+            width="250"
+          /><e-column
+            textAlign="Left"
+            headerTextAlign="Left"
+            field="status"
+            headerText="Status"
+            width="120"
+          /><e-column
+            textAlign="Left"
+            headerTextAlign="Left"
+            field="evidence"
+            headerText="Evidence"
+            width="260"
+          />
+        }</e-columns
+    ></ejs-grid>
+  </div>
+</ng-template>
+<ng-template #organizationTable let-preview="preview">
+  <div class="table-responsive">
+    <ejs-grid
+      class="campaign-sync-grid"
+      [dataSource]="preview ? organizationStats().slice(0, 5) : organizationStats()"
+      [allowPaging]="!preview"
+      [pageSettings]="pageSettings"
+      [allowSorting]="true"
+      ><e-columns>
+        <e-column
+          textAlign="Left"
+          headerTextAlign="Left"
+          field="name"
+          headerText="Organization"
+          width="230"
+          ><ng-template #template let-data
+            ><button
+              ejs-button
+              cssClass="e-flat promotions-code-link platform-action-secondary"
+              (click)="drillOrganization(data.id)"
+             iconCss="bi bi-building">
+              {{ data.name }}
+            </button></ng-template
+          ></e-column
+        >
+        <e-column
+          [visible]="!codesPage()"
+          field="redemptions"
+          headerText="Redemptions"
+          width="120"
+          textAlign="Right"
+          headerTextAlign="Right"
+        />
+        <e-column
+          [visible]="!codesPage()"
+          field="amount"
+          headerText="Discount Given"
+          width="140"
+          textAlign="Right"
+          headerTextAlign="Right"
+          ><ng-template #template let-data>{{ money(data.amount) }}</ng-template></e-column
+        >
+      </e-columns></ejs-grid
+    >
+  </div>
+</ng-template>

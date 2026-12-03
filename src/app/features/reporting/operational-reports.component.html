@@ -1,0 +1,272 @@
+@if (loading()) {
+  <p role="status">Loading operational reports...</p>
+}
+@if (hasErrors()) {
+  <p role="alert">Some operational reports could not be loaded. Apply the filters to retry.</p>
+}
+@if (cards().length) {
+  <section class="section-tab-block reporting-chart">
+    <h2>{{ report === 'platformfees' ? 'Platform Fee Summary' : 'Promo Code Usage Summary' }}</h2>
+    <div class="reporting-summary-grid">
+      @for (card of cards(); track card.label) {
+        <article class="reporting-summary-card" [class.green]="card.tone === 'green'" [class.blue]="card.tone === 'blue'">
+          <i [class]="card.icon" aria-hidden="true"></i>
+          <strong>{{ card.value }}</strong>
+          <h3>{{ card.label }}</h3>
+          @if (card.detail) { <p>{{ card.detail }}</p> }
+        </article>
+      }
+    </div>
+  </section>
+}
+@if (report === 'promocodes') {
+  <section class="section-tab-block reporting-chart">
+    <h2>Promo Usage Trend</h2>
+    @if (chartData('promoTrend').length) {
+      <ejs-chart [legendSettings]="chartLegend" [primaryXAxis]="dateAxis" [tooltip]="tooltip" height="450px" width="100%" theme="Material">
+        <e-series-collection>
+          @for (channel of promoChannels(); track channel) {
+            <e-series
+              [dataSource]="promoChannelTrend(channel)"
+              type="StackingColumn"
+              xName="date"
+              yName="promotransactions"
+              [name]="channel"
+              [fill]="promoChannelColor(channel)"
+            ></e-series>
+          }
+        </e-series-collection>
+      </ejs-chart>
+    } @else {
+      <p role="status">{{ state('promoTrend') }}</p>
+    }
+    <div class="table-responsive table-shield-box">
+      <ejs-grid
+        #platformDateGrid1
+        [dataSource]="chartData('promoTrend')"
+        [sortSettings]="{ columns: [{ field: 'date', direction: 'Descending' }] }"
+        class="table table-striped table-bordered"
+        [allowSorting]="true"
+        [allowPaging]="true"
+        [pageSettings]="pageSettings"
+      >
+        <e-columns
+          ><e-column
+            [sortComparer]="compareGridDates(platformDateGrid1, 'date')"
+            field="date"
+            type="date"
+            format="MMM yyyy"
+            headerText="Month"
+            width="120"
+            textAlign="Left"
+            headerTextAlign="Left"
+          ></e-column
+          ><e-column
+            field="channel"
+            headerText="Channel"
+            width="140"
+            textAlign="Left"
+            headerTextAlign="Left"
+          ></e-column>
+          <e-column
+            field="promotransactions"
+            headerText="Promo Used"
+            width="140"
+            textAlign="Right"
+            headerTextAlign="Right"
+          ></e-column
+          ><e-column
+            field="promorevenue"
+            headerText="Revenue $"
+            width="140"
+            format="C2"
+            textAlign="Right"
+            headerTextAlign="Right"
+          ></e-column>
+          <e-column
+            field="pctpromorevenue"
+            headerText="Revenue %"
+            width="140"
+            format="N2"
+            textAlign="Right"
+            headerTextAlign="Right"
+          ></e-column
+          ><e-column
+            field="promoredeempct"
+            headerText="Redemption Rate %"
+            width="180"
+            format="N2"
+            textAlign="Right"
+            headerTextAlign="Right"
+          ></e-column
+        ></e-columns>
+      </ejs-grid>
+    </div>
+  </section>
+}
+@for (chart of charts(); track chart) {
+  <section class="section-tab-block reporting-chart">
+    <h2>{{ chart.title }}</h2>
+    @if (chartSummaryGroups(chart.key).length) {
+      <div class="reporting-chart-summaries">
+        @for (group of chartSummaryGroups(chart.key); track group.title) {
+          <div class="report-inner-chart-text">
+            @if (group.items.length > 1 || chart.key === 'fees') {
+              <h3 class="chart-innerTitle">{{ group.title }}</h3>
+            }
+            <dl class="list-type-chart">
+              @for (item of group.items; track item.label) {
+                <div class="value-show-chart">
+                  <dt>{{ item.label }}</dt>
+                  <dd>{{ item.value }}</dd>
+                </div>
+              }
+            </dl>
+          </div>
+        }
+      </div>
+    }
+    @if (chartData(chart.key).length) {
+      @if (chart.kind === 'pie') {
+        <ejs-accumulationchart [tooltip]="tooltip" [legendSettings]="{ visible: false }" height="450px" width="100%" theme="Material">
+          <e-accumulation-series-collection
+            ><e-accumulation-series
+              [dataSource]="chartData(chart.key)"
+              [xName]="chart.x"
+              [yName]="chart.series[0].field"
+              [dataLabel]="{ visible: true, position: 'Outside', name: chart.x }"
+            ></e-accumulation-series
+          ></e-accumulation-series-collection>
+        </ejs-accumulationchart>
+      } @else {
+        <ejs-chart [legendSettings]="chartLegend" [primaryXAxis]="chart.date ? dateAxis : categoryAxis" [tooltip]="tooltip" height="450px" width="100%" theme="Material">
+          <e-series-collection>
+            @for (series of chart.series; track series) {
+              <e-series
+                [dataSource]="seriesData(chart.key, series.paymentType)"
+                [type]="series.type"
+                [xName]="chart.x"
+                [yName]="series.field"
+                [name]="series.label"
+                [fill]="series.color"
+              ></e-series>
+            }
+          </e-series-collection>
+        </ejs-chart>
+      }
+    } @else {
+      <p role="status">
+        {{
+          state(
+            chart.key.startsWith('donations-')
+              ? 'donations'
+              : chart.key === 'monthlyActivity'
+                ? 'activity'
+                : chart.key
+          )
+        }}
+      </p>
+    }
+  </section>
+}
+@if (report === 'channelactivity') {
+  <section class="section-tab-block reporting-chart">
+    <h2>Summary</h2>
+    @if (results()['activity']?.failed) {
+      <p role="alert">
+        {{ state('activity') }}
+      </p>
+    }
+    <div class="table-responsive table-shield-box">
+      <ejs-grid
+        [dataSource]="channelSummary()"
+        class="table table-striped table-bordered"
+        [allowSorting]="true"
+      >
+        <e-columns
+          ><e-column
+            field="capability"
+            headerText="Channel"
+            width="160"
+            textAlign="Left"
+            headerTextAlign="Left"
+          ></e-column
+          ><e-column
+            field="created"
+            headerText="Created"
+            width="120"
+            textAlign="Right"
+            headerTextAlign="Right"
+          ></e-column>
+          <e-column
+            field="running"
+            headerText="Open"
+            width="120"
+            textAlign="Right"
+            headerTextAlign="Right"
+          ></e-column
+          ><e-column
+            field="expired"
+            headerText="Closed"
+            width="120"
+            textAlign="Right"
+            headerTextAlign="Right"
+          ></e-column
+        ></e-columns>
+      </ejs-grid>
+    </div>
+  </section>
+}
+@if (report === 'donoractivity') {
+  <section class="section-tab-block reporting-chart">
+    <h2>Donor Retention By Segmentation</h2>
+    <div class="table-responsive table-shield-box">
+      <ejs-grid
+        [dataSource]="chartData('segmentRetention')"
+        class="table table-striped table-bordered"
+        [allowSorting]="true"
+      >
+        <e-columns
+          ><e-column
+            field="label"
+            headerText="Segment"
+            width="160"
+            textAlign="Left"
+            headerTextAlign="Left"
+          ></e-column
+          ><e-column
+            field="range"
+            headerText="Donation Range"
+            width="160"
+            textAlign="Left"
+            headerTextAlign="Left"
+          ></e-column>
+          <e-column
+            field="current"
+            headerText="Current Retention (%)"
+            width="180"
+            format="N2"
+            textAlign="Right"
+            headerTextAlign="Right"
+          ></e-column
+          ><e-column
+            field="previous"
+            headerText="Previous Retention (%)"
+            width="180"
+            format="N2"
+            textAlign="Right"
+            headerTextAlign="Right"
+          ></e-column>
+          <e-column
+            field="change"
+            headerText="Change (%)"
+            width="140"
+            format="N2"
+            textAlign="Right"
+            headerTextAlign="Right"
+          ></e-column
+        ></e-columns>
+      </ejs-grid>
+    </div>
+  </section>
+}

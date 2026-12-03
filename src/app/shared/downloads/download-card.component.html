@@ -1,0 +1,28 @@
+<article class="home-config-download-card">
+  <img [src]="image" alt="" />
+  <div>
+    <h3>{{ title }}</h3>
+    <p>{{ description }}</p>
+  </div>
+  @if (!available) {
+    <span role="status">{{ unavailableText }}</span>
+  } @else if (href) {
+    <a
+      ejs-button
+      [href]="href"
+      target="_blank"
+      rel="noopener"
+      class="home-config-btn home-config-btn-primary platform-action-secondary"
+       iconCss="bi bi-download">{{ buttonLabel }}</a>
+  } @else {
+    <button
+      ejs-button
+      type="button"
+      class="home-config-btn home-config-btn-primary platform-action-secondary"
+      [disabled]="busy"
+      (click)="downloadRequested.emit()"
+     iconCss="bi bi-download">
+      {{ buttonLabel }}
+    </button>
+  }
+</article>

@@ -1,0 +1,21 @@
+<ejs-menu
+  cssClass="ga-account-menu"
+  class="workspace-account"
+  [items]="accountItems"
+  [showItemOnClick]="true"
+  (select)="accountSelected($event)"
+  ><ng-template #template let-item>
+    @if (item.id === 'account') {
+      <span class="account-trigger" aria-label="Account menu">
+        <img [src]="avatarUrl()" (error)="imageFailed.set(true)" alt="" aria-hidden="true" />
+        <span class="workspace-account-identity">
+          <strong>{{ accountName() }}</strong>
+          <small>{{ accountLabel() }}</small>
+        </span>
+        <span class="workspace-account-chevron" aria-hidden="true">⌄</span>
+      </span>
+    } @else {
+      <span>{{ item.text }}</span>
+    }
+  </ng-template></ejs-menu
+>

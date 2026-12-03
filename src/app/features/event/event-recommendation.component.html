@@ -1,0 +1,336 @@
+@if (event['name']) {
+  <div class="ai-event-recommendation ai-branded-event">
+    <div class="ai-event-hero">
+      <section class="ai-event-overview">
+        <div class="ai-event-heading">
+          <app-recommendation-image [showPublishNotice]="showPublishNotice" channel="event" [data]="event" (imageReadyChange)="imageReadyChange.emit($event)" />
+          <div>
+            <span class="campaign-kind">Event</span>
+            <h3>{{ event['name'] || 'Recommended Event' }}</h3>
+            <p>{{ event['description'] }}</p>
+          </div>
+        </div>
+      </section>
+      <section class="ai-event-summary-details">
+        <header>
+          <h4>Event Details</h4>
+          <button
+            ejs-button
+            type="button"
+            class="ai-event-edit-main platform-action-secondary"
+            title="Edit event details"
+            aria-label="Edit event details"
+            [disabled]="busy"
+            (click)="openEventEditor(event, 'event')"
+          >
+            <i class="bi bi-pencil-square" aria-hidden="true"></i>
+          </button>
+        </header>
+        <p>
+          <i class="bi bi-calendar3" aria-hidden="true"></i
+          ><span
+            ><strong>Event Date:</strong
+            >{{ eventDate(event) ? formatDate(eventDate(event)) : 'To be confirmed' }}</span
+          >
+        </p>
+        <p>
+          <i class="bi bi-geo-alt" aria-hidden="true"></i
+          ><span
+            ><strong>Location:</strong
+            >{{
+              eventLocation(event) ||
+                'To be
+                                        confirmed'
+            }}</span
+          >
+        </p>
+      </section>
+      @if (numberValue(event['fundraising_goal']) > 0) {
+        <aside class="ai-event-goal">
+          <div class="ai-event-goal-heading">
+            <span class="ai-event-target" aria-hidden="true"><i class="bi bi-bullseye"></i></span>
+            <div>
+              <small>Fundraising Goal</small
+              ><strong>{{
+                numberValue(event['fundraising_goal']) | currency: 'USD' : 'symbol' : '1.0-0'
+              }}</strong>
+            </div>
+          </div>
+          <p>
+            <i class="bi bi-check-circle" aria-hidden="true"></i> Goal-based pricing recommendation
+            included
+          </p>
+        </aside>
+      }
+    </div>
+    <div class="ai-event-columns">
+      @if (event) {
+        <section class="ai-event-panel">
+          <header>
+            <span aria-hidden="true"><i class="bi bi-ticket-perforated"></i></span>
+            <h4>Registration &amp; Tickets</h4>
+            <button ejs-button
+              type="button"
+              class="ai-event-edit-main ai-card-add platform-action-forward" title="Add ticket" aria-label="Add ticket"
+              [disabled]="busy || eventEditVisible()"
+              (click)="addEventItem('ticket')"><i
+              class="bi bi-plus-lg" aria-hidden="true"></i>
+            </button>
+          </header>
+          @for (ticket of arrayData(event['tickets']); track ticket; let itemIndex = $index) {
+            <article class="ai-event-line-item">
+              <img
+                [src]="eventImage(ticket, event)"
+                (error)="useEventFallback($event, event)"
+                alt=""
+                aria-hidden="true"
+              />
+              <div class="ai-event-item-copy">
+                <strong>{{ ticket['name'] }}</strong>
+                <p>{{ ticket['description'] }}</p>
+              </div>
+              <div class="ai-event-item-meta">
+                <strong>{{
+                  numberValue(ticket['price']) | currency: 'USD' : 'symbol' : '1.0-0'
+                }}</strong>
+                <div class="ai-event-item-actions">
+                  <button
+                    ejs-button
+                    type="button"
+                    title="Edit ticket"
+                    aria-label="Edit ticket"
+                    [disabled]="busy"
+                    (click)="openEventEditor(ticket, 'ticket')"
+                   class="platform-action-secondary">
+                    <i class="bi bi-pencil-square"></i>
+                  </button>
+                  @if (arrayData(event['tickets']).length > 1) {
+                    <button
+                      ejs-button
+                      type="button"
+                      title="Remove ticket"
+                      aria-label="Remove ticket"
+                      [disabled]="busy"
+                      (click)="removeEventItem(event, 'tickets', itemIndex)"
+                     class="platform-action-stop">
+                      <i class="bi bi-trash2"></i>
+                    </button>
+                  }
+                </div>
+              </div>
+            </article>
+          }
+          <p class="ai-event-insight">
+            <i class="bi bi-lightbulb" aria-hidden="true"></i> Pricing is optimized based on similar
+            events and your
+            {{
+              numberValue(event['fundraising_goal']) | currency: 'USD' : 'symbol' : '1.0-0'
+            }}
+            goal.
+          </p>
+        </section>
+      }
+      @if (event) {
+        <section class="ai-event-panel">
+          <header>
+            <span aria-hidden="true"><i class="bi bi-bookmark-star"></i></span>
+            <h4>Sponsorship Opportunities</h4>
+            <button ejs-button
+              type="button"
+              class="ai-event-edit-main ai-card-add platform-action-forward" title="Add sponsorship" aria-label="Add sponsorship"
+              [disabled]="busy || eventEditVisible()"
+              (click)="addEventItem('sponsorship')"><i
+              class="bi bi-plus-lg" aria-hidden="true"></i>
+            </button>
+          </header>
+          @for (
+            sponsor of arrayData(event['sponsorships']);
+            track sponsor;
+            let itemIndex = $index
+          ) {
+            <article class="ai-event-line-item">
+              <img
+                [src]="eventImage(sponsor, event)"
+                (error)="useEventFallback($event, event)"
+                alt=""
+                aria-hidden="true"
+              />
+              <div class="ai-event-item-copy">
+                <strong>{{ sponsor['name'] }}</strong>
+                <p>{{ sponsor['description'] }}</p>
+                @if (arrayData(sponsor['benefits']).length) {
+                  <small>{{ benefitSummary(sponsor) }}</small>
+                }
+              </div>
+              <div class="ai-event-item-meta">
+                <strong>{{
+                  numberValue(sponsor['price']) | currency: 'USD' : 'symbol' : '1.0-0'
+                }}</strong>
+                <div class="ai-event-item-actions">
+                  <button
+                    ejs-button
+                    type="button"
+                    title="Edit sponsorship"
+                    aria-label="Edit sponsorship"
+                    [disabled]="busy"
+                    (click)="openEventEditor(sponsor, 'sponsorship')"
+                   class="platform-action-secondary">
+                    <i class="bi bi-pencil-square"></i></button><button
+                    ejs-button
+                    type="button"
+                    title="Remove sponsorship"
+                    aria-label="Remove sponsorship"
+                    [disabled]="busy"
+                    (click)="removeEventItem(event, 'sponsorships', itemIndex)"
+                   class="platform-action-stop">
+                    <i class="bi bi-trash2"></i>
+                  </button>
+                </div>
+              </div>
+            </article>
+          }
+          <p class="ai-event-insight sponsor">
+            <i class="bi bi-trophy" aria-hidden="true"></i> Sponsors help you reach your goal
+            faster.
+          </p>
+        </section>
+      }
+    </div>
+    <div class="ai-event-footer"><ng-content /></div>
+  </div>
+}
+<ejs-dialog
+  cssClass="ai-event-edit-dialog"
+  width="720px"
+  [visible]="eventEditVisible()"
+  [isModal]="true"
+  [showCloseIcon]="false"
+  (close)="closeEventEditor()"
+>
+  @if (eventEditVisible()) {
+    <form
+      [formGroup]="eventEditForm"
+      class="ai-event-edit-modal"
+      (ngSubmit)="$event.preventDefault()"
+    >
+      <header>
+        <h2>{{ addingEventItem() ? 'Add' : 'Edit' }} {{ titleCase(eventEditKind()) }}</h2>
+      </header>
+      <div class="ai-event-edit-grid">
+        @if (eventEditKind() === 'event') {
+          <div class="wide"><label>Campaign Association</label>
+            <app-campaign-selector [control]="campaignControl"
+              [organizationId]="campaignOrganizationId" [chooseDefault]="true" />
+          </div>
+        }
+
+        @if (eventEditKind() === 'event') {
+          <label>Event Name<ejs-textbox formControlName="name" /></label>
+        }
+        @if (eventEditKind() !== 'event') {
+          <label
+            >{{ eventEditKind() === 'ticket' ? 'Ticket' : 'Sponsorship' }} Name<ejs-textbox
+              formControlName="name"
+          /></label>
+        }
+        <label class="wide"
+          >Description<ejs-textbox formControlName="description" [multiline]="true"
+        /></label>
+        @if (eventEditKind() === 'event') {
+          <label
+            >Fundraising Goal<ejs-numerictextbox
+              formControlName="fundraising_goal"
+              [min]="1"
+              [step]="1"
+              [decimals]="0"
+              [validateDecimalOnType]="true"
+              format="n0"
+          /></label>
+        }
+        @if (eventEditKind() === 'event') {
+          <label
+            >Event Date<ejs-datetimepicker
+              [value]="eventEditorDate()"
+              (change)="
+                eventEditForm.controls['event_date'].setValue(dateTimeLocalValue($event.value))
+              "
+          /></label>
+        }
+        @if (eventEditKind() === 'event') {
+          <label class="wide">Location<ejs-textbox formControlName="event_location" /></label>
+        }
+        @if (eventEditKind() !== 'event') {
+          <label
+            >Price<ejs-numerictextbox
+              formControlName="price"
+              [min]="1"
+              [step]="1"
+              [decimals]="0"
+              [validateDecimalOnType]="true"
+              format="n0"
+          /></label>
+        }
+        @if (eventEditKind() === 'ticket') {
+          <label
+            >Attendees<ejs-numerictextbox
+              [validateDecimalOnType]="true"
+              formControlName="attendees_per_ticket"
+              [min]="1"
+              [step]="1"
+              [decimals]="0"
+              format="n0"
+          /></label>
+        }
+        @if (eventEditKind() === 'ticket') {
+          <label
+            >Type<ejs-dropdownlist
+              formControlName="type"
+              [dataSource]="[
+                { text: 'Individual', value: 'individual' },
+                { text: 'Group', value: 'group' },
+              ]"
+              [fields]="{ text: 'text', value: 'value' }"
+          /></label>
+        }
+        @if (eventEditKind() === 'sponsorship') {
+          <label
+            >Quantity<ejs-numerictextbox
+              [validateDecimalOnType]="true"
+              formControlName="quantity"
+              [min]="1"
+              [step]="1"
+              [decimals]="0"
+              format="n0"
+          /></label>
+        }
+        @if (eventEditKind() === 'sponsorship') {
+          <label class="wide"
+            >Benefits<ejs-textbox
+              formControlName="benefits"
+              [multiline]="true"
+              placeholder="Enter one benefit per line"
+          /></label>
+        }
+      </div>
+      @if (eventEditForm.invalid && eventEditForm.touched) {
+        <p class="ai-event-edit-error">Complete all required fields with valid values.</p>
+      }
+      <footer>
+        <button
+          ejs-button
+          type="button"
+          class="btn custom-btn greenBtn ai-event-edit-save platform-action-forward"
+          (click)="saveEventEditor()"
+         iconCss="bi bi-pencil-square">
+          {{ addingEventItem() ? 'Add' : 'Update' }}</button><button
+          ejs-button
+          type="button"
+          class="btn custom-btn pinkBtn ai-event-edit-cancel platform-action-stop"
+          (click)="closeEventEditor()"
+         iconCss="bi bi-x-lg">
+          Cancel
+        </button>
+      </footer>
+    </form>
+  }
+</ejs-dialog>

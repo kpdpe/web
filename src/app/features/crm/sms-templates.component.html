@@ -1,0 +1,47 @@
+<section class="platform-panel crm-outreach-content">
+  <h2>Reusable SMS Templates</h2>
+  <p>Pre-built templates for common nonprofit communication scenarios.</p>
+  <p>Templates are saved for this organization in this browser only.</p>
+  @if (message()) { <p role="status">{{ message() }}</p> }
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <h3>{{ editingIndex() === null ? 'Create New SMS Template' : 'Edit SMS Template' }}</h3>
+    <div class="row g-3">
+      <div class="col-12">
+        <label for="sms-template-name">Template Name</label>
+        <ejs-textbox id="sms-template-name" formControlName="name" placeholder="e.g. Volunteer Reminder, Urgent Appeal" />
+      </div>
+      <div class="col-12">
+        <label for="sms-template-body">Message Body</label>
+        <ejs-textbox id="sms-template-body" formControlName="body" [multiline]="true" placeholder="Write reusable SMS message content..." />
+      </div>
+    </div>
+    <div class="sms-template-personalization">
+      @for (token of tokens; track token.value) {
+        <button ejs-button type="button" class="btn custom-btn sms-template-token platform-action-secondary" (click)="addToken(token.value)" iconCss="bi bi-code-square">{{ token.label }}</button>
+      }
+    </div>
+    <div class="d-flex justify-content-end gap-2 mb-4">
+      @if (editingIndex() !== null) {
+        <button ejs-button type="button" class="btn custom-btn lightBtn platform-action-stop" (click)="cancelEdit()" iconCss="bi bi-x-lg">Cancel</button>
+      }
+      <button ejs-button type="submit" class="btn custom-btn sms-template-save platform-action-forward" [disabled]="loadFailed()" iconCss="bi bi-save">{{ editingIndex() === null ? 'Save Template' : 'Update Template' }}</button>
+    </div>
+  </form>
+  <div class="sms-template-grid">
+    @for (template of templates(); track $index; let index = $index) {
+      <div class="sms-template-cell">
+        <article class="platform-panel p-3 border rounded sms-template-card">
+          <h3>{{ template.name }}</h3>
+          <p class="flex-grow-1">{{ template.body }}</p>
+          <div class="sms-template-actions">
+            <button ejs-button type="button" class="btn custom-btn greenBtn sms-template-use platform-action-secondary" (click)="useTemplate.emit(template)" iconCss="bi bi-send">Use in Composer</button>
+            <button ejs-button type="button" class="btn custom-btn lightBtn platform-action-secondary" [attr.aria-label]="'Edit ' + template.name" (click)="edit(index)"><i class="bi bi-pencil-square text-success" aria-hidden="true"></i></button>
+            <button ejs-button type="button" class="btn custom-btn lightBtn platform-action-secondary" [attr.aria-label]="'Delete ' + template.name" (click)="remove(index)"><i class="bi bi-trash2 text-danger" aria-hidden="true"></i></button>
+          </div>
+        </article>
+      </div>
+    } @empty {
+      @if (!loadFailed()) { <p>No SMS templates saved. Create one above.</p> }
+    }
+  </div>
+</section>

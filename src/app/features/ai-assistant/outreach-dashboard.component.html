@@ -1,0 +1,31 @@
+<main class="outreach-dashboard">
+<a class="back platform-action-back" [routerLink]="['/ai-assistant',conversationId]"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to conversation</a>
+<header class="hero"><div><span class="badge">{{channel()}}</span><h1>Outreach Dashboard</h1><p>{{name()}}</p><small>Executed plan and performance outcomes</small></div><button type="button" class="primary platform-action-secondary" (click)="load()" [disabled]="loading()"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Refresh</button></header>
+@if(loading()){<p role="status" class="panel">Loading outreach information…</p>}
+@else if(error()){<div role="alert" class="panel"><p>{{error()}}</p><button (click)="load()" class="platform-action-secondary"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Retry</button></div>}
+@else {
+@if(plans().length>1){<label class="plan-picker">Outreach plan <select [ngModel]="journey()" (ngModelChange)="selectPlan($event)"><option value="">Select a plan</option>@for(id of plans();track id;let i=$index){<option [value]="id">Plan {{i+1}} · {{id.slice(0,8)}}</option>}</select></label>}
+@if(!journey()){<section class="panel"><h2>{{plans().length?'Choose an outreach plan':'No outreach tasks yet'}}</h2><p>{{plans().length?'Select a plan to see only its activities.':'Scheduled activities will appear here after your outreach plan is approved.'}}</p></section>}
+@else {
+<section class="metrics" aria-label="Execution summary">@for(s of ['scheduled','processing','completed','failed'];track s){<div class="panel"><span>{{s==='processing'?'In progress':(s | titlecase)}}</span><strong>{{count(s)}}</strong></div>}</section>
+<section class="panel outcomes"><h2>Performance outcomes</h2><p class="muted">Email tracking for this plan only. Counts represent tracked deliveries, not unique supporters. Other channels may not provide tracking.</p>
+@if(metricsLoading()){<p role="status">Loading performance…</p>}
+@else if(metricsError()){<p role="alert">{{metricsError()}}</p>}
+@else if(!hasMetrics()){<p>No tracked performance is available yet. This does not mean the plan had no impact.</p>}
+@else{<div class="metrics">@for(m of metricLabels;track m.key){<div><span>{{m.label}}</span><strong>{{m.key==='amount'?(totals()[m.key] | currency:'USD':'symbol':'1.0-0'):(totals()[m.key] | number:'1.0-0')}}</strong></div>}</div>}
+</section>
+<section class="panel">
+<div class="toolbar"><h2>Executed outreach plan <small>({{rows().length}} tasks)</small></h2><label>Search <input type="search" [ngModel]="search()" (ngModelChange)="search.set($event)" placeholder="Find a task" /></label><label>Status <select [ngModel]="filter()" (ngModelChange)="filter.set($event)">@for(s of statuses;track s){<option [value]="s">{{s | titlecase}}</option>}</select></label></div>
+<p class="muted">Dates are shown in your local time. Expand a task for its execution details and measured outcomes.</p>
+<div class="table-scroll"><table><thead><tr><th>Task</th><th>Channel</th><th>Scheduled</th><th>Status</th></tr></thead><tbody>
+@for(row of visible();track row['outreach_schedule_id']){<tr><td><details><summary>{{row['title'] || 'Outreach task'}}</summary><p>{{row['description'] || 'No description provided.'}}</p><p>Completed: {{row['completed_date']?date(row['completed_date']):'Not completed'}} · Attempts: {{row['attempt_count'] ?? 'Not available'}}</p>
+@if(state(row)==='failed'){<p class="failure">Delivery failed. Review this task before retrying.</p>}
+@if(metricFor(row);as m){<p>Tracked: {{m['trackable_mails'] || 0}} · Opened: {{m['opened_mails'] || 0}} · Clicked: {{m['clicked_link_mails'] || 0}} · Converted: {{m['converted_mails'] || 0}} · Amount: {{m['amount'] || 0 | currency:'USD':'symbol':'1.0-0'}}</p>}@else{<p class="muted">Tracking results are not available for this task.</p>}
+@if(state(row)==='completed'){<a [routerLink]="['/ai-assistant',conversationId,'scheduled',row['outreach_schedule_id'] || row['asset_id'],'completed']" [queryParams]="{journey:journey()}">View performance detail →</a>}
+</details></td><td>{{(row['asset_type'] || 'Task') | titlecase}}</td><td>{{date(row['schedule_date'])}}</td><td><span class="status" [class.complete]="state(row)==='completed'" [class.failed]="state(row)==='failed'">{{state(row) | titlecase}}</span></td></tr>}
+@empty{<tr><td colspan="4">{{rows().length?'No tasks match these filters.':'No scheduled tasks were returned for this plan.'}}</td></tr>}
+</tbody></table></div></section>
+}
+<app-learning-review [scope]="learningScope()" />
+}
+</main>

@@ -1,0 +1,258 @@
+@if (vm$ | async; as vm) {
+@switch (vm.mode) {
+@case ('loading') {
+<section class="page-hero compact" aria-live="polite">
+  <h1>Resource Center</h1>
+  <p>Loading resources…</p>
+</section>
+}
+@case ('error') {
+<section class="page-hero compact" role="alert">
+  <h1>We couldn’t load the resources.</h1>
+  <p>{{ privatePreview ? 'Sign in with an authorized Resource Center account, then retry this preview.' : 'Please try again in a moment.' }}</p>
+  <button ejs-button type="button" class="button primary platform-action-secondary" (click)="retry()" iconCss="bi bi-arrow-clockwise">Try again</button>
+</section>
+}
+@case ('detail') {
+@if (vm.resource; as resource) {
+@if (marketingLanding && resource.htmlUrl) {
+<section class="resource-html-landing" [attr.aria-label]="resource.title">
+  <app-resource-document [url]="resource.htmlUrl" [title]="resource.title" />
+</section>
+} @else {
+<article class="resource-detail page-hero compact">
+  <a routerLink="/resources" [queryParams]="query.queryParams()" class="inline-link resource-back-link platform-action-back"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to Resource Center</a>
+  <p class="eyebrow">{{ resource.category }}</p>
+  <h1>{{ resource.title }}</h1>
+  <p class="lede">{{ resource.summary }}</p>
+
+  @if (marketingLanding) {
+  <div class="hero-actions" aria-label="Next steps">
+    <a routerLink="/contact" [queryParams]="query.queryParams()" class="button primary platform-action-secondary"><i class="bi bi-people" aria-hidden="true"></i> Talk with our team</a>
+  </div>
+  }
+
+  @if (imageFor(resource); as image) {
+  <img [src]="image" [alt]="resource.title" loading="eager" />
+  }
+
+  <div class="resource-detail-meta">
+    <span>{{ dateFor(resource) }}</span>
+    <span>By {{ resource.author }}</span>
+  </div>
+
+  @if (resource.videoUrl) {
+  <video controls playsinline preload="metadata" [src]="resource.videoUrl" [poster]="resource.heroImageUrl"
+    [attr.aria-label]="resource.title" style="width: 100%; max-height: 70vh">
+    Your browser does not support video playback.
+  </video>
+  }
+  @if (resource.type === 'external') {
+  @if (resource.externalUrl) {
+  <a [href]="resource.externalUrl" target="_blank" rel="noopener noreferrer" class="button primary platform-action-secondary"><i class="bi bi-rocket-takeoff" aria-hidden="true"></i> Read article on
+    publisher's website ↗</a>
+  } @else {
+  <p>This article has no valid link. Contact support to report it.</p>
+  }
+  }
+  <p class="resource-body">{{ resource.body }}</p>
+
+  @if (marketingLanding && resource.htmlUrl) {
+  <app-resource-document [url]="resource.htmlUrl" [title]="resource.title" />
+  }
+  @if ((!marketingLanding && resource.htmlUrl) || resource.pdfUrl) {
+  <div class="hero-actions" aria-label="Resource files">
+    @if (!marketingLanding && resource.htmlUrl) {
+    <a [href]="resource.htmlUrl" target="_blank" rel="noopener noreferrer" class="button primary platform-action-secondary"><i class="bi bi-envelope" aria-hidden="true"></i> Read full
+      newsletter</a>
+    }
+    @if (resource.pdfUrl) {
+    <a [href]="resource.pdfUrl" target="_blank" rel="noopener noreferrer" class="button secondary platform-action-primary"><i class="bi bi-arrow-right-circle" aria-hidden="true"></i> Open PDF</a>
+    }
+  </div>
+  }
+
+  @if (resource.tags.length > 0) {
+  <div class="resource-tags" aria-label="Resource topics">
+    @for (tag of resource.tags; track tag) {
+    <span>{{ tag }}</span>
+    }
+  </div>
+  }
+</article>
+}
+} @else {
+<section class="page-hero compact resource-empty">
+  <p class="eyebrow">Resource Center</p>
+  <h1>We could not find that resource.</h1>
+  <p class="lede">
+    Explore the Resource Center for current articles, guides, newsletters, and fundraising
+    education.
+  </p>
+  <a routerLink="/resources" [queryParams]="query.queryParams()" class="button primary platform-action-secondary"><i class="bi bi-eye" aria-hidden="true"></i> View Resources</a>
+</section>
+}
+}
+@case ('list') {
+<section class="page-hero compact resource-hub-hero">
+  @if (vm.collection.query.type) {
+  <a routerLink="/resources"
+    [queryParams]="query.merge({ q: null, category: null, article_type: null, sort_by: null, type: null })"
+    class="inline-link resource-back-link platform-action-back"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to Resource Center</a>
+  }
+  <p class="eyebrow">{{ vm.collection.eyebrow }}</p>
+  <h1>{{ vm.collection.title }}</h1>
+  <p class="lede">{{ vm.collection.lede }}</p>
+  @if (!vm.collection.query.type) {
+  <div class="hero-actions">
+    <a routerLink="/resources" [queryParams]="query.queryParams()" fragment="resource-results"
+      class="button primary platform-action-primary"><i class="bi bi-list-ul" aria-hidden="true"></i> Browse all resources</a>
+    <a routerLink="/resources/guides" [queryParams]="query.queryParams()" class="button secondary platform-action-secondary"><i class="bi bi-eye" aria-hidden="true"></i> View Guides</a>
+  </div>
+  }
+</section>
+
+@if (vm.featured.length > 0 && vm.collection.query.type !== 'faq') {
+<section class="section-block resource-featured">
+  <div class="section-heading">
+    <p class="eyebrow">Featured resources</p>
+    <h2>News, updates, and ideas for your nonprofit.</h2>
+  </div>
+  <div class="resource-grid">
+    @for (resource of vm.featured; track resource.id) {
+    <article>
+      @if (imageFor(resource); as image) {
+      <img [src]="image" [alt]="resource.title" loading="eager" />
+      } @else {
+      <div class="resource-image-placeholder" aria-hidden="true"><i class="bi bi-book"></i></div>
+      }
+      <small class="resource-content-type">{{ resourceTypeLabel(resource) }}</small>
+      <span>{{ categoryName(resource.category, vm.categories) }} ·
+        {{ dateFor(resource) }}</span>
+      <h3>{{ resource.title }}</h3>
+      <p appResourceSummary>
+        <span class="resource-summary-text">{{ resource.summary }}</span>
+      </p>
+      @if (resource.type === 'external') {
+      @if (resource.externalUrl) {
+      <a [href]="resource.externalUrl" target="_blank" rel="noopener noreferrer" class="inline-link"
+        [attr.aria-label]="'Read ' + resource.title + ' (opens in a new tab)'">Read more ↗</a>
+      } @else {
+      <span>This article has no valid link. Contact support to report it.</span>
+      }
+      } @else {
+      <a [routerLink]="['/resources/read', resource.id, resource.slug]" [queryParams]="query.queryParams()"
+        class="inline-link">Read more</a>
+      }
+    </article>
+    }
+  </div>
+</section>
+}
+<form id="resource-results" class="section-block resource-filters"
+  (submit)="applyFilters($event, search.value, category.value, articleType.value, sort.value)">
+  <label>Search resources<input #search type="search" name="q" maxlength="200" [value]="vm.collection.query.q || ''"
+      placeholder="Search articles and guides" /></label>
+  <label>Category<select #category name="category" [ngModel]="vm.collection.query.category || ''">
+      <option value="">All categories</option>
+      @for (item of vm.categories; track item.id) {
+      <option [value]="item.id">{{ item.name }}</option>
+      }
+    </select></label>
+  <label>Article type<select #articleType name="article_type" [ngModel]="vm.collection.query.articleType || ''">
+      <option value="">All types</option>
+      <option value="article">Articles</option>
+      <option value="blog">Blog posts</option>
+    </select></label>
+  <label>Sort<select #sort name="sort_by" [ngModel]="vm.collection.query.sortBy || ''">
+      <option value="">Featured and newest</option>
+      <option value="article_type">Article type</option>
+    </select></label>
+  <button ejs-button type="submit" class="button primary platform-action-forward" iconCss="bi bi-check2-circle">Apply</button>
+</form>
+
+<nav class="section-block resource-browse-types" aria-label="Browse resources by type">
+  @for (lane of lanes; track lane.label) {
+  <a [routerLink]="lane.path" [queryParams]="laneParams(lane)">{{ lane.label }}</a>
+  }
+</nav>
+
+@if (vm.collection.query.type !== 'faq') {
+<section class="section-block">
+  <div class="section-heading">
+    <p class="eyebrow">Published by GiveAnywhere</p>
+    <h2>
+      {{
+      vm.collection.eyebrow === 'Resources'
+      ? 'Articles, guides, newsletters, and learning content.'
+      : vm.collection.eyebrow
+      }}
+    </h2>
+    <p>
+      Browse practical content for planning campaigns, strengthening outreach, and helping
+      each fundraiser improve.
+    </p>
+  </div>
+  <div class="resource-grid">
+    @for (resource of vm.resources; track resource.id) {
+    <article>
+      @if (imageFor(resource); as image) {
+      <img [src]="image" [alt]="resource.title" loading="lazy" />
+      }
+      <span>{{ categoryName(resource.category, vm.categories) }} ·
+        {{ dateFor(resource) }}</span>
+      <h3>{{ resource.title }}</h3>
+      <p appResourceSummary>
+        <span class="resource-summary-text">{{ resource.summary }}</span>
+      </p>
+      <small>By {{ resource.author }}</small>
+      @if (resource.type === 'external') {
+      @if (resource.externalUrl) {
+      <a [href]="resource.externalUrl" target="_blank" rel="noopener noreferrer" class="inline-link"
+        [attr.aria-label]="'Read ' + resource.title + ' (opens in a new tab)'">Read more ↗</a>
+      } @else {
+      <span>This article has no valid link. Contact support to report it.</span>
+      }
+      } @else {
+      <a [routerLink]="['/resources/read', resource.id, resource.slug]" [queryParams]="query.queryParams()"
+        class="inline-link">Read more</a>
+      }
+    </article>
+    } @empty {
+    <article class="resource-empty-card">
+      <span>Resource Center</span>
+      <h3>No resources to show.</h3>
+      <p>Try another search or category, or check back soon for new resources.</p>
+    </article>
+    }
+  </div>
+</section>
+}
+
+@if (vm.faqs.length > 0 || vm.collection.query.type === 'faq') {
+<section class="section-block resource-faqs" aria-labelledby="resource-faq-title">
+  <div class="section-heading">
+    <h2 id="resource-faq-title">Frequently asked questions</h2>
+  </div>
+  @if (vm.faqs.length > 0) {
+  <ejs-accordion expandMode="Single"><e-accordionitems>
+      @for (faq of vm.faqs; track faq.id) {
+      <e-accordionitem [header]="faq.title"><ng-template #content>
+          <p class="resource-body">{{ faq.body || faq.summary }}</p>
+          <a [routerLink]="['/resources/read', faq.id, faq.slug]" [queryParams]="query.queryParams()">Read full
+            answer</a>
+        </ng-template></e-accordionitem>
+      }
+    </e-accordionitems></ejs-accordion>
+  } @else {
+  <p>No matching questions yet. Try another search or contact our team for help.</p>
+  <a routerLink="/contact" [queryParams]="query.queryParams()">Contact our team</a>
+  }
+  @if (vm.collection.query.type !== 'faq') {
+  <a routerLink="/resources/faqs" [queryParams]="query.queryParams()" class="inline-link">View all FAQs →</a>
+  }
+</section>
+}
+}
+}
+}

@@ -1,0 +1,28 @@
+<app-account-workspace-header />
+<main class="marketing-area container-new">
+  <div class="platform-page-actions">
+    <button ejs-button type="button" routerLink="/dashboard" cssClass="btn custom-btn ga-back-button platform-action-back" iconCss="bi bi-arrow-left">Go Back</button>
+  </div>
+  <h1 class="platform-section-title-bar">Marketing</h1>
+  <app-marketing-navigation />
+  <p>Create content, send campaigns, and manage your relationships in one place.</p>
+  <div class="marketing-area-cards">
+    @if (access.allowed()) {
+      <a class="marketing-area-card" routerLink="/operations/resources">
+        <h2>Content Library</h2>
+        <p>Upload and organize reusable email designs and Resource Center content.</p>
+      </a>
+    }
+    <a
+      class="marketing-area-card"
+      [routerLink]="access.allowed() ? '/operations/marketing' : '/crm/email-marketing'"
+    >
+      <h2>Email Campaigns</h2>
+      <p>Create an email, select content and recipients, then review and send.</p>
+    </a>
+    <a class="marketing-area-card" routerLink="/crm/contacts">
+      <h2>CRM / Contacts</h2>
+      <p>Manage contacts, groups, relationships, and your existing CRM workflows.</p>
+    </a>
+  </div>
+</main>

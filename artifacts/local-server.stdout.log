@@ -1,0 +1,169 @@
+> Building...
+√ Building...
+Initial chunk files | Names                        |  Raw size
+styles.css          | styles                       |   2.59 MB |
+main.js             | main                         |  71.43 kB |
+chunk-LVBPEWL3.js   | -                            |  26.80 kB |
+chunk-3SYINEDW.js   | -                            |   9.45 kB |
+chunk-H4PCMEFV.js   | -                            |   8.96 kB |
+chunk-TUIU4QCK.js   | -                            |   7.78 kB |
+chunk-RSGQHXNX.js   | -                            |   6.94 kB |
+chunk-EUYU4H2W.js   | -                            |   3.32 kB |
+chunk-WQOAH3E7.js   | -                            |   3.25 kB |
+chunk-KS4PUSXT.js   | -                            |   2.58 kB |
+chunk-7AT4OUOX.js   | -                            |   1.92 kB |
+chunk-O2CP4FGJ.js   | -                            |   1.88 kB |
+chunk-UUXAHCNT.js   | -                            |   1.86 kB |
+chunk-653SOEEV.js   | -                            |   1.56 kB |
+
+                    | Initial total                |   2.74 MB
+
+Lazy chunk files    | Names                        |  Raw size
+chunk-NMO2NM3S.js   | individual-web-repo-pages    | 531.57 kB |
+chunk-DZEXXIFN.js   | ai-assistant-page            | 478.70 kB |
+chunk-OQU3NLYV.js   | crm-outreach-page            | 342.83 kB |
+chunk-FVIVCZRV.js   | reporting-page               | 281.31 kB |
+chunk-5UPGLFKN.js   | -                            | 276.91 kB |
+chunk-EB6J7PBR.js   | management-console-page      | 233.09 kB |
+chunk-5B6MART2.js   | campaign-edit-page           | 199.71 kB |
+chunk-LBHRX34Z.js   | crm-edit-page                | 192.73 kB |
+chunk-DRCMWRQN.js   | -                            | 153.00 kB |
+chunk-65E5ZN5C.js   | become-partner-component     | 136.37 kB |
+chunk-MJQZB6V3.js   | home-page-configuration-page | 134.53 kB |
+chunk-PVMCNZCH.js   | -                            | 125.68 kB |
+chunk-EQQHBMVK.js   | whypartner-component         | 124.92 kB |
+chunk-NKOFSWJO.js   | -                            | 123.99 kB |
+chunk-FBR3O2ZW.js   | my-account-page              | 121.19 kB |
+...and 230 more lazy chunks files. Use "--verbose" to show all the files.
+
+Application bundle generation complete. [113.305 seconds] - 2026-10-07T12:30:30.354Z
+
+Watch mode enabled. Watching for file changes...
+NOTE: Raw file sizes do not reflect development server per-request transformations.
+  ➜  Local:   http://127.0.0.1:4317/
+  ➜  press h + enter to show help
+8:30:39 AM [vite] (client) [optimizer] scanning dependencies...
+8:30:40 AM [vite] (client) [optimizer] bundling dependencies...
+> Changes detected. Rebuilding...
+√ Changes detected. Rebuilding...
+Initial chunk files | Names                 | Raw size
+main.js             | main                  | 71.43 kB |
+
+Lazy chunk files    | Names                 | Raw size
+chunk-R5W3AM62.js   | account-recovery-page | 15.30 kB |
+chunk-PMPONJGE.js   | auth-routes           |  1.34 kB |
+
+Application bundle generation complete. [34.851 seconds] - 2026-10-07T12:36:38.673Z
+
+Page reload sent to client(s).
+> Changes detected. Rebuilding...
+√ Changes detected. Rebuilding...
+Initial chunk files | Names                   |  Raw size
+styles.css          | styles                  |   2.59 MB |
+main.js             | main                    |  71.43 kB |
+
+Lazy chunk files    | Names                   |  Raw size
+chunk-XEAKTIFS.js   | ai-assistant-page       | 478.70 kB |
+chunk-USXNZLKM.js   | -                       | 276.91 kB |
+chunk-RRKHFGMU.js   | campaign-edit-page      | 199.71 kB |
+chunk-VEIPRSDW.js   | crm-edit-page           | 192.73 kB |
+chunk-6M5VWPWC.js   | my-account-page         | 118.19 kB |
+chunk-ZUOEZTEA.js   | class-management-page   | 103.06 kB |
+chunk-UI4D5UZE.js   | -                       |  97.96 kB |
+chunk-SOE3TUAG.js   | event-management-page   |  86.42 kB |
+chunk-WSPL2PI4.js   | raffle-management-page  |  84.47 kB |
+chunk-XL4MOGYR.js   | event-edit-page         |  76.57 kB |
+chunk-OORLGI3X.js   | auction-management-page |  67.97 kB |
+chunk-OYHP22FR.js   | -                       |  65.88 kB |
+chunk-WH65334P.js   | store-edit-page         |  65.37 kB |
+chunk-ANFFT6ZF.js   | class-edit-page         |  63.64 kB |
+chunk-M2JRFRXG.js   | raffle-edit-page        |  59.55 kB |
+...and 35 more lazy chunks files. Use "--verbose" to show all the files.
+
+Application bundle generation complete. [17.064 seconds] - 2026-10-07T12:57:09.800Z
+
+Page reload sent to client(s).
+> Changes detected. Rebuilding...
+√ Changes detected. Rebuilding...
+Initial chunk files | Names                 |  Raw size
+main.js             | main                  |  71.43 kB |
+
+Lazy chunk files    | Names                 |  Raw size
+chunk-QOLU4NUV.js   | ai-assistant-page     | 478.70 kB |
+chunk-BM5RT57Y.js   | -                     | 276.91 kB |
+chunk-VA7XRTHR.js   | campaign-edit-page    | 199.71 kB |
+chunk-DRPRRV3V.js   | crm-edit-page         | 192.73 kB |
+chunk-TUZRRNTH.js   | my-account-page       | 118.19 kB |
+chunk-BCZIX67O.js   | -                     |  97.96 kB |
+chunk-Q2HTHLM2.js   | store-management-page |  83.61 kB |
+chunk-4KHB7PPN.js   | event-edit-page       |  76.60 kB |
+chunk-OEA2B52K.js   | -                     |  65.88 kB |
+chunk-F45UA6YQ.js   | store-edit-page       |  65.37 kB |
+chunk-YJ2EEDIG.js   | class-edit-page       |  63.64 kB |
+chunk-PIWFHCFR.js   | raffle-edit-page      |  59.55 kB |
+chunk-AXIHPGYW.js   | -                     |  58.80 kB |
+chunk-JFCTZSSH.js   | store-item-edit-page  |  56.58 kB |
+chunk-2HWJ2OXW.js   | auction-edit-page     |  52.49 kB |
+...and 19 more lazy chunks files. Use "--verbose" to show all the files.
+
+Application bundle generation complete. [11.490 seconds] - 2026-10-07T12:59:26.816Z
+
+Page reload sent to client(s).
+> Changes detected. Rebuilding...
+√ Changes detected. Rebuilding...
+Initial chunk files | Names                            |  Raw size
+main.js             | main                             |  71.43 kB |
+
+Lazy chunk files    | Names                            |  Raw size
+chunk-EBFTT3EW.js   | my-account-page                  | 118.19 kB |
+chunk-TRRF7SLX.js   | event-edit-page                  |  76.60 kB |
+chunk-IR4VTY6T.js   | class-edit-page                  |  63.64 kB |
+chunk-65PIXBY3.js   | raffle-edit-page                 |  59.55 kB |
+chunk-XCF5WHWR.js   | auction-edit-page                |  52.49 kB |
+chunk-5BNPLTK4.js   | store-order-edit-page            |  29.66 kB |
+chunk-2XXN66HD.js   | class-service-provider-edit-page |  18.09 kB |
+chunk-DRKASIFQ.js   | -                                |  12.91 kB |
+chunk-KMHRP6PC.js   | event-routes                     |   4.89 kB |
+chunk-2RRH6RTY.js   | -                                |   4.65 kB |
+chunk-QJNXY7X3.js   | raffle-routes                    |   4.33 kB |
+chunk-UXIV56RU.js   | class-routes                     |   3.98 kB |
+chunk-G6USOHWB.js   | store-routes                     |   3.97 kB |
+chunk-I2LX7MY5.js   | auction-routes                   |   3.62 kB |
+chunk-L77GEQNK.js   | account-routes                   |   2.66 kB |
+
+Application bundle generation complete. [6.248 seconds] - 2026-10-07T13:01:46.243Z
+
+Page reload sent to client(s).
+> Changes detected. Rebuilding...
+√ Changes detected. Rebuilding...
+
+No output file changes.
+
+Application bundle generation complete. [3.412 seconds] - 2026-10-07T13:01:49.818Z
+
+Component update sent to client(s).
+> Changes detected. Rebuilding...
+√ Changes detected. Rebuilding...
+Initial chunk files | Names           |  Raw size
+main.js             | main            |  71.43 kB |
+
+Lazy chunk files    | Names           |  Raw size
+chunk-4KB4OYIC.js   | my-account-page | 117.42 kB |
+chunk-ZAN5LBVV.js   | account-routes  |   2.66 kB |
+
+Application bundle generation complete. [6.896 seconds] - 2026-10-07T13:02:36.605Z
+
+Page reload sent to client(s).
+> Changes detected. Rebuilding...
+√ Changes detected. Rebuilding...
+Initial chunk files | Names           |  Raw size
+styles.css          | styles          |   2.59 MB |
+main.js             | main            |  71.43 kB |
+
+Lazy chunk files    | Names           |  Raw size
+chunk-DXABDH7Y.js   | my-account-page | 117.50 kB |
+chunk-XQTITCNC.js   | account-routes  |   2.66 kB |
+
+Application bundle generation complete. [5.589 seconds] - 2026-10-07T13:10:29.576Z
+
+Page reload sent to client(s).

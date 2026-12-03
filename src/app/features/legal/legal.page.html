@@ -1,0 +1,22 @@
+<section class="page-hero compact">
+  <p class="eyebrow">Legal</p>
+  <h1>{{ title }}</h1>
+  <p class="lede">{{ description }}</p>
+  <p class="legal-updated">Last updated: September 13, 2026</p>
+</section>
+
+<section class="section-block legal-content">
+  @for (section of sections; track section.title) {
+    <article class="card">
+      <h2>{{ section.title }}</h2>
+      <p>{{ section.text }}</p>
+      @if (section.items?.length) {
+        <ul>
+          @for (item of section.items; track item) {
+            <li>{{ item }}</li>
+          }
+        </ul>
+      }
+    </article>
+  }
+</section>

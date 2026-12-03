@@ -1,0 +1,8 @@
+:host {
+  display: block;
+}
+
+.centered-feature-cards {
+  display: flex;
+  justify-content: center;
+}

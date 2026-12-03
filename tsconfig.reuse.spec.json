@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.spec.json",
+  "include": [
+    "src/app/shared/intake-editor/intake-form.spec.ts",
+    "src/app/shared/promo-codes/promo-code-editor.component.spec.ts",
+    "src/app/shared/promo-codes/promo-code-list.spec.ts",
+    "src/app/shared/promo-codes/class-promo-code-usage.component.spec.ts",
+    "src/app/shared/promo-code-grid/promo-code-grid.component.spec.ts",
+    "src/app/core/api/api-error.spec.ts",
+    "src/app/core/api/api-response.spec.ts",
+    "src/app/features/campaign/campaign-remediation.spec.ts",
+    "src/app/features/home-page-configuration/home-page-parity.spec.ts",
+    "src/app/features/store/store-parity.spec.ts"
+  ],
+  "exclude": []
+}

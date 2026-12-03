@@ -1,0 +1,11 @@
+:host {
+  display: block;
+}
+.letter-introduction {
+  margin-bottom: 23px;
+  margin-top: 20px;
+}
+.letter-preview {
+  max-height: 360px;
+  object-fit: contain;
+}

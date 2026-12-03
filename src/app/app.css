@@ -1,0 +1,35 @@
+.management-account-menu {
+  background: #fff;
+  border: 1px solid #e2e5ec;
+  border-radius: 6px;
+  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.14);
+  display: grid;
+  min-width: 168px;
+  padding: 6px 0;
+  position: fixed;
+  right: max(16px, calc((100vw - 1160px) / 2 + 16px));
+  top: 58px;
+  z-index: 1100;
+}
+
+.management-account-menu a,
+.management-account-menu button {
+  background: transparent;
+  border: 0;
+  color: #071127;
+  cursor: pointer;
+  display: block;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px 16px;
+  text-align: left;
+  text-decoration: none;
+  width: 100%;
+}
+
+.management-account-menu a:hover,
+.management-account-menu button:hover {
+  background: #f4f1f8;
+  color: #502488;
+}

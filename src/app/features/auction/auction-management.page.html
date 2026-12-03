@@ -1,0 +1,483 @@
+<app-account-workspace-header />
+
+<main class="inside-body-content campaign-admin web-campaign-page auction-admin-page">
+  <section class="features-hero-section purple-block-background">
+    <article class="container-new topheader-feature-relative">
+      <div class="row">
+        <div class="col-lg-6 col-md-6 col-sm-6 col-12 align-self-center">
+          <div class="features-content position-relative">
+            <h1 class="banner-title mb-4 text-white">
+              {{ heroTitle() }}
+              <span class="light-text">{{ heroSuffix() }}</span>
+            </h1>
+            <nav aria-label="breadcrumb">
+              <ol class="breadcrumb breadcrumb-header">
+                <li class="breadcrumb-item">
+                  <a routerLink="/dashboard">Management Console</a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">Auction Management</li>
+              </ol>
+            </nav>
+          </div>
+        </div>
+        <div class="col-lg-6 col-md-6 col-sm-6 col-12 align-self-center">
+          <div
+            class="fetaures-side-hero-image text-end position-relative d-flex justify-content-end"
+          >
+            <div class="button-video-icon-box d-flex flex-wrap flex-column align-items-center">
+              <img
+                src="/assets/web-source/images/new-ui-image/features/inner-sder/sideImg-auction.png"
+                alt=""
+                aria-hidden="true"
+                class="img-fluid topFeatures-icon-images w-100 campaign-guide-image auction-guide-image"
+              />
+              @if (!supportContext) { <app-module-guide module="auction" /> }
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="terms-sections-list web-campaign-list-section">
+    <article class="container-new">
+      @if (supportContext) { <app-campaign-support-banner /> }
+      <div class="data-entries-store-lists">
+        <div class="action-buttons-top-table">
+          <div class="table-top-btns d-flex justify-content-end flex-wrap">
+            <a
+              ejs-button
+              routerLink="/dashboard"
+              class="ga-back-button btn custom-btn lightBtn py-2 me-lg-3 me-md-3 me-sm-3 me-0 mb-3 platform-action-back"
+               iconCss="bi bi-arrow-left">Go Back</a>
+            @if (showAuctionPageLink()) {
+              <a
+                ejs-button
+                [href]="organizationAuctionUrl()"
+                target="_blank"
+                rel="noopener"
+                class="btn custom-btn addstoreBtn py-2 mb-3 platform-action-primary"
+                 iconCss="bi bi-hammer">Go To Auction Page</a>
+            }
+          </div>
+        </div>
+      </div>
+      @if (legacyItemLink) {
+        <p class="home-config-status info" role="note">
+          This older link does not identify an auction. Choose Auction Items beside the auction you
+          want to manage. If your list is empty, there are no auctions available in this account.
+        </p>
+      }
+      @if (saveSuccess()) {
+        <p class="home-config-status success" role="status">{{ saveSuccess() }}</p>
+      }
+      @if (itemSaveSuccess) {
+        <p class="home-config-status success" role="status">{{ itemSaveSuccess }}</p>
+      }
+      @if (auctionDeleteSuccess()) {
+        <p class="home-config-status success" role="status">{{ auctionDeleteSuccess() }}</p>
+      }
+      @if (statusMessage()) {
+        <p class="home-config-status" [ngClass]="statusType()">
+          {{ statusMessage() }}
+        </p>
+      }
+
+      <div
+        class="d-flex align-items-start flex-lg-nowrap flex-md-nowrap flex-sm-wrap flex-wrap w-100 accounts-tabs"
+      >
+        @if (supportContext) { <aside app-channel-support-navigation></aside> } @else {<aside
+          class="nav flex-lg-column flex-md-column flex-sm-row flex-row nav-pills me-0 w-auto sub-menu-list p-0 web-campaign-submenu auction-sidebar"
+          aria-label="Auction sections"
+        >
+          @if (auctionMenuSections().length) {
+            @for (section of auctionMenuSections(); track section) {
+              <div class="web-menu-section-heading">{{ section.label }}</div>
+              @for (item of auctionItemsForSection(section.id); track item) {
+                <button
+                  ejs-button
+                  type="button"
+                  class="web-campaign-menu-item platform-action-secondary"
+                  [ngClass]="{ active: activeTab() === item.id }"
+                  (click)="goToTab(item)"
+                >
+                  @if (item.id === 'packages') {
+                    <i class="bi bi-heart-fill event-packages-tab-icon" aria-hidden="true"></i>
+                  } @else {
+                    <img [src]="item.icon" alt="" aria-hidden="true" />
+                  }
+                  <span>{{ item.label }}</span>
+                </button>
+              }
+            }
+          } @else {
+            @for (item of menuItems(); track item) {
+              <button
+                ejs-button
+                type="button"
+                class="web-campaign-menu-item platform-action-secondary"
+                [ngClass]="{ active: activeTab() === item.id }"
+                (click)="goToTab(item)"
+              >
+                @if (item.id === 'packages') {
+                  <i class="bi bi-heart-fill event-packages-tab-icon" aria-hidden="true"></i>
+                } @else {
+                  <img [src]="item.icon" alt="" aria-hidden="true" />
+                }
+                <span>{{ item.label }}</span>
+              </button>
+            }
+          }
+        </aside>}
+
+        <section class="tab-content flex-auto profileSetting-list-Content">
+          <div class="tab-pane fade show active">
+            <div class="profile-settings">
+              <app-tab-section-heading [title]="activeLabel()" />
+              @if (activeTab() === 'packages') {
+                <ng-template #auctionEventSelector>
+                  <div class="package-event-selector">
+                    <label for="auction-package-event">Auction</label>
+                    <ejs-dropdownlist
+                      id="auction-package-event"
+                      [dataSource]="packageEvents()"
+                      [fields]="{ text: 'name', value: 'event_id' }"
+                      [enabled]="!auctionPackages.busy()"
+                      [value]="selectedAuctionId()"
+                      (change)="selectedAuctionId.set($event.value || '')"
+                      placeholder="Select an auction"
+                      popupHeight="300px"
+                      [zIndex]="1100"
+                      [allowFiltering]="true"
+                    />
+                  </div>
+                </ng-template>
+                <app-sponsorship-packages
+                  [showHeading]="false"
+                  #auctionPackages
+                  [eventId]="selectedAuctionId()"
+                  eventType="auction"
+                  [eventSelector]="auctionEventSelector"
+                />
+              }
+              @if (activeTab() === 'packageorders') {
+                <app-sponsorship-orders [moduleData]="packageEvents()" moduleType="auction" />
+              }
+              @if (activeTab() !== 'packages' && activeTab() !== 'packageorders') {
+                <div class="crm-data-imp-box bg-light p-3 border-solid">
+                  <div class="tabel-data table-preview-box bg-transparent mt-3 px-2">
+                    <div
+                      class="table-top-btns d-flex justify-content-start flex-wrap event-list-toolbar"
+                    >
+                      <label class="campaign-search web-search-box">
+                        <span class="sr-only">Search {{ activeLabel() }}</span>
+                        <ejs-textbox
+                          class="searchtext"
+                          type="text"
+                          [placeholder]="'Search ' + activeLabel() + '…'"
+                          (input)="search($any($event.event))"
+                          [showClearButton]="true"
+                        ></ejs-textbox>
+                        <span aria-hidden="true"></span>
+                      </label>
+                      @if (activeTab() === 'auction') {
+                        <a
+                          ejs-button
+                          [routerLink]="supportRoute('/auction/add')"
+                          class="btn custom-btn addstoreBtn py-2 ms-lg-3 ms-md-3 ms-sm-3 ms-0 mb-3 platform-action-forward"
+                           iconCss="bi bi-plus-lg">Add Auction</a>
+                      }
+                      @if (activeTab() === 'items') {
+                        <a
+                          ejs-button
+                          [routerLink]="supportRoute(['/auction', selectedAuctionId(), 'auctionitem', 'add'])"
+                          class="btn custom-btn addstoreBtn py-2 ms-lg-3 ms-md-3 ms-sm-3 ms-0 mb-3 platform-action-forward"
+                           iconCss="bi bi-plus-lg">Add Auction Item</a>
+                      }
+                    </div>
+                    @if (activeTab() === 'auction') {
+                      <div class="table-responsive table-shield-box">
+                        <ejs-grid
+                          #platformDateGrid1
+                          [sortSettings]="{
+                            columns: [{ field: 'event_datetime', direction: 'Descending' }],
+                          }"
+                          #grid
+                          class="campaign-sync-grid table table-striped table-bordered"
+                          [dataSource]="auctions()"
+                          [allowSorting]="true"
+                          [allowPaging]="true"
+                          [pageSettings]="pageSettings"
+                          [allowSelection]="false"
+                          [enableHover]="false"
+                          [allowExcelExport]="true"
+                        >
+                          <e-columns>
+                            <e-column
+                              field="name"
+                              headerText="Name"
+                              width="280"
+                              clipMode="EllipsisWithTooltip"
+                              textAlign="Left"
+                              headerTextAlign="Left"
+                            ></e-column>
+                            <e-column
+                              field="campaign_name"
+                              headerText="Campaign Association"
+                              width="260"
+                              clipMode="EllipsisWithTooltip"
+                              textAlign="Left"
+                              headerTextAlign="Left"
+                            ></e-column>
+                            <e-column
+                              [sortComparer]="
+                                compareGridDates(platformDateGrid1, 'event_datetime')
+                              "
+                              field="event_datetime"
+                              headerText="Auction Date / Time"
+                              width="220"
+                              clipMode="EllipsisWithTooltip"
+                              textAlign="Left"
+                              headerTextAlign="Left"
+                            ><ng-template #template let-data>{{ formatEventTime(data.event_datetime, timeZone()) }}</ng-template></e-column>
+                            <e-column
+                              headerText="Action"
+                              width="170"
+                              textAlign="Center"
+                              headerTextAlign="Center"
+                            >
+                              <ng-template #template let-data>
+                                <div class="campaign-row-actions web-grid-actions">
+                                  <a
+                                    title="Edit Auction"
+                                    aria-label="Edit Auction"
+                                    [routerLink]="supportRoute(['/auction/edit', auctionId(data)])"
+                                     class="platform-grid-icon-action"><i class="bi bi-pencil-square" aria-hidden="true"></i
+                                  ></a>
+                                  <a
+                                    title="Auction Items"
+                                    aria-label="Auction Items"
+                                    [routerLink]="supportRoute(['/auction', auctionId(data), 'auctionitem'])"
+                                    ><img
+                                      class="canonical-action-image"
+                                      src="/assets/images/new-ui-image/items.png"
+                                      alt=""
+                                      aria-hidden="true"
+                                  /></a>
+                                  <button
+                                    ejs-button
+                                    type="button"
+                                    title="Delete Auction"
+                                    aria-label="Delete Auction"
+                                    (click)="deleteAuction(data)"
+                                   class="platform-grid-icon-action platform-action-stop">
+                                    <i class="bi bi-trash2" aria-hidden="true"></i>
+                                  </button>
+                                </div>
+                              </ng-template>
+                            </e-column>
+                          </e-columns>
+                        </ejs-grid>
+                      </div>
+                    }
+                    @if (activeTab() === 'items') {
+                      <div class="table-responsive table-shield-box">
+                        <ejs-grid
+                          #platformDateGrid2
+                          [sortSettings]="{
+                            columns: [{ field: 'start_datetime', direction: 'Descending' }],
+                          }"
+                          #grid
+                          class="campaign-sync-grid table table-striped table-bordered"
+                          [dataSource]="auctionItems()"
+                          [allowSorting]="true"
+                          [allowPaging]="true"
+                          [pageSettings]="pageSettings"
+                          [allowSelection]="false"
+                          [enableHover]="false"
+                          [allowExcelExport]="true"
+                        >
+                          <e-columns>
+                            <e-column
+                              field="name"
+                              headerText="Name"
+                              width="180"
+                              clipMode="EllipsisWithTooltip"
+                              textAlign="Left"
+                              headerTextAlign="Left"
+                            ></e-column>
+                            <e-column
+                              field="category"
+                              headerText="Category"
+                              width="150"
+                              clipMode="EllipsisWithTooltip"
+                              textAlign="Left"
+                              headerTextAlign="Left"
+                            ></e-column>
+                            <e-column
+                              field="sellby"
+                              headerText="Sell By"
+                              width="150"
+                              clipMode="EllipsisWithTooltip"
+                              textAlign="Left"
+                              headerTextAlign="Left"
+                            ></e-column>
+                            <e-column
+                              [sortComparer]="
+                                compareGridDates(platformDateGrid2, 'start_datetime')
+                              "
+                              field="start_datetime"
+                              headerText="Auction Start Date"
+                              width="180"
+                              clipMode="EllipsisWithTooltip"
+                              textAlign="Left"
+                              headerTextAlign="Left"
+                            >
+                              <ng-template #template let-data>{{
+                                formatAuctionItemDateTime(data.start_datetime)
+                              }}</ng-template>
+                            </e-column>
+                            <e-column
+                              [sortComparer]="
+                                compareGridDates(platformDateGrid2, 'end_datetime')
+                              "
+                              field="end_datetime"
+                              headerText="Auction End Date"
+                              width="180"
+                              clipMode="EllipsisWithTooltip"
+                              textAlign="Left"
+                              headerTextAlign="Left"
+                            >
+                              <ng-template #template let-data>{{
+                                formatAuctionItemDateTime(data.end_datetime)
+                              }}</ng-template>
+                            </e-column>
+                            <e-column
+                              headerText="Action"
+                              width="130"
+                              textAlign="Center"
+                              headerTextAlign="Center"
+                            >
+                              <ng-template #template let-data>
+                                <div class="campaign-row-actions web-grid-actions">
+                                  <a
+                                    title="Edit Auction Item"
+                                    aria-label="Edit Auction Item"
+                                    [routerLink]="supportRoute([
+                                      '/auction',
+                                      selectedAuctionId(),
+                                      'auctionitem',
+                                      'edit',
+                                      itemId(data),
+                                    ])"
+                                     class="platform-grid-icon-action"><i class="bi bi-pencil-square" aria-hidden="true"></i
+                                  ></a>
+                                  <button
+                                    ejs-button
+                                    type="button"
+                                    title="Delete Auction Item"
+                                    aria-label="Delete Auction Item"
+                                    (click)="deleteAuctionItem(data)"
+                                   class="platform-grid-icon-action platform-action-stop">
+                                    <i class="bi bi-trash2" aria-hidden="true"></i>
+                                  </button>
+                                </div>
+                              </ng-template>
+                            </e-column>
+                          </e-columns>
+                        </ejs-grid>
+                      </div>
+                    }
+                    @if (activeTab() === 'winners') {
+                      <div class="table-responsive table-shield-box">
+                        <ejs-grid
+                          #grid
+                          class="campaign-sync-grid table table-striped table-bordered"
+                          [dataSource]="winners()"
+                          [allowSorting]="true"
+                          [allowPaging]="true"
+                          [pageSettings]="pageSettings"
+                          [allowSelection]="false"
+                          [enableHover]="false"
+                          [allowExcelExport]="true"
+                        >
+                          <e-columns>
+                            <e-column
+                              headerText="Profile"
+                              width="100"
+                              textAlign="Left"
+                              headerTextAlign="Left"
+                            >
+                              <ng-template #template let-data>
+                                @if (data?.winner_contact_info?.profile_imageurl) {
+                                  <img
+                                    [src]="data.winner_contact_info.profile_imageurl"
+                                    alt=""
+                                    class="auction-winner-avatar"
+                                  />
+                                }
+                              </ng-template>
+                            </e-column>
+                            <e-column
+                              field="winnerName"
+                              headerText="Name"
+                              width="180"
+                              clipMode="EllipsisWithTooltip"
+                              textAlign="Left"
+                              headerTextAlign="Left"
+                            ></e-column>
+                            <e-column
+                              field="phone"
+                              headerText="Phone"
+                              width="130"
+                              clipMode="EllipsisWithTooltip"
+                              textAlign="Left"
+                              headerTextAlign="Left"
+                            ></e-column>
+                            <e-column
+                              field="name"
+                              headerText="Auction Item"
+                              width="200"
+                              clipMode="EllipsisWithTooltip"
+                              textAlign="Left"
+                              headerTextAlign="Left"
+                            ></e-column>
+                            <e-column
+                              field="current_price"
+                              headerText="Item Amount"
+                              width="130"
+                              format="C2"
+                              type="number"
+                              textAlign="Right"
+                              headerTextAlign="Right"
+                            ></e-column>
+                            <e-column
+                              field="email"
+                              headerText="Email"
+                              width="220"
+                              clipMode="EllipsisWithTooltip"
+                              textAlign="Left"
+                              headerTextAlign="Left"
+                            ></e-column>
+                          </e-columns>
+                        </ejs-grid>
+                      </div>
+                    }
+                    @if (activeTab() === 'downloads') {
+                      <app-channel-downloads
+                        channel="auction"
+                        [downloadId]="selectedAuctionId()"
+                        [assetUrl]="selectedAuctionQrUrl()"
+                        [open]="selectedAuctionOpen()"
+                      />
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        </section>
+      </div>
+    </article>
+  </section>
+</main>

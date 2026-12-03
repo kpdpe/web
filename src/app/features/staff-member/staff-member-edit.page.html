@@ -1,0 +1,280 @@
+<app-organization-workspace-header />
+
+<main class="inside-body-content campaign-admin web-campaign-page staffmember-admin-page">
+  <section class="features-hero-section purple-block-background">
+    <article class="container-new topheader-feature-relative">
+      <div class="row">
+        <div class="col-lg-7 col-md-7 col-sm-7 col-12 align-self-center">
+          <div class="features-content position-relative">
+            <h1 class="banner-title mb-4 text-white">
+              {{ staffId() ? 'Edit' : 'Add' }} <span class="light-text">Staff Member</span>
+            </h1>
+            <nav aria-label="breadcrumb">
+              <ol class="breadcrumb breadcrumb-header">
+                <li class="breadcrumb-item"><a routerLink="/dashboard">Management Console</a></li>
+                <li class="breadcrumb-item">
+                  <a [routerLink]="listPath()" [queryParams]="listQuery()"
+                    >Staff Members Management</a
+                  >
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">
+                  {{ staffId() ? 'Edit Staff Member' : 'Add Staff Member' }}
+                </li>
+              </ol>
+            </nav>
+          </div>
+        </div>
+        <div class="col-lg-5 col-md-5 col-sm-5 col-12 align-self-center">
+          <div
+            class="fetaures-side-hero-image text-end position-relative d-flex justify-content-end"
+          >
+            <div class="button-video-icon-box d-flex flex-wrap flex-column align-items-center">
+              <img
+                src="/assets/management-console/staff-member.webp"
+                alt=""
+                class="img-fluid topFeatures-icon-images w-100 staffmember-guide-image"
+              />
+              <span class="web-guide-me platform-guide-trigger" aria-hidden="true"
+                ><span class="web-guide-camera"></span> Guide Me</span
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="terms-sections-list web-campaign-list-section">
+    <article class="container-new">
+      <div class="data-entries-store-lists">
+        <div class="action-buttons-top-table">
+          <div class="table-top-btns d-flex justify-content-end flex-wrap">
+            <a
+              ejs-button
+              [routerLink]="listPath()"
+              [queryParams]="listQuery()"
+              class="ga-back-button btn custom-btn lightBtn py-2 me-lg-3 me-md-3 me-sm-3 me-0 mb-3 platform-action-back"
+               iconCss="bi bi-arrow-left">Go Back</a>
+            <a
+              ejs-button
+              [href]="organizationHomeUrl()"
+              target="_blank"
+              rel="noopener"
+              class="btn custom-btn addstoreBtn py-2 mb-3 platform-action-primary"
+               iconCss="bi bi-house">Go To Home Page</a>
+          </div>
+        </div>
+      </div>
+
+      <div
+        class="d-flex align-items-start flex-lg-nowrap flex-md-nowrap flex-sm-wrap flex-wrap w-100 accounts-tabs"
+      >
+        <aside
+          class="nav flex-lg-column flex-md-column flex-sm-row flex-row nav-pills me-0 w-auto sub-menu-list p-0 web-campaign-submenu staffmember-sidebar"
+          aria-label="Staff sections"
+        >
+          <div class="web-menu-section-heading">Team</div>
+          <button
+            ejs-button
+            type="button"
+            class="web-campaign-menu-item active platform-action-secondary"
+            [routerLink]="listPath()"
+            [queryParams]="listQuery()"
+          >
+            <img src="/assets/management-console/staff-member.webp" alt="" aria-hidden="true" />
+            <span>Staff Members</span>
+          </button>
+        </aside>
+        <div class="tab-content flex-auto profileSetting-list-Content">
+          <div class="profile-settings">
+            <h2 class="platform-section-title-bar">Staff Member Details</h2>
+            @if (platformMode) {
+              <p role="status">
+                Organization:
+                {{
+                  organizationLoading()
+                    ? 'Loading…'
+                    : targetOrganization()?.name ||
+                      targetOrganization()?.organization_id ||
+                      'Unavailable'
+                }}
+              </p>
+            }
+            <form
+              class="crm-data-imp-box bg-light p-3 border-solid staffmember-edit-form"
+              [formGroup]="form"
+              (ngSubmit)="saveStaffMember()"
+            >
+              <div class="tabel-data table-preview-box staffmember-form-card">
+                <div
+                  class="d-flex justify-content-between align-items-center flex-wrap staffmember-form-title-row"
+                >
+                  <h2>{{ staffId() ? 'Edit Staff Member' : 'Add Staff Member' }}</h2>
+                </div>
+
+                @if (statusMessage()) {
+                  <p class="home-config-status" [class.error]="statusType() === 'error'">
+                    {{ statusMessage() }}
+                  </p>
+                }
+
+                @if (canDesignateOrganization()) {
+                  <div class="border rounded p-3 mb-4">
+                    <div class="staffmember-permission-row">
+                      <label class="form-lable-update" for="platform-organization"
+                        >Platform organization</label
+                      >
+                      <ejs-switch
+                        id="platform-organization"
+                        [checked]="canAssignOperations()"
+                        [disabled]="designationBusy()"
+                        (change)="setPlatformDesignation($event.checked)"
+                      ></ejs-switch>
+                    </div>
+                    <p class="text-muted mb-0">
+                      Allows this organization's owner to use Operations Management and delegate
+                      access to staff. Turning this off removes access granted through this
+                      organization.
+                    </p>
+                  </div>
+                }
+                <div class="row staffmember-details-grid">
+                  <div class="col-lg-6 col-md-6 col-sm-12 col-12 staffmember-fields">
+                    <div class="form-group mb-2">
+                      <label class="form-lable-update" for="staff-email">Email</label>
+                      @if (!staffId()) {
+                        <ejs-textbox
+                          type="email"
+                          id="staff-email"
+                          cssClass="staff-contact-input"
+                          formControlName="email"
+                          placeholder="name@organization.org"
+                        ></ejs-textbox>
+                      }
+                      @if (staffId()) {
+                        <ejs-textbox
+                          [readonly]="true"
+                          type="email"
+                          id="staff-email"
+                          cssClass="staff-contact-input"
+                          formControlName="email"
+                          placeholder="name@organization.org"
+                        ></ejs-textbox>
+                      }
+                      @if (showError('email', 'required') || showError('email', 'whitespace')) {
+                        <small class="e-error">Email is required</small>
+                      }
+                      @if (showError('email', 'email')) {
+                        <small class="e-error">Please enter valid email</small>
+                      }
+                    </div>
+
+                    <div class="form-group mb-2">
+                      <label class="form-lable-update" for="staff-first_name">First Name</label>
+                      <ejs-textbox
+                        id="staff-first_name"
+                        cssClass="staff-contact-input"
+                        formControlName="first_name"
+                        placeholder="Enter first name"
+                      ></ejs-textbox>
+                      @if (
+                        showError('first_name', 'required') || showError('first_name', 'whitespace')
+                      ) {
+                        <small class="e-error">First Name is required</small>
+                      }
+                    </div>
+
+                    <div class="form-group mb-2">
+                      <label class="form-lable-update" for="staff-last_name">Last Name</label>
+                      <ejs-textbox
+                        id="staff-last_name"
+                        cssClass="staff-contact-input"
+                        formControlName="last_name"
+                        placeholder="Enter last name"
+                      ></ejs-textbox>
+                      @if (
+                        showError('last_name', 'required') || showError('last_name', 'whitespace')
+                      ) {
+                        <small class="e-error">Last Name is required</small>
+                      }
+                    </div>
+
+                    <div class="form-group mb-2">
+                      <label class="form-lable-update" for="staff-phone">Phone Number</label>
+                      <ejs-maskedtextbox
+                        mask="000-000-0000"
+                        id="staff-phone"
+                        cssClass="staff-contact-input"
+                        formControlName="phone"
+                        placeholder="000-000-0000"
+                      ></ejs-maskedtextbox>
+                      @if (showError('phone', 'required') || showError('phone', 'whitespace')) {
+                        <small class="e-error">Phone Number is required</small>
+                      }
+                      @if (showError('phone', 'minlength')) {
+                        <small class="e-error">Please enter valid Phone Number</small>
+                      }
+                    </div>
+                  </div>
+
+                  <div class="col-lg-6 col-md-6 col-sm-12 col-12" formGroupName="staff_privilege">
+                    <div class="staffmember-permissions-header">Staff Member Privileges</div>
+                    <div class="staffmember-permission-row staffmember-select-all">
+                      <label class="form-lable-update" for="staff-select-all">Select All</label>
+                      <ejs-switch
+                        id="staff-select-all"
+                        [checked]="allPrivilegesSelected()"
+                        (change)="selectAllPrivileges($event.checked)"
+                      ></ejs-switch>
+                    </div>
+                    @if (permissionError()) {
+                      <p class="e-error" role="alert">
+                        {{ permissionError() }}
+                      </p>
+                    }
+                    @for (permission of visiblePermissions(); track permission) {
+                      <div class="staffmember-permission-row">
+                        <label class="form-lable-update" [attr.for]="permission.key">{{
+                          permission.label
+                        }}</label>
+                        <ejs-switch
+                          [id]="permission.key"
+                          [formControlName]="permission.key"
+                        ></ejs-switch>
+                      </div>
+                    }
+                    @if (
+                      form.controls.staff_privilege.touched &&
+                      form.controls.staff_privilege.errors?.['atLeastOneRequiredBool']
+                    ) {
+                      <p class="e-error">Please select at least one privilege</p>
+                    }
+                  </div>
+                </div>
+
+                <div class="staffmember-form-actions">
+                  <button
+                    ejs-button
+                    type="submit"
+                    [disabled]="
+                      saving() || !targetAllowed() || (platformMode && !targetOrganization())
+                    "
+                    class="btn custom-btn addstoreBtn py-2 platform-action-forward"
+                   iconCss="bi bi-save">
+                    {{ saving() ? 'Saving�' : 'Save Staff Member' }}
+                  </button>
+                  <a
+                    ejs-button
+                    [routerLink]="listPath()"
+                    [queryParams]="listQuery()"
+                    class="btn custom-btn lightBtn py-2 platform-action-stop"
+                     iconCss="bi bi-x-lg">Cancel</a>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+</main>

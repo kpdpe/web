@@ -1,0 +1,45 @@
+@if (!listening()) {
+  <button
+    ejs-button
+    type="button"
+    class="speech-mic-button platform-action-forward"
+    [disabled]="starting() || disabled() || !!control()?.disabled"
+    (click)="start()"
+    aria-label="Start speech to text"
+  >
+    <i class="bi bi-mic-fill" aria-hidden="true"></i>
+  </button>
+} @else {
+  <div class="speech-recording">
+    <button
+      ejs-button
+      type="button"
+      class="speech-action speech-cancel platform-action-stop"
+      (click)="cancel()"
+      aria-label="Cancel speech"
+    >
+      <i class="bi bi-x" aria-hidden="true"></i>
+    </button>
+    <div class="speech-wave" aria-hidden="true">
+      @for (height of waveform(); track $index) {
+        <span class="speech-bar" [style.height.px]="height"></span>
+      }
+    </div>
+    <button
+      ejs-button
+      type="button"
+      class="speech-action speech-confirm platform-action-secondary"
+      (click)="confirm()"
+      aria-label="Use speech"
+    >
+      <i class="bi bi-check" aria-hidden="true"></i>
+    </button>
+  </div>
+  <p aria-live="polite">{{ transcript() }}</p>
+}
+@if (message()) {
+  <small role="status">{{ message() }}</small>
+}
+@if (starting()) {
+  <small role="status">Waiting for microphone accessâ€¦</small>
+}

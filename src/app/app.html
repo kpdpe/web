@@ -1,0 +1,30 @@
+@if (!isWorkspaceRoute()) {
+  <app-site-header />
+}
+@if (isFullscreenRoute()) {
+  @defer (when isFullscreenRoute()) {
+    <app-organization-workspace-header />
+  }
+}
+<main appReadableControls id="main-content" [class.platform-page]="isWorkspaceRoute()" tabindex="-1">
+  <router-outlet />
+</main>
+@if (isWorkspaceRoute() && isAccountMenuOpen()) {
+  <nav class="management-account-menu" aria-label="Account menu">
+    <a [routerLink]="accountRoute()" (click)="closeAccountMenu()">My Account</a>
+    <button type="button" (click)="signOut()" class="platform-action-secondary"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Sign Out</button>
+  </nav>
+}
+@if (!isFullscreenRoute()) {
+  <app-site-footer />
+}
+
+<div class="platform-save-notice-region" aria-live="polite" aria-atomic="true">
+  @if (saveNotice.notice(); as notice) {
+    <div class="platform-save-notice" [class.platform-save-notice-error]="notice.type === 'error'"
+      [class.platform-save-notice-pending]="notice.type === 'info'" [attr.aria-busy]="notice.type === 'info'">
+      <span>{{ notice.message }}</span>
+      <button ejs-button type="button" aria-label="Dismiss notification" (click)="saveNotice.dismiss()" iconCss="bi bi-x-lg" class="platform-action-stop">Dismiss</button>
+    </div>
+  }
+</div>

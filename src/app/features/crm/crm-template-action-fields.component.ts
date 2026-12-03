@@ -1,0 +1,23 @@
+import { Component, Input } from '@angular/core';
+import { ReactiveFormsModule } from '@angular/forms';
+import { TextBoxModule } from '@syncfusion/ej2-angular-inputs';
+import { DropDownListModule } from '@syncfusion/ej2-angular-dropdowns';
+import { createTemplateAction, selectTemplateAction } from './crm-template-action';
+
+@Component({
+  selector: 'app-crm-template-action-fields',
+  imports: [ReactiveFormsModule, TextBoxModule, DropDownListModule],
+  templateUrl: './crm-template-action-fields.component.html',
+  styleUrl: './crm-template-action-fields.component.css',
+})
+export class CrmTemplateActionFieldsComponent {
+  @Input({ required: true }) action!: ReturnType<typeof createTemplateAction>;
+  @Input() options: readonly Record<string, unknown>[] = [];
+  @Input() flyer = false;
+  @Input() disabled = false;
+  readonly actionFields = { text: 'name', value: 'action_id' };
+
+  select(id: unknown): void {
+    if (!this.disabled) selectTemplateAction(this.action, this.options, id);
+  }
+}

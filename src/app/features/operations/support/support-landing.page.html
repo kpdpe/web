@@ -1,0 +1,15 @@
+<app-account-workspace-header />
+<main class="inside-body-content platform-page campaign-admin platform-support-page">
+  <app-management-banner icon="bi bi-headset management-module-icon" heading="Operations" suffix="Support" sectionLabel="Operations" image="/assets/management-console/near-real.webp" subtitle="Monitor and manage platform incidents and channel support cases." [showGuide]="false" />
+  <section class="terms-sections-list"><article class="container-new">
+    <div class="platform-page-actions"><a routerLink="/dashboard" class="ga-back-button btn custom-btn lightBtn platform-action-back"><i class="bi bi-arrow-left" aria-hidden="true"></i> Go Back</a></div>
+    @if (allowed()) {
+      <ejs-tab [selectedItem]="index()" (selected)="select($event.selectedIndex)"><e-tabitems>
+        @for (tab of tabs; track tab.key) { <e-tabitem [header]="tab" /> }
+      </e-tabitems></ejs-tab>
+      @for (key of contextKey(); track key) {
+        <app-operations-support [mode]="view()" [initialFilters]="initialFilters()" [initialCase]="initialCase()" [syncUrl]="true" />
+      }
+    } @else { <p role="alert">Platform Account access is required.</p> }
+  </article></section>
+</main>

@@ -1,0 +1,245 @@
+<section class="dashboard-intro">
+  <h1>My <span>Dashboard</span></h1>
+  <p>Give, track, and make a bigger impact.</p>
+</section>
+<section
+  class="activity-summary"
+  aria-labelledby="activity-summary-title"
+  [attr.aria-busy]="loading()"
+>
+  <header class="summary-header">
+    <span class="summary-symbol" aria-hidden="true">▥</span>
+    <div>
+      <h2 id="activity-summary-title">Activity Summary</h2>
+      <p>A quick snapshot of your giving and impact.</p>
+    </div>
+    <label class="period"
+      ><span class="sr-only">Giving period</span
+      ><ejs-dropdownlist [dataSource]="periods" [fields]="{ text: 'text', value: 'value' }" [value]="months()" (change)="changePeriod($event.value)" [htmlAttributes]="{ 'aria-label': 'Giving period' }" /></label
+    >
+    <a class="report-link" routerLink="/individualdashboard/individualtrackdonation"
+      >View Giving History <span aria-hidden="true">→</span></a
+    >
+  </header>
+  <div class="summary-content">
+    @if (loading()) {
+      <p class="loading" role="status">Loading your activity…</p>
+    }
+    <div class="kpi-grid">
+      <a class="kpi" routerLink="/individualdashboard/individualtrackdonation"
+        ><span class="kpi-icon green" aria-hidden="true"
+          ><svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10" fill="currentColor" />
+            <path
+              d="M15 8c-4-3-8 2-3 4s1 7-3 4m3-12v16"
+              fill="none"
+              stroke="white"
+              stroke-width="1.8"
+            /></svg
+        ></span>
+        <div>
+          <h3>Total Donations</h3>
+          <strong>{{
+            loading() ? '—' : (summary().total | currency: 'USD' : 'symbol' : '1.0-0')
+          }}</strong
+          ><small [class.positive]="comparisons().total !== null && comparisons().total! >= 0">{{
+            comparisonLabel(comparisons().total)
+          }}</small>
+        </div></a
+      >
+      <a class="kpi" routerLink="/individualdashboard/individualdonor"
+        ><span class="kpi-icon pink" aria-hidden="true"
+          ><svg viewBox="0 0 24 24">
+            <path d="M12 21 3 12C-3 3 7-2 12 5 17-2 27 3 21 12Z" fill="currentColor" /></svg
+        ></span>
+        <div>
+          <h3>Organizations Supported</h3>
+          <strong>{{ loading() ? '—' : summary().organizations }}</strong
+          ><small
+            [class.positive]="
+              comparisons().organizations !== null && comparisons().organizations! >= 0
+            "
+            >{{ comparisonLabel(comparisons().organizations) }}</small
+          >
+        </div></a
+      >
+      <a class="kpi" routerLink="/individualdashboard/recurringdonations"
+        ><span class="kpi-icon blue" aria-hidden="true"
+          ><svg viewBox="0 0 24 24">
+            <path
+              d="M3 9a9 9 0 0 1 15-5l3 3M21 15A9 9 0 0 1 6 20l-3-3M21 1v6h-6M3 23v-6h6"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="3"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            /></svg
+        ></span>
+        <div>
+          <h3>Recurring Donations</h3>
+          <strong
+            >{{ loading() ? '—' : (recurring() | currency: 'USD' : 'symbol' : '1.0-0')
+            }}<span class="per-month"> / month</span></strong
+          ><small>Monthly plans only</small>
+        </div></a
+      >
+      <a class="kpi" routerLink="/individualdashboard/pledgedonation"
+        ><span class="kpi-icon purple" aria-hidden="true"
+          ><svg viewBox="0 0 24 24">
+            <path
+              d="M13 12 7 6C3 0 10-1 13 3c3-4 10-3 6 3Z M2 18l6-3 5 1 1 3-5-1 6 2 7-5 2 2-8 6-9-2-5 2Z"
+              fill="currentColor"
+            /></svg
+        ></span>
+        <div>
+          <h3>Pledge Amount</h3>
+          <strong>{{ loading() ? '—' : (pledges() | currency: 'USD' : 'symbol' : '1.0-0') }}</strong
+          ><small>All pledge records</small>
+        </div></a
+      >
+      <a class="kpi" routerLink="/individualdashboard/referrals"
+        ><span class="kpi-icon gold" aria-hidden="true"
+          ><svg viewBox="0 0 24 24">
+            <circle cx="12" cy="7" r="4" fill="currentColor" />
+            <circle cx="3" cy="9" r="3" fill="currentColor" />
+            <circle cx="21" cy="9" r="3" fill="currentColor" />
+            <path
+              d="M5 23v-5a7 7 0 0 1 14 0v5ZM0 21v-6l3-3 3 2-3 7ZM24 21v-6l-3-3-3 2 3 7Z"
+              fill="currentColor"
+            /></svg
+        ></span>
+        <div>
+          <h3>Referral Commissions</h3>
+          <strong>{{ loading() || referrals() === null ? '—' : (referrals() | currency) }}</strong
+          ><small>Total earnings</small>
+        </div></a
+      >
+    </div>
+    <div class="detail-grid">
+      <article class="detail-card">
+        <header>
+          <h3><span aria-hidden="true">▥</span> Giving Trend</h3>
+          <a routerLink="/individualdashboard/individualtrackdonation">View Details →</a>
+        </header>
+        @if (summary().recent.length) {
+          <ejs-chart
+            id="individual-giving-trend"
+            height="185px"
+            width="100%"
+            [primaryXAxis]="xAxis"
+            [primaryYAxis]="yAxis"
+            [tooltip]="tooltip"
+            [chartArea]="{ border: { width: 0 } }"
+            [legendSettings]="{ visible: false }"
+            aria-label="Monthly giving trend"
+          >
+            <e-series-collection
+              ><e-series
+                [dataSource]="summary().totals"
+                xName="label"
+                yName="amount"
+                type="Area"
+                fill="#087cff"
+                [opacity]="0.25"
+                [border]="{ width: 3, color: '#087cff' }"
+                [marker]="{
+                  visible: true,
+                  width: 7,
+                  height: 7,
+                  fill: '#087cff',
+                  border: { width: 2, color: 'white' },
+                }"
+                [animation]="{ enable: false }"
+            /></e-series-collection>
+          </ejs-chart>
+          <ul class="sr-only">
+            @for (month of summary().totals; track $index) {
+              <li>{{ month.label }}: {{ month.amount | currency }}</li>
+            }
+          </ul>
+        } @else {
+          <div class="empty">
+            Your giving journey starts here.<br /><a
+              routerLink="/individualdashboard/individualdonor"
+              >Find a nonprofit to support →</a
+            >
+          </div>
+        }
+      </article>
+      <article class="detail-card">
+        <header>
+          <h3><span aria-hidden="true">◕</span> Support by Cause</h3>
+          <a routerLink="/individualdashboard/individualtrackdonation">View Details →</a>
+        </header>
+        <p class="caption">By supported campaign · selected period</p>
+        @if (causeSegments().length) {
+          <div class="cause-layout">
+            <div class="cause-chart">
+              <div class="donut-center">
+                <strong>{{ summary().total | currency: 'USD' : 'symbol' : '1.0-0' }}</strong
+                ><small>Total Donations</small>
+              </div>
+              <ejs-accumulationchart
+                id="individual-support-by-cause"
+                height="185px"
+                width="100%"
+                [legendSettings]="{ visible: false }"
+                [tooltip]="tooltip"
+                [enableAnimation]="false"
+                aria-label="Giving by supported campaign"
+              >
+                <e-accumulation-series-collection
+                  ><e-accumulation-series
+                    [dataSource]="causeSegments()"
+                    xName="name"
+                    yName="amount"
+                    type="Pie"
+                    innerRadius="68%"
+                    radius="92%"
+                    pointColorMapping="color"
+                    [animation]="{ enable: false }"
+                /></e-accumulation-series-collection>
+              </ejs-accumulationchart>
+            </div>
+            <ul class="cause-legend">
+              @for (cause of causeSegments(); track cause.name) {
+                <li>
+                  <i [style.background]="cause.color"></i><span>{{ cause.name }}</span
+                  ><strong>{{ cause.percent | number: '1.0-0' }}%</strong>
+                </li>
+              }
+            </ul>
+          </div>
+        } @else {
+          <div class="empty">
+            Your supported campaigns will appear here<br />when giving activity is available.
+          </div>
+        }
+      </article>
+      <article class="detail-card">
+        <header>
+          <h3><span aria-hidden="true">◷</span> Recent Activity</h3>
+          <a routerLink="/individualdashboard/individualtrackdonation">View All →</a>
+        </header>
+        <ul class="activity-list">
+          @for (entry of summary().recent; track $index) {
+            <li>
+              <span class="activity-heart" aria-hidden="true"
+                ><svg viewBox="0 0 24 24">
+                  <path d="M12 21 3 12C-3 3 7-2 12 5 17-2 27 3 21 12Z" fill="currentColor" /></svg
+              ></span>
+              <div>
+                <strong>Donated {{ entry.amount | currency }} to {{ entry.campaign }}</strong>
+                <p>Donation</p>
+              </div>
+              <time>{{ entry.date | date: 'MMM d' }}</time>
+            </li>
+          }
+        </ul>
+        @if (!summary().recent.length) {
+          <div class="empty">No recent activity yet.<br />Your giving activity will appear here.</div>
+        }
+      </article>
+    </div>
+  </div>
+</section>

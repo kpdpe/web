@@ -1,0 +1,63 @@
+@if (current(); as item) {
+  <section class="support-detail" [attr.aria-busy]="busy()">
+    <div class="support-actions">
+      <button ejs-button type="button" class="btn custom-btn lightBtn platform-action-back" (click)="back()" [disabled]="busy()" iconCss="bi bi-arrow-left">Back to cases</button>
+      <button ejs-button type="button" class="btn custom-btn lightBtn platform-action-secondary" (click)="refresh()" [disabled]="busy()" iconCss="bi bi-arrow-clockwise">Refresh details</button>
+    </div>
+    <h2>{{ item.title || item.incident_number }}</h2>
+    <p>{{ item.incident_number }} · <span class="support-severity" [attr.data-severity]="item.severity">{{ item.severity }}</span> · {{ item.status }}</p>
+    @if (error()) { <p role="alert" class="alert alert-danger">{{ error() }}</p> }
+    @if (success()) { <p role="status" class="alert alert-success">{{ success() }}</p> }
+    @if (item.description) { <p class="platform-support-note">{{ item.description }}</p> }
+    @if (relatedLink(item).length) { <a ejs-button class="btn custom-btn greenBtn platform-action-primary" [routerLink]="relatedLink(item)" iconCss="bi bi-arrow-right-circle">Open Related Record</a> }
+    <dl class="platform-panel support-context">
+      <div><dt>Organization</dt><dd>{{ item.organization_name }}</dd></div>
+      <div><dt>Service / component</dt><dd>{{ item.service }} / {{ item.component }}</dd></div>
+      <div><dt>Source / Runway</dt><dd>{{ item.source }} / {{ item.runway || item.environment }}</dd></div>
+      @if (!item.is_manual) {
+      <div><dt>First detected (UTC)</dt><dd>{{ item.first_seen | date:'MMM d, y HH:mm:ss':'UTC' }}</dd></div>
+      <div><dt>Last detected (UTC)</dt><dd>{{ item.last_seen | date:'MMM d, y HH:mm:ss':'UTC' }}</dd></div>
+      <div><dt>Occurrences</dt><dd>{{ item.occurrences }}</dd></div>
+      }
+      <div><dt>Created (UTC)</dt><dd>{{ item.created_at | date:'MMM d, y HH:mm:ss':'UTC' }}</dd></div>
+      <div><dt>Assignee</dt><dd>{{ item.assigned_to || 'Unassigned' }}</dd></div>
+      <div><dt>Owning team</dt><dd>{{ item.owner }}</dd></div>
+      @if (!item.is_manual) { <div><dt>Listener state</dt><dd>{{ item.listener_status }}</dd></div> }
+    </dl>
+    @if (!item.is_manual) { <p>The listener reports failures only. Monitoring is an operator workflow state; it does not confirm automatic recovery.</p> }
+    @if (item.is_historical) { <p role="status">Previous generation: read-only. New occurrences are tracked in the current generation.</p> } @else {
+    <div class="platform-panel support-edit">
+      <h3>Manage case</h3>
+      @if (item.is_manual) {
+        <div class="support-actions"><label>Severity<ejs-dropdownlist [(ngModel)]="severity" [dataSource]="severities" [enabled]="!busy()" /></label><button ejs-button type="button" [disabled]="busy() || severity === item.severity" (click)="save('severity', severity)" iconCss="bi bi-pencil-square" class="platform-action-forward">Update severity</button></div>
+      }
+      <div class="support-actions">
+        <label>Workflow status<ejs-dropdownlist [(ngModel)]="status" [dataSource]="statuses" [enabled]="!busy()" /></label>
+        <button ejs-button type="button" class="btn custom-btn platform-action-forward" [disabled]="busy() || status === item.status" (click)="save('status', status)" iconCss="bi bi-pencil-square">Update status</button>
+        <button ejs-button type="button" class="btn custom-btn lightBtn platform-action-secondary" [disabled]="busy() || item.status !== 'Open'" (click)="save('status', 'Acknowledged')" iconCss="bi bi-check2-circle">Acknowledge</button>
+        <button ejs-button type="button" class="btn custom-btn lightBtn platform-action-secondary" [disabled]="busy() || item.status === 'Resolved' || item.status === 'Closed'" (click)="save('status', 'Resolved')" iconCss="bi bi-check2-circle">Resolve case</button>
+      </div>
+      <div class="support-actions">
+        <label>Staff / admin account ID<ejs-textbox [(ngModel)]="assignee" [enabled]="!busy()" placeholder="Account ID" (input)="verifiedAssignee.set(null)" /></label>
+        <button ejs-button type="button" class="btn custom-btn lightBtn platform-action-secondary" [disabled]="busy() || !assignee.trim()" (click)="lookup()" iconCss="bi bi-shield-check">Check account</button>
+        <button ejs-button type="button" class="btn custom-btn lightBtn platform-action-secondary" [disabled]="busy()" (click)="lookup(true)" iconCss="bi bi-person-lines-fill">Use my account</button>
+        <button ejs-button type="button" class="btn custom-btn platform-action-secondary" [disabled]="busy() || verifiedAssignee()?.account_id !== assignee" (click)="save('assign', assignee)" iconCss="bi bi-check2-circle">Assign</button>
+        <button ejs-button type="button" class="btn custom-btn lightBtn platform-action-secondary" [disabled]="busy() || !item.assigned_to" (click)="save('assign', '')" iconCss="bi bi-check2-circle">Unassign</button>
+      </div>
+      @if (verifiedAssignee(); as account) { <p role="status">Eligible Operations account: {{ account.name }}</p> }
+      <label>Internal operational note<ejs-textbox [(ngModel)]="note" [multiline]="true" [enabled]="!busy()" placeholder="Investigation findings and next steps. Do not include secrets or credentials." /></label>
+      <p>{{ note.length }} / 4000 characters. Notes are visible only to Operations users.</p>
+      <button ejs-button type="button" class="btn custom-btn platform-action-forward" [disabled]="busy() || !note.trim() || note.trim().length > 4000" (click)="save('note', note)" iconCss="bi bi-plus-lg">Add note</button>
+    </div>
+    }
+    @if (!item.is_manual) {
+    <ejs-accordion>
+      <e-accordionitems>
+        <e-accordionitem header="Technical details"><ng-template #content><dl class="support-context">@for (entry of item.diagnostics | keyvalue; track entry.key) { <div><dt>{{ entry.key }}</dt><dd>{{ entry.value }}</dd></div> }</dl><p>Correlation key: {{ item.incident_id }}</p>@if (item.runbook_url) { <a [href]="item.runbook_url" target="_blank" rel="noopener noreferrer">Open runbook</a> }</ng-template></e-accordionitem>
+        <e-accordionitem header="View event data"><ng-template #content><p>Sanitized classified event fields supplied by the listener.</p><pre>{{ item.event_data | json }}</pre></ng-template></e-accordionitem>
+      </e-accordionitems>
+    </ejs-accordion>
+    }
+    <app-incident-activity [incidentId]="item.incident_id" [revision]="item.version" />
+  </section>
+}

@@ -1,0 +1,521 @@
+<app-account-workspace-header />
+
+<main class="inside-body-content campaign-admin personalization-admin-page">
+  <section class="features-hero-section purple-block-background">
+    <article class="container-new topheader-feature-relative">
+      <div class="row">
+        <div class="col-lg-6 col-md-6 col-sm-6 col-12 align-self-center">
+          <div class="features-content position-relative">
+            <h1 class="banner-title mb-4 text-white">
+              {{ heroTitle().strong }} <span class="light-text">{{ heroTitle().light }}</span>
+            </h1>
+            <nav aria-label="Breadcrumb" style="--bs-breadcrumb-divider: '>'">
+              <ol class="breadcrumb breadcrumb-header">
+                <li class="breadcrumb-item"><a routerLink="/dashboard">Management Console</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ activeTabLabel() }}</li>
+              </ol>
+            </nav>
+          </div>
+        </div>
+        <div class="col-lg-6 col-md-6 col-sm-6 col-12 align-self-center">
+          <div
+            class="fetaures-side-hero-image text-end position-relative d-flex justify-content-end"
+          >
+            <div class="button-video-icon-box d-flex flex-wrap flex-column align-items-center">
+              <img
+                src="/assets/management-console/painting.webp"
+                alt=""
+                aria-hidden="true"
+                class="img-fluid topFeatures-icon-images w-100 personalization-guide-image"
+              />
+              <span class="guide-me-label platform-guide-trigger"
+                ><span class="web-guide-camera" aria-hidden="true"></span> Guide Me</span
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="terms-sections-list accounts-tabs personalization-workspace">
+    <article class="container-new w-100">
+      <div
+        class="table-top-btns d-flex justify-content-end flex-wrap personalization-workspace-actions"
+      >
+        <a
+          ejs-button
+          routerLink="/dashboard"
+          class="ga-back-button btn custom-btn lightBtn py-2 me-lg-3 me-md-3 me-sm-3 me-0 mb-3 platform-action-back"
+           iconCss="bi bi-arrow-left">Go Back</a>
+        <a
+          ejs-button
+          class="btn custom-btn addstoreBtn py-2 mb-3 platform-action-primary"
+          [href]="whiteLabelUrl()"
+          target="_blank"
+          rel="noopener"
+           iconCss="bi bi-house">Go To Home Page</a>
+      </div>
+
+      <div
+        class="d-flex align-items-start flex-lg-nowrap flex-md-nowrap flex-sm-wrap flex-wrap w-100"
+      >
+        <aside
+          class="nav flex-lg-column flex-md-column flex-sm-row flex-row nav-pills me-0 w-auto sub-menu-list p-0 web-campaign-submenu personalization-sidebar"
+          aria-label="Personalization sections"
+        >
+          @for (section of tabSections; track section) {
+            <div class="web-menu-section-heading">{{ section.label }}</div>
+            @for (tab of tabsForSection(section.id); track tab) {
+              <button
+                ejs-button
+                type="button"
+                class="web-campaign-menu-item platform-action-secondary"
+                [ngClass]="{ active: activeTab() === tab.id }"
+                (click)="selectTab(tab.id)"
+              >
+                <img [src]="tab.icon" alt="" aria-hidden="true" />
+                <span>{{ tab.label }}</span>
+              </button>
+            }
+          }
+        </aside>
+
+        <section
+          class="tab-content flex-auto w-100 profileSetting-list-Content personalization-content"
+          [class.is-loading]="loading()"
+        >
+          @if (activeTab() !== 'branding') {
+            <app-tab-section-heading [title]="activeTabLabel()" />
+          }
+          @if (errorMessage()) {
+            <div class="alert alert-danger">{{ errorMessage() }}</div>
+          }
+          @if (successMessage()) {
+            <div class="alert alert-success">{{ successMessage() }}</div>
+          }
+
+          @if (activeTab() === 'branding') {
+            <div class="profile-settings">
+              <form [formGroup]="brandingForm" class="personalization-theme-editor">
+                <div class="personalization-grid">
+                  <div
+                    class="crm-data-imp-box bg-light p-3 border-solid personalization-form-panel"
+                  >
+                    <ejs-tab
+                      cssClass="platform-horizontal-tabs personalization-theme-tabs"
+                      loadOn="Init"
+                      overflowMode="MultiRow"
+                      [selectedItem]="brandingTabIndex"
+                      (selected)="brandingTabIndex = $event.selectedIndex"
+                    >
+                      <e-tabitems>
+                        <e-tabitem [header]="{ text: 'Theme', iconCss: 'bi bi-palette' }">
+                          <ng-template #content>
+                            <div [formGroup]="brandingForm" class="personalization-theme-fields">
+                              <div class="form-group mb-3">
+                                <label for="branding-theme-name" class="form-lable-update"
+                                  >Theme Name</label
+                                >
+                                <ejs-textbox
+                                  id="branding-theme-name"
+                                  formControlName="themeName"
+                                  placeholder="Enter Theme Name"
+                                  cssClass="custom-form-control"
+                                ></ejs-textbox>
+                                @if (
+                                  brandingForm.controls.themeName.touched &&
+                                  brandingForm.controls.themeName.invalid
+                                ) {
+                                  <p class="text-danger" role="alert">
+                                    Enter a theme name before saving.
+                                  </p>
+                                }
+                              </div>
+                              <div class="form-group mb-3">
+                                <label for="branding-theme-selection" class="form-lable-update"
+                                  >Select Available Themes</label
+                                >
+                                <ejs-dropdowntree
+                                  id="branding-theme-selection"
+                                  [fields]="themeTreeFields()"
+                                  formControlName="selectedTheme"
+                                  placeholder="Select Theme"
+                                  cssClass="selector-custom-class custom-form-control personalization-theme-selector"
+                                  [showClearButton]="false"
+                                  (select)="onThemeSelect($event)"
+                                ></ejs-dropdowntree>
+                              </div>
+                              <p>Choose a theme, then use the color tabs to customize it.</p>
+                            </div>
+                          </ng-template>
+                        </e-tabitem>
+                        @for (group of brandingColorGroups; track group) {
+                          <e-tabitem [header]="{ text: group.label, iconCss: group.icon }">
+                            <ng-template #content>
+                              <div [formGroup]="brandingForm" class="personalization-theme-fields">
+                                @for (color of colorControls; track color) {
+                                  @if (group.controls.includes(color.control)) {
+                                    <div class="form-group mb-3 personalization-color-row">
+                                      <label
+                                        [for]="'branding-' + color.control"
+                                        class="form-lable-update"
+                                        >{{ color.label }}</label
+                                      >
+                                      <div
+                                        class="home-config-color-field personalization-color-field"
+                                      >
+                                        <input
+                                          ejs-colorpicker
+                                          type="color"
+                                          [id]="'branding-' + color.control"
+                                          [formControlName]="color.control"
+                                          mode="Palette"
+                                          [enableOpacity]="false"
+                                        />
+                                        <span class="home-config-color-value">{{
+                                          brandingForm.get(color.control)?.value | uppercase
+                                        }}</span>
+                                      </div>
+                                      <p class="noteAdditional">{{ color.note }}</p>
+                                    </div>
+                                  }
+                                }
+                              </div>
+                            </ng-template>
+                          </e-tabitem>
+                        }
+                      </e-tabitems>
+                    </ejs-tab>
+                  </div>
+                  <ng-container *ngTemplateOutlet="previewPanel"></ng-container>
+                </div>
+                <div class="personalization-theme-actions">
+                  <span>Save to update the preview.</span>
+                  <button
+                    ejs-button
+                    type="button"
+                    cssClass="btn custom-btn greenBtn p-2 platform-action-forward"
+                    [disabled]="loading()"
+                    (click)="saveBranding()"
+                   iconCss="bi bi-save">
+                    Save And Preview
+                  </button>
+                  <button
+                    ejs-button
+                    type="button"
+                    cssClass="btn custom-btn pinkBtn p-2 platform-action-secondary"
+                    [disabled]="loading()"
+                    (click)="resetBranding()"
+                   iconCss="bi bi-eraser">
+                    Reset To Default
+                  </button>
+                </div>
+              </form>
+            </div>
+          }
+
+          @if (activeTab() === 'pageFooter') {
+            <div class="profile-settings">
+              <form [formGroup]="pageLayoutForm" class="personalization-grid">
+                <div class="crm-data-imp-box bg-light p-3 border-solid personalization-form-panel">
+                  <h3 class="personalization-section-title">Header</h3>
+                  <div class="form-group mb-3">
+                    <label class="form-lable-update">Select Header Style</label>
+                    <ejs-dropdownlist
+                      [dataSource]="pageStyleOptions()"
+                      [fields]="optionFields"
+                      formControlName="pageLayoutStyle"
+                      placeholder="Select header style"
+                      cssClass="custom-form-control"
+                    ></ejs-dropdownlist>
+                  </div>
+                  <h3 class="personalization-section-title">Footer</h3>
+                  <div class="form-group mb-3">
+                    <label class="form-lable-update">Select Footer Style</label>
+                    <ejs-dropdownlist
+                      [dataSource]="footerStyleOptions()"
+                      [fields]="optionFields"
+                      formControlName="footerLayoutStyle"
+                      placeholder="Select footer style"
+                      cssClass="custom-form-control"
+                      (change)="onFooterStyleChange($event)"
+                    ></ejs-dropdownlist>
+                  </div>
+                  @if (footerColumnForms.length) {
+                    <div formArrayName="columns" class="personalization-column-editor">
+                      <div class="tab-btns-tracks mb-3">
+                        <div class="allTabs_actions">
+                          <ul class="nav nav-tabs" role="tablist">
+                            @for (
+                              column of footerColumnForms.controls;
+                              track column;
+                              let i = $index
+                            ) {
+                              <li class="numbers-addon">
+                                <button
+                                  ejs-button
+                                  type="button"
+                                  class="nav-link platform-action-secondary"
+                                  [ngClass]="{ active: selectedFooterColumn() === i }"
+                                  (click)="selectedFooterColumn.set(i)"
+                                 iconCss="bi bi-layout-three-columns">
+                                  Column {{ i + 1 }}
+                                </button>
+                              </li>
+                            }
+                          </ul>
+                        </div>
+                      </div>
+                      @for (column of footerColumnForms.controls; track column; let i = $index) {
+                        <div [formGroupName]="i" [hidden]="selectedFooterColumn() !== i">
+                          <div class="form-group mb-3">
+                            <label class="form-lable-update">Column Header Text</label>
+                            <ejs-textbox
+                              formControlName="columnTitle"
+                              placeholder="e.g., Quick Links"
+                              cssClass="custom-form-control"
+                            ></ejs-textbox>
+                          </div>
+                          <div formArrayName="links">
+                            @for (link of footerLinkForms(i).controls; track link; let j = $index) {
+                              <div [formGroupName]="j" class="personalization-link-row">
+                                <div class="form-group">
+                                  <label class="form-lable-update">Display Text</label>
+                                  <ejs-textbox
+                                    formControlName="label"
+                                    placeholder="Enter Display Text"
+                                    cssClass="custom-form-control"
+                                  ></ejs-textbox>
+                                </div>
+                                <div class="form-group">
+                                  <label class="form-lable-update">URL</label>
+                                  <ejs-textbox
+                                    formControlName="link"
+                                    placeholder="Enter URL"
+                                    cssClass="custom-form-control"
+                                  ></ejs-textbox>
+                                </div>
+                                <button
+                                  ejs-button
+                                  type="button"
+                                  class="web-icon-action delete platform-action-stop"
+                                  title="Remove item"
+                                  aria-label="Remove item"
+                                  (click)="removeFooterLink(i, j)"
+                                >
+                                  <i class="bi bi-trash2" aria-hidden="true"></i>
+                                </button>
+                              </div>
+                            }
+                          </div>
+                          <button
+                            ejs-button
+                            type="button"
+                            class="btn custom-btn addstoreBtn py-2 mt-2 platform-action-forward"
+                            [disabled]="footerLinkForms(i).length >= 3"
+                            (click)="addFooterLink(i)"
+                           iconCss="bi bi-plus-lg">
+                            Add Column Item
+                          </button>
+                        </div>
+                      }
+                    </div>
+                  }
+                  @if (!footerColumnForms.length) {
+                    <div class="personalization-default-note">
+                      Default footer layout will be used. No custom columns are configured.
+                    </div>
+                  }
+                  <div
+                    class="table-top-btns d-flex justify-content-end flex-lg-nowrap flex-wrap mt-4"
+                  >
+                    <button
+                      ejs-button
+                      type="button"
+                      cssClass="btn custom-btn greenBtn p-2 me-lg-3 me-md-0 me-sm-0 me-0 mb-3 platform-action-forward"
+                      [disabled]="loading()"
+                      (click)="savePageLayout()"
+                     iconCss="bi bi-save">
+                      Save And Preview
+                    </button>
+                    <button
+                      ejs-button
+                      type="button"
+                      cssClass="btn custom-btn pinkBtn p-2 mb-3 platform-action-secondary"
+                      [disabled]="loading()"
+                      (click)="resetPageLayout()"
+                     iconCss="bi bi-eraser">
+                      Reset To Default
+                    </button>
+                  </div>
+                </div>
+                <ng-container *ngTemplateOutlet="previewPanel"></ng-container>
+              </form>
+            </div>
+          }
+
+          @if (activeTab() === 'contentBlock') {
+            <div class="profile-settings">
+              <form [formGroup]="contentBlockForm" class="personalization-grid">
+                <div class="crm-data-imp-box bg-light p-3 border-solid personalization-form-panel">
+                  <div class="form-group mb-3">
+                    <label class="form-lable-update">Select Channel Style</label>
+                    <ejs-dropdownlist
+                      formControlName="channelStyle"
+                      [dataSource]="contentStyleOptions()"
+                      [fields]="optionFields"
+                      placeholder="Select Channel Style"
+                      cssClass="custom-form-control"
+                    ></ejs-dropdownlist>
+                  </div>
+                  <div class="form-group mb-3">
+                    <label class="form-lable-update">Select Contact Style</label>
+                    <ejs-dropdownlist
+                      formControlName="contactStyle"
+                      [dataSource]="contactStyleOptions()"
+                      [fields]="optionFields"
+                      placeholder="Select Contact Style"
+                      cssClass="custom-form-control"
+                    ></ejs-dropdownlist>
+                  </div>
+                  <div
+                    class="table-top-btns d-flex justify-content-end flex-lg-nowrap flex-wrap mt-4"
+                  >
+                    <button
+                      ejs-button
+                      type="button"
+                      cssClass="btn custom-btn greenBtn p-2 me-lg-3 me-md-0 me-sm-0 me-0 mb-3 platform-action-forward"
+                      [disabled]="loading()"
+                      (click)="saveContentBlock()"
+                     iconCss="bi bi-save">
+                      Save And Preview
+                    </button>
+                    <button
+                      ejs-button
+                      type="button"
+                      cssClass="btn custom-btn pinkBtn p-2 mb-3 platform-action-secondary"
+                      [disabled]="loading()"
+                      (click)="resetContentBlock()"
+                     iconCss="bi bi-eraser">
+                      Reset To Default
+                    </button>
+                  </div>
+                </div>
+                <ng-container *ngTemplateOutlet="previewPanel"></ng-container>
+              </form>
+            </div>
+          }
+
+          @if (activeTab() === 'downloads') {
+            <div class="profile-settings">
+              <div
+                class="crm-data-imp-box bg-light p-3 border-solid personalization-download-panel"
+              >
+                <app-qr-download channel="donation page" activity="donations"
+                  [pageUrl]="whiteLabelUrl()"
+                  description="Let supporters scan to open your organization’s donation page."
+                />
+              </div>
+            </div>
+          }
+
+          @if (activeTab() === 'notification') {
+            <div class="profile-settings">
+              <form [formGroup]="notificationForm" class="personalization-grid">
+                <div class="crm-data-imp-box bg-light p-3 border-solid personalization-form-panel">
+                  <div class="form-group mb-2">
+                    <label class="form-lable-update">Notification Name</label>
+                    <ejs-textbox
+                      formControlName="notificationName"
+                      placeholder="Enter Notification Name"
+                      cssClass="custom-form-control"
+                    ></ejs-textbox>
+                  </div>
+                  <div class="form-group mb-2">
+                    <label class="form-lable-update">Select Available Notifications</label>
+                    <ejs-dropdowntree
+                      [fields]="notificationTreeFields()"
+                      formControlName="selectedNotification"
+                      placeholder="Select Notification"
+                      cssClass="selector-custom-class custom-form-control"
+                      [showClearButton]="false"
+                      (select)="onNotificationSelect($event)"
+                    ></ejs-dropdowntree>
+                  </div>
+                  <div class="form-group mb-2">
+                    <label class="form-lable-update">Subject</label>
+                    <ejs-textbox
+                      formControlName="subject"
+                      cssClass="custom-form-control"
+                    ></ejs-textbox>
+                  </div>
+                  <div class="form-group mb-2">
+                    <label class="form-lable-update">Content</label>
+                    <ejs-textbox
+                      formControlName="content"
+                      cssClass="custom-form-control personalization-email-content"
+                      multiline="true"
+                    ></ejs-textbox>
+                  </div>
+                  <div
+                    class="table-top-btns d-flex justify-content-end flex-lg-nowrap flex-wrap mt-4"
+                  >
+                    <button
+                      ejs-button
+                      type="button"
+                      cssClass="btn custom-btn greenBtn p-2 me-lg-3 me-md-0 me-sm-0 me-0 mb-3 platform-action-forward"
+                      [disabled]="loading()"
+                      (click)="saveNotification()"
+                     iconCss="bi bi-save">
+                      Save And Preview
+                    </button>
+                    <button
+                      ejs-button
+                      type="button"
+                      cssClass="btn custom-btn pinkBtn p-2 mb-3 platform-action-secondary"
+                      [disabled]="loading() || selectedNotificationMode() === 'default'"
+                      (click)="resetNotification()"
+                     iconCss="bi bi-eraser">
+                      Reset To Default
+                    </button>
+                  </div>
+                </div>
+                <div
+                  class="crm-data-imp-box bg-light p-3 border-solid personalization-notification-preview"
+                >
+                  <h3 class="personalization-section-title">Notification Preview</h3>
+                  <p class="personalization-subtle">
+                    {{ notificationForm.get('subject')?.value || 'Subject' }}
+                  </p>
+                  <pre>{{
+                    notificationForm.get('content')?.value ||
+                      'Select a notification template to preview its content.'
+                  }}</pre>
+                </div>
+              </form>
+            </div>
+          }
+        </section>
+      </div>
+    </article>
+  </section>
+</main>
+
+<ng-template #previewPanel>
+  <div class="crm-data-imp-box bg-light p-3 border-solid personalization-preview-panel">
+    <div class="iframe-view-of-page bg-dark position-relative">
+      @if (previewReloading()) {
+        <div class="preview-reloading-overlay">
+          <div class="spinner-border text-light" role="status"></div>
+          <span>Reloading preview...</span>
+        </div>
+      }
+      <iframe
+        [src]="previewUrl() | safeResourceUrl"
+        title="White label preview"
+        (load)="previewReloading.set(false)"
+      ></iframe>
+    </div>
+  </div>
+</ng-template>

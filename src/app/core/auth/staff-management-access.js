@@ -1,0 +1,16 @@
+// Navigation hints only. Staff APIs enforce current membership and delegation rights.
+export function isStaffOwner(session) {
+    return session?.accountType.toLowerCase() === 'organization';
+}
+export function canManageStaff(session) {
+    return isStaffOwner(session) || (session?.accountType.toLowerCase() === 'staff' && session.privilege?.['access_staff_member'] === true);
+}
+export function canManageStaffTarget(session, target) {
+    const id = String(target['organization_staff_id'] ?? target['staff_id'] ?? target['id'] ?? '');
+    if (!canManageStaff(session) || !id || id === session?.accountId || id === session?.organizationId)
+        return false;
+    if (isStaffOwner(session))
+        return true;
+    const privileges = (target['privilege'] ?? target['staff_privilege'] ?? {});
+    return privileges['access_staff_member'] !== true && privileges['access_operations'] !== true;
+}

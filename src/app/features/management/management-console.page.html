@@ -1,0 +1,855 @@
+<app-organization-workspace-header />
+
+<main class="inside-body-content">
+  @if (subscriptionError()) {
+    <p role="status">{{ subscriptionError() }}</p>
+  }
+  <app-organization-activity-summary />
+
+  <section
+    class="giving-engagement-block management-operations-block"
+    aria-labelledby="management-operations-title"
+  >
+    <header class="giving-engagement-heading">
+      <h2 id="management-operations-title">Management &amp; Operations</h2>
+      <p>Manage your fundraising channels, donor engagement, and organization.</p>
+    </header>
+    <section class="section-category-blocks mc-cards">
+      <article class="container-fluid">
+        <div class="row dashboard-column-grid">
+          <div class="col-lg-3 col-md-12 col-sm-12 col-12 dashboard-column donation-column">
+            <div class="offer-cards">
+              <div class="offers-card-options">
+                <div
+                  class="row w-100 m-0 dashboard-tile-grid"
+                  [class.donation-tile-grid]="!isPlatformDashboard()"
+                  [class.platform-growth-grid]="isPlatformDashboard()"
+                  [attr.id]="isPlatformDashboard() ? 'platform-growth' : null"
+                >
+                  <div class="col-12">
+                    <h4 class="sub-title mb-3">
+                      @if (isPlatformDashboard()) {
+                        Growth
+                      } @else {
+                        Donation<span class="light-text"> Pages</span>
+                      }
+                    </h4>
+                  </div>
+                  @if (!isPlatformDashboard()) {
+                    <div class="col-lg-12 col-md-6 col-sm-6 col-12">
+                      <div class="option-block">
+                        <i class="informationIconsBlock">i</i>
+                        <div class="front-view-card">
+                          <img
+                            src="/assets/management-console/white.webp"
+                            class="img-fluid option-blck-imges home-config-icon"
+                            alt="option-imge"
+                          />
+                          <a routerLink="/organization-dashboard" class="Option-small-title"
+                            >Home Page <span class="light-text">Configuration</span></a
+                          >
+                        </div>
+                        <div class="backside-card-view">
+                          <a routerLink="/organization-dashboard" class="Option-small-title"
+                            >Home Page <span class="light-text">Configuration</span></a
+                          >
+                          <p class="small-info-tagline">
+                            Customize your donation home page with your story, logo, images, and
+                            videos.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-lg-12 col-md-6 col-sm-6 col-12">
+                      <div class="option-block">
+                        <i class="informationIconsBlock">i</i>
+                        <div class="front-view-card">
+                          <img
+                            src="/assets/management-console/campaign.webp"
+                            class="img-fluid option-blck-imges"
+                            alt="Campaign"
+                          />
+                          @if (isAllowedCampaignManagement()) {
+                            <a routerLink="/campaign" class="Option-small-title"
+                              >Campaign <span class="light-text">Management</span></a
+                            >
+                          } @else {
+                            <button
+                              ejs-button
+                              type="button"
+                              class="Option-small-title no-access platform-action-secondary"
+                              (click)="handleNoAccess('Campaign Management')"
+                             iconCss="bi bi-flag">
+                              Campaign <span class="light-text">Management</span>
+                            </button>
+                          }
+                        </div>
+                        <div class="backside-card-view">
+                          @if (isAllowedCampaignManagement()) {
+                            <a routerLink="/campaign" class="Option-small-title"
+                              >Campaign <span class="light-text">Management</span></a
+                            >
+                          } @else {
+                            <button
+                              ejs-button
+                              type="button"
+                              class="Option-small-title no-access platform-action-secondary"
+                              (click)="handleNoAccess('Campaign Management')"
+                             iconCss="bi bi-flag">
+                              Campaign <span class="light-text">Management</span>
+                            </button>
+                          }
+                          <p class="small-info-tagline">
+                            Create fundraising campaigns and customize donation options, stories,
+                            images, and videos.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  }
+                  @if (isPlatformDashboard()) {
+                    <div class="col-lg-6 col-md-6 col-sm-6 col-12">
+                      <article
+                        class="option-block management-module"
+                        aria-label="Business Development"
+                      >
+                        <div class="front-view-card">
+                          <img src="/assets/management-console/business-development-sprout.png" alt="" class="management-module-image" />
+                          <a
+                            class="Option-small-title"
+                            routerLink="/operations/business-development"
+                            >Business Development</a
+                          >
+                        </div>
+                        <p class="small-info-tagline">
+                          Connect with prospective organizations and develop new fundraising
+                          partnerships.
+                        </p>
+                      </article>
+                    </div>
+                    <div class="col-lg-6 col-md-6 col-sm-6 col-12">
+                      <article class="option-block management-module" aria-label="Marketing">
+                        <div class="front-view-card">
+                          <i
+                            class="bi bi-megaphone-fill management-module-icon"
+                            aria-hidden="true"
+                          ></i>
+                          <a class="Option-small-title" routerLink="/growth/marketing">Marketing</a>
+                        </div>
+                        <p class="small-info-tagline">
+                          Plan outreach and introduce GiveAnywhere to new audiences.
+                        </p>
+                      </article>
+                    </div>
+
+                    <div class="col-lg-6 col-md-6 col-sm-6 col-12">
+                      <article class="option-block management-module" aria-label="Referrals">
+                        <div class="front-view-card">
+                          <i
+                            class="bi bi-people-fill management-module-icon"
+                            aria-hidden="true"
+                          ></i>
+                          <a class="Option-small-title" routerLink="/growth/referrals">Referrals</a>
+                        </div>
+                        <p class="small-info-tagline">
+                          Manage referral programs and track organization and partner referrals.
+                        </p>
+                      </article>
+                    </div>
+                    <div class="col-lg-6 col-md-6 col-sm-6 col-12">
+                      <article class="option-block management-module" aria-label="Partners">
+                        <div class="front-view-card">
+                          <i
+                            class="bi bi-person-badge-fill management-module-icon"
+                            aria-hidden="true"
+                          ></i>
+                          <a class="Option-small-title" routerLink="/operations/partners"
+                            >Partners</a
+                          >
+                        </div>
+                        <p class="small-info-tagline">
+                          Build and strengthen relationships with GiveAnywhere partners.
+                        </p>
+                      </article>
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div
+            id="organization-revenue-channels"
+            tabindex="-1"
+            [attr.aria-label]="isPlatformDashboard() ? 'Fundraising' : 'Revenue Channels'"
+            class="col-lg-4 col-md-12 col-sm-12 col-12 dashboard-column revenue-column"
+          >
+            <div class="offer-cards">
+              <div class="offers-card-options">
+                <div class="row w-100 m-0 dashboard-tile-grid revenue-tile-grid">
+                  <div class="col-12">
+                    <h4 class="sub-title mb-3">
+                      @if (isPlatformDashboard()) {
+                        Fundraising
+                      } @else {
+                        Revenue<span class="light-text"> Channels</span>
+                      }
+                    </h4>
+                  </div>
+                  @if (isPlatformDashboard()) {
+                    <div class="col-lg-6 col-md-6 col-sm-6 col-12">
+                      <article
+                        class="option-block management-module"
+                        aria-label="Donations and Pledges"
+                      >
+                        <div class="front-view-card">
+                          <i class="bi bi-heart management-module-icon" aria-hidden="true"></i>
+                          <a class="Option-small-title" routerLink="/operations/donations-pledges"
+                            >Donations &amp; Pledges</a
+                          >
+                        </div>
+                        <p class="small-info-tagline">
+                          Review donations, track pledge balances, and coordinate follow-up.
+                        </p>
+                      </article>
+                    </div>
+                    <div class="col-lg-6 col-md-6 col-sm-6 col-12">
+                      <div class="option-block">
+                        <i class="informationIconsBlock">i</i>
+                        <div class="front-view-card">
+                          <img
+                            src="/assets/management-console/campaign.webp"
+                            class="img-fluid option-blck-imges"
+                            alt="Campaign"
+                          />
+                          @if (isAllowedCampaignManagement()) {
+                            <a routerLink="/operations/campaigns" class="Option-small-title"
+                              >Campaign <span class="light-text">Management</span></a
+                            >
+                          } @else {
+                            <button
+                              ejs-button
+                              type="button"
+                              class="Option-small-title no-access platform-action-secondary"
+                              (click)="handleNoAccess('Campaign Management')"
+                             iconCss="bi bi-flag">
+                              Campaign <span class="light-text">Management</span>
+                            </button>
+                          }
+                        </div>
+                        <div class="backside-card-view">
+                          @if (isAllowedCampaignManagement()) {
+                            <a routerLink="/operations/campaigns" class="Option-small-title"
+                              >Campaign <span class="light-text">Management</span></a
+                            >
+                          } @else {
+                            <button
+                              ejs-button
+                              type="button"
+                              class="Option-small-title no-access platform-action-secondary"
+                              (click)="handleNoAccess('Campaign Management')"
+                             iconCss="bi bi-flag">
+                              Campaign <span class="light-text">Management</span>
+                            </button>
+                          }
+                          <p class="small-info-tagline">
+                            Create fundraising campaigns and customize donation options, stories,
+                            images, and videos.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  }
+                  <div class="col-lg-6 col-md-6 col-sm-6 col-12">
+                    <div class="option-block">
+                      <i class="informationIconsBlock">i</i>
+                      <div class="front-view-card">
+                        <img
+                          src="/assets/management-console/store.webp"
+                          class="img-fluid option-blck-imges"
+                          alt="option-imge"
+                        />
+                        @if (isPlatformDashboard() || isAllowedStoreManagement()) {
+                          <a
+                            [routerLink]="isPlatformDashboard() ? '/operations/stores' : '/store'"
+                            class="Option-small-title"
+                            >Store <span class="light-text">Management</span></a
+                          >
+                        } @else {
+                          <button
+                            ejs-button
+                            type="button"
+                            class="Option-small-title no-access platform-action-secondary"
+                            (click)="handleNoAccess('Store Management')"
+                           iconCss="bi bi-shop">
+                            Store <span class="light-text">Management</span>
+                          </button>
+                        }
+                      </div>
+                      <div class="backside-card-view">
+                        @if (isPlatformDashboard() || isAllowedStoreManagement()) {
+                          <a
+                            [routerLink]="isPlatformDashboard() ? '/operations/stores' : '/store'"
+                            class="Option-small-title"
+                            >Store <span class="light-text">Management</span></a
+                          >
+                        } @else {
+                          <button
+                            ejs-button
+                            type="button"
+                            class="Option-small-title no-access platform-action-secondary"
+                            (click)="handleNoAccess('Store Management')"
+                           iconCss="bi bi-shop">
+                            Store <span class="light-text">Management</span>
+                          </button>
+                        }
+                        <p class="small-info-tagline">
+                          {{
+                            isPlatformDashboard()
+                              ? 'Review stores and coordinate product, inventory, and order support.'
+                              : 'Set up your store, add products, and manage inventory and orders.'
+                          }}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-lg-6 col-md-6 col-sm-6 col-12">
+                    <div class="option-block special-offers">
+                      <i class="informationIconsBlock">i</i>
+                      <div class="front-view-card">
+                        <img
+                          src="/assets/management-console/event.webp"
+                          class="img-fluid option-blck-imges"
+                          alt="option-imge"
+                        />
+                        @if (isPlatformDashboard() || isAllowedEventManagement()) {
+                          <a
+                            [routerLink]="isPlatformDashboard() ? '/operations/events' : '/event'"
+                            class="Option-small-title"
+                            >Event <span class="light-text">Management</span></a
+                          >
+                        } @else {
+                          <button
+                            ejs-button
+                            type="button"
+                            class="Option-small-title no-access platform-action-secondary"
+                            (click)="handleNoAccess('Event Management')"
+                           iconCss="bi bi-calendar-event">
+                            Event <span class="light-text">Management</span>
+                          </button>
+                        }
+                      </div>
+                      <div class="backside-card-view">
+                        @if (isPlatformDashboard() || isAllowedEventManagement()) {
+                          <a
+                            [routerLink]="isPlatformDashboard() ? '/operations/events' : '/event'"
+                            class="Option-small-title"
+                            >Event <span class="light-text">Management</span></a
+                          >
+                        } @else {
+                          <button
+                            ejs-button
+                            type="button"
+                            class="Option-small-title no-access platform-action-secondary"
+                            (click)="handleNoAccess('Event Management')"
+                           iconCss="bi bi-calendar-event">
+                            Event <span class="light-text">Management</span>
+                          </button>
+                        }
+                        <p class="small-info-tagline">
+                          {{
+                            isPlatformDashboard()
+                              ? 'Review event readiness, schedules, and registration support.'
+                              : 'Create one-time or recurring events and manage ticket types, prices, and registrations.'
+                          }}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-lg-4 col-md-4 col-sm-6 col-12">
+                    <div class="option-block">
+                      <i class="informationIconsBlock">i</i>
+                      <div class="front-view-card">
+                        <img
+                          src="/assets/management-console/raffel.webp"
+                          class="img-fluid option-blck-imges"
+                          alt="option-imge"
+                        />
+                        @if (isPlatformDashboard() || isAllowedRaffleManagement()) {
+                          <a
+                            [routerLink]="isPlatformDashboard() ? '/operations/raffles' : '/raffle'"
+                            class="Option-small-title"
+                            >Raffle <span class="light-text">Management</span></a
+                          >
+                        } @else {
+                          <button
+                            ejs-button
+                            type="button"
+                            class="Option-small-title no-access platform-action-secondary"
+                            (click)="handleNoAccess('Raffle Management')"
+                           iconCss="bi bi-ticket-perforated">
+                            Raffle <span class="light-text">Management</span>
+                          </button>
+                        }
+                      </div>
+                      <div class="backside-card-view">
+                        @if (isPlatformDashboard() || isAllowedRaffleManagement()) {
+                          <a
+                            [routerLink]="isPlatformDashboard() ? '/operations/raffles' : '/raffle'"
+                            class="Option-small-title"
+                            >Raffle <span class="light-text">Management</span></a
+                          >
+                        } @else {
+                          <button
+                            ejs-button
+                            type="button"
+                            class="Option-small-title no-access platform-action-secondary"
+                            (click)="handleNoAccess('Raffle Management')"
+                           iconCss="bi bi-ticket-perforated">
+                            Raffle <span class="light-text">Management</span>
+                          </button>
+                        }
+                        <p class="small-info-tagline">
+                          {{
+                            isPlatformDashboard()
+                              ? 'Review raffle readiness and coordinate ticket, prize, and drawing support.'
+                              : 'Create online or in-person raffles and manage prizes, tickets, and drawings.'
+                          }}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-lg-4 col-md-4 col-sm-6 col-12">
+                    <div class="option-block special-offers">
+                      <i class="informationIconsBlock">i</i>
+                      <div class="front-view-card">
+                        <img
+                          src="/assets/management-console/auction.webp"
+                          class="img-fluid option-blck-imges"
+                          alt="option-imge"
+                        />
+                        @if (isPlatformDashboard() || isAllowedAuctions()) {
+                          <a
+                            [routerLink]="
+                              isPlatformDashboard() ? '/operations/auctions' : '/auction'
+                            "
+                            class="Option-small-title"
+                            >Auction <span class="light-text">Management</span></a
+                          >
+                        } @else {
+                          <button
+                            ejs-button
+                            type="button"
+                            class="Option-small-title no-access platform-action-secondary"
+                            (click)="handleNoAccess('Auction Management')"
+                           iconCss="bi bi-hammer">
+                            Auction <span class="light-text">Management</span>
+                          </button>
+                        }
+                      </div>
+                      <div class="backside-card-view">
+                        @if (isPlatformDashboard() || isAllowedAuctions()) {
+                          <a
+                            [routerLink]="
+                              isPlatformDashboard() ? '/operations/auctions' : '/auction'
+                            "
+                            class="Option-small-title"
+                            >Auction <span class="light-text">Management</span></a
+                          >
+                        } @else {
+                          <button
+                            ejs-button
+                            type="button"
+                            class="Option-small-title no-access platform-action-secondary"
+                            (click)="handleNoAccess('Auction Management')"
+                           iconCss="bi bi-hammer">
+                            Auction <span class="light-text">Management</span>
+                          </button>
+                        }
+                        <p class="small-info-tagline">
+                          {{
+                            isPlatformDashboard()
+                              ? 'Review auctions and coordinate item, bidding, and winner support.'
+                              : 'Create silent or public auctions and manage auction items and bids.'
+                          }}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-lg-4 col-md-4 col-sm-6 col-12">
+                    <div class="option-block special-offers">
+                      <i class="informationIconsBlock">i</i>
+                      <div class="front-view-card">
+                        <img
+                          src="/assets/management-console/time-management.png"
+                          class="img-fluid option-blck-imges"
+                          alt="option-imge"
+                        />
+                        @if (isPlatformDashboard() || isAllowedClass()) {
+                          <a
+                            [routerLink]="isPlatformDashboard() ? '/operations/classes' : '/class'"
+                            class="Option-small-title"
+                            >Class <span class="light-text">Management</span></a
+                          >
+                        } @else {
+                          <button
+                            ejs-button
+                            type="button"
+                            class="Option-small-title no-access platform-action-secondary"
+                            (click)="handleNoAccess('Class Management')"
+                           iconCss="bi bi-mortarboard">
+                            Class <span class="light-text">Management</span>
+                          </button>
+                        }
+                      </div>
+                      <div class="backside-card-view">
+                        @if (isPlatformDashboard() || isAllowedClass()) {
+                          <a
+                            [routerLink]="isPlatformDashboard() ? '/operations/classes' : '/class'"
+                            class="Option-small-title"
+                            >Class <span class="light-text">Management</span></a
+                          >
+                        } @else {
+                          <button
+                            ejs-button
+                            type="button"
+                            class="Option-small-title no-access platform-action-secondary"
+                            (click)="handleNoAccess('Class Management')"
+                           iconCss="bi bi-mortarboard">
+                            Class <span class="light-text">Management</span>
+                          </button>
+                        }
+                        <p class="small-info-tagline">
+                          {{
+                            isPlatformDashboard()
+                              ? 'Review class schedules, instructors, and enrollment support.'
+                              : 'Create classes and manage schedules, registrations, and promo codes.'
+                          }}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="col-lg-5 col-md-12 col-sm-12 col-12 dashboard-column backoffice-column"
+            [attr.id]="isPlatformDashboard() ? 'platform-operations' : null"
+          >
+            <div class="offer-cards">
+              <div class="offers-card-options">
+                <div class="row w-100 m-0 dashboard-tile-grid backoffice-tile-grid">
+                  <div class="col-12">
+                    <h4 class="sub-title mb-3">
+                      @if (isPlatformDashboard()) {
+                        Operations
+                      } @else {
+                        Back Office<span class="light-text"> Tools</span>
+                      }
+                    </h4>
+                  </div>
+                  @if (!isPlatformDashboard()) {
+                    <div class="col-lg-6 col-md-6 col-sm-6 col-12">
+                      <div class="option-block">
+                        <i class="informationIconsBlock">i</i>
+                        <div class="front-view-card">
+                          <img
+                            src="/assets/management-console/near-real.webp"
+                            class="img-fluid option-blck-imges"
+                            alt="option-imge"
+                          />
+                          @if (isAllowedReports()) {
+                            <a routerLink="/reports" class="Option-small-title">Reporting</a>
+                          } @else {
+                            <button
+                              ejs-button
+                              type="button"
+                              class="Option-small-title no-access platform-action-secondary"
+                              (click)="handleNoAccess('Reporting')"
+                             iconCss="bi bi-bar-chart-line">
+                              Reporting
+                            </button>
+                          }
+                        </div>
+                        <div class="backside-card-view">
+                          @if (isAllowedReports()) {
+                            <a routerLink="/reports" class="Option-small-title">Reporting</a>
+                          } @else {
+                            <button
+                              ejs-button
+                              type="button"
+                              class="Option-small-title no-access platform-action-secondary"
+                              (click)="handleNoAccess('Reporting')"
+                             iconCss="bi bi-bar-chart-line">
+                              Reporting
+                            </button>
+                          }
+                          <p class="small-info-tagline">
+                            Review fundraising results, donor activity, and financial reports.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  }
+                  @if (showStaffMemberHeader()) {
+                    <div class="col-lg-6 col-md-6 col-sm-6 col-12">
+                      <div class="option-block">
+                        <i class="informationIconsBlock">i</i>
+                        <div class="front-view-card">
+                          <img
+                            src="/assets/management-console/staff-member.webp"
+                            class="img-fluid option-blck-imges"
+                            alt="option-imge"
+                          />
+                          @if (showStaffMemberHeader()) {
+                            <a [routerLink]="isPlatformDashboard() ? '/operations/staff' : '/staffmember'" class="Option-small-title"
+                              >Staff Member <span class="light-text">Management</span></a
+                            >
+                          } @else {
+                            <button
+                              ejs-button
+                              type="button"
+                              class="Option-small-title no-access platform-action-secondary"
+                              (click)="handleNoAccess('Staff Member Management')"
+                             iconCss="bi bi-people">
+                              Staff Member <span class="light-text">Management</span>
+                            </button>
+                          }
+                        </div>
+                        <div class="backside-card-view">
+                          @if (showStaffMemberHeader()) {
+                            <a [routerLink]="isPlatformDashboard() ? '/operations/staff' : '/staffmember'" class="Option-small-title"
+                              >Staff Member <span class="light-text">Management</span></a
+                            >
+                          } @else {
+                            <button
+                              ejs-button
+                              type="button"
+                              class="Option-small-title no-access platform-action-secondary"
+                              (click)="handleNoAccess('Staff Member Management')"
+                             iconCss="bi bi-people">
+                              Staff Member <span class="light-text">Management</span>
+                            </button>
+                          }
+                          <p class="small-info-tagline">
+                            Invite staff members and manage their roles and access permissions.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  }
+                  @if (isPlatformDashboard()) {
+                    <div class="col-lg-6 col-md-6 col-sm-6 col-12">
+                      <article class="option-block management-module" aria-label="Optimization">
+                        <div class="front-view-card">
+                          <i class="bi bi-bar-chart-line management-module-icon" aria-hidden="true"></i>
+                          <a class="Option-small-title" routerLink="/growth/optimization">Optimization</a>
+                        </div>
+                        <p class="small-info-tagline">Review donation measurement, acquisition sources, device behavior, and fee coverage.</p>
+                      </article>
+                    </div>
+                    <div class="col-lg-6 col-md-6 col-sm-6 col-12">
+                      <article class="option-block management-module" aria-label="CRM">
+                        <div class="front-view-card">
+                          <img src="/assets/management-console/crm.webp" alt="" class="management-module-image" />
+                          <a class="Option-small-title" routerLink="/operations/crm">CRM</a>
+                        </div>
+                        <p class="small-info-tagline">Help organizations manage contacts, groups, imports, and communications.</p>
+                      </article>
+                    </div>
+                    <div class="col-lg-6 col-md-6 col-sm-6 col-12">
+                      <article
+                        class="option-block management-module"
+                        aria-label="Account Management"
+                      >
+                        <div class="front-view-card">
+                          <i
+                            class="bi bi-person-gear management-module-icon"
+                            aria-hidden="true"
+                          ></i>
+                          <a class="Option-small-title" routerLink="/operations/accounts"
+                            >Account Management</a
+                          >
+                        </div>
+                        <p class="small-info-tagline">
+                          Review organization accounts and manage account details.
+                        </p>
+                      </article>
+                    </div>
+                    <div class="col-lg-6 col-md-6 col-sm-6 col-12">
+                      <article class="option-block management-module" aria-label="Support">
+                        <div class="front-view-card">
+                          <i class="bi bi-headset management-module-icon" aria-hidden="true"></i>
+                          <a class="Option-small-title" routerLink="/operations/support-center"
+                            >Support</a
+                          >
+                        </div>
+                        <p class="small-info-tagline">
+                          Review support requests and help organizations resolve issues.
+                        </p>
+                      </article>
+                    </div>
+                  } @else {
+                    <div class="col-lg-4 col-md-4 col-sm-6 col-12">
+                      <div class="option-block">
+                        <i class="informationIconsBlock">i</i>
+                        <div class="front-view-card">
+                          <img
+                            src="/assets/management-console/crm.webp"
+                            class="img-fluid option-blck-imges"
+                            alt="option-imge"
+                          />
+                          @if (isAllowedCRM()) {
+                            <a routerLink="/crm/email-marketing" class="Option-small-title">CRM</a>
+                          } @else {
+                            <button
+                              ejs-button
+                              type="button"
+                              class="Option-small-title no-access platform-action-secondary"
+                              (click)="handleNoAccess('CRM')"
+                             iconCss="bi bi-people">
+                              CRM
+                            </button>
+                          }
+                        </div>
+                        <div class="backside-card-view">
+                          @if (isAllowedCRM()) {
+                            <a routerLink="/crm/email-marketing" class="Option-small-title">CRM</a>
+                          } @else {
+                            <button
+                              ejs-button
+                              type="button"
+                              class="Option-small-title no-access platform-action-secondary"
+                              (click)="handleNoAccess('CRM')"
+                             iconCss="bi bi-people">
+                              CRM
+                            </button>
+                          }
+                          <p class="small-info-tagline">
+                            Organize contacts, personalize email templates, and set up automated
+                            messages.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-lg-4 col-md-4 col-sm-6 col-12">
+                      <div class="option-block">
+                        <i class="informationIconsBlock">i</i>
+                        <div class="front-view-card">
+                          <img
+                            src="/assets/management-console/community-team.webp"
+                            class="img-fluid option-blck-imges"
+                            alt="option-imge"
+                          />
+                          @if (isAllowedCommunity()) {
+                            <a routerLink="/community" class="Option-small-title">Community</a>
+                          } @else {
+                            <button
+                              ejs-button
+                              type="button"
+                              class="Option-small-title no-access platform-action-secondary"
+                              (click)="handleNoAccess('Community')"
+                             iconCss="bi bi-people">
+                              Community
+                            </button>
+                          }
+                        </div>
+                        <div class="backside-card-view">
+                          @if (isAllowedCommunity()) {
+                            <a routerLink="/community" class="Option-small-title">Community</a>
+                          } @else {
+                            <button
+                              ejs-button
+                              type="button"
+                              class="Option-small-title no-access platform-action-secondary"
+                              (click)="handleNoAccess('Community')"
+                             iconCss="bi bi-people">
+                              Community
+                            </button>
+                          }
+                          <p class="small-info-tagline">
+                            Invite community members, grow your network, and collaborate on
+                            fundraising.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-lg-4 col-md-4 col-sm-6 col-12">
+                      <div class="option-block">
+                        <i class="informationIconsBlock">i</i>
+                        <div class="front-view-card">
+                          <img
+                            src="/assets/management-console/painting.webp"
+                            class="img-fluid option-blck-imges"
+                            alt="option-imge"
+                          />
+                          @if (isAllowedPersonalization()) {
+                            <a routerLink="/personalization" class="Option-small-title"
+                              >Personalization</a
+                            >
+                          } @else {
+                            <button
+                              ejs-button
+                              type="button"
+                              class="Option-small-title no-access platform-action-secondary"
+                              (click)="handleNoAccess('Personalization')"
+                             iconCss="bi bi-person-lines-fill">
+                              Personalization
+                            </button>
+                          }
+                        </div>
+                        <div class="backside-card-view">
+                          @if (isAllowedPersonalization()) {
+                            <a routerLink="/personalization" class="Option-small-title"
+                              >Personalization</a
+                            >
+                          } @else {
+                            <button
+                              ejs-button
+                              type="button"
+                              class="Option-small-title no-access platform-action-secondary"
+                              (click)="handleNoAccess('Personalization')"
+                             iconCss="bi bi-person-lines-fill">
+                              Personalization
+                            </button>
+                          }
+                          <p class="small-info-tagline">
+                            Apply your branding and themes to create a consistent supporter
+                            experience.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  }
+                  @if (isAllowedOperations()) {
+                    <div class="col-lg-12 col-md-12 col-sm-6 col-12">
+                      <div class="option-block">
+                        <i class="informationIconsBlock">i</i>
+                        <div class="front-view-card">
+                          <img
+                            src="/assets/management-console/near-real.webp"
+                            class="img-fluid option-blck-imges"
+                            alt="option-imge"
+                          />
+                          <a routerLink="/operations" class="Option-small-title">Reporting</a>
+                        </div>
+                        <div class="backside-card-view">
+                          <a routerLink="/operations" class="Option-small-title">Reporting</a>
+                          <p class="small-info-tagline">Provide insights across the platform.</p>
+                        </div>
+                      </div>
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+  </section>
+</main>
+
+

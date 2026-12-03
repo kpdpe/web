@@ -1,0 +1,119 @@
+<link rel="stylesheet" href="/assets/web-source/css/public-pages.css" />
+<section class="platform-onboarding-banner">
+  <div class="container-new">
+    <h1>Tell Us About Your <span class="light-text">Nonprofit</span></h1>
+  </div>
+</section>
+<section class="contact-form-section nonprofit-info-workspace">
+  <div class="container-new">
+    <div class="row">
+      <div class="col-lg-5 col-md-5 col-sm-12 col-12 nonprofit-introduction">
+        <div class="information">
+          <h4><strong>Help donors understand your mission.</strong></h4>
+          <h4>
+            <strong
+              >We'll use this to generate a polished, ready-to-use description for your organization
+              page.</strong
+            >
+          </h4>
+        </div>
+      </div>
+      <div class="col-lg-7 col-md-7 col-sm-12 col-12 align-self-center nonprofit-form-column">
+        <form
+          class="query-send-form nonprofit-onboarding-form"
+          [class.is-processing]="isSubmitting()"
+          [formGroup]="form"
+          (ngSubmit)="submit()"
+          [attr.aria-busy]="isSubmitting() || isLoading()"
+        >
+          @if (isLoading()) {
+            <p role="status" class="nonprofit-onboarding-status">Loading organization types…</p>
+          }
+          @if (isSubmitting()) {
+            <p role="status" class="nonprofit-onboarding-status">Preparing your organization profile and secure onboarding…</p>
+          }
+          @if (errorMessage()) {
+            <p role="alert" class="e-error">{{ errorMessage() }}</p>
+          }
+          <div class="row mt-3 d-flex justify-content-center">
+            <div class="col-lg-10 col-md-10 col-sm-10 col-12 nonprofit-field">
+              <label for="organization_type"><strong>Organization Type*</strong></label>
+              <ejs-dropdownlist
+                id="organization_type"
+                [fields]="categoryFields"
+                [dataSource]="organizationTypes()"
+                formControlName="organizationType"
+                class="custom-form-control"
+                placeholder="Select organization type"
+                [readonly]="isLoading() || isSubmitting()"
+              />
+              @if (
+                form.controls.organizationType.touched && form.controls.organizationType.invalid
+              ) {
+                <small class="e-error">Organization type is required</small>
+              }
+            </div>
+          </div>
+          <div class="row mt-3 d-flex justify-content-center">
+            <div class="col-lg-10 col-md-10 col-sm-10 col-12 nonprofit-field">
+              <label for="cause_statement"><strong>Mission / Purpose*</strong></label>
+              <div class="platform-purpose-voice nonprofit-purpose-voice">
+                <ejs-textbox
+                  id="cause_statement"
+                  cssClass="platform-purpose-editor"
+                  formControlName="causeStatement"
+                  [multiline]="true"
+                  [htmlAttributes]="{ rows: '2', maxlength: '500' }"
+                  [readonly]="isSubmitting()"
+                [placeholder]="'Describe your nonprofit’s mission (minimum ' + purposeMinimum + ' words).'"
+              /><app-speech-to-text [control]="form.controls.causeStatement" [maxLength]="500" [disabled]="isSubmitting()" /></div>
+              <div
+                class="text-end"
+                [class.text-danger]="purposeWordCount(form.controls.causeStatement.value) < purposeMinimum"
+                [class.text-success]="purposeWordCount(form.controls.causeStatement.value) >= purposeMinimum"
+              >
+                {{ purposeWordCount(form.controls.causeStatement.value) }} / {{ purposeMinimum }} words minimum
+              </div>
+              @if (form.controls.causeStatement.touched) {
+                @if (form.controls.causeStatement.hasError('required')) {
+                  <small class="e-error">A brief mission statement is required</small>
+                }
+                @if (form.controls.causeStatement.hasError('minwords')) {
+                  <small class="e-error"
+                    >Please enter at least {{ purposeMinimum }} words so we can generate a meaningful
+                    organization description.</small
+                  >
+                }
+                @if (form.controls.causeStatement.hasError('maxlength')) {
+                  <small class="e-error"
+                    >Please keep your mission statement under 500 characters.</small
+                  >
+                }
+              }
+            </div>
+          </div>
+          <div class="row mt-3 d-flex justify-content-center">
+            <div class="col-lg-10 col-md-12 col-sm-12 col-12">
+              <button
+                ejs-button
+                type="submit"
+                class="btn custom-btn submitRequestBtn pinkBtn w-100 onboarding-continue platform-action-secondary"
+                [attr.aria-busy]="isSubmitting()"
+                [disabled]="
+                  form.invalid || isSubmitting() || isLoading() || !organizationTypes().length
+                "
+               iconCss="bi bi-arrow-right">
+                @if (isSubmitting()) {
+                  <span class="onboarding-progress-spinner" aria-hidden="true"></span>
+                  <span>Preparing…</span>
+                } @else {
+                  <span>Continue</span>
+                }
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>

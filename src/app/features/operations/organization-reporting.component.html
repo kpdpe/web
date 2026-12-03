@@ -1,0 +1,12 @@
+@if (permitted()) {
+  @if (canChooseOrganization()) {
+    <div class="platform-section-body">
+      <app-campaign-organization-lookup [singleOrganization]="true" [organizationId]="organizationId()" (selected)="selectOrganization($event)" />
+    </div>
+  }
+  @if (organizationId()) {
+    @for (organization of [organizationId()]; track organization) {
+      <app-reporting-page [embedded]="true" [operationsContext]="true" [reportOrganizationId]="organization" />
+    }
+  } @else { <p role="status">Select an organization to view its Financial Overview, Operational Insights, and CRM Metrics.</p> }
+} @else { <p role="alert">Organization reporting requires Operations Management access.</p> }

@@ -1,0 +1,77 @@
+:host {
+  display: inline-block;
+}
+.speech-mic-button {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f1f3f5;
+  color: #333;
+  cursor: pointer;
+  font-size: 16px;
+  transition: all 0.15s ease;
+}
+.speech-mic-button:hover {
+  background: #e9ecef;
+  transform: scale(1.05);
+}
+.speech-mic-button:active {
+  transform: scale(0.95);
+}
+.speech-recording {
+  display: flex;
+  height: 40px;
+  gap: 4px;
+  padding: 0 5px;
+  border-radius: 22px;
+  background: #f1f3f5;
+  align-items: center;
+}
+.speech-wave {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 40px;
+  width: 120px;
+  justify-content: center;
+  overflow: hidden;
+}
+.speech-wave span {
+  display: block;
+  width: 3px;
+  height: 5px;
+  min-height: 5px;
+  max-height: 34px;
+  flex-shrink: 0;
+  background: #555;
+  transition: height 50ms ease;
+  border-radius: 3px;
+}
+.speech-action {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 15px;
+}
+.speech-cancel {
+  background: transparent;
+  color: #555;
+}
+.speech-confirm {
+  background: #222;
+  color: #fff;
+}
+.speech-confirm:hover {
+  background: #000;
+}

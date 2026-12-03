@@ -1,0 +1,403 @@
+<app-account-workspace-header />
+
+<main
+  class="inside-body-content campaign-admin web-campaign-page web-campaign-edit-page event-admin-page"
+  [class.event-publish-complete]="!!publishedEvent() && !showPackages() && !showDownloads()"
+>
+  <app-event-workspace-banner
+    [eventEditor]="true" [support]="!!supportContext"
+    [sponsorship]="showPackages()"
+    [eventId]="eventId"
+    [editing]="packageEditor?.editing() ?? false"
+    [packageId]="packageEditor?.packageId ?? ''"
+    (editEvent)="showDownloads.set(false); showPackages.set(false)"
+    (managePackages)="$event.preventDefault(); packageEditor?.cancel()"
+  />
+
+  <section class="terms-sections-list pb-0 pt-4">
+    <article class="container-new">
+      <div class="data-entries-store-lists">
+        <div class="action-buttons-top-table">
+          <div class="table-top-btns d-flex justify-content-end flex-wrap">
+            @if (showPackages()) {
+              <button
+                ejs-button
+                type="button"
+                class="ga-back-button btn custom-btn lightBtn py-2 mb-3 platform-action-back"
+                (click)="
+                  packageEditor?.editing() ? packageEditor?.cancel() : showPackages.set(false)
+                "
+               iconCss="bi bi-arrow-left">
+                Go Back
+              </button>
+            }
+            @if (!showPackages()) {
+              <a
+                ejs-button
+                [routerLink]="eventRoute(managementPath)"
+                class="ga-back-button btn custom-btn lightBtn py-2 me-lg-3 me-md-3 me-sm-3 me-0 mb-3 align-self-center platform-action-back"
+                 iconCss="bi bi-arrow-left">Go Back</a>
+            }
+            @if (eventId && !showPackages()) {
+              <a
+                ejs-button
+                [routerLink]="eventRoute(['/event', eventId, 'tickettypes'])"
+                class="btn custom-btn addstoreBtn py-2 mb-3 align-self-center platform-action-secondary"
+                 iconCss="bi bi-ticket-perforated">Ticket Types</a>
+            }
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="terms-sections-list pt-3">
+    <article class="container-new">
+      <app-campaign-support-banner />
+      @if (statusMessage()) {
+        <p class="home-config-status" [ngClass]="statusType()">
+          {{ statusMessage() }}
+        </p>
+      }
+      <div
+        class="d-flex align-items-start flex-lg-nowrap flex-md-nowrap flex-sm-wrap flex-wrap w-100 accounts-tabs"
+      >
+        @if (supportContext?.value.record) { <aside app-event-support-navigation></aside> } @else if (!supportContext?.creationChannel) {
+<aside
+          class="nav flex-lg-column flex-md-column flex-sm-row flex-row nav-pills me-0 w-auto sub-menu-list p-0 web-campaign-submenu event-sidebar"
+          aria-label="Event sections"
+        >
+          <div class="web-menu-section-heading">Event</div>
+          <button
+            ejs-button
+            type="button"
+            class="web-campaign-menu-item platform-action-secondary"
+            [class.active]="!showPackages() && !showDownloads()"
+            (click)="showDownloads.set(false); showPackages.set(false)"
+          >
+            <img
+              src="/assets/images/new-ui-image/event-sideimage.png"
+              alt=""
+              aria-hidden="true"
+            /><span>Events</span>
+          </button>
+          <button
+            ejs-button
+            type="button"
+            class="web-campaign-menu-item platform-action-secondary"
+            [class.active]="showPackages()"
+            title="Manage sponsorship packages"
+            (click)="showDownloads.set(false); showPackages.set(true)"
+          >
+            <i class="bi bi-heart-fill event-packages-tab-icon" aria-hidden="true"></i
+            ><span>Sponsorships</span>
+          </button>
+          <div class="web-menu-section-heading">Ticketing</div>
+          @if (eventId) {
+            <button
+              ejs-button
+              type="button"
+              class="web-campaign-menu-item platform-action-secondary"
+              [routerLink]="eventRoute(['/event', eventId, 'tickettypes'])"
+            >
+              <img
+                src="/assets/images/new-ui-image/ticket-types.png"
+                alt=""
+                aria-hidden="true"
+              /><span>Ticket Types</span>
+            </button>
+          }
+          <button
+            ejs-button
+            type="button"
+            class="web-campaign-menu-item platform-action-secondary"
+            [routerLink]="eventRoute('/event/attributes')"
+          >
+            <img
+              src="/assets/images/new-ui-image/ticket-attr-image.png"
+              alt=""
+              aria-hidden="true"
+            /><span>Attributes</span>
+          </button>
+          <button
+            ejs-button
+            type="button"
+            class="web-campaign-menu-item platform-action-secondary"
+            [routerLink]="eventRoute('/event/pricecategory')"
+          >
+            <img
+              src="/assets/images/new-ui-image/price-cat-image.png"
+              alt=""
+              aria-hidden="true"
+            /><span>Price Categories</span>
+          </button>
+          <button
+            ejs-button
+            type="button"
+            class="web-campaign-menu-item platform-action-secondary"
+            [routerLink]="eventRoute('/event/promocodes')"
+          >
+            <img src="/assets/images/new-ui-image/coupon.png" alt="" aria-hidden="true" /><span
+              >Promo Codes</span
+            >
+          </button>
+          <app-event-order-navigation [eventId]="eventId" />
+          @if (eventId) {
+            <div class="web-menu-section-heading">Resources</div>
+            <button ejs-button type="button" class="web-campaign-menu-item platform-action-secondary"
+              [class.active]="showDownloads()" [attr.aria-current]="showDownloads() ? 'page' : null"
+              (click)="showPackages.set(false); showDownloads.set(true)">
+              <img src="/assets/images/new-ui-image/downloads-buttons.png" alt="" /><span>Downloads</span>
+            </button>
+          }
+        </aside>
+}
+
+        <section
+          class="tab-content flex-auto w-lg-auto w-md-auto w-sm-100 w-100 profileSetting-list-Content"
+        >
+          <section class="tab-pane fade show active px-lg-3 px-md-3 px-sm-0 px-0">
+            <div class="profile-settings">
+              @if (showDownloads() && eventId) {
+                <app-channel-downloads channel="event" [downloadId]="eventId"
+                  [assetUrl]="downloadAssetUrl()" [open]="downloadOpen()" />
+              }
+              @if (!eventId && !supportContext?.creationChannel && !showPackages() && !showDownloads()) {
+                <div [class.web-campaign-create-page]="!expertMode.value">
+                  @if (!publishedEvent()) { <h2 class="platform-section-title-bar">Information</h2> }
+                  <app-guided-creation-shell channel="event" [expert]="expertMode" [purpose]="eventPurpose"
+                    [step]="recommendationStep()" [completed]="!!publishedEvent()" [generating]="startingRecommendation()"
+                    [publishing]="publishingRecommendation() && !eventSavedOnly()" [saving]="publishingRecommendation() && eventSavedOnly()" [savingOnly]="eventSavedOnly()" [locked]="publishAttempted()"
+                    [editing]="recommendationCard?.eventEditVisible() || false"
+                    [publishDisabled]="eventImagePending || !eventRecommendation() || !!eventPublishValidation(eventRecommendation()!)"
+                    [message]="recommendationMessage()" (start)="startEventRecommendation()"
+                    (previous)="previousRecommendationStep()" (publish)="publishEventRecommendation()" (save)="publishEventRecommendation(true)" (undo)="undoEventRecommendation()">
+                    <div guided-intake>
+                      @if (requestedDetails(); as details) {
+                        <app-guided-required-details [data]="details" [busy]="startingRecommendation()" />
+                      }
+                    </div>
+                    <div guided-result class="ai-assistant-page">
+                      @if (publishedEvent(); as published) {
+                        <app-campaign-published resourceType="event" [generatedImageUrl]="recommendationImageUrl(eventRecommendation() || {})" [savedDraft]="eventSavedOnly()" [guidedAvailable]="!eventSavedOnly()" [data]="published" />
+                      }
+                    </div>
+                    <section class="ai-assistant-page">
+                      @if (eventRecommendation(); as event) {
+                        <app-event-recommendation [showPublishNotice]="true" (imageReadyChange)="eventImageReady.set($event)" [event]="event" [busy]="publishAttempted()">
+                          @if (eventPublishValidation(event); as validation) { <p role="status">{{ validation }}</p> }
+                        </app-event-recommendation>
+                      }
+                    </section>
+                  </app-guided-creation-shell>
+                </div>
+              }
+              @if (!showPackages() && !showDownloads() && (eventId || expertMode.value)) {
+                <div class="tabel-data table-preview-box event-form-card" [formGroup]="eventForm">
+                  <form class="edit-store-form-update">
+                    <div class="form-row row w-100 m-0 channel-information-form-row">
+                      <div class="platform-information-grid channel-information-grid">
+                        <section
+                          class="platform-information-section platform-information-details"
+                          aria-label="Event Details"
+                        >
+                          <h2>Event Details</h2>
+                          <div class="row">
+                            
+                            <div class="form-group mb-2 col-sm-12">
+                              <app-campaign-selector
+                                [control]="eventForm.controls.campaign_id"
+                                [organizationId]="campaignOrganizationId"
+                                [chooseDefault]="!eventId"
+                              />
+                            </div>
+                            <div class="form-group mb-2 col-sm-12">
+                              <label class="form-lable-update">Name</label>
+                              <ejs-textbox
+                                formControlName="name"
+                                placeholder="Name"
+                                [ngClass]="{ 'is-invalid': showFieldError('name') }"
+                              ></ejs-textbox>
+                              @if (showFieldError('name')) {
+                                <small class="e-error">Name is required</small>
+                              }
+                            </div>
+
+                            <div class="form-group mb-2 col-sm-6">
+                              <label class="form-lable-update">Start Date</label>
+                              <ejs-datepicker
+                                formControlName="event_start_date"
+                                [strictMode]="true"
+                                placeholder="Select Start Date"
+                                [ngClass]="{ 'is-invalid': showFieldError('event_start_date') }"
+                              ></ejs-datepicker>
+                              @if (showFieldError('event_start_date')) {
+                                <small class="e-error" role="alert">Start Date is required</small>
+                              }
+                            </div>
+                            <div class="form-group mb-2 col-sm-6">
+                              <label class="form-lable-update">Start Time</label>
+                              <ejs-timepicker
+                                formControlName="event_start_time"
+                                placeholder="Select Start Time"
+                                [step]="15"
+                                [ngClass]="{ 'is-invalid': showFieldError('event_start_time') }"
+                              ></ejs-timepicker>
+                              @if (showFieldError('event_start_time')) {
+                                <small class="e-error" role="alert">Start Time is required</small>
+                              }
+                            </div>
+                            <div class="form-group mb-2 col-sm-6">
+                              <label class="form-lable-update">End Date</label>
+                              <ejs-datepicker
+                                formControlName="event_end_date"
+                                [strictMode]="true"
+                                placeholder="Select End Date"
+                                [ngClass]="{ 'is-invalid': showFieldError('event_end_date') }"
+                              ></ejs-datepicker>
+                              @if (showFieldError('event_end_date')) {
+                                <small class="e-error" role="alert">End Date is required</small>
+                              }
+                            </div>
+                            <div class="form-group mb-2 col-sm-6">
+                              <label class="form-lable-update">End Time</label>
+                              <ejs-timepicker
+                                formControlName="event_end_time"
+                                placeholder="Select End Time"
+                                [step]="15"
+                                [ngClass]="{ 'is-invalid': showFieldError('event_end_time') }"
+                              ></ejs-timepicker>
+                              @if (showFieldError('event_end_time')) {
+                                <small class="e-error" role="alert">End Time is required</small>
+                              }
+                            </div>
+                            @if (eventId) {
+                              <div class="form-group col-12">
+                                <label for="event-recurrence">Recurrence</label>
+                                <ejs-dropdownlist
+                                  id="event-recurrence"
+                                  [dataSource]="['onetime', 'daily', 'weekly', 'monthly']"
+                                  formControlName="recurrence"
+                                  popupHeight="300px"
+                                  [zIndex]="1100"
+                                  [allowFiltering]="true"
+                                />
+                                @if (eventForm.controls.recurrence.value !== 'onetime') {
+                                  @if (eventForm.controls.recurrence.value === 'monthly') {
+                                    <label for="event-interval">Repeat every number of months</label
+                                    ><ejs-numerictextbox
+                                      id="event-interval"
+                                      formControlName="recurring_interval"
+                                      [min]="1"
+                                      [decimals]="0"
+                                      format="n0"
+                                    />
+                                  } @else {
+                                    <label for="event-days">Days of the week</label
+                                    ><ejs-multiselect
+                                      id="event-days"
+                                      [dataSource]="weekDays"
+                                      [fields]="{ text: 'name', value: 'value' }"
+                                      formControlName="days_in_week"
+                                      popupHeight="300px"
+                                      [zIndex]="1100"
+                                      [allowFiltering]="true"
+                                    />
+                                  }
+                                  <label for="event-repeat-end">Repeat until (optional)</label
+                                  ><ejs-datepicker
+                                    id="event-repeat-end"
+                                    formControlName="recurring_end_datetime"
+                                  />
+                                }
+                              </div>
+                            }
+                          </div>
+                          <div class="form-group mb-2 col-sm-12 platform-information-description">
+                            <label class="form-lable-update">Description</label>
+                            <ejs-textbox
+                              [multiline]="true"
+                              formControlName="description"
+                              placeholder="Description"
+                              [ngClass]="{ 'is-invalid': showFieldError('description') }"
+                            ></ejs-textbox>
+                            @if (showFieldError('description')) {
+                              <small class="e-error">Description is required</small>
+                            }
+                          </div>
+                        </section>
+                        <div class="platform-information-column">
+                          <section
+                            class="platform-information-section"
+                            aria-label="Media &amp; Visibility"
+                          >
+                            <h2>Media &amp; Visibility</h2>
+                            <div class="row">
+                              <app-image-field
+                                [previewUrl]="previewUrl()"
+                                (selected)="clickUpload($event)"
+                                (removed)="removeImage($event)"
+                              />
+                              <div class="form-group mb-2 col-sm-12">
+                                <label class="form-lable-update">Video Link</label>
+                                <ejs-textbox
+                                  formControlName="video_url"
+                                  placeholder="Paste Your Youtube Video Link"
+                                ></ejs-textbox>
+                              </div>
+                              @if (eventId) {
+                                <div class="form-group mb-2 col-sm-12 d-flex align-items-center justify-content-between">
+                                  <label class="form-lable-update mb-0">Make available on Web Page</label>
+                                  <ejs-switch formControlName="open"></ejs-switch>
+                                </div>
+                                <div class="form-group mb-2 col-sm-12 d-flex align-items-center justify-content-between">
+                                  <label class="form-lable-update mb-0">Additional Information Required</label>
+                                  <ejs-switch formControlName="required_additional_info"></ejs-switch>
+                                </div>
+                              }                              
+                            </div>
+                          </section>
+                          <app-location-fields [form]="eventForm" />
+                        </div>
+                      </div>
+                      <app-registration-additional-info
+                        [hidden]="!eventForm.controls.required_additional_info.value"
+                        [enabled]="eventForm.controls.required_additional_info.value"
+                        source="event"
+                        [moduleId]="eventId"
+                      />
+                      <div
+                        class="table-top-btns d-flex justify-content-end flex-lg-nowrap flex-wrap mt-4 col-sm-12"
+                      >
+                        <button
+                          ejs-button
+                          type="button"
+                          class="btn custom-btn greenBtn py-2 me-2 platform-action-forward"
+                          [disabled]="saving()"
+                          (click)="saveEvent()"
+                         iconCss="bi bi-save">
+                          Save Event
+                        </button>
+                        <button
+                          ejs-button
+                          type="button"
+                          class="btn custom-btn pinkBtn py-2 platform-action-stop"
+                          [routerLink]="eventRoute(managementPath)"
+                         iconCss="bi bi-x-lg">
+                          Cancel
+                        </button>
+                      </div>
+                    </div>
+                  </form>
+                </div>
+              }
+              @if (showPackages()) {
+                <app-sponsorship-packages [eventId]="eventId" [eventType]="eventType" />
+              }
+            </div>
+          </section>
+        </section>
+      </div>
+    </article>
+  </section>
+</main>

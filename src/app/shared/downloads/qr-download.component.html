@@ -1,0 +1,17 @@
+@if (showNotice) {
+  <app-channel-download-notice [channel]="channel" [activity]="activity" [open]="open" />
+}
+<app-download-card
+  image="/assets/home-page-configuration/download-qr-code.png"
+  title="QR Code Download"
+  [description]="description"
+  buttonLabel="Download QR Code"
+  [busy]="busy()"
+  [available]="available()"
+  unavailableText="No valid page link or saved record is available for this QR code. Save your changes and reopen Downloads; contact support if it is still missing."
+  (downloadRequested)="download()"
+/>
+@if (error()) {
+  <p role="alert">{{ error() }}</p>
+}
+<app-download-fallback [url]="fallback()" />

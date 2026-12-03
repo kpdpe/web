@@ -1,0 +1,84 @@
+<section class="features-hero-section purple-block-background">
+  <article class="container-new topheader-feature-relative">
+    <div class="row">
+      <div class="col-lg-6 col-md-6 col-sm-6 col-12 align-self-center">
+        <div class="features-content position-relative">
+          <h1 class="banner-title mb-4 text-white">
+            {{
+              sponsorship
+                ? editing
+                  ? packageId
+                    ? 'Edit'
+                    : 'Add'
+                  : 'Manage'
+                : eventEditor
+                  ? eventId
+                    ? 'Edit'
+                    : 'Add New'
+                  : 'Event'
+            }}
+            <span class="light-text">{{
+              sponsorship
+                ? editing
+                  ? 'Sponsorship Package'
+                  : 'Sponsorship Packages'
+                : eventEditor
+                  ? 'Event'
+                  : 'Management'
+            }}</span>
+          </h1>
+          <nav aria-label="breadcrumb">
+            <ol class="breadcrumb breadcrumb-header">
+              <li class="breadcrumb-item"><a routerLink="/dashboard">Management Console</a></li>
+              @if (sponsorship || eventEditor) {
+                <li class="breadcrumb-item"><a [routerLink]="support ? '/operations/events' : '/event'">Event Management</a></li>
+                @if (sponsorship) {
+                  @if (eventId) {
+                    <li class="breadcrumb-item">
+                      <a [routerLink]="['/event/edit', eventId]" (click)="editEvent.emit()"
+                        >Edit Event</a
+                      >
+                    </li>
+                  }
+                  @if (editing) {
+                    <li class="breadcrumb-item">
+                      <button ejs-button type="button" (click)="managePackages.emit($event)" iconCss="bi bi-people" class="platform-action-secondary">
+                        Sponsorships
+                      </button>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">
+                      {{ packageId ? 'Edit' : 'Add' }} Sponsorship Package
+                    </li>
+                  } @else {
+                    <li class="breadcrumb-item active" aria-current="page">
+                      Sponsorships
+                    </li>
+                  }
+                } @else {
+                  <li class="breadcrumb-item active" aria-current="page">
+                    {{ eventId ? 'Edit' : 'Add' }} Event
+                  </li>
+                }
+              } @else {
+                <li class="breadcrumb-item active" aria-current="page">Event Management</li>
+              }
+            </ol>
+          </nav>
+        </div>
+      </div>
+      <div class="col-lg-6 col-md-6 col-sm-6 col-12 align-self-center">
+        <div class="fetaures-side-hero-image text-end position-relative d-flex justify-content-end">
+          <div class="button-video-icon-box d-flex flex-wrap flex-column align-items-center">
+            <img
+              src="/assets/event/sideImg-event.png"
+              alt=""
+              aria-hidden="true"
+              class="img-fluid topFeatures-icon-images w-100 campaign-guide-image event-guide-image"
+            />
+            @if (!support) { <app-module-guide module="event" /> }
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+</section>

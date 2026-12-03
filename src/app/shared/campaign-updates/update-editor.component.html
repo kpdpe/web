@@ -1,0 +1,39 @@
+<form
+  [formGroup]="form"
+  (ngSubmit)="saveRequested.emit()"
+  class="edit-store-form-update web-campaign-inline-form campaign-update-editor mb-4"
+>
+  <div class="campaign-update-fields">
+    <div class="campaign-update-field">
+      <label class="form-lable-update">Name</label>
+      <ejs-textbox formControlName="name" placeholder="Update name" [htmlAttributes]="{ 'aria-label': 'Name' }"></ejs-textbox>
+    </div>
+    <div class="campaign-update-field">
+      <label class="form-lable-update">Description</label>
+      <ejs-textbox
+        [multiline]="true"
+        [htmlAttributes]="{ 'aria-label': 'Description', rows: '5' }"
+        formControlName="description"
+        placeholder="Update description"
+      ></ejs-textbox>
+    </div>
+    <div class="campaign-update-actions">
+      <button
+        ejs-button
+        class="btn custom-btn greenBtn py-2 me-2 platform-action-forward"
+        type="submit"
+        [disabled]="form.invalid || saving"
+       iconCss="bi bi-save">
+        {{ editingId ? 'Update' : 'Save' }}
+      </button>
+      <button
+        ejs-button
+        class="btn custom-btn pinkBtn py-2 platform-action-stop"
+        type="button"
+        (click)="cancelRequested.emit()"
+       iconCss="bi bi-x-lg">
+        Cancel
+      </button>
+    </div>
+  </div>
+</form>

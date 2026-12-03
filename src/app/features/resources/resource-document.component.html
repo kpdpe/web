@@ -1,0 +1,9 @@
+@if (documentHtml(); as html) {
+  <iframe class="resource-document-frame" [title]="title()" [srcdoc]="html"
+    sandbox="allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation"
+    referrerpolicy="no-referrer"></iframe>
+} @else if (loading()) {
+  <p role="status">Loading content…</p>
+} @else if (error()) {
+  <p role="alert">This page's document could not be loaded. Please reload to try again.</p>
+}

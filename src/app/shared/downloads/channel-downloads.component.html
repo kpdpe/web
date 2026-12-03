@@ -1,0 +1,25 @@
+<h2 class="platform-section-title-bar">Downloads</h2>
+<app-channel-download-notice [channel]="channel" [activity]="activity" [open]="open" />
+@if (error()) { <p class="home-config-status error" role="alert">{{ error() }}</p> }
+<div class="home-config-downloads-layout">
+  <section>
+    <h2>QR Code Web Page Link</h2>
+    <app-qr-download [showNotice]="false" [assetUrl]="assetUrl"
+      [organizationId]="organizationId()" [downloadType]="channel" [downloadId]="downloadId"
+      [description]="'Scan to open the ' + channel + ' web page.'" />
+  </section>
+  <section>
+    <h2>Iframe Block</h2>
+    <app-download-card [image]="downloadBlockImage"
+      title="HTML Block" [description]="'Embed the ' + channel + ' page on your website.'"
+      [buttonLabel]="'Download ' + title + ' Iframe'" [busy]="busy()"
+      [available]="!!downloadId && !!organizationId()"
+      unavailableText="Save this channel and select an account to access its downloads."
+      (downloadRequested)="downloadBlock()" />
+  </section>
+</div>
+@if (snippet(); as value) {
+  <app-code-snippet-dialog [snippet]="value" (closed)="snippet.set(null)" />
+}
+
+<app-poster-editor [channel]="channel" [channelId]="downloadId" />

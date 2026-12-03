@@ -1,0 +1,90 @@
+<div class="platform-address-fields" [formGroup]="form" role="group" aria-label="Address">
+  <label class="platform-address-wide"
+    >Address Line 1<ejs-textbox
+      formControlName="street_1"
+      placeholder="Address Line 1"
+      [htmlAttributes]="{ autocomplete: 'address-line1' }"
+    />
+    @if (form.get('street_1')?.touched && form.get('street_1')?.invalid) {
+      <small class="e-error" role="alert">
+        Address Line 1{{ form.get('street_1')?.hasError('required') ? ' is required.' : ' is invalid.' }}
+      </small>
+    }
+  </label>
+  <label class="platform-address-wide"
+    >Address Line 2<ejs-textbox
+      formControlName="street_2"
+      placeholder="Address Line 2"
+      [htmlAttributes]="{ autocomplete: 'address-line2' }"
+    />
+    @if (form.get('street_2')?.touched && form.get('street_2')?.invalid) {
+      <small class="e-error" role="alert">
+        Address Line 2{{ form.get('street_2')?.hasError('required') ? ' is required.' : ' is invalid.' }}
+      </small>
+    }
+  </label>
+  <label
+    >City<ejs-textbox
+      formControlName="city"
+      placeholder="City"
+      [htmlAttributes]="{ autocomplete: 'address-level2' }"
+    />
+    @if (form.get('city')?.touched && form.get('city')?.invalid) {
+      <small class="e-error" role="alert">
+        City{{ form.get('city')?.hasError('required') ? ' is required.' : ' is invalid.' }}
+      </small>
+    }
+  </label>
+  <label
+    >{{ postalLabel
+    }}<ejs-textbox
+      formControlName="postal_code"
+      (input)="onPostalInput($event)"
+      [placeholder]="postalLabel"
+      [htmlAttributes]="{ autocomplete: 'postal-code' }"
+    />
+    @if ((form.get('postal_code')?.dirty || form.get('postal_code')?.touched) && form.get('postal_code')?.invalid) {
+      <small class="e-error" role="alert">
+        {{ postalError }}
+      </small>
+    }
+  </label>
+  <label
+    >{{ isUnitedStates ? 'State' : 'State / Province / Region'
+    }}<ejs-combobox
+      formControlName="state"
+      [dataSource]="regionOptions"
+      [fields]="countryFields"
+      [allowCustom]="true"
+      [allowFiltering]="true"
+      popupHeight="280px"
+      placeholder="Select or enter region"
+      [htmlAttributes]="{ autocomplete: 'address-level1' }"
+    />
+    @if (form.get('state')?.touched && form.get('state')?.invalid) {
+      <small class="e-error" role="alert">
+        {{ isUnitedStates ? 'State' : 'State / Province / Region'
+        }}{{ form.get('state')?.hasError('required') ? ' is required.' : ' is invalid.' }}
+      </small>
+    }
+  </label>
+  <label
+    >Country<ejs-combobox
+      formControlName="country_code"
+      [dataSource]="countries"
+      [fields]="countryFields"
+      [allowCustom]="false"
+      [allowFiltering]="true"
+      popupHeight="280px"
+      placeholder="Select country"
+      [htmlAttributes]="{ autocomplete: 'country' }"
+    />
+    @if (form.get('country_code')?.touched && form.get('country_code')?.invalid) {
+      <small class="e-error" role="alert">
+        Country{{
+          form.get('country_code')?.hasError('required') ? ' is required.' : ' is invalid.'
+        }}
+      </small>
+    }
+  </label>
+</div>

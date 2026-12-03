@@ -1,0 +1,7 @@
+.individual-donate-layout > section,
+.individual-org-grid {
+  min-width: 0;
+}
+.individual-org-grid {
+  overflow-x: auto;
+}

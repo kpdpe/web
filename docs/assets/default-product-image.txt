@@ -1,0 +1,5 @@
+Generated with the built-in image_gen tool.
+Asset: public/assets/store/default-product.png
+
+Prompt:
+Create a polished square raster illustration for a reusable default product thumbnail in GiveAnywhere's nonprofit fundraising store. A single neutral unbranded closed cream-white merchandise parcel with a small blank hang tag, rendered as a tasteful soft 3D product illustration, centered with generous padding. Subtle green and lavender accents consistent with a modern nonprofit application. Pale warm-white background, soft studio light and gentle grounding shadow. Recognizable at 76 by 56 pixels and attractive at larger sizes. No text, no letters, no logo, no storefront, no specific merchandise, no people, no prices, no watermark. This must clearly function as a generic product placeholder rather than a photograph claiming to depict a real item.

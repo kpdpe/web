@@ -1,0 +1,11 @@
+<section aria-label="Operational Health">
+  <h3>Operational Health</h3>
+  <div class="platform-channel-kpis platform-operational-health">
+    @for (category of categories; track category.label) {
+      <article class="platform-panel"><div><h4>{{ category.label }}</h4><strong>Unavailable</strong><p>{{ category.explanation }}</p>
+        @if (category.label === 'Support Needed') {
+          <a routerLink="/operations/support-center" [queryParams]="{ view: 'channel', case_type: 'channel', channel: channel(), organization: organizationId() || null, status: 'active' }" queryParamsHandling="merge">Review active support cases</a>
+        }</div></article>
+    }
+  </div>
+</section>

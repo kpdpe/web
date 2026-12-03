@@ -1,0 +1,13 @@
+<main class="container py-5">
+  <h1>{{ target ? 'Opening your link' : 'This link is invalid' }}</h1>
+  <p>
+    {{
+      target
+        ? 'You will be redirected shortly.'
+        : 'Please check the original email for a valid link.'
+    }}
+  </p>
+  @if (target) {
+    <button ejs-button cssClass="e-primary platform-action-forward" (click)="continue()" iconCss="bi bi-arrow-right">Continue</button>
+  }
+</main>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Referral">
+  <circle cx="15" cy="18" r="6" fill="#ff8a80"/>
+  <circle cx="32" cy="14" r="6" fill="#ffd54f"/>
+  <circle cx="38" cy="28" r="5" fill="#66bb6a"/>
+  <path d="M6 39c1-8 5-13 13-13s12 5 13 13H6Z" fill="#7e57c2"/>
+  <path d="M25 25c1-6 5-10 11-10s10 4 11 10H25Z" fill="#ffca28"/>
+  <path d="M29 39c1-6 5-10 10-10s8 4 9 10H29Z" fill="#26c6da"/>
+</svg>

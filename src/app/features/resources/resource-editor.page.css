@@ -1,0 +1,139 @@
+:host {
+  display: block;
+  min-width: 0;
+  width: 100%;
+}
+.resource-edit-action {
+  color: #24883b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 8px;
+}
+.resource-promote-action {
+  color: #54258b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 8px;
+  margin-left: 4px;
+}
+.resource-promote-action:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.resource-promote-action:hover:not(:disabled) {
+  color: #35135d;
+}
+.resource-delete-action {
+  color: #c9364f;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 8px;
+  margin-left: 4px;
+}
+.resource-delete-action:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.resource-delete-action:hover:not(:disabled) {
+  color: #982139;
+}
+.resource-edit-action:hover {
+  color: #17642a;
+}
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+legend {
+  font-size: 1.25rem;
+  margin-bottom: 1rem;
+}
+label {
+  display: block;
+  margin: 1rem 0 0.5rem;
+}
+.operations-list-toolbar {
+  align-items: flex-start;
+  gap: 0;
+}
+.operations-list-toolbar .web-search-box {
+  margin: 0 0 1rem;
+}
+.operations-list-toolbar .custom-btn {
+  min-height: 44px;
+  text-transform: none;
+}
+.editor-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0 24px;
+}
+.resource-field {
+  min-width: 0;
+  margin-bottom: 18px;
+}
+.resource-field label {
+  margin: 0 0 8px;
+}
+.check {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+.uploads {
+  border-top: 1px solid #dee2e6;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+}
+.uploads h2 {
+  font-size: 1.25rem;
+}
+.uploads p {
+  overflow-wrap: anywhere;
+}
+.editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 1.5rem 0;
+  align-items: center;
+}
+.attachment-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+.attachment-marketing-links {
+  margin-top: 20px;
+  padding: 16px;
+  border: 1px solid #dfe3eb;
+  border-radius: 8px;
+}
+.attachment-marketing-links summary {
+  cursor: pointer;
+  color: #54258b;
+  font-weight: 600;
+}
+.attachment-marketing-links .resource-field {
+  margin-top: 16px;
+}
+.table-responsive {
+  overflow-x: auto;
+}
+@media (max-width: 767px) {
+  .editor-row {
+    display: block;
+  }
+}

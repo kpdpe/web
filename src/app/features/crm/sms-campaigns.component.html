@@ -1,0 +1,1092 @@
+<section class="sms-donor-engagement">
+  <div class="platform-section-body">
+
+    @if (error()) {
+      <p role="alert" class="home-config-status error">{{ error() }}</p>
+    }
+
+    @if (trackingPreviewError()) { <p role="alert" class="home-config-status error">{{ trackingPreviewError() }}</p> }
+    @if (notice()) {
+      <p role="status" class="home-config-status">{{ notice() }}</p>
+    }
+
+    @if (loading()) {
+      <p role="status">Loading SMS groups and messages…</p>
+    }
+
+    @if (view() === 'templates') {
+      <app-sms-templates (useTemplate)="useTemplate($event)" />
+    } @else {
+      @if (view() !== 'compose') {
+        @if (!support) { <div class="sms-history-actions">
+          <button ejs-button type="button" class="btn custom-btn purpleBtn sms-send-action platform-action-forward" [disabled]="busy()" (click)="switchTab('compose')" iconCss="bi bi-send">Send SMS</button>
+        </div> }
+        @if (!support) {
+          <button ejs-button type="button" class="btn custom-btn platform-secondary-action platform-action-secondary" [disabled]="busy()" (click)="switchTab(view() === 'insights' ? 'sent' : 'insights')" iconCss="bi bi-clock-history">{{ view() === 'insights' ? 'Message history' : 'Tracking insights' }}</button>
+        }
+        @if (view() !== 'insights') {
+          <app-crm-history-tabs label="SMS history" [activeView]="view()" (viewChange)="switchTab($event)" />
+        }
+        <app-tab-section-heading [title]="view() === 'insights' ? 'SMS Tracking Insights' : view() === 'sent' ? 'Sent SMS' : 'Scheduled SMS'" />
+      }
+
+      @if (view() === 'compose') {
+        <ejs-tab
+          cssClass="crm-email-mode-tabs"
+          [selectedItem]="triggerMode ? 2 : schedule ? 1 : 0"
+          (selected)="selectDeliveryMode($event)"
+        >
+          <e-tabitems>
+            <e-tabitem [header]="{ text: 'One Time' }" [disabled]="busy()" />
+
+            <e-tabitem [header]="{ text: 'Schedule' }" [disabled]="busy()" />
+            <e-tabitem [header]="{ text: 'Trigger' }" [disabled]="busy()" />
+          </e-tabitems>
+        </ejs-tab>
+
+        <app-tab-section-heading [title]="triggerMode ? 'Triggered SMS' : schedule ? 'Scheduled SMS' : 'One-Time SMS'" />
+
+        @if (triggerMode) {
+          <app-sms-triggers [templates]="templates" (savingChange)="busy.set($event)" />
+        } @else {
+        <div class="platform-sms-composer sms-email-layout">
+          <app-sms-tracking-campaign [value]="trackingCampaignId" (valueChange)="changeTrackingCampaign($event)" [disabled]="busy()" />
+          <div class="sms-compose-heading-fields">
+            <div>
+              <div class="platform-compose-field-heading">
+                <label for="sms-template-picker" class="m-0 fw-semibold"
+                  >Start from Reusable Template</label
+                >
+
+                <button
+                  ejs-button
+                  type="button"
+                  class="btn custom-btn platform-secondary-action btn-sm platform-action-primary"
+                  [disabled]="busy()"
+                  (click)="switchTab('templates')"
+                 iconCss="bi bi-layout-text-window">
+                  Manage Templates
+                </button>
+              </div>
+
+              <ejs-dropdownlist
+                id="sms-template-picker"
+                [dataSource]="templates"
+                [fields]="templateFields"
+                placeholder="Choose an SMS Template"
+                [enabled]="!busy()"
+                (change)="body = $event.value || body"
+              />
+            </div>
+            <div class="sms-compose-from">
+              <app-sms-sender-selector [(value)]="sender" [disabled]="busy()"
+                (readyChange)="sendersReady.set($event)" />
+            </div>
+          </div>
+
+          <div class="sms-compose-columns">
+            <section class="sms-compose-message">
+              <div class="sms-message-editor">
+              <h3>Message</h3>
+
+              <label for="sms-compose-body">SMS message</label>
+
+              <ejs-textbox
+                id="sms-compose-body"
+                [(ngModel)]="body"
+                [multiline]="true"
+                [enabled]="!busy()"
+                placeholder="Type your SMS message here..."
+                [htmlAttributes]="{ maxlength: '1600', rows: '5' }"
+              />
+
+              </div>
+              <div class="sms-message-followup">
+              <div class="sms-message-tools">
+                <ejs-dropdownlist
+                  #personalizationPicker
+                  aria-label="Insert personalization"
+                  [dataSource]="tokens"
+                  [fields]="{ text: 'label', value: 'value' }"
+                  placeholder="Insert personalization"
+                  [enabled]="!busy()"
+                  (change)="insertPersonalization($event.value); personalizationPicker.value = null"
+                />
+                <button ejs-button type="button" class="btn custom-btn greenBtn platform-action-forward"
+                  [disabled]="busy() || !body.trim()" (click)="saveTemplateDialog.set(true)" iconCss="bi bi-save">
+                  Save as Template
+                </button>
+              </div>
+              @if (body.includes('organization_name') && !organizationName) {
+                <p role="alert">Set your organization name in organization settings to use organization personalization.</p>
+              }
+
+              <p class="crm-email-audience-note">
+                Up to {{ messageAnalysis().characterCount }} personalized characters ·
+                {{ messageAnalysis().encoding }} · up to
+                {{ messageAnalysis().segmentsPerRecipient }} segments per message.
+              </p>
+
+              <details class="sms-message-preview">
+                <summary>Preview SMS</summary>
+
+                <label for="sms-preview-contact">Preview for</label>
+
+                <ejs-dropdownlist
+                  id="sms-preview-contact"
+                  [dataSource]="previewOptions()"
+                  [fields]="fields"
+                  [value]="previewContactId() || previewOptions()[0]?.id"
+                  (change)="previewContactId.set($event.value || '')"
+                />
+
+                <div class="platform-sms-preview">{{ trackedPreview() || preview() }}</div>
+                @if (trackingCampaignId) {
+                  <button ejs-button type="button" class="btn custom-btn platform-secondary-action platform-action-secondary" [disabled]="busy() || trackingPreviewLoading() || !body.trim()" (click)="previewTracking()" iconCss="bi bi-eye">{{ trackingPreviewLoading() ? 'Calculating…' : 'Preview tracked message' }}</button>
+                  <p>The preview link is a placeholder, not a live donation link. Each sent message receives its own unique link.</p>
+                  @if (trackedCredits() !== null) { <p>Estimated credits including tracked links: {{ trackedCredits() | number }}</p> }
+                }
+              </details>
+              </div>
+            </section>
+
+            <section class="sms-compose-audience crm-email-audience">
+              <div class="sms-recipient-selection">
+              <label for="sms-audience-type" class="form-lable-update">Recipients</label>
+              <p class="crm-email-audience-note">Choose who should receive this SMS.</p>
+              <ejs-dropdownlist
+                id="sms-audience-type"
+                [dataSource]="smsRecipientTypes"
+                [fields]="{ text: 'label', value: 'value' }"
+                [(ngModel)]="recipientType"
+                (ngModelChange)="changeRecipientType()"
+                [enabled]="!busy() && !loading()"
+                placeholder="Recipient type"
+              />
+
+              @if (recipientType !== 'all') {
+              @if (groupsLoading()) { <p role="status">Loading groups…</p> }
+              @if (groupsError()) {
+                <p role="alert">{{ groupsError() }}</p>
+                <button ejs-button type="button" class="btn custom-btn lightBtn platform-action-secondary" (click)="changeRecipientType()" iconCss="bi bi-arrow-clockwise">Retry groups</button>
+              }
+              <label for="sms-groups" class="form-lable-update">Contact groups</label>
+
+              <ejs-multiselect
+                id="sms-groups"
+                [dataSource]="groups"
+                [fields]="fields"
+                [(ngModel)]="selectedGroupIds"
+                (ngModelChange)="updateAudience()"
+                [enabled]="!busy() && !loading() && !groupsLoading() && !groupsError()"
+                placeholder="Search and select one or more groups"
+                [allowFiltering]="true"
+                [showClearButton]="true"
+                mode="Box"
+                noRecordsTemplate="No groups available"
+                [showDropDownIcon]="true"
+              />
+
+              }
+              </div>
+
+              <div class="sms-audience-followup">
+              <div class="crm-email-audience-summary" aria-live="polite" aria-atomic="true"
+                [attr.aria-busy]="audienceLoading()">
+                @if (audienceLoading()) {
+                  <p role="status">Calculating SMS recipients…</p>
+                } @else if (audienceError()) {
+                  <p>{{ audienceError() }}</p>
+                  <button ejs-button type="button" class="btn custom-btn lightBtn platform-action-secondary"
+                    [disabled]="busy()" (click)="updateAudience()" iconCss="bi bi-arrow-clockwise">Retry count</button>
+                } @else if (recipientType === 'all' || selectedGroupIds.length) {
+                  @if (recipientType === 'all') {
+                    <div class="sms-bulk-preview-card border rounded p-2 mb-2 bg-light">
+                      <div class="d-flex justify-content-between align-items-center">
+                        <span class="small fw-semibold">Server Audience &amp; Credit Preview</span>
+                        <button
+                          ejs-button
+                          type="button"
+                          class="btn custom-btn lightBtn btn-sm platform-action-secondary"
+                          [disabled]="busy() || bulkPreviewLoading() || !body.trim()"
+                          (click)="fetchBulkPreview()"
+                         iconCss="bi bi-arrow-clockwise">
+                          {{ bulkPreviewLoading() ? 'Calculating…' : (bulkPreview() ? 'Refresh Server Preview' : 'Preview Bulk Credits') }}
+                        </button>
+                      </div>
+                      @if (bulkPreviewLoading()) {
+                        <p class="small text-muted mb-0 mt-1" role="status">Calculating credits with server…</p>
+                      } @else if (bulkPreviewError()) {
+                        <p class="small text-danger mb-0 mt-1" role="alert">{{ bulkPreviewError() }}</p>
+                      } @else if (bulkPreview(); as bp) {
+                        <p class="small text-success mb-0 mt-1">
+                          Server estimate: <strong>{{ bp.estimatedCredits | number }} credits</strong> for <strong>{{ bp.eligibleRecipients | number }}</strong> eligible contacts ({{ bp.segmentsPerRecipient }} segment{{ bp.segmentsPerRecipient > 1 ? 's' : '' }} per contact).
+                          @if (bp.totalContacts > bp.eligibleRecipients) {
+                            <span class="text-muted">({{ bp.totalContacts - bp.eligibleRecipients | number }} excluded/opted out).</span>
+                          }
+                        </p>
+                      } @else if (!body.trim()) {
+                        <p class="small text-muted mb-0 mt-1">Enter an SMS message to preview server credit usage for All Contacts.</p>
+                      }
+                    </div>
+                  }
+                  <p class="crm-email-audience-total">
+                    <strong>{{ eligible().length | number }} of {{ audience().length | number }}</strong>
+                    contacts eligible to receive this SMS
+                  </p>
+                  <p>{{ excluded().length | number }} excluded. Duplicate phone numbers are removed.</p>
+                  <p class="crm-email-audience-note">
+                    Total counts unique contacts across your selection. Contacts without a phone number
+                    or SMS consent, opted-out, inactive, and suppressed contacts are excluded.
+                    This is an estimate, not a delivery count.
+                  </p>
+                  @if (eligible().length === 0) {
+                    <p role="status">No eligible recipients. Choose another group or review your contacts.</p>
+                  }
+                } @else {
+                  <p>Select one or more groups to see how many contacts can receive SMS.</p>
+                }
+              </div>
+
+            <div class="sms-credit-estimate" aria-live="polite" aria-atomic="true">
+              <h3>Estimated SMS credits</h3>
+
+              @if (audienceLoading()) {
+                <p>Calculating recipients…</p>
+              } @else if (audienceError()) {
+                <p>Resolve the audience error to calculate credits.</p>
+              } @else if (!eligible().length || !body.trim()) {
+                <p>Select recipients and enter a message to see estimated credits.</p>
+              } @else {
+                <p class="sms-credit-estimate-total">
+                  <strong>{{ creditsRequired() | number }} credits</strong> for
+                  {{ (recipientType === 'all' && bulkPreview() ? bulkPreview()!.eligibleRecipients : eligible().length) | number }} recipients
+                  @if (recipientType === 'all' && bulkPreview()) {
+                    <span class="badge bg-success text-white ms-2">Server Verified</span>
+                  }
+                </p>
+
+                <p>
+                  One credit per SMS segment. This total includes each recipient’s personalized
+                  message; longer messages and Unicode can use more segments.
+                </p>
+
+                @if (creditBalanceKnown()) {
+                  <p>
+                    Available: <strong>{{ availableCredits() | number }}</strong> · Estimated
+                    remaining after {{ schedule ? 'delivery' : 'send' }}:
+                    <strong>{{ creditsRemaining() | number }}</strong>
+                  </p>
+                } @else {
+                  <p>
+                    Available balance is unavailable. Credits are checked by the server when
+                    sending.
+                  </p>
+                }
+
+                @if (schedule) {
+                  <p>
+                    Estimate for the selected message and recipients. Available credits may change
+                    before the scheduled send.
+                  </p>
+                }
+              }
+            </div>
+
+              <details class="sms-audience-details">
+                <summary>View audience details</summary>
+
+                <!-- Combined Audience Summary Card -->
+
+                @if (combinedSummary(); as summary) {
+                  <div class="sms-audience-summary-card platform-panel border rounded p-3 my-3">
+                    <div
+                      class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-2"
+                    >
+                      <h4 class="m-0 fs-6 fw-bold">
+                        <i class="bi bi-people-fill text-primary me-2"></i>Audience Summary
+                      </h4>
+
+                      <span class="badge bg-light text-dark border">
+                        Selected Groups: {{ summary.selectedGroupCount }}
+                      </span>
+                    </div>
+
+                    <div class="row g-2 text-center my-2">
+                      <div class="col-4">
+                        <div class="p-2 border rounded bg-light">
+                          <small class="text-muted d-block text-truncate">Total Memberships</small>
+
+                          <strong class="fs-6">{{ summary.totalGroupMemberships | number }}</strong>
+                        </div>
+                      </div>
+
+                      <div class="col-4">
+                        <div class="p-2 border rounded bg-light">
+                          <small class="text-muted d-block text-truncate">Unique Contacts</small>
+
+                          <strong class="fs-6">{{ summary.uniqueContacts | number }}</strong>
+                        </div>
+                      </div>
+
+                      <div class="col-4">
+                        <div class="p-2 border rounded bg-light">
+                          <small class="text-muted d-block text-truncate">With Phone</small>
+
+                          <strong class="fs-6">{{ summary.contactsWithPhone | number }}</strong>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="row g-2 text-center my-1 small">
+                      <div class="col-3">
+                        <div class="p-1 border rounded">
+                          <span class="text-muted d-block">With Email</span>
+
+                          <span>{{ summary.contactsWithEmail | number }}</span>
+                        </div>
+                      </div>
+
+                      <div class="col-3">
+                        <div class="p-1 border rounded">
+                          <span class="text-muted d-block">Email Opt-Out</span>
+
+                          <span>{{ summary.emailOptOut | number }}</span>
+                        </div>
+                      </div>
+
+                      <div class="col-3">
+                        <div class="p-1 border rounded">
+                          <span class="text-muted d-block">SMS Opt-Out</span>
+
+                          <span class="text-danger fw-semibold">{{
+                            summary.smsOptOut | number
+                          }}</span>
+                        </div>
+                      </div>
+
+                      <div class="col-3">
+                        <div class="p-1 border rounded">
+                          <span class="text-muted d-block">Email Eligible</span>
+
+                          <span>{{ summary.eligibleForEmail | number }}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div
+                      class="alert alert-success d-flex justify-content-between align-items-center mt-3 mb-0 p-2"
+                    >
+                      <div>
+                        <i class="bi bi-check-circle-fill text-success me-2"></i>
+
+                        <strong>Eligible for SMS:</strong>
+
+                        <small class="text-muted ms-1">(Credit basis)</small>
+                      </div>
+
+                      <span class="fs-5 fw-bold text-success">{{
+                        summary.eligibleForSms | number
+                      }}</span>
+                    </div>
+                  </div>
+                }
+
+                <details class="platform-sms-audience-details">
+                  <summary>View audience breakdown</summary>
+
+                  <!-- Per-Group Audience Breakdown (when multiple groups selected) -->
+
+                  @if (groupSummaries().length > 1) {
+                    <div class="sms-group-breakdown my-2">
+                      <details class="border rounded p-2 bg-light">
+                        <summary class="fw-semibold small cursor-pointer">
+                          Per-Group Statistics ({{ groupSummaries().length }} selected groups)
+                        </summary>
+
+                        <div class="table-responsive mt-2">
+                          <table class="table table-sm table-bordered bg-white mb-0 small">
+                            <thead class="table-light">
+                              <tr>
+                                <th>Group Name</th>
+
+                                <th class="text-end">Total</th>
+
+                                <th class="text-end">With Phone</th>
+
+                                <th class="text-end">SMS Opt-Out</th>
+
+                                <th class="text-end">SMS Eligible</th>
+                              </tr>
+                            </thead>
+
+                            <tbody>
+                              @for (g of groupSummaries(); track g.donorGroupId) {
+                                <tr>
+                                  <td>{{ g.donorGroupName }}</td>
+
+                                  <td class="text-end">{{ g.totalContacts | number }}</td>
+
+                                  <td class="text-end">{{ g.contactsWithPhone | number }}</td>
+
+                                  <td class="text-end text-danger">{{ g.smsOptOut | number }}</td>
+
+                                  <td class="text-end fw-bold text-success">
+                                    {{ g.eligibleForSms | number }}
+                                  </td>
+                                </tr>
+                              }
+                            </tbody>
+                          </table>
+                        </div>
+                      </details>
+                    </div>
+                  }
+
+                  <h4 class="mt-3 fs-6 fw-bold">Individual Audience Breakdown</h4>
+
+                  <p class="small text-muted">
+                    {{ audience().length | number }} selected ·
+                    {{ eligible().length | number }} eligible ·
+                    {{ excluded().length | number }} excluded
+                  </p>
+
+                  <div class="sms-audience-list">
+                    @for (contact of audience(); track $index) {
+                      <article class="border rounded p-2 mb-2 bg-white">
+                        <div class="d-flex justify-content-between align-items-start">
+                          <div>
+                            <button
+                              ejs-button
+                              type="button"
+                              class="btn custom-btn lightBtn btn-sm p-0 text-start fw-semibold platform-action-secondary"
+                              (click)="showHistory(contact)"
+                             iconCss="bi bi-person-lines-fill">
+                              {{ contactName(contact) }}
+                            </button>
+
+                            <p class="small text-muted mb-0">
+                              {{ phone(contact) || 'No mobile number' }} ·
+
+                              <span
+                                [class.text-danger]="exclusion(contact)"
+                                [class.text-success]="!exclusion(contact)"
+                              >
+                                {{ exclusion(contact) || 'Eligible to receive SMS' }}
+                              </span>
+                            </p>
+                          </div>
+
+                          @if (phone(contact)) {
+                            <button
+                              ejs-button
+                              type="button"
+                              class="btn custom-btn lightBtn btn-sm platform-action-secondary"
+                              [disabled]="busy()"
+                              (click)="consent(contact, !!exclusion(contact))"
+                             iconCss="bi bi-eraser">
+                              {{
+                                exclusion(contact)
+                                  ? optedOut(contact)
+                                    ? 'Clear Opt-Out / Record Consent'
+                                    : 'Record Opt-In'
+                                  : 'Record
+
+              Opt-Out'
+                              }}
+                            </button>
+                          }
+                        </div>
+                      </article>
+                    }
+                  </div>
+                </details>
+              </details>
+              </div>
+            </section>
+          </div>
+
+          <section class="sms-compose-delivery">
+            <!-- Insufficient SMS Credits Alert Box -->
+
+            @if (hasInsufficientCredits()) {
+              <div class="alert alert-danger p-3 my-3" role="alert">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                  <i class="bi bi-exclamation-triangle-fill fs-5 text-danger"></i>
+
+                  <h4 class="m-0 fs-6 fw-bold">Insufficient SMS Credits</h4>
+                </div>
+
+                <p class="small mb-2">
+                  The organization does not have enough credits to complete this outreach. Execution
+                  is paused to prevent incomplete delivery.
+                </p>
+
+                <div class="bg-white border rounded p-2 small mb-2">
+                  <div class="d-flex justify-content-between py-1 border-bottom">
+                    <span>SMS Credits Required:</span>
+
+                    <strong>{{ creditsRequired() | number }}</strong>
+                  </div>
+
+                  <div class="d-flex justify-content-between py-1 border-bottom">
+                    <span>SMS Credits Available:</span>
+
+                    <strong>{{ availableCredits() | number }}</strong>
+                  </div>
+
+                  <div class="d-flex justify-content-between py-1 text-danger fw-bold">
+                    <span>Additional Credits Needed:</span>
+
+                    <strong>{{ additionalCreditsNeeded() | number }}</strong>
+                  </div>
+                </div>
+              </div>
+            }
+
+            @if (schedule) {
+              @if (!timeZone()) {
+                <p role="alert">Set your organization’s time zone before scheduling SMS.</p>
+              }
+
+              <div class="my-2">
+                <label for="sms-delivery-time" class="fw-semibold"
+                  >Delivery date and time ({{
+                    timeZone() ||
+                      'organization time
+
+          zone missing; configure it before scheduling'
+                  }})</label
+                >
+
+                <ejs-datetimepicker
+                  id="sms-delivery-time"
+                  [(ngModel)]="scheduledAt"
+                  [enabled]="!busy()"
+                />
+              </div>
+            }
+
+            <p class="small text-muted">Only eligible contacts with SMS consent receive messages. Duplicate contacts and phone numbers are counted once.</p>
+
+            <div class="platform-composer-actions">
+              <button
+                ejs-button
+                class="btn custom-btn greenBtn platform-action-forward"
+                [disabled]="
+                  busy() ||
+                  audienceLoading() ||
+                  !!audienceError() ||
+                  loading() ||
+                  hasInsufficientCredits() ||
+                  !canReview() ||
+                  eligible().length === 0 ||
+                  (schedule && (!timeZone() || !scheduledAt))
+                "
+                (click)="send()"
+               iconCss="bi bi-send">
+                {{ busy() ? 'Please wait…' : schedule ? 'Schedule SMS' : 'Send SMS' }}
+              </button>
+              <button ejs-button type="button" class="btn custom-btn pinkBtn platform-action-stop" [disabled]="busy()" (click)="switchTab('scheduled')" iconCss="bi bi-x-lg">
+                Cancel
+              </button>
+
+
+              @if (hasInsufficientCredits()) {
+                <button
+                  ejs-button
+                  type="button"
+                  class="btn custom-btn platform-secondary-action platform-action-primary"
+                  (click)="showCreditTopupDialog.set(true)"
+                 iconCss="bi bi-pencil-square">
+                  Manage Credits
+                </button>
+              }
+            </div>
+          </section>
+        </div>
+        }
+      } @else if (view() === 'insights' && !support) {
+        <app-sms-insights />
+      } @else {
+        <div class="table-top-btns d-flex justify-content-between flex-wrap gap-3 my-3">
+          <label class="campaign-search web-search-box">
+            <span class="sr-only">Search SMS messages</span>
+          <ejs-textbox class="searchtext"
+            aria-label="Search SMS messages"
+            placeholder="Search SMS messages…"
+            [showClearButton]="true"
+            [value]="search()"
+            (input)="search.set($event.value || '')"
+          />
+            <span aria-hidden="true"></span>
+          </label>
+
+
+        </div>
+
+        @if (view() === 'scheduled') {
+          <ejs-grid
+            #scheduledGrid
+            [dataSource]="rows()"
+            [allowPaging]="true"
+            [allowSorting]="true"
+            [pageSettings]="pageSettings"
+            [sortSettings]="scheduledSort"
+            width="100%"
+          >
+            <e-columns>
+              <e-column
+                field="scheduledDate"
+                headerText="Scheduled Date"
+                width="185"
+                textAlign="Left"
+                headerTextAlign="Left"
+                [sortComparer]="compareGridDates(scheduledGrid, 'scheduledDate')"
+                ><ng-template #template let-row>{{
+                  displayTime(row.scheduledDate, timeZone())
+                }}</ng-template></e-column
+              >
+
+              <e-column
+                field="to_phone_number"
+                headerText="To"
+                width="160"
+                textAlign="Left"
+                headerTextAlign="Left"
+              />
+
+              <e-column
+                field="body"
+                headerText="Message"
+                width="260"
+                textAlign="Left"
+                headerTextAlign="Left"
+                clipMode="EllipsisWithTooltip"
+              />
+
+              <e-column
+                field="recipients"
+                headerText="Recipients"
+                width="115"
+                textAlign="Right"
+                headerTextAlign="Right"
+              />
+
+              <e-column
+                field="status"
+                headerText="Status"
+                width="110"
+                textAlign="Left"
+                headerTextAlign="Left"
+              />
+
+              <e-column
+                headerText="Actions"
+                width="155"
+                textAlign="Center"
+                headerTextAlign="Center"
+              >
+                <ng-template #template let-row>
+                  <div class="d-flex gap-2 justify-content-center">
+                    <button
+                      ejs-button
+                      class="btn custom-btn lightBtn platform-action-secondary"
+                      aria-label="View message details"
+                      (click)="showDetails(row)"
+                    >
+                      <i class="bi bi-info-circle" aria-hidden="true"></i>
+                    </button>
+
+                    @if (!support) { <button
+                      ejs-button
+                      class="platform-grid-icon-action btn custom-btn lightBtn platform-action-secondary"
+                      aria-label="Edit and reschedule SMS"
+                      [disabled]="busy()"
+                      (click)="openReschedule(row)"
+                    >
+                      <i class="bi bi-pencil-square text-success" aria-hidden="true"></i>
+                    </button> }
+
+                    @if (!support) { <button
+                      ejs-button
+                      class="platform-grid-icon-action btn custom-btn lightBtn platform-action-stop"
+                      aria-label="Cancel scheduled SMS"
+                      [disabled]="busy()"
+                      (click)="cancel(row)"
+                    >
+                      <i class="bi bi-trash2 text-danger" aria-hidden="true"></i>
+                    </button> }
+                  </div>
+                </ng-template>
+              </e-column>
+            </e-columns>
+          </ejs-grid>
+        } @else {
+          <ejs-grid
+            #sentGrid
+            [dataSource]="rows()"
+            [allowPaging]="true"
+            [allowSorting]="true"
+            [pageSettings]="pageSettings"
+            [sortSettings]="sentSort"
+            width="100%"
+          >
+            <e-columns>
+              <e-column
+                field="sentDate"
+                headerText="Sent Date"
+                width="185"
+                textAlign="Left"
+                headerTextAlign="Left"
+                [sortComparer]="compareGridDates(sentGrid, 'sentDate')"
+                ><ng-template #template let-row>{{
+                  displayTime(row.sentDate, timeZone())
+                }}</ng-template></e-column
+              >
+
+              <e-column
+                field="to_phone_number"
+                headerText="To"
+                width="160"
+                textAlign="Left"
+                headerTextAlign="Left"
+              />
+
+              <e-column
+                field="body"
+                headerText="Message"
+                width="260"
+                textAlign="Left"
+                headerTextAlign="Left"
+                clipMode="EllipsisWithTooltip"
+              />
+
+              <e-column
+                field="status"
+                headerText="Status"
+                width="110"
+                textAlign="Left"
+                headerTextAlign="Left"
+              />
+
+              <e-column
+                field="recipients"
+                headerText="Recipients"
+                width="110"
+                textAlign="Right"
+                headerTextAlign="Right"
+              />
+
+              <e-column
+                field="delivered"
+                headerText="Delivered"
+                width="110"
+                textAlign="Right"
+                headerTextAlign="Right"
+              />
+
+              <e-column
+                field="failed"
+                headerText="Failed"
+                width="100"
+                textAlign="Right"
+                headerTextAlign="Right"
+              />
+
+              <e-column headerText="Actions" width="110" textAlign="Center" headerTextAlign="Center"
+                ><ng-template #template let-row
+                  ><button ejs-button class="btn custom-btn lightBtn platform-action-secondary" (click)="showDetails(row)" iconCss="bi bi-eye">
+                    Details
+                  </button></ng-template
+                ></e-column
+              >
+            </e-columns>
+          </ejs-grid>
+        }
+      }
+    }
+  </div>
+</section>
+
+@if (detail()) {
+  <ejs-dialog
+    header="SMS Delivery Details"
+    [visible]="true"
+    [isModal]="true"
+    [showCloseIcon]="true"
+    width="720px"
+    (close)="closeDetails()"
+  >
+    <ng-template #content>
+      @if (detailLoading()) {
+        <p role="status">Loading delivery details…</p>
+      }
+      @if (detailError()) {
+        <p role="alert" class="home-config-status error">{{ detailError() }}</p>
+      }
+      @if (!detail()?.['id']) {
+        <p role="status">Showing available delivery information; this record has no message ID for an additional lookup.</p>
+      }
+
+      <p>
+        <strong>To:</strong> {{ detail()?.['to_phone_number'] }} ·
+
+        <strong>Status:</strong> {{ detail()?.['status'] }}
+      </p>
+
+      <p>{{ detail()?.['body'] }}</p>
+      @if (!support && detail()?.['id']) { <app-sms-insights [messageId]="'' + detail()?.['id']" /> }
+
+      <details>
+        <summary>Full delivery information</summary>
+
+        <pre>{{ detail() | json }}</pre>
+      </details>
+    </ng-template>
+  </ejs-dialog>
+}
+
+@if (historyContact(); as contact) {
+  <ejs-dialog
+    [header]="'SMS History — ' + contactName(contact)"
+    [visible]="true"
+    [isModal]="true"
+    [showCloseIcon]="true"
+    width="850px"
+    (close)="historyContact.set(null)"
+  >
+    <ng-template #content>
+      @if (historyLoading()) {
+        <p role="status">Loading contact history…</p>
+      }
+
+      <ejs-grid
+        #historyGrid
+        [dataSource]="history()"
+        [allowPaging]="true"
+        [allowSorting]="true"
+        [sortSettings]="sentSort"
+        width="100%"
+      >
+        <e-columns>
+          <e-column
+            field="sentDate"
+            headerText="Date"
+            width="185"
+            textAlign="Left"
+            headerTextAlign="Left"
+            [sortComparer]="compareGridDates(historyGrid, 'sentDate')"
+            ><ng-template #template let-row>{{
+              displayTime(row.sentDate, timeZone())
+            }}</ng-template></e-column
+          >
+
+          <e-column
+            field="body"
+            headerText="Message"
+            width="280"
+            textAlign="Left"
+            headerTextAlign="Left"
+          />
+
+          <e-column
+            field="status"
+            headerText="Status"
+            width="120"
+            textAlign="Left"
+            headerTextAlign="Left"
+          />
+
+          <e-column
+            field="direction"
+            headerText="Direction"
+            width="120"
+            textAlign="Left"
+            headerTextAlign="Left"
+          />
+        </e-columns>
+      </ejs-grid>
+    </ng-template>
+  </ejs-dialog>
+}
+
+@if (rescheduleTarget()) {
+  <ejs-dialog
+    header="Edit / Reschedule SMS"
+    [visible]="true"
+    [isModal]="true"
+    [showCloseIcon]="!busy()"
+    [closeOnEscape]="!busy()"
+    width="650px"
+    (close)="rescheduleTarget.set(null)"
+  >
+    <ng-template #content>
+      @if (error()) {
+        <p role="alert">{{ error() }}</p>
+      }
+
+      <label for="sms-reschedule-body">Message</label>
+
+      <ejs-textbox
+        id="sms-reschedule-body"
+        [(ngModel)]="rescheduleBody"
+        [multiline]="true"
+        [enabled]="!busy()"
+      />
+
+      <label for="sms-reschedule-time"
+        >Delivery date and time ({{
+          timeZone() || 'organization time zone missing; configure it before scheduling'
+        }})</label
+      >
+
+      <ejs-datetimepicker id="sms-reschedule-time" [(ngModel)]="rescheduleAt" [enabled]="!busy()" />
+
+      <div class="d-flex justify-content-end gap-2 mt-3">
+        @if (!support) { <button
+          ejs-button
+          class="btn custom-btn lightBtn platform-action-stop"
+          [disabled]="busy()"
+          (click)="rescheduleTarget.set(null)"
+         iconCss="bi bi-x-lg">
+          Cancel
+        </button> }
+
+        @if (!support) { <button ejs-button class="btn custom-btn platform-action-forward" [disabled]="busy()" (click)="reschedule()" iconCss="bi bi-pencil-square">
+          Update Schedule
+        </button> }
+      </div>
+    </ng-template>
+  </ejs-dialog>
+}
+
+@if (saveTemplateDialog()) {
+  <ejs-dialog
+    header="Save SMS Template"
+    [visible]="true"
+    [isModal]="true"
+    [showCloseIcon]="true"
+    width="500px"
+    (close)="saveTemplateDialog.set(false)"
+  >
+    <ng-template #content>
+      @if (error()) {
+        <p role="alert">{{ error() }}</p>
+      }
+
+      <label for="sms-save-template-name">Template Name</label>
+
+      <ejs-textbox id="sms-save-template-name" [(ngModel)]="templateName" />
+
+      <button ejs-button class="btn custom-btn mt-3 platform-action-forward" (click)="saveDraftTemplate()" iconCss="bi bi-save">
+        Save Template
+      </button>
+    </ng-template>
+  </ejs-dialog>
+}
+
+@if (showSendSummaryDialog() && sendResult()) {
+  <ejs-dialog
+    header="SMS Send Complete"
+    [visible]="true"
+    [isModal]="true"
+    [showCloseIcon]="true"
+    width="560px"
+    (close)="closeSendSummary()"
+  >
+    <ng-template #content>
+      <div class="sms-send-complete-summary">
+        @if (lastTrackingId()) { <p>Donation tracking enabled. SMS campaign ID: <span class="platform-sms-insight-id">{{ lastTrackingId() }}</span></p> }
+        <p class="text-muted mb-3">
+          Accepted requests and estimated usage. Acceptance does not confirm provider or handset
+          delivery.
+        </p>
+
+        <div class="list-group mb-3">
+          <div class="list-group-item d-flex justify-content-between align-items-center">
+            <span>Targeted Contacts</span>
+
+            <strong class="fs-6">{{ sendResult()?.targeted | number }}</strong>
+          </div>
+
+          <div
+            class="list-group-item d-flex justify-content-between align-items-center list-group-item-success"
+          >
+            <span class="text-success"
+              ><i class="bi bi-check-circle-fill me-1"></i>Accepted Requests</span
+            >
+
+            <strong class="fs-6 text-success">{{ sendResult()?.sentToProvider | number }}</strong>
+          </div>
+
+          <div class="list-group-item d-flex justify-content-between align-items-center">
+            <span>Skipped</span>
+
+            <span>{{ sendResult()?.skipped | number }}</span>
+          </div>
+
+          <div
+            class="list-group-item d-flex justify-content-between align-items-center text-muted small ps-4"
+          >
+            <span>— Opted Out</span>
+
+            <span>{{ sendResult()?.optedOut | number }}</span>
+          </div>
+
+          <div
+            class="list-group-item d-flex justify-content-between align-items-center text-muted small ps-4"
+          >
+            <span>— Invalid / Missing Phone</span>
+
+            <span>{{ sendResult()?.invalidPhone | number }}</span>
+          </div>
+
+          <div
+            class="list-group-item d-flex justify-content-between align-items-center text-muted small ps-4"
+          >
+            <span>— Suppressed</span>
+
+            <span>{{ sendResult()?.suppressed | number }}</span>
+          </div>
+
+          <div class="list-group-item d-flex justify-content-between align-items-center">
+            <span>Estimated total SMS segments</span>
+
+            <strong>{{ sendResult()?.smsSegments | number }}</strong>
+          </div>
+
+          <div class="list-group-item d-flex justify-content-between align-items-center bg-light">
+            <span class="fw-bold">Estimated SMS Credits</span>
+
+            <strong class="fs-6 text-primary">{{ sendResult()?.creditsConsumed | number }}</strong>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-end">
+          <button ejs-button class="btn custom-btn platform-action-forward" (click)="closeSendSummary()" iconCss="bi bi-check2-circle">
+            Done
+          </button>
+        </div>
+      </div>
+    </ng-template>
+  </ejs-dialog>
+}
+
+@if (showCreditTopupDialog()) {
+  <ejs-dialog
+    header="SMS Credits"
+    [visible]="true"
+    [isModal]="true"
+    [showCloseIcon]="true"
+    width="520px"
+    (close)="showCreditTopupDialog.set(false)"
+  >
+    <ng-template #content
+      ><p>
+        Contact your account administrator to add SMS credits. Refresh this page after your balance
+        is updated.
+      </p></ng-template
+    >
+  </ejs-dialog>
+}

@@ -1,0 +1,25 @@
+<label class="form-lable-update">Campaign Association</label>
+<ejs-dropdownlist
+  [formControl]="control"
+  [dataSource]="campaignOptions()"
+  [fields]="fields"
+  placeholder="Select Campaign"
+  [allowFiltering]="true"
+  [enabled]="!loading() && !error()"
+  popupHeight="300px"
+  [zIndex]="1100"
+  [htmlAttributes]="{ 'aria-label': 'Campaign Association' }"
+/>
+@if (loading()) {
+  <p role="status">Loading campaigns…</p>
+}
+@if (error()) {
+  <p role="alert">{{ error() }}</p>
+  <button ejs-button type="button" (click)="load()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">Retry campaigns</button>
+}
+@if (!loading() && !error() && options().length === 0) {
+  <p role="status">No open campaigns are available.</p>
+}
+@if (control.touched && control.invalid) {
+  <p class="e-error">Select a campaign.</p>
+}

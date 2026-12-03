@@ -1,0 +1,392 @@
+@if (completed) {
+  <app-campaign-published
+    [resourceType]="channel"
+    [savedDraft]="data['parameters']?.[channel + '_published_from_review'] !== true"
+    [data]="data"
+    [actions]="actions"
+    [busy]="busy"
+    (action)="submit($event)"
+  />
+} @else {
+  <section class="ai-structured-card ai-event-response ai-raffle-auction-journey" [class.ai-class-journey]="channel === 'workshop'" [class.ai-branded-event]="channel === 'workshop'">
+    <header class="ai-recommendation-label">
+      <i class="bi bi-stars" aria-hidden="true"></i>
+      <h2>{{ heading }}</h2>
+    </header>
+    @if (review && !failed) {
+      <p class="ai-event-insight">
+        @if (channel !== 'workshop') {
+          Review the draft, then select Publish {{ title }} to create it in {{ title }} Management.
+          Availability remains closed until you open it there. Undo Changes restores the previous review version.
+        } @else {
+          Review the schedule and registration price. Publish Class opens registration; Undo Changes restores your previous review.
+        }
+      </p>
+    }
+    @if (review && dirty) {
+      <p role="status">
+        Your edits must finish saving before you save the draft.
+      </p>
+    }
+    @if (data['message'] || data['text']) {
+      <p>{{ data['message'] || data['text'] }}</p>
+    }
+    @if (error) {
+      <p role="alert" class="home-config-status error">{{ error }}</p>
+    }
+    @if (!failed) {
+      <div class="ai-event-recommendation ai-branded-event">
+        <div class="ai-event-hero">
+          <section class="ai-event-overview">
+            <div class="ai-event-heading">
+              <app-recommendation-image [showPublishNotice]="showPublishNotice" [channel]="channel" [data]="data" (imageReadyChange)="publicationImageReady = $event" />
+              <div>
+                <span class="campaign-kind">{{ title }}</span>
+                <h3>{{ values['name'] || heading }}</h3>
+                <p>{{ values['tagline'] }}</p>
+                <p>{{ values['description'] }}</p>
+              </div>
+            </div>
+          </section>
+          <section class="ai-event-summary-details">
+            <header>
+              <h4>{{ title }} Details</h4>
+              @if (!completed) {
+                <button
+                  ejs-button
+                  type="button"
+                  class="ai-event-edit-main platform-action-secondary"
+                  [attr.aria-label]="'Edit ' + title + ' details'"
+                  [title]="'Edit ' + title + ' details'"
+                  [disabled]="busy || !!editor"
+                  (click)="openEditor()"
+                >
+                  <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                </button>
+              }
+            </header>
+            @if (channel === 'raffle') {
+              <p>
+                <strong>Drawing:</strong> {{ values['suggested_draw_date'] || 'To be confirmed' }}
+              </p>
+            }
+            @if (channel === 'auction') {
+              <p><strong>Type:</strong> {{ values['auction_type'] }}</p>
+              <p><strong>Start:</strong> {{ values['start_date'] || 'To be confirmed' }}</p>
+              <p><strong>End:</strong> {{ values['end_date'] || 'To be confirmed' }}</p>
+            }
+            @if (channel === 'workshop') {
+              <p><strong>Class type:</strong> {{ label(values['class_type'] || 'workshop') }}</p>
+              <p><strong>Audience:</strong> {{ values['audience']?.join(', ') || 'All welcome' }}</p>
+              <p><strong>Delivery:</strong> {{ label(values['format'] || 'in_person') }}</p>
+              <p><strong>Capacity:</strong> {{ values['capacity'] || 'To be confirmed' }}</p>
+              <p><strong>Registration:</strong> Required</p>
+              @if (values['instructor']) { <p><strong>Instructor:</strong> {{ values['instructor'] }}</p> }
+            }
+            @if (values['suggested_duration_weeks']) {
+              <p><strong>Duration:</strong> {{ values['suggested_duration_weeks'] }} weeks</p>
+            }
+            <p>{{ values['call_to_action'] }}</p>
+          </section>
+          <aside class="ai-event-goal">
+            <div class="ai-event-goal-heading">
+              <span class="ai-event-target"><i class="bi bi-bullseye" aria-hidden="true"></i></span>
+              <div>
+                <small>{{ channel === 'workshop' ? 'Price per person / session' : 'Fundraising Goal' }}</small
+                ><strong>{{ (channel === 'workshop' ? rows('ticket_levels')[0]?.['price'] : values['goal_amount']) || 0 | currency: 'USD' : 'symbol' : '1.0-0' }}</strong>
+              </div>
+            </div>
+          </aside>
+        </div>
+        @if (channel === 'workshop') {
+          <div class="ai-event-columns class-recommendation-details">
+            <section class="ai-event-panel">
+              <header><span><i class="bi bi-calendar3" aria-hidden="true"></i></span><h4>Schedule</h4><button ejs-button type="button" class="ai-event-edit-main platform-action-secondary" aria-label="Edit schedule" title="Edit schedule" [disabled]="busy || !!editor" (click)="openEditor()"><i class="bi bi-pencil-square" aria-hidden="true"></i></button></header>
+              <p><strong>{{ classSchedule }}</strong></p>
+              <p>Starting {{ classStartLabel }}</p>
+              <p>{{ values['duration_minutes'] }} minutes per session · {{ values['time_zone'] }}</p>
+              <p>{{ values['format'] === 'online' ? 'Online' : values['location'] || 'Location to be confirmed' }}</p>
+            </section>
+            <section class="ai-event-panel">
+              <header><span><i class="bi bi-mortarboard" aria-hidden="true"></i></span><h4>What participants will learn</h4></header>
+              <ul>@for (outcome of learningOutcomes; track $index) { <li>{{ outcome }}</li> }</ul>
+            </section>
+            <section class="ai-event-panel">
+              <header><span><i class="bi bi-megaphone" aria-hidden="true"></i></span><h4>Suggested Promotion Message</h4></header>
+              <p>{{ values['promotional_message'] || values['call_to_action'] }}</p>
+            </section>
+            @if (recommendationReasons.length) {
+              <section class="ai-event-panel"><header><span><i class="bi bi-stars" aria-hidden="true"></i></span><h4>Why this recommendation?</h4></header>
+                <ul>@for (reason of recommendationReasons; track $index) { <li>{{ reason }}</li> }</ul>
+              </section>
+            }
+          </div>
+        }
+        <div class="ai-event-columns" [class.raffle-ticket-layout]="channel === 'raffle'">
+          @for (key of collections; track key) {
+            @if ((channel === 'raffle' && key === 'prizes') || (channel === 'auction' && key === 'items')) {
+              <app-journey-inventory [channel]="channel === 'auction' ? 'auction' : 'raffle'" class="ai-journey-inventory" [prizes]="rows(key)" [drawingLevel]="values['drawing_level'] || 'event'" [busy]="busy || !!editor" (changed)="updatePrizes($event)" (editingChange)="prizeEditing = $event" />
+            } @else {
+            <section class="ai-event-panel" [attr.data-collection]="key" [class.ai-journey-inventory]="key === inventoryKey">
+              <header>
+                <span aria-hidden="true"
+                  ><i
+                    [class]="
+                      key === 'prizes'
+                        ? 'bi bi-gift'
+                        : key === 'items'
+                          ? 'bi bi-box-seam'
+                          : (key === 'ticket_levels' || key === 'ticket_types')
+                            ? 'bi bi-ticket-perforated'
+                            : 'bi bi-bookmark-star'
+                    "
+                  ></i
+                ></span>
+                <h4>{{ collectionTitle(key) }}</h4>
+                @if (!completed && !(channel === 'workshop' && key === 'ticket_levels' && rows(key).length)) {
+                  <button ejs-button
+                    type="button"
+                    class="ai-event-edit-main ai-card-add platform-action-secondary"
+                    [disabled]="busy || !!editor || prizeEditing"
+                    [attr.aria-label]="'Add to ' + collectionTitle(key)"
+                    [attr.title]="'Add to ' + collectionTitle(key)"
+                    (click)="openEditor(key)"><i
+                    class="bi bi-plus-lg" aria-hidden="true"></i>
+                  </button>
+                }
+              </header>
+              @if (channel === 'workshop' && key === 'ticket_levels') { <p>Registration required. Price is per participant, per session. Set $0 for free enrollment.</p> }
+              @if (key === inventoryKey) {
+                <p>
+                  Add and review your
+                  {{ channel === 'raffle' ? 'raffle prizes' : 'auction items' }} here before
+                  publishing.
+                </p>
+              }
+              @for (row of rows(key); track row; let index = $index) {
+                @if (key === 'ticket_types' && (index === 0 || ((row['admissions_per_ticket'] || 1) >= 8 && (rows(key)[index - 1]['admissions_per_ticket'] || 1) < 8))) {
+                  <h5>{{ (row['admissions_per_ticket'] || 1) >= 8 ? 'Tables' : 'Individual & Small Groups' }}</h5>
+                }
+                <article class="ai-event-line-item">
+                  @if ((key === 'ticket_levels' || key === 'ticket_types')) {
+                    <i [class]="ticketIcon(index)" aria-hidden="true"></i>
+                  } @else if (row['image_url'] || row['icon_url']) {
+                    <img [src]="row['image_url'] || row['icon_url']" alt="" />
+                  } @else {
+                    <i class="bi bi-stars" aria-hidden="true"></i>
+                  }
+                  <div class="ai-event-item-copy">
+                    <strong>{{ row['name'] || row['section'] }}</strong>
+                    @if (channel === 'raffle' && key === 'ticket_levels') {
+                      <p>{{ row['quantity'] }} raffle {{ row['quantity'] === 1 ? 'entry' : 'entries' }} per bundle</p>
+                    }
+                    @if (key === 'ticket_types') { <p>{{ row['admission_format'] || 'General Admission' }} · Admits {{ row['admissions_per_ticket'] || 1 }} {{ (row['admissions_per_ticket'] || 1) === 1 ? 'person' : 'people' }} · Price covers the entire group</p> }
+                    <p>{{ row['description'] || row['activity'] }}</p>
+                    @if (key === 'sponsorships') {
+                      <small>{{ benefits(row) }}</small>
+                    }
+                  </div>
+                  <div class="ai-event-item-meta">
+                    @if (key !== 'session_outline') {
+                      <strong>{{ row['price'] ?? row['estimated_value'] ?? 0 | currency: 'USD' : 'symbol' : '1.2-2' }}</strong>
+                    }
+                    @if (key === 'items') {
+                      <span>Starting bid: {{ row['starting_bid'] || 0 | currency: 'USD' : 'symbol' : '1.0-0' }}</span>
+                    }
+
+                    @if (!completed) {
+                      <div class="ai-event-item-actions">
+                        <button
+                          ejs-button
+                          type="button"
+                          [disabled]="busy || !!editor"
+                          [attr.aria-label]="'Edit ' + (row['name'] || row['section'])"
+                          (click)="openEditor(key, index)"
+                         class="platform-action-secondary">
+                          <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                        </button>
+                        <button
+                          ejs-button
+                          type="button"
+                          [disabled]="busy || !!editor"
+                          [attr.aria-label]="'Remove ' + (row['name'] || row['section'])"
+                          (click)="remove(key, index)"
+                         class="platform-action-secondary">
+                          <i class="bi bi-trash2" aria-hidden="true"></i>
+                        </button>
+                      </div>
+                    }
+                  </div>
+                </article>
+              }
+              @if (!rows(key).length) {
+                <p>No {{ collectionTitle(key).toLowerCase() }} added yet.</p>
+              }
+            </section>
+            }
+          }
+        </div>
+      </div>
+    }
+    @if (usesPopupEditor && editor) {
+      <ejs-dialog
+        [visible]="true"
+        [isModal]="true"
+        [showCloseIcon]="!busy"
+        [closeOnEscape]="!busy"
+        width="760px"
+        [header]="editorHeading"
+        cssClass="ai-raffle-auction-journey ai-journey-editor-dialog"
+        (close)="cancelEditor()"
+      >
+        <ng-template #content>
+          @if (error) {
+            <p role="alert" class="home-config-status error">{{ error }}</p>
+          }
+          <ng-container *ngTemplateOutlet="journeyEditor" />
+        </ng-template>
+      </ejs-dialog>
+    }
+    <ng-template #journeyEditor>
+      @if (editor; as edit) {
+        <section class="ai-journey-inline-editor" aria-label="Recommendation editor">
+          <h4>{{ edit.key ? collectionTitle(edit.key) : title + ' Details' }}</h4>
+          @if (channel === 'workshop' && !edit.key) {
+            <section class="platform-panel">
+              <h3>Class schedule</h3>
+              <div class="account-form-grid">
+                <label>Start Date<ejs-datetimepicker [value]="scheduleDateValue('start_date')" (change)="setScheduleDate('start_date', $event.value || null)" [strictMode]="true" [enabled]="!busy" /></label>
+                <label>Repeat<ejs-dropdownlist [dataSource]="frequencies" [fields]="optionFields" [ngModel]="edit.values['workshop_frequency'] || 'onetime'" (ngModelChange)="setFrequency($event)" [enabled]="!busy" /></label>
+                <label>Time zone<ejs-textbox [(ngModel)]="edit.values['time_zone']" [enabled]="false" /></label>
+                @if (edit.values['workshop_frequency'] === 'custom') {
+                  <label>Repeat by<ejs-dropdownlist [dataSource]="['daily', 'weekly', 'monthly']" [(ngModel)]="edit.values['custom_frequency']" (ngModelChange)="scheduleChanged()" [enabled]="!busy" /></label>
+                }
+                @if (edit.values['is_recurring']) {
+                  <label>Repeat every<ejs-numerictextbox [(ngModel)]="edit.values['schedule_interval']" (ngModelChange)="scheduleChanged()" [min]="1" [decimals]="0" format="n0" [enabled]="!busy" /></label>
+                  <label>Days of the week<ejs-multiselect [dataSource]="weekdays" [fields]="optionFields" [(ngModel)]="edit.values['days_of_week']" (ngModelChange)="scheduleChanged()" [enabled]="!busy" /></label>
+                  @if (edit.values['workshop_frequency'] === 'monthly' || edit.values['custom_frequency'] === 'monthly') {
+                    <label>Day of month (optional, -1 for last)<ejs-numerictextbox [(ngModel)]="edit.values['day_of_month']" (ngModelChange)="scheduleChanged()" [min]="-1" [max]="31" [decimals]="0" format="n0" /></label>
+                    <label>Week of month (optional, -1 for last)<ejs-numerictextbox [(ngModel)]="edit.values['week_of_month']" (ngModelChange)="scheduleChanged()" [min]="-1" [max]="5" [decimals]="0" format="n0" /></label>
+                  }
+                  <label>Number of sessions<ejs-numerictextbox [ngModel]="edit.values['occurrence_count']" (ngModelChange)="setEnding('occurrence_count', $event)" [min]="1" [decimals]="0" format="n0" [enabled]="!busy" /></label>
+                  <label>Or, last class date<ejs-datepicker [value]="scheduleDateValue('recurrence_end_date')" (change)="setScheduleDate('recurrence_end_date', $event.value || null)" [strictMode]="true" [enabled]="!busy" /></label>
+                }
+              </div>
+              <p>The first session uses the time zone shown above. Choose a number of sessions or a last date for recurring classes.</p>
+            </section>
+          }
+          <div class="account-form-grid">
+            @if (!edit.key) {
+              <div class="wide"><label>Campaign Association</label>
+                <app-campaign-selector [control]="campaignControl" [organizationId]="campaignOrganizationId" [chooseDefault]="true" />
+              </div>
+            }
+            @for (field of edit.key ? collectionFields(edit.key) : fields; track field) {
+              <label
+                >{{ edit.key === 'ticket_types' && field === 'name' ? 'Admission Package' : label(field) }}
+                @if (edit.key === 'ticket_types' && field === 'name') {
+                  <ejs-dropdownlist
+                    [dataSource]="admissionTicketTypes"
+                    [ngModel]="admissionTicketType"
+                    (ngModelChange)="selectAdmissionTicketType($event)"
+                    [enabled]="!busy"
+                  />
+                  @if (admissionTicketType === 'Other') {
+                    <ejs-textbox [(ngModel)]="edit.values['name']"
+                      placeholder="Enter ticket name" aria-label="Custom ticket name" [enabled]="!busy" />
+                  }
+                } @else if (edit.key === 'ticket_types' && field === 'admission_format') {
+                  <ejs-dropdownlist [dataSource]="admissionFormats" [(ngModel)]="edit.values[field]" [enabled]="!busy" />
+                } @else if (channel === 'workshop' && (field === 'audience' || field === 'learning_outcomes')) {
+                  <ejs-textbox [multiline]="true" [ngModel]="edit.values[field]?.join('\n') || ''" (ngModelChange)="setLines(field, $event)" placeholder="One item per line" [enabled]="!busy" />
+                } @else if (channel === 'workshop' && field === 'class_type') {
+                  <ejs-dropdownlist [dataSource]="classTypes" [(ngModel)]="edit.values[field]" [enabled]="!busy" />
+
+                } @else if (channel === 'raffle' && edit.key === 'ticket_levels' && field === 'price') {
+                  <ejs-numerictextbox [(ngModel)]="edit.values[field]" [min]="0.01" [decimals]="2" [validateDecimalOnType]="true" format="c2" [enabled]="!busy" />
+                } @else if (numeric(field)) {
+                  <ejs-numerictextbox [decimals]="0" [step]="1" [validateDecimalOnType]="true" format="n0"
+                    [(ngModel)]="edit.values[field]"
+                    [min]="0"
+                    [enabled]="!busy"
+                  />
+                } @else {
+                  @if (field === 'auction_type' || field === 'format') {
+                    <ejs-dropdownlist
+                      [dataSource]="field === 'format' ? formats : auctionTypes"
+                      [(ngModel)]="edit.values[field]"
+                      [enabled]="!busy"
+                    />
+                  } @else {
+                    @if (field === 'benefits') {
+                      <ejs-textbox
+                        [ngModel]="benefits(edit.values)"
+                        (ngModelChange)="setBenefits(edit.values, $event)"
+                        [multiline]="true"
+                        [enabled]="!busy"
+                      />
+                    } @else {
+                      <ejs-textbox
+                        [(ngModel)]="edit.values[field]"
+                        [multiline]="field === 'description'"
+                        [enabled]="!busy"
+                      />
+                    }
+                  }
+                }
+              </label>
+            }
+          </div>
+          @if (channel === 'raffle' && edit.key === 'ticket_levels') {
+            <label>Available <ejs-switch [ngModel]="edit.values['available'] !== false" (ngModelChange)="edit.values['available'] = $event" [disabled]="busy" /></label>
+          }
+          <div class="ai-action-row" [class.ai-publish-actions]="review" [class.ai-event-actions]="review">
+            <button
+              ejs-button
+              type="button"
+              class="btn custom-btn addstoreBtn platform-action-forward"
+              [disabled]="busy || prizeEditing"
+              (click)="saveEditor()"
+             iconCss="bi bi-pencil-square">
+              Update</button><button
+              ejs-button
+              type="button"
+              class="btn custom-btn lightBtn platform-action-stop"
+              [disabled]="busy || prizeEditing"
+              (click)="cancelEditor()"
+             iconCss="bi bi-x-lg">
+              Cancel
+            </button>
+          </div>
+        </section>
+      }
+    </ng-template>
+    <div [class.ai-event-footer]="channel === 'workshop'">
+    <div class="ai-action-row" [class.ai-publish-actions]="review" [class.ai-event-actions]="review || channel === 'workshop'">
+      @for (item of visibleActions; track item) {
+        <button [class.platform-undo-action]="item['label'] === 'Undo Changes'" [class.ga-back-button]="item['action_type'] === 'back_workshop_discovery'" [class.ai-journey-forward]="isForwardJourneyAction(item)" [class.ai-create-draft]="isCreateDraftAction(item)" [class.ai-journey-loading]="busy" [attr.aria-busy]="busy" [class.ai-journey-secondary]="isSecondaryJourneyAction(item)"
+          ejs-button
+          type="button"
+          class="btn custom-btn ai-primary-button py-2 platform-action-back"
+          [disabled]="busy || prizeEditing || !!editor || item['disabled'] || imageBlocksAction(item)"
+          (click)="submit(item)"
+        >
+          {{ draftActionLabel(item, item['label'] || label(item['action_type'])) }}
+          @if ((channel === 'workshop' && isCreateDraftAction(item)) || item['action_type'] === 'publish_' + channel || item['action_type'] === 'approve_' + channel + '_draft') {
+            <i class="bi bi-arrow-right" aria-hidden="true"></i>
+          }
+        </button>
+      }
+      @if (completed) {
+        <a
+          ejs-button
+          [routerLink]="
+            channel === 'workshop' ? '/class' : channel === 'raffle' ? '/raffle' : '/auction'
+          "
+          class="btn custom-btn addstoreBtn py-2 platform-action-primary"
+           iconCss="bi bi-arrow-right-circle">Open {{ title }} Management</a>
+      }
+    </div>
+    </div>
+  </section>
+}

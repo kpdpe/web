@@ -1,0 +1,174 @@
+<div class="pricing-page pricing-approved">
+  <section id="pricing-introduction" class="pricing-introduction" aria-labelledby="pricing-title">
+    <p class="pricing-kicker">Simple, transparent pricing</p>
+    <h1 id="pricing-title">Your next fundraiser starts here.</h1>
+    <p class="pricing-description">
+      Start with what you need today.<br />
+      We’re here to help as your fundraising grows.
+    </p>
+    <div class="pricing-billing" role="group" aria-label="Billing frequency">
+      <button ejs-button type="button" [attr.aria-pressed]="billingCycle === 'monthly'"
+        (click)="selectBillingCycle('monthly')" iconCss="bi bi-credit-card" class="platform-action-secondary">Monthly</button>
+      <button ejs-button type="button" [attr.aria-pressed]="billingCycle === 'annually'"
+        (click)="selectBillingCycle('annually')" iconCss="bi bi-credit-card" class="platform-action-secondary">Annual <small>Lower monthly rate</small></button>
+    </div>
+  </section>
+
+  <section class="pricing-plan-cards" aria-label="Pricing plans">
+    @for (plan of plans; track plan.name) {
+      <article class="pricing-plan-card" [class.featured]="plan.name === 'Grow'">
+        <span class="pricing-plan-badge">{{ plan.badge }}</span>
+        <h2>{{ plan.name }}</h2>
+        <p class="pricing-plan-summary">{{ planSummaries[plan.name] }}</p>
+        <p class="pricing-plan-amount" aria-live="polite">
+          <strong>${{ billingCycle === 'annually' ? (plan.annualMonthlyPrice ?? plan.monthlyPrice) : plan.monthlyPrice }}</strong>
+          <span>/ month</span>
+        </p>
+        <p class="pricing-plan-billing-note">
+          {{ plan.name === 'Start' ? 'Free forever · No subscription fee' : billingCycle === 'annually' ? plan.annualBilling : 'Billed monthly' }}
+        </p>
+        <a ejs-button routerLink="/signup/organizationsignup" [queryParams]="planSignupParams(plan.name)"
+          class="pricing-plan-action platform-action-forward" iconCss="bi bi-credit-card">{{ plan.name === 'Start' ? 'Start Free' : 'Choose ' + plan.name }}</a>
+        <h3>Plan highlights</h3>
+        <ul class="pricing-plan-highlights">
+          @for (highlight of plan.highlights; track highlight) {
+            <li>{{ highlight }}</li>
+          }
+          <li>{{ planSupport[plan.name] }}</li>
+        </ul>
+        <details class="pricing-plan-details">
+          <summary>See all {{ plan.name }} features</summary>
+          <dl>
+            @for (feature of comparison; track feature.label) {
+              <div><dt>{{ feature.label }}</dt><dd>{{ featureForPlan(feature, plan.name) }}</dd></div>
+            }
+          </dl>
+        </details>
+      </article>
+    }
+  </section>
+  <p class="pricing-compare-link">
+    <button ejs-button type="button" class="pricing-comparison-toggle platform-action-secondary"
+      [attr.aria-expanded]="comparisonVisible" aria-controls="plan-comparison"
+      (click)="comparisonVisible = !comparisonVisible">
+      {{ comparisonVisible ? 'Hide plan comparison ↑' : 'Compare all plans ↓' }}
+    </button>
+  </p>
+  <p class="pricing-subscription-note">
+    Subscription prices shown. Platform and payment processing fees apply.
+    <a routerLink="/pricing" [queryParams]="query.merge()" fragment="feesSection">See fees</a>
+  </p>
+
+  <section class="pricing-feature-comparison" id="plan-comparison" [hidden]="!comparisonVisible" aria-labelledby="plan-comparison-title">
+    <h2 id="plan-comparison-title">Compare all plans</h2>
+    <div class="pricing-comparison-scroll" role="region" aria-label="Plan features, scroll horizontally on smaller screens" tabindex="0">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Features</th>
+            @for (plan of plans; track plan.name) {
+              <th scope="col">{{ plan.name }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (feature of comparison; track feature.label) {
+            <tr>
+              <th scope="row">{{ feature.label }}</th>
+              @for (plan of plans; track plan.name) {
+                <td>{{ featureForPlan(feature, plan.name) }}</td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="pricing-personal-help" aria-labelledby="pricing-help-title">
+    <img class="pricing-help-photo" src="assets/pricing-fundraising-conversation.png" alt="" width="1536" height="1024" loading="lazy" />
+    <div>
+      <h2 id="pricing-help-title">Not sure where to start?</h2>
+      <p>Let’s talk about your fundraising goals.</p>
+    </div>
+    <a ejs-button routerLink="/contact" [queryParams]="query.merge()" class="pricing-help-action platform-action-secondary" iconCss="bi bi-chat-dots">Talk with us</a>
+  </section>
+
+  <section class="section-block add-on-section">
+    <div class="section-heading">
+      <p class="eyebrow">Transparent add-ons</p>
+      <h2>Add capacity and enhanced tools without guessing what it costs.</h2>
+    </div>
+    <div class="add-on-grid">
+      @for (addOn of addOns; track addOn.name) {
+        <article>
+          <h3>{{ addOn.name }}</h3>
+          <strong>{{ addOn.price }}</strong>
+          <p>Start: {{ addOn.start }}</p>
+          <p>Grow: {{ addOn.grow }}</p>
+          <p>Impact: {{ addOn.impact }}</p>
+          <small class="tile-footnote">{{ addOn.note }}</small>
+        </article>
+      }
+    </div>
+  </section>
+
+  <section class="section-block fee-section" id="feesSection">
+    <article>
+      <p class="eyebrow">Platform fees</p>
+      <h2>The standard platform fee is 2%, with optional donor fee coverage.</h2>
+      <p>
+        Start is 2% per donation and 5% for other transactions. Grow is 2% on all transactions.
+        Impact is 2% on all transactions.
+      </p>
+    </article>
+    <article>
+      <p class="eyebrow">No hidden fees</p>
+      <h2>Published plan pricing and optional add-ons.</h2>
+      <p>
+        The pricing page separates subscription plans, included usage, platform fees, and add-ons so
+        nonprofit teams can understand the cost before they launch.
+      </p>
+    </article>
+    <article class="donation-example-card">
+      <p class="eyebrow">Donation example</p>
+      <h2>See how a $100 donation works when donors cover fees.</h2>
+      <div class="donation-example-grid">
+        <div>
+          <strong>Without donor fee cover</strong>
+          <p>
+            On a $100 card donation with a 2% platform fee and estimated card processing of 2.2% +
+            $0.30, the nonprofit receives about $95.50.
+          </p>
+        </div>
+        <div>
+          <strong>With donor fee cover</strong>
+          <p>
+            The donor covers the fees at checkout, so the nonprofit receives the full $100 intended
+            donation.
+          </p>
+        </div>
+      </div>
+      <small
+        >Processing costs are pass-through examples and may vary by payment method, card type,
+        network, or region.</small
+      >
+    </article>
+  </section>
+  <section class="pricing-faq-section" aria-labelledby="pricing-faq-heading">
+    <h2 id="pricing-faq-heading">Frequently Asked <span>Questions</span></h2>
+    <a ejs-button class="pricing-guide platform-action-secondary" href="https://resources.gogiveanywhere.com/videos/guide-me/Demystifying%20the%20Mystery%20of%20Fundraising%20Platform%20Fees.mp4" target="_blank" rel="noopener noreferrer" iconCss="bi bi-stars">Guide Me</a>
+    @for (group of faqGroups; track group.title; let firstGroup = $first) {
+      <section class="pricing-faq-group">
+        <h3>{{ group.title }}</h3>
+        <ejs-accordion expandMode="Single">
+          <e-accordionitems>
+            @for (item of group.questions; track item.question; let firstQuestion = $first) {
+              <e-accordionitem [header]="item.question" [content]="item.answer" [expanded]="firstGroup && firstQuestion" />
+            }
+          </e-accordionitems>
+        </ejs-accordion>
+      </section>
+    }
+  </section>
+</div>

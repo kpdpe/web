@@ -1,0 +1,14 @@
+Using Vitest configuration file: E:\GiveAnywhere\WebApps\Web2.0\vitest.reuse.config.mjs
+> Building...
+√ Building...
+Application bundle generation complete. [28.046 seconds] - 2026-11-09T21:14:43.022Z
+
+
+ RUN  v4.1.11 E:/GiveAnywhere/WebApps/Web2.0
+
+
+ Test Files  10 passed (10)
+      Tests  81 passed (81)
+   Start at  13:14:43
+   Duration  8.40s (transform 6.64s, setup 1.95s, import 16.09s, tests 304ms, environment 11.25s)
+

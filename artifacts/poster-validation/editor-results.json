@@ -1,0 +1,16 @@
+{
+  "viewports": [
+    "desktop",
+    "tablet",
+    "mobile"
+  ],
+  "noOverflow": true,
+  "posterOnlyEdits": true,
+  "recommendationUpdatePreservesEdits": true,
+  "noRefetchOnEdits": true,
+  "duplicateExportPrevented": true,
+  "tenantSwitchClearsEditor": true,
+  "networkAndUnauthorizedFailuresHandled": true,
+  "unsupportedImageRejected": true,
+  "errors": []
+}

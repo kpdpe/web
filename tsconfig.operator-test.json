@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.spec.json",
+  "include": [
+    "src/**/*.d.ts",
+    "src/app/features/crm/crm-ui-settings.spec.ts",
+    "src/app/features/crm/crm.service.spec.ts",
+    "src/app/features/crm/crm-template-editor.spec.ts",
+    "src/app/shared/email-builder/email-ai-proposal.service.spec.ts",
+    "src/app/shared/email-builder/email-ai-proposal.spec.ts",
+    "src/app/shared/email-builder/assistant-workflow.spec.ts",
+    "src/app/shared/email-builder/email-template-library.component.spec.ts"
+  ]
+}

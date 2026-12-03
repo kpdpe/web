@@ -1,0 +1,13 @@
+> Building...
+√ Building...
+Application bundle generation complete. [11.721 seconds] - 2026-09-24T16:38:52.377Z
+
+
+ RUN  v4.1.11 E:/GiveAnywhere/WebApps/Web2.0
+
+
+ Test Files  48 passed (48)
+      Tests  239 passed (239)
+   Start at  09:38:52
+   Duration  8.65s (transform 14.56s, setup 18.02s, import 26.65s, tests 8.34s, environment 119.86s)
+

@@ -1,0 +1,26 @@
+.resource-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: end;
+}
+.resource-filters label {
+  display: grid;
+  gap: 0.5rem;
+  flex: 1 1 160px;
+}
+.resource-filters input,
+.resource-filters select {
+  font: inherit;
+  padding: 0.75rem;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.5rem;
+  background: white;
+  color: #172b4d;
+}
+.resource-body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,1570 @@
+@if (pendingDeleteSendDraft(); as draft) {
+  <ejs-dialog header="Delete draft?" width="480px" [visible]="true" [isModal]="true" [showCloseIcon]="!deletingSendDraft()" [closeOnEscape]="!deletingSendDraft()" (close)="cancelDeleteSendDraft()">
+    <ng-template #content>
+      <p>Delete “{{ draft['name'] || 'Untitled email' }}” from your drafts?</p>
+      <p>Your reusable templates and sent emails will stay unchanged.</p>
+      @if (deleteSendDraftError()) { <p role="alert">{{ deleteSendDraftError() }}</p> }
+    </ng-template>
+    <ng-template #footerTemplate>
+      <button ejs-button type="button" class="platform-action-stop" iconCss="bi bi-x-lg" [disabled]="deletingSendDraft()" (click)="cancelDeleteSendDraft()">Cancel</button>
+      <button ejs-button type="button" class="platform-action-stop" iconCss="bi bi-trash" [disabled]="deletingSendDraft()" (click)="confirmDeleteSendDraft()">{{ deletingSendDraft() ? 'Deleting…' : 'Delete draft' }}</button>
+    </ng-template>
+  </ejs-dialog>
+}
+@if (sendDraftPickerOpen()) {
+  <ejs-dialog cssClass="email-draft-picker-dialog" header="Your email drafts" [visible]="true" [isModal]="true" [showCloseIcon]="true" [closeOnEscape]="true" (close)="sendDraftPickerOpen.set(false)" width="680px">
+    <ng-template #content>
+      <p>Continue working on an existing email.</p>
+      <ejs-textbox placeholder="Search loaded drafts…" [showClearButton]="true" (input)="sendDraftSearch.set($event.value || '')" [htmlAttributes]="{ 'aria-label': 'Search loaded drafts' }" />
+      @for (draft of filteredSendDrafts(); track draft['draft_id']) {
+        <section class="email-compose-draft-item platform-panel">
+          <h3>{{ draft['name'] || 'Untitled email' }}</h3>
+          @if (draft['subject']) { <p>Subject: {{ draft['subject'] }}</p> }
+          @if (draft['updated_at']) { <p>Last edited: {{ sendDraftEditedLabel(draft['updated_at']) }}</p> }
+          <button ejs-button type="button" class="platform-action-forward" iconCss="bi bi-pencil-square" [disabled]="composeBusy()" (click)="resumeSelectedSendDraft(draft['draft_id'])">Resume draft</button>
+          <button ejs-button type="button" class="platform-action-stop" iconCss="bi bi-trash" [disabled]="composeBusy() || deletingSendDraft() || !sendDraftCapabilities().includes('delete-draft')"
+            [title]="sendDraftCapabilities().includes('delete-draft') ? 'Delete this draft' : 'Draft deletion requires the updated backend'" (click)="requestDeleteSendDraft(draft)">Delete draft</button>
+        </section>
+      } @empty { <p>No drafts match your search.</p> }
+      @if (sendDraftCursor()) { <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-chevron-down" [disabled]="composeBusy()" (click)="loadMoreSendDrafts()">Load more drafts</button> }
+      @if (composeError()) { <p role="alert">{{ composeError() }}</p> }
+    </ng-template>
+    <ng-template #footerTemplate>
+      <a ejs-button [routerLink]="backRoute()" class="platform-action-back" iconCss="bi bi-arrow-left">Go Back</a>
+      <button ejs-button type="button" class="platform-action-stop" iconCss="bi bi-x-lg" (click)="sendDraftPickerOpen.set(false)">Cancel</button>
+    </ng-template>
+  </ejs-dialog>
+}
+@if (originalImportOpen()) {
+  <ejs-dialog header="Original imported HTML" [visible]="true" [isModal]="true" [showCloseIcon]="false" [closeOnEscape]="true" (close)="originalImportOpen.set(false)" width="900px">
+    <ng-template #content><p>This read-only snapshot is preserved separately from your working template.</p><ejs-textbox [multiline]="true" [readonly]="true" [value]="originalImportHtml()"></ejs-textbox></ng-template>
+    <ng-template #footerTemplate><button ejs-button type="button" class="platform-action-stop" iconCss="bi bi-x-lg" (click)="originalImportOpen.set(false)">Close</button></ng-template>
+  </ejs-dialog>
+}
+@if (htmlImportOpen()) {
+  <app-email-html-import [organizationId]="organizationId()" [categories]="emailCategories" [canConvert]="builderEnabled()" (accepted)="acceptHtmlImport($event)" (closed)="htmlImportOpen.set(false)"></app-email-html-import>
+}
+@if (!support) {
+  <app-account-workspace-header />
+}
+
+<main class="inside-body-content campaign-admin web-campaign-page crm-admin-page" [class.crm-email-compose]="editType() === 'email'">
+  @if (!support) {
+    <section class="features-hero-section purple-block-background">
+      <article class="container-new topheader-feature-relative">
+        <div class="row">
+          <div class="col-lg-8 col-md-8 col-sm-8 col-12 align-self-center">
+            <div class="features-content position-relative">
+              <h1 class="banner-title mb-4 text-white">
+                {{ editType() === 'email' ? 'Create' : isEdit() ? 'Edit' : 'Add' }}
+                <span class="light-text">{{ title() }}</span>
+              </h1>
+              <nav aria-label="breadcrumb">
+                <ol class="breadcrumb breadcrumb-header">
+                  <li class="breadcrumb-item">
+                    <a routerLink="/dashboard">Management Console</a>
+                  </li>
+                  <li class="breadcrumb-item">
+                    <a [routerLink]="crmPath('/crm/email-marketing')">CRM</a>
+                  </li>
+                  @if (editType() === 'email') {
+                    <li class="breadcrumb-item">
+                      <a [routerLink]="crmPath('/crm/email-marketing')">Donor Engagement</a>
+                    </li>
+                  }
+                  <li class="breadcrumb-item active" aria-current="page">
+                    {{ editType() === 'email' ? 'New Email' : title() }}
+                  </li>
+                </ol>
+              </nav>
+            </div>
+          </div>
+          <div class="col-lg-4 col-md-4 col-sm-4 col-12 align-self-center">
+            <div
+              class="fetaures-side-hero-image text-end position-relative d-flex justify-content-end"
+            >
+              <div class="button-video-icon-box d-flex flex-wrap flex-column align-items-center">
+                <img
+                  src="/assets/management-console/crm.webp"
+                  alt=""
+                  class="img-fluid topFeatures-icon-images w-100 crm-guide-image"
+                />
+                <app-crm-guide [topic]="editType()" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+  }
+
+  <section class="terms-sections-list web-campaign-list-section">
+    <article class="container-new">
+      @if (editType() === 'email') {
+        <div class="platform-page-actions">
+          <a
+            ejs-button
+            [routerLink]="backRoute()"
+            class="ga-back-button btn custom-btn lightBtn py-2 platform-action-back"
+             iconCss="bi bi-arrow-left">Go Back</a>
+        </div>
+      }
+      @if (editType() !== 'email') {
+        <div class="data-entries-store-lists">
+          <div class="action-buttons-top-table">
+            <div class="table-top-btns d-flex justify-content-end flex-wrap">
+              <a
+                ejs-button
+                [routerLink]="backRoute()"
+                class="ga-back-button btn custom-btn lightBtn py-2 me-lg-3 me-md-3 me-sm-3 me-0 mb-3 platform-action-back"
+                 iconCss="bi bi-arrow-left">Go Back</a>
+              <a
+                ejs-button
+                [href]="organizationHomeUrl()"
+                target="_blank"
+                rel="noopener"
+                class="btn custom-btn addstoreBtn py-2 mb-3 platform-action-primary"
+                 iconCss="bi bi-house">Go To Home Page</a>
+            </div>
+          </div>
+        </div>
+      }
+
+      <div
+        class="d-flex align-items-start flex-lg-nowrap flex-md-nowrap flex-sm-wrap flex-wrap w-100 accounts-tabs"
+      >
+        @if (editType() !== 'email') {
+          <aside
+            class="nav flex-lg-column flex-md-column flex-sm-row flex-row nav-pills me-0 w-auto sub-menu-list p-0 web-campaign-submenu crm-sidebar"
+          >
+            @for (section of sidebarSections; track section) {
+              <div class="web-menu-section-heading">
+                {{ sidebarSectionLabel(section) }}
+              </div>
+              @for (item of sidebarItems(section); track item.id) {
+                <button
+                  ejs-button
+                  type="button"
+                  class="web-campaign-menu-item platform-action-secondary"
+                  [class.active]="item.id === editType()"
+                  [routerLink]="item.route"
+                >
+                  <img [src]="item.icon" alt="" aria-hidden="true" />
+                  <span>{{ item.label }}</span>
+                </button>
+              }
+            }
+            @if (contactId()) {
+              <a
+                ejs-button
+                class="web-campaign-menu-item platform-action-secondary"
+                [routerLink]="[crmPath('/crm/contacts'), contactId(), 'text-messages']"
+              >
+                <i class="bi bi-chat-dots-fill" aria-hidden="true"></i><span>Text Messages</span>
+              </a>
+            }
+          </aside>
+        }
+        <div
+          class="tab-content flex-auto profileSetting-list-Content"
+          [class.crm-send-email-content]="editType() === 'email'"
+        >
+          <div class="profile-settings">
+            <form
+              class="crm-data-imp-box bg-light p-3 border-solid crm-edit-form"
+              [formGroup]="form"
+              (ngSubmit)="save()"
+            >
+              <div
+                class="tabel-data table-preview-box crm-form-card"
+                [class.crm-send-email-card]="editType() === 'email'"
+              >
+                @if (editType() !== 'email') {
+                  <div
+                    class="d-flex justify-content-between align-items-center flex-wrap crm-form-title-row"
+                  >
+                    <h2>{{ isEdit() ? 'Edit' : 'Add' }} {{ title() }}</h2>
+                  </div>
+                }
+                @if (editType() === 'email') {
+                  <div class="crm-send-email-title-row">
+                    <h2>Email Communications</h2>
+                  </div>
+                }
+
+                @if (recordLoading() || saving()) {
+                  <app-crm-feedback
+                    [busy]="true"
+                    [message]="recordLoading() ? 'Loading saved details…' : 'Saving your changes…'"
+                  />
+                }
+                @if (statusMessage()) {
+                  <app-crm-feedback [message]="statusMessage()" [tone]="statusType()" />
+                }
+
+                @if (editType() === 'contact') {
+                  <section class="platform-panel">
+                    <h2 class="platform-section-title-bar">Email Deliverability</h2>
+                    <div class="platform-channel-section-body">
+                      <p><strong>Email status:</strong> {{ emailDeliveryLabel() }}</p>
+                      @if (emailSuppressionReason() === 'spam_complaint' || emailSuppressionReason() === 'complaint') {
+                        <p>This recipient reported an email as spam. Marketing emails to this address have been automatically suppressed to protect email deliverability.</p>
+                      }
+                      <p>Subscription preferences below apply to this organization. Changing Email Opt In does not remove global complaint or hard-bounce suppression.</p>
+                    </div>
+                  </section>
+                  <div class="row">
+                    @for (field of contactFields; track field) {
+                      <div class="col-lg-6 col-md-6 col-12">
+                        <label class="form-lable-update">{{ field.label }}</label>
+                        <ejs-textbox
+                          [formControlName]="field.name"
+                          [placeholder]="field.label"
+                        ></ejs-textbox>
+                      </div>
+                    }
+                    <div class="col-lg-6 col-md-6 col-12">
+                      <label class="form-lable-update">Date Of Birth</label>
+                      <ejs-datepicker
+                        formControlName="dob"
+                        placeholder="MM/DD/YYYY"
+                      ></ejs-datepicker>
+                    </div>
+                    <div class="col-lg-6 col-md-6 col-12">
+                      <label class="form-lable-update">Contact Type</label>
+                      <ejs-dropdownlist
+                        [dataSource]="contactTypes"
+                        formControlName="contacttype"
+                        placeholder="Select Contact Type"
+                      ></ejs-dropdownlist>
+                    </div>
+                    <div class="col-lg-6 col-md-6 col-12">
+                      <label class="form-lable-update">Contact Groups</label>
+                      <ejs-multiselect
+                        [dataSource]="groupOptions()"
+                        [fields]="optionFields"
+                        formControlName="contactgroup"
+                        placeholder="Select Contact Groups"
+                      ></ejs-multiselect>
+                    </div>
+                    <div class="col-lg-6 col-md-6 col-12 crm-switch-stack">
+                      <div>
+                        <label class="form-lable-update">Email Opt In</label
+                        ><ejs-switch formControlName="emailoptin"></ejs-switch>
+                      </div>
+                      <div>
+                        <label class="form-lable-update">Phone Opt In</label
+                        ><ejs-switch formControlName="phoneoptin"></ejs-switch>
+                      </div>
+                      <div>
+                        <label class="form-lable-update">Mail Opt In</label
+                        ><ejs-switch formControlName="mailoptin"></ejs-switch>
+                      </div>
+                    </div>
+                  </div>
+                }
+
+                @if (editType() === 'group') {
+                  <div class="row">
+                    <div class="col-lg-6 col-md-6 col-12">
+                      <label class="form-lable-update">Name</label>
+                      <ejs-textbox formControlName="name" placeholder="Name"></ejs-textbox>
+                    </div>
+                    <div class="col-lg-6 col-md-6 col-12">
+                      <label class="form-lable-update">Type</label>
+                      <ejs-textbox formControlName="group_type" [readonly]="true"></ejs-textbox>
+                    </div>
+                    <div class="col-12">
+                      <label class="form-lable-update">Description</label>
+                      <ejs-textbox
+                        [multiline]="true"
+                        formControlName="description"
+                        placeholder="Description"
+                      ></ejs-textbox>
+                    </div>
+                    <div class="col-12">
+                      <label class="form-lable-update">Contacts</label>
+                      <app-bulk-contact-picker
+                        [contacts]="contactOptions()"
+                        [control]="form.controls.contacts"
+                        [disabled]="saving() || recordLoading() || recordLoadError()"
+                        [loading]="!groupMembersLoaded() || contactChoicesLoading()"
+                        [loadError]="groupMembersError() || contactChoicesError()"
+                        selectionHint="This is the selection for this group, not the total imported contacts. Apply your selection, then Save Contact Group."
+                      />
+                      @if (groupMembersError()) {
+                        <button ejs-button type="button" class="btn custom-btn platform-action-secondary"
+                          (click)="reloadGroupMembers()" [disabled]="groupMembersLoading() || saving()" iconCss="bi bi-arrow-clockwise">
+                          Retry loading group members
+                        </button>
+                      }
+                      @if (contactChoicesError()) {
+                        <button
+                          ejs-button
+                          type="button"
+                          class="btn custom-btn platform-action-secondary"
+                          (click)="reloadContactChoices()"
+                          [disabled]="contactChoicesLoading()"
+                         iconCss="bi bi-arrow-clockwise">
+                          Retry loading contacts
+                        </button>
+                      }
+                    </div>
+                  </div>
+                }
+
+                @if (editType() === 'note' || editType() === 'document') {
+                  <div class="row">
+                    <div class="col-lg-6 col-md-6 col-12">
+                      <label class="form-lable-update">{{
+                        editType() === 'note' ? 'Title' : 'Name'
+                      }}</label>
+                      <ejs-textbox
+                        formControlName="title"
+                        [placeholder]="editType() === 'note' ? 'Note title' : 'Document name'"
+                      ></ejs-textbox>
+                    </div>
+                    @if (editType() === 'document') {
+                      <div class="col-lg-6 col-md-6 col-12">
+                        <label class="form-lable-update">Document</label>
+                        <div
+                          class="web-upload-panel crm-document-upload"
+                          (click)="fileInput.click()"
+                          (keydown.enter)="fileInput.click()"
+                          tabindex="0"
+                          role="button"
+                        >
+                          <span class="web-upload-cloud" aria-hidden="true"></span>
+                          <span>{{
+                            selectedFileName() ||
+                              'Upload document or Drag
+                                            document here'
+                          }}</span>
+                        </div>
+                        <app-file-picker
+                          #fileInput
+                          class="visually-hidden"
+                          (selected)="selectFile($event)"
+                        ></app-file-picker>
+                      </div>
+                    }
+                    <div class="col-12">
+                      <label class="form-lable-update">{{
+                        editType() === 'note' ? 'Note' : 'Description'
+                      }}</label>
+                      <ejs-textbox
+                        [multiline]="true"
+                        formControlName="description"
+                        [placeholder]="
+                          editType() === 'note' ? 'Your note' : 'Your document description'
+                        "
+                      ></ejs-textbox>
+                    </div>
+                  </div>
+                }
+
+                @if (editType() === 'pledge' || editType() === 'payment') {
+                  <div class="row">
+                    <div class="col-lg-6 col-md-6 col-12">
+                      <label class="form-lable-update">Campaign Association</label>
+                      <ejs-dropdownlist
+                        [dataSource]="campaignOptions()"
+                        [fields]="optionFields"
+                        formControlName="campaign_id"
+                        placeholder="Select Campaign"
+                      ></ejs-dropdownlist>
+                    </div>
+                    <div class="col-lg-6 col-md-6 col-12">
+                      <label class="form-lable-update">Date</label>
+                      <ejs-datepicker
+                        formControlName="due_date"
+                        placeholder="MM/DD/YYYY"
+                      ></ejs-datepicker>
+                    </div>
+                    <div class="col-lg-6 col-md-6 col-12">
+                      <label class="form-lable-update">Pledge Amount</label>
+                      <ejs-numerictextbox
+                        format="c2"
+                        [min]="0"
+                        currency="USD"
+                        formControlName="pledge_amount"
+                        placeholder="Pledge Amount"
+                      ></ejs-numerictextbox>
+                    </div>
+                    <div class="col-lg-6 col-md-6 col-12">
+                      <label class="form-lable-update">Donation Received</label>
+                      <ejs-numerictextbox
+                        format="c2"
+                        [min]="0"
+                        currency="USD"
+                        formControlName="donation_amount"
+                        placeholder="Donation Received"
+                      ></ejs-numerictextbox>
+                    </div>
+                  </div>
+                }
+
+                @if (editType() === 'fromEmail') {
+                  <div class="crm-sender-fields">
+                    <div class="crm-sender-column">
+                      <div class="crm-sender-field">
+                        <label for="sender-email" class="form-lable-update">Email</label>
+                        <ejs-textbox
+                          id="sender-email"
+                          formControlName="from_email_address"
+                          placeholder="Enter your Email"
+                          [readonly]="isEdit()"
+                        ></ejs-textbox>
+                        @if (
+                          form.controls.from_email_address.touched &&
+                          form.controls.from_email_address.invalid
+                        ) {
+                          <small class="e-error">Enter a valid email address.</small>
+                        }
+                      </div>
+                      <div class="crm-sender-field">
+                        <label for="sender-title" class="form-lable-update">Title (optional)</label>
+                        <ejs-textbox
+                          id="sender-title"
+                          formControlName="title"
+                          placeholder="Enter your Title"
+                        ></ejs-textbox>
+                      </div>
+                    </div>
+                    <div class="crm-sender-column">
+                      <div class="crm-sender-field">
+                        <label for="sender-first-name" class="form-lable-update">First Name (optional)</label>
+                        <ejs-textbox
+                          id="sender-first-name"
+                          formControlName="first_name"
+                          placeholder="Enter your First Name"
+                        ></ejs-textbox>
+                      </div>
+                      <div class="crm-sender-field">
+                        <label for="sender-last-name" class="form-lable-update">Last Name (optional)</label>
+                        <ejs-textbox
+                          id="sender-last-name"
+                          formControlName="last_name"
+                          placeholder="Enter your Last Name"
+                        ></ejs-textbox>
+                      </div>
+                    </div>
+                  </div>
+                  <section class="crm-sender-verification" aria-label="Sender verification">
+                    @if (!isEdit()) {
+                      <h3>Two steps to verify a sender address</h3>
+                      <p>Verify ownership of your email address before using it to send email.</p>
+                    }
+                    <div class="crm-sender-steps">
+                      <div class="crm-sender-step">
+                        @if (!isEdit()) {
+                          <h4>STEP 1</h4>
+                        }
+                        <button
+                          ejs-button
+                          type="submit"
+                          class="btn custom-btn greenBtn py-2 platform-action-forward"
+                          [disabled]="
+                            saving() ||
+                            checkingSenderStatus() ||
+                            recordLoading() ||
+                            recordLoadError()
+                          "
+                         iconCss="bi bi-save">
+                          {{
+                            saving()
+                              ? isEdit()
+                                ? 'Saving…'
+                                : 'Sending verification…'
+                              : isEdit()
+                                ? 'Save Email'
+                                : 'Verify Email'
+                          }}
+                        </button>
+                        @if (!isEdit()) {
+                          <p>Select Verify Email, then open the confirmation link in your inbox.</p>
+                        }
+                      </div>
+                      @if (!isEdit() || senderStatus() !== 'verified') {
+                        <div class="crm-sender-step">
+                          @if (!isEdit()) {
+                            <h4>STEP 2</h4>
+                          }
+                          <button
+                            ejs-button
+                            type="button"
+                            class="btn custom-btn greenBtn py-2 platform-action-secondary"
+                            (click)="checkSenderStatus()"
+                            [disabled]="
+                              saving() ||
+                              checkingSenderStatus() ||
+                              recordLoading() ||
+                              recordLoadError() ||
+                              (!isEdit() && !senderVerificationRequested())
+                            "
+                           iconCss="bi bi-arrow-clockwise">
+                            {{ checkingSenderStatus() ? 'Checking…' : 'Check Status' }}
+                          </button>
+                          @if (!isEdit()) {
+                            <p>
+                              After confirming your email, select Check Status to see your
+                              verification result.
+                            </p>
+                          }
+                        </div>
+                      }
+                    </div>
+                    @if (senderStatus()) {
+                      <p role="status">Status: {{ senderStatus() }}</p>
+                    }
+                    <a ejs-button [routerLink]="backRoute()" class="btn custom-btn lightBtn py-2 platform-action-stop"
+                       iconCss="bi bi-x-lg">Cancel</a>
+                  </section>
+                }
+
+                @if (editType() === 'template') {
+                  @if (!isEdit()) {
+                    <label class="form-lable-update" for="inherited-template"
+                      >Start from a template</label
+                    >
+                    <ejs-dropdownlist
+                      id="inherited-template"
+                      [dataSource]="templateOptions()"
+                      [fields]="inheritedTemplateFields"
+                      [allowFiltering]="true"
+                      placeholder="Choose a default or customized template"
+                      (change)="selectInheritedTemplate($event)"
+                    />
+                    <p>
+                      Choosing a template replaces the message and actions but keeps your new
+                      template name.
+                    </p>
+                  }
+                  <button
+                    ejs-button
+                    type="button"
+                    class="btn custom-btn lightBtn platform-action-secondary"
+                    (click)="viewTemplateTokens()"
+                   iconCss="bi bi-eye">
+                    View Tokens
+                  </button>
+                  <button
+                    ejs-button
+                    type="button"
+                    class="btn custom-btn platform-secondary-action platform-action-secondary"
+                    (click)="previewTemplate()"
+                    [disabled]="templatePreviewLoading()"
+                   iconCss="bi bi-eye">
+                    Preview Email
+                  </button>
+                  <div class="row">
+                    <div class="col-lg-6 col-md-6 col-12">
+                      <label class="form-lable-update" for="template-name">Name (required)</label>
+                      <ejs-textbox
+                        id="template-name"
+                        formControlName="name"
+                        placeholder="Template Name"
+                        [htmlAttributes]="{
+                          'aria-describedby': 'template-name-error',
+                          'aria-required': 'true',
+                        }"
+                      ></ejs-textbox>
+                      @if (
+                        form.controls.name.invalid &&
+                        (form.controls.name.touched || form.controls.name.dirty)
+                      ) {
+                        <small id="template-name-error" class="e-error" role="alert"
+                          >Name is required.</small
+                        >
+                      }
+                    </div>
+                    <div class="col-lg-6 col-md-6 col-12">
+                      <label class="form-lable-update">Type</label>
+                      <ejs-dropdownlist
+                        [dataSource]="templateTypes"
+                        formControlName="template_type"
+                        placeholder="Select Type"
+                      ></ejs-dropdownlist>
+                    </div>
+                    <div class="col-12">
+                      <label class="form-lable-update" for="template-subject"
+                        >Subject (required)</label
+                      >
+                      <ejs-textbox
+                        id="template-subject"
+                        formControlName="subject"
+                        placeholder="Subject"
+                        [htmlAttributes]="{
+                          'aria-describedby': 'template-subject-error',
+                          'aria-required': 'true',
+                        }"
+                      ></ejs-textbox>
+                      @if (
+                        form.controls.subject.invalid &&
+                        (form.controls.subject.touched || form.controls.subject.dirty)
+                      ) {
+                        <small id="template-subject-error" class="e-error" role="alert"
+                          >Subject is required.</small
+                        >
+                      }
+                    </div>
+                    <div class="col-12">
+                      <label class="form-lable-update" for="template-description"
+                        >Description (optional)</label
+                      >
+                      <ejs-textbox
+                        id="template-description"
+                        formControlName="description"
+                        [multiline]="true"
+                        placeholder="Template description"
+                      />
+                    </div>
+                    <div class="col-lg-6 col-md-6 col-12">
+                      <label class="form-lable-update" for="template-email-type"
+                        >Email purpose</label
+                      >
+                      <ejs-dropdownlist
+                        id="template-email-type"
+                        [dataSource]="emailTypes"
+                        formControlName="email_type"
+                        placeholder="Email purpose"
+                      ></ejs-dropdownlist>
+                    </div>
+                    @if (!nonprofitEditor() && form.controls.email_type.value === 'marketing') {
+                      <div class="col-12">
+                        <label class="form-lable-update" for="template-resource"
+                          >Resource Center newsletter</label
+                        >
+                        <ejs-dropdownlist
+                          id="template-resource"
+                          [dataSource]="resourceOptions()"
+                          [fields]="resourceFields"
+                          [allowFiltering]="true"
+                          [showClearButton]="true"
+                          formControlName="resource_id"
+                          placeholder="Select a published resource with HTML"
+                        ></ejs-dropdownlist>
+                        <p class="text-muted">
+                          Uses the published HTML from Resource Center when sending. Clear the
+                          selection to use the email body.
+                        </p>
+                        @if (resourceLoadError()) {
+                          <p role="alert">{{ resourceLoadError() }}</p>
+                        }
+                        @if (form.controls.resource_id.value) {
+                          <p>Linked resource: {{ form.controls.resource_id.value }}</p>
+                          <p class="text-muted">
+                            Newsletter links: [RESOURCE_URL] and [RESOURCE_PDF_URL]. These tokens
+                            can be used in the uploaded HTML.
+                          </p>
+                        }
+                      </div>
+                    }
+                    @if (
+                      form.controls.template_type.value !== 'flyer' &&
+                      (!form.controls.resource_id.value ||
+                        form.controls.email_type.value !== 'marketing')
+                    ) {
+                      <div class="col-12">
+                        <label for="show-organization-header" class="form-lable-update">
+                          Show organization logo and name
+                        </label>
+                        <ejs-switch
+                          id="show-organization-header"
+                          formControlName="show_organization_header"
+                        ></ejs-switch>
+                        <p class="text-muted">
+                          Turn off to start the email with your own header in the body.
+                        </p>
+                      </div>
+                      <div class="col-12">
+                        <label id="template-body-label" class="form-lable-update">Body</label>
+                        @if (editorLoadError()) { <p role="alert">{{ editorLoadError() }}</p> }
+                        @if (importedHtml()) { <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-code-slash" (click)="viewOriginalImport()">View Original HTML</button> }
+                        @if (editorDocument(); as document) {
+                          <label>Template category<ejs-dropdownlist [dataSource]="emailCategories" [value]="editorCategory()" [enabled]="builderEnabled()" (change)="editorCategory.set($event.value); form.markAsDirty(); changeEmailDocument(document)"></ejs-dropdownlist></label>
+                          @if (emailSaveState(); as state) {
+                            <p role="status">{{ state.error || (state.saving ? 'Saving…' : state.dirty ? 'Unsaved changes' : 'Saved') }}</p>
+                          } @else { <p>{{ nonprofitEditor() ? 'Save this template to My Templates.' : 'Save this draft to enable autosave when you reopen it.' }}</p> }
+                          @defer (on immediate) {
+                            @if (emailResourcesError()) { <p role="alert">{{ emailResourcesError() }}</p> }
+                            <button ejs-button type="button" [disabled]="!builderEnabled()" (click)="visualWorkspaceOpen.set(true)" iconCss="bi bi-eye" class="platform-action-primary">Open full-width email builder</button>
+
+                              @if (!nonprofitEditor() && isEdit() && editorDocument()) {
+                                <button ejs-button type="button" class="platform-action-forward" iconCss="bi bi-check2-circle" [disabled]="form.dirty" (click)="publishEmailDesign()">Publish for sending</button>
+                              }
+                            <app-email-builder [importPreviewAssets]="importPreviewAssets" [nonprofitSaveFlow]="nonprofitEditor()" (templateNameChange)="form.controls.name.setValue($event); form.controls.name.markAsDirty()" [subject]="form.controls.subject.value || ''" (subjectChange)="form.controls.subject.setValue($event); form.controls.subject.markAsDirty()" [hideTopBanner]="!form.controls.show_organization_header.value" [actionOptions]="templateActionOptions()" [actionOptionsError]="templateActionsError()" [canTrackActions]="canAddTrackableAction()" [startWithAi]="startWithAi()" [saving]="saving()" (saveRequested)="saveFromVisualWorkspace()" [fullscreen]="builderEnabled() && visualWorkspaceOpen()" [templateName]="form.controls.name.value || ''" [saveError]="statusType() === 'error' ? statusMessage() : emailSaveState()?.error || ''" [saveStatus]="(statusType() === 'error' ? statusMessage() : '') || emailSaveState()?.error || (emailSaveState()?.saving ? 'Saving…' : emailSaveState()?.dirty ? 'Unsaved changes' : emailSaveState() ? 'Saved' : nonprofitEditor() ? 'Unsaved changes' : 'Unsaved draft')" (settingsRequested)="visualWorkspaceOpen.set(false)" [mediaEnabled]="mediaEnabled()" [document]="document" [disabled]="!builderEnabled() || !!recoveredEmailDraft() || (nonprofitEditor() && saving())" [resources]="emailResources()" [resourcesLoading]="emailResourcesLoading()" (resourceTypeRequested)="loadEmailResources($event)" (documentChange)="changeEmailDocument($event)">
+                          @if (recoveredEmailDraft()) {
+                            <section aria-label="Recover email draft">
+                              <p role="status">{{ nonprofitEditor() ? 'Unsaved changes are available from this browser tab.' : 'An unconfirmed draft is available from this browser tab.' }} {{ canRestoreEmailDraft ? 'Restore it to resume editing, or discard it to keep the saved template.' : 'The server version has changed. Download this copy for comparison; it cannot overwrite the newer template.' }}</p>
+                              <div class="email-builder-toolbar">
+                                <button ejs-button type="button" [disabled]="!canRestoreEmailDraft" (click)="restoreEmailDraft()" iconCss="bi bi-arrow-counterclockwise" class="platform-action-secondary">{{ nonprofitEditor() ? 'Restore changes' : 'Restore draft' }}</button>
+                                <button ejs-button type="button" (click)="downloadRecoveredEmailDraft()" iconCss="bi bi-download" class="platform-action-secondary">Download recovery copy</button>
+                                <button ejs-button type="button" (click)="discardRecoveredEmailDraft()" iconCss="bi bi-trash2" class="platform-action-stop">Discard recovery copy</button>
+                              </div>
+                            </section>
+                          }
+                          @if (emailRecoveryError()) { <p role="alert">{{ emailRecoveryError() }}</p> }
+                            </app-email-builder>
+                          }
+                        } @else {
+                          @if (builderEnabled() && !isEdit() && !form.controls.body.value) {
+                            <div class="email-builder-toolbar">
+                              <button ejs-button type="button" (click)="startVisualEmail()" iconCss="bi bi-envelope" class="platform-action-forward">Start blank visual email</button>
+<button ejs-button type="button" (click)="openTemplateGallery()" iconCss="bi bi-layout-text-window" class="platform-action-secondary">Choose a GiveAnywhere starting template</button>
+                            </div>
+                          }
+                        @if (importedHtml()) {
+                          <label>Template category<ejs-dropdownlist [dataSource]="emailCategories" [value]="editorCategory()" (change)="editorCategory.set($event.value); form.markAsDirty()"></ejs-dropdownlist></label>
+                          <label>HTML source<ejs-textbox [multiline]="true" formControlName="body"></ejs-textbox></label>
+
+                          <p>The original import snapshot is retained. Saving updates this template's working HTML.</p>
+                        } @else {
+                        <ejs-richtexteditor appRichTextTheme
+                          #templateBodyEditor
+                          id="template-body"
+                          cssClass="crm-template-body"
+                          formControlName="body"
+                          [height]="500"
+                          [toolbarSettings]="templateToolbar"
+                          [enableHtmlSanitizer]="true"
+                          [enableHtmlEncode]="false"
+                          [htmlAttributes]="{
+                            'aria-labelledby': 'template-body-label',
+                            'aria-describedby': 'template-body-error',
+                          }"
+                          (actionBegin)="onTemplateEditorAction($event)"
+                          (drop)="$event.preventDefault()"
+                          (dragstart)="$event.preventDefault()"
+                          placeholder="Email body"
+                        ></ejs-richtexteditor>
+                        }
+                        }
+                        @if (
+                          form.controls.body.invalid &&
+                          (form.controls.body.touched || form.controls.body.dirty)
+                        ) {
+                          <small id="template-body-error" class="e-error" role="alert">
+                            Body is required. Enter message text or a template token.
+                          </small>
+                        }
+                      </div>
+                    }
+                    @if (form.controls.template_type.value === 'flyer') {
+                      <div class="col-12 crm-flyer-image">
+                        <label class="form-lable-update">Flyer Image</label>
+                        <app-file-picker
+                          #flyerPicker
+                          accept=".jpg,.jpeg,.bmp,.gif,.png"
+                          (selected)="selectFlyerImage($event)"
+                        />
+                        @if (flyerImageLoading()) {
+                          <p role="status">Reading flyer image…</p>
+                        }
+                        @if (form.touched && !flyerImageLoading() && !flyerImageUrl()) {
+                          <small class="e-error" role="alert">Flyer image is required.</small>
+                        }
+                        @if (flyerImageError()) {
+                          <p role="alert">{{ flyerImageError() }}</p>
+                        }
+                        @if (flyerImageUrl()) {
+                          <img [src]="flyerImageUrl()" alt="Selected flyer image" />
+                          <button
+                            ejs-button
+                            type="button"
+                            (click)="resetFlyerImage(); flyerPicker.clear()"
+                           iconCss="bi bi-eraser" class="platform-action-secondary">
+                            Reset image selection
+                          </button>
+                        }
+                        <p>
+                          Choose an image to add or replace the flyer. Reset restores the saved
+                          image, if any.
+                        </p>
+                      </div>
+                    }
+                  </div>
+                }
+
+                @if (editType() === 'template' && !editorDocument()) {
+                  <section class="crm-template-actions" [formGroup]="callToActionForm">
+                    <h2>Call To Action</h2>
+                    <p>
+                      Append up to three actions to the end of your email. Links are disabled in
+                      Preview Mode.
+                    </p>
+                    <label
+                      >Header<ejs-textbox
+                        formControlName="title"
+                        placeholder="Other ways to help..."
+                        [readonly]="form.controls.template_type.value === 'flyer'"
+                      ></ejs-textbox
+                    ></label>
+                    @if (templateActionsError()) {
+                      <p role="alert">{{ templateActionsError() }}</p>
+                    }
+                    <div class="crm-template-action-buttons">
+                      <button
+                        ejs-button
+                        type="button"
+                        class="btn custom-btn platform-action-forward"
+                        (click)="addTemplateAction(true)"
+                        [disabled]="
+                          !canAddTrackableAction() || callToActionForm.controls.actions.length >= 3
+                        "
+                       iconCss="bi bi-plus-lg">
+                        Add Trackable Action
+                      </button>
+                      <button
+                        ejs-button
+                        type="button"
+                        class="btn custom-btn platform-action-forward"
+                        (click)="addTemplateAction(false)"
+                        [disabled]="callToActionForm.controls.actions.length >= 3"
+                       iconCss="bi bi-plus-lg">
+                        Add Call-To-Action
+                      </button>
+                    </div>
+                    @if (!canAddTrackableAction()) {
+                      <p>Trackable Actions are available with a paid subscription.</p>
+                    }
+                    @for (
+                      action of callToActionForm.controls.actions.controls;
+                      track action;
+                      let index = $index
+                    ) {
+                      <fieldset class="crm-template-action" [formGroup]="action">
+                        <legend>Action {{ index + 1 }}</legend>
+                        <app-crm-template-action-fields [action]="action" [options]="templateActionOptions()" [flyer]="form.controls.template_type.value === 'flyer'"></app-crm-template-action-fields>
+                        <button
+                          ejs-button
+                          type="button"
+                          class="btn custom-btn pinkBtn platform-action-stop"
+                          (click)="removeTemplateAction(index)"
+                         iconCss="bi bi-trash2">
+                          Remove Action {{ index + 1 }}
+                        </button>
+                      </fieldset>
+                    }
+                  </section>
+                }
+
+                @if (editType() === 'email') {
+                  <div class="crm-send-email-panel email-creation-workspace" [class.is-generating]="composeBusy() || saving() || savingSendDraft() || recipientInspectionLoading()" [attr.aria-busy]="composeBusy() || saving() || savingSendDraft() || recipientInspectionLoading()">
+                    <header class="email-workflow-header"><div><h2 #sendWorkflowHeading tabindex="-1">{{ sendStep() === 'setup' ? 'Create an email' : sendStep() === 'customize' ? 'Create your message' : sendStep() === 'recipients' ? 'Choose your recipients' : 'Review & send' }}</h2>
+                    <p>{{ sendStep() === 'setup' ? 'Choose how you would like to get started.' : sendStep() === 'customize' ? 'Choose your recipients, write and personalize your email.' : sendStep() === 'recipients' ? 'Select the supporters who should receive your message.' : 'Review your message before sending it to your audience.' }}</p></div><p role="status">{{ sendDraftStatusLabel() }}</p></header>
+                    @if (submissionOutcome() !== 'idle') {
+                      <section class="email-review-card" role="status" aria-live="polite">
+                        <h3>{{ submissionOutcome() === 'accepted' ? 'Delivery status' : 'Check submission status' }}</h3>
+                        <p>{{ submissionReceipt() || 'We could not confirm whether your request was accepted. Check its status before trying again.' }}</p>
+                        @if (composeError()) { <p role="alert">{{ composeError() }}</p> }
+                        @if (submissionOutcome() === 'unknown') { <button ejs-button type="button" class="platform-action-secondary" [iconCss]="composeBusy() ? 'onboarding-progress-spinner' : 'bi bi-arrow-clockwise'" [disabled]="composeBusy()" (click)="reconcileSubmission()">{{ composeBusy() ? 'Checking status...' : 'Check status' }}</button> }
+                        <button ejs-button type="button" class="platform-action-back" iconCss="bi bi-arrow-left" [disabled]="composeBusy()" (click)="viewSubmittedCommunication()">Back to communications</button>
+                      </section>
+                    } @else {
+                    <nav class="email-compose-steps" aria-label="Email creation progress">
+                      @for (step of sendWorkflowSteps; track step.key; let index = $index) {
+                        <button ejs-button type="button" class="platform-action-secondary"
+                          [class.is-complete]="index < sendWorkflowIndex()" [attr.aria-current]="sendWorkflowIndex() === index ? 'step' : null"
+                          [disabled]="composeBusy() || saving() || savingSendDraft() || index > sendWorkflowIndex()"
+                          (click)="returnToSendStep(step.key)">
+                          <span class="email-compose-step-number" aria-hidden="true">{{ index < sendWorkflowIndex() ? '✓' : index + 1 }}</span>
+                          {{ step.key === 'review' && emailMode() === 2 ? 'Review & activate' : step.label }}
+                        </button>
+                      }
+                    </nav>
+                    <p class="email-compose-mobile-progress">Step {{ sendWorkflowIndex() + 1 }} of 3 · {{ sendWorkflowSteps[sendWorkflowIndex()].label }}</p>
+                    @if (composeError()) {
+                      <p role="alert" class="e-error">{{ composeError() }}</p>
+                      @if (!sendTemplate()) {
+                        <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-arrow-clockwise" [disabled]="composeBusy()" (click)="initializeSendComposer()">Retry loading drafts</button>
+                      }
+                    }
+                    @if (sendTemplatesError()) { <p role="alert">{{ sendTemplatesError() }}</p> }
+                    @if (triggerSaveConfirmation()) {
+                      <app-crm-feedback [message]="triggerSaveConfirmation()" tone="info" />
+                    }
+
+                    @if (sendAiOpen()) {
+                      @defer (on immediate) {
+                        <app-email-ai-assistant [guidedCreation]="true" [openEditorOnGenerate]="true" [document]="sendAiDocument()" [subject]="form.controls.subject.value || ''" (applyProposal)="applySendAiProposal($event)" (closed)="sendAiOpen.set(false)" />
+                      }
+                    }
+                    @if (sendAiUndo() && sendStep() === 'customize') {
+                      <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-arrow-counterclockwise" [disabled]="composeBusy()" (click)="undoSendAiProposal()">Undo AI Changes</button>
+                    }
+                    @if (sendStep() === 'setup') {
+                      @if (sendCreationChoice() === 'choose') {
+                        <h3>How would you like to create your email?</h3>
+                        <p>Choose the option that works best for you.</p>
+                        <div class="email-creation-options" role="group" aria-label="Email creation method">
+                          @for (choice of sendCreationOptions; track choice.id) {
+                            <button ejs-button type="button" class="platform-action-secondary email-creation-option"
+                              [attr.aria-pressed]="selectedSendCreation() === choice.id" [disabled]="composeBusy() || !!sendTemplate() || !sendCreationAvailable(choice.id)"
+                              (click)="selectedSendCreation.set(choice.id)">
+                              <span class="email-creation-option-heading"><i [class]="choice.icon" aria-hidden="true"></i><i [class]="selectedSendCreation() === choice.id ? 'bi bi-check-circle-fill' : 'bi bi-circle'" aria-hidden="true"></i></span>
+                              <strong>{{ choice.title }}</strong><span>{{ choice.description }}</span>
+                              @if (choice.id === 'ai') { <small>Recommended for getting started</small> }
+                              @if (!sendCreationAvailable(choice.id)) { <small>Not available for this account</small> }
+                            </button>
+                          }
+                        </div>
+                        @if (sendTemplate()) { <p>Your email is already started. Continue to keep editing it, or return to Communications to start a separate email.</p> }
+                        @if (sendDrafts().length || sendDraftCursor()) {
+                          <section class="email-compose-drafts platform-panel">
+                            <div><strong>Already started an email?</strong><p>Pick up where you left off.</p></div>
+                            <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-arrow-right" (click)="sendDraftPickerOpen.set(true)">View drafts{{ !sendDraftCursor() ? ' (' + sendDrafts().length + ')' : '' }}</button>
+                          </section>
+                        }
+                      }
+                      @if (!sendTemplate() && sendCreationChoice() === 'template') {
+                        <button ejs-button type="button" class="platform-action-back" iconCss="bi bi-arrow-left" [disabled]="composeBusy()" (click)="sendCreationChoice.set('choose')">Back to Starting Points</button>
+                      }
+                      @if (!sendTemplate() && sendCreationChoice() === 'reuse') {
+                        <section class="email-reuse-library email-creation-workspace" [class.is-generating]="reuseLibrary().phase === 'copy'" [attr.aria-busy]="reuseLibrary().phase === 'list' || reuseLibrary().phase === 'preview' || reuseLibrary().phase === 'copy'">
+                          <h3>Reuse a previous email</h3>
+                          <p>Start with an email you've already created and make it your own.</p>
+                          <label for="reuse-search">Search by email name or subject</label>
+                          <div class="platform-search-row">
+                            <ejs-textbox id="reuse-search" placeholder="Search by email name or subject..." [showClearButton]="true" [value]="reuseLibrary().search" [enabled]="reuseLibrary().phase !== 'copy'" (input)="searchPreviousEmails($event.value || '')" />
+                            <ejs-dropdownlist aria-label="Filter email format" [dataSource]="reuseFormatOptions" [fields]="{ text: 'name', value: 'id' }" [value]="reuseLibrary().formatFilter" [enabled]="reuseLibrary().phase !== 'copy'" (change)="formatPreviousEmails($event.value)" />
+                            <ejs-dropdownlist aria-label="Sort previous emails" [dataSource]="reuseSortOptions" [fields]="{ text: 'name', value: 'id' }" [value]="reuseLibrary().sort" [enabled]="reuseLibrary().phase !== 'copy'" (change)="sortPreviousEmails($event.value)" />
+                          </div>
+                          <div class="email-schedule-fields">
+                            <label>Sent from<ejs-datepicker [enabled]="reuseLibrary().phase !== 'copy'" (change)="filterPreviousEmails('from', $event.value)" /></label>
+                            <label>Sent through<ejs-datepicker [enabled]="reuseLibrary().phase !== 'copy'" (change)="filterPreviousEmails('through', $event.value)" /></label>
+                          </div>
+                          @if (reuseLibrary().phase === 'list') { <p role="status"><span class="onboarding-progress-spinner" aria-hidden="true"></span> Loading previous emails…</p> }
+                          @if (reuseLibrary().error) {
+                            <p role="alert">{{ reuseLibrary().error }}</p>
+                            <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-arrow-clockwise" (click)="reuseLibrary().selected ? selectPreviousEmail(reuseLibrary().selected!) : loadPreviousEmails()">Try again</button>
+                          }
+                          @if (!reuseLibrary().complete) { <p role="status">Older email history is still being indexed. Load older history to include it in your search.</p>
+                            <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-arrow-clockwise" [disabled]="reuseLibrary().phase !== 'idle'" (click)="loadPreviousEmailHistory()">Load older history</button>
+                          }
+                          <p>{{ reuseLibrary().total }} {{ reuseLibrary().complete ? 'previous emails' : 'indexed previous emails' }}</p>
+                          <div class="email-reuse-panels">
+                            <div class="email-reuse-list" role="group" aria-label="Previous emails">
+                              @for (email of previousSendEmails(); track email['communication_id']) {
+                                <button ejs-button type="button" class="platform-action-secondary email-reuse-row" iconCss="bi bi-envelope" [class.is-selected]="reuseLibrary().selected === email" [attr.aria-pressed]="reuseLibrary().selected === email" [disabled]="reuseLibrary().phase === 'copy'" (click)="selectPreviousEmail(email)">
+                                  <strong>{{ previousEmailTitle(email) }}</strong>
+                                  @if (email['subject'] && email['subject'] !== previousEmailTitle(email)) { <span>{{ email['subject'] }}</span> }
+                                  <span>Sent {{ sendDraftEditedLabel(email['delivery_at'] || email['updated_at']) }}</span>
+                                  <span>{{ email['sent_count'] }} accepted by email provider{{ email['status_state'] === 'needs_review' ? ' · Needs review' : '' }}</span>
+                                </button>
+                              } @empty {
+                                @if (reuseLibrary().phase === 'idle') { <p role="status">{{ reuseLibrary().search ? 'No emails match your search. Try a different search.' : 'No previous emails are available to reuse yet. You can use an email template instead.' }}</p> }
+                              }
+                            </div>
+                            <div class="email-reuse-preview">
+                              <h4>Email preview</h4>
+                              @if (reuseLibrary().phase === 'preview') { <p role="status"><span class="onboarding-progress-spinner" aria-hidden="true"></span> Loading email preview…</p> }
+                              @if (reuseLibrary().html) {
+                                <p>{{ reuseLibrary().selected?.['subject'] }}</p><p>{{ reuseLibrary().format }}</p>
+                                @if (reuseLibrary().warning) { <p role="status">{{ reuseLibrary().warning }}</p> }
+                                <iframe class="crm-email-preview" title="Previous email preview" sandbox="" referrerpolicy="no-referrer" [srcdoc]="reuseLibrary().html | emailPreview:true"></iframe>
+                                <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-arrows-fullscreen" [disabled]="reuseLibrary().phase === 'copy'" (click)="showPreviousEmailPreview()">View full preview</button>
+                              } @else if (!reuseLibrary().selected) { <p>Select an email to preview it.</p> }
+                            </div>
+                          </div>
+                          <div class="crm-toolbar">
+                            <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-chevron-left" [disabled]="!reuseLibrary().previous.length || reuseLibrary().phase !== 'idle'" (click)="loadPreviousEmails('previous')">Previous</button>
+                            <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-chevron-right" [disabled]="!reuseLibrary().next || reuseLibrary().phase !== 'idle'" (click)="loadPreviousEmails('next')">Next</button>
+                          </div>
+                          <p>We'll create a new copy. Your original stays unchanged. You'll choose new recipients and delivery preferences in the next steps.</p>
+
+                        </section>
+                      }
+                      @if (sendCreationChoice() === 'template') {
+                      <div class="platform-compose-field-heading">
+                        <h3>What would you like to send?</h3>
+                        <a ejs-button [routerLink]="crmPath('/crm/email-templates')" target="_blank" rel="noopener" class="platform-action-secondary" iconCss="bi bi-box-arrow-up-right">Manage Templates</a>
+                        <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-arrow-clockwise" (click)="refreshSendTemplates()" [disabled]="composeBusy()">Refresh templates</button>
+                      </div>
+                      @if (choosingSendTemplate()) {
+                        <app-email-template-library [templates]="sendGalleryTemplates()" [organizationId]="organizationId()" [selectionMode]="true" [canManage]="false" [selectedTemplateId]="form.controls.email_template_id.value || ''" [loading]="sendTemplatesLoading() || composeBusy()" (templateSelected)="selectSendTemplate($event)" />
+                      } @else if (sendTemplate(); as selected) {
+                        <section class="email-compose-selection" aria-label="Selected template">
+                          <img class="email-compose-selected-thumbnail" src="/assets/images/email-template-layout.svg" alt="Email template layout" />
+                          <div>
+                            <p><i class="bi bi-check2-circle" aria-hidden="true"></i> Template selected</p>
+                            <h3>{{ selected['name'] }}</h3>
+                            <p>{{ sendDocument() ? 'Designed email' : selected['import_source'] ? 'Imported email' : 'Classic email' }}</p>
+                          </div>
+                          <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-eye" (click)="previewSelectedSendTemplate()" [disabled]="composeBusy()">Preview</button>
+                          <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-arrow-repeat" (click)="choosingSendTemplate.set(true)">Change Template</button>
+                          <button ejs-button type="button" class="platform-action-forward" iconCss="bi bi-pencil-square" (click)="editSendEmail()" [disabled]="composeBusy()">Edit My Email</button>
+                        </section>
+                      }
+                    }
+                      }
+                    @if (sendStep() === 'customize' && sendTemplate()) {
+                      <section class="email-composition-section" aria-label="Recipients">
+                        <header><h3>Recipients</h3><button ejs-button type="button" class="platform-action-secondary" [iconCss]="sendRecipientsExpanded() ? 'bi bi-chevron-up' : 'bi bi-pencil-square'" [attr.aria-expanded]="sendRecipientsExpanded()" aria-controls="send-recipient-fields" (click)="sendRecipientsExpanded.update(toggleSection)">{{ sendRecipientsExpanded() ? 'Hide' : 'Edit' }}</button></header>
+                        <p>{{ sendAudienceLabel() }}</p>
+                        <div id="send-recipient-fields" [hidden]="!sendRecipientsExpanded()">
+                      @if (emailMode() !== 2) {
+                        <div class="col-12 crm-email-audience">
+                          <h3>Who are you emailing?</h3>
+                          <div class="platform-audience-modes" role="group" aria-label="Who do you want to reach?">
+                            @for (mode of availableEmailRecipientTypes(); track mode['id']) {
+                              <div>
+                                <ejs-radiobutton name="email-audience-mode" [label]="mode['name']" [value]="mode['id']" formControlName="email_group_type" (change)="selectEmailAudienceMode(mode['id'])" />
+                                <p>{{ mode['id'] === 'all' ? 'Reach everyone eligible to receive emails, including contacts without a group.' : mode['id'] === 'individual' ? 'Choose specific people from your CRM.' : 'Choose one or more contact groups.' }}</p>
+                              </div>
+                            }
+                          </div>
+                          @if (form.controls.email_group_type.value === 'individual') {
+                            <label for="email-contact-search">Find contacts by name or email</label>
+                            <ejs-textbox id="email-contact-search" [formControl]="emailContactSearch" placeholder="Search contacts" [showClearButton]="true" />
+                            <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-search"
+                              [disabled]="emailContactsLoading()" (click)="loadEmailContacts()">Search contacts</button>
+                            <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-check2-square" (click)="selectEmailContacts()">Select loaded contacts</button>
+                            <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-square" (click)="selectEmailContacts(true)">Deselect all contacts</button>
+                            <label for="email-selected-contacts">Selected contacts</label>
+                            <ejs-multiselect id="email-selected-contacts" [dataSource]="emailContactOptions()" [fields]="optionFields"
+                              formControlName="email_contact_ids" mode="Box" [showDropDownIcon]="true" placeholder="Choose individual contacts" />
+                            @if (emailContactsLoading()) { <p role="status">Loading contacts…</p> }
+                            @if (emailContactsError()) { <p role="alert">{{ emailContactsError() }}</p> }
+                            @if (emailContactsCursor()) {
+                              <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-chevron-down"
+                                [disabled]="emailContactsLoading()" (click)="loadEmailContacts(true)">Load more contacts</button>
+                            }
+                            <p>Only selected contacts who remain eligible will receive this email. Selection stays fixed when scheduled.</p>
+                          } @else if (form.controls.email_group_type.value !== 'all') {
+                            @if (emailGroupsLoading()) {
+                              <p role="status">Loading groups…</p>
+                            } @else if (emailGroupsError()) {
+                              <div role="alert">
+                                <span>Unable to load groups—</span>
+                                <button
+                                  ejs-button
+                                  type="button"
+                                  class="btn custom-btn purpleBtn platform-action-secondary"
+                                  (click)="loadEmailGroups(true)"
+                                  aria-label="Retry loading recipient groups"
+                                 iconCss="bi bi-arrow-clockwise">
+                                  Retry
+                                </button>
+                              </div>
+                            } @else {
+                              <app-bulk-contact-picker [groupMode]="true" [groups]="emailGroupOptions()"
+                                [control]="form.controls.contact_group_ids" [selectionContext]="organizationId() + ':' + form.controls.email_group_type.value"
+                                [disabled]="composeBusy() || saving()" [loading]="emailGroupsLoading()"
+                                [loadError]="emailGroupsError() ? 'Unable to load groups. Please retry.' : ''" />
+                            }
+                          }
+                          <div
+                            class="crm-email-audience-summary"
+                            aria-live="polite"
+                            aria-atomic="true"
+                            [attr.aria-busy]="emailAudienceLoading()"
+                          >
+                            @if (emailAudienceLoading()) {
+                              <p role="status">Calculating email recipients…</p>
+                            } @else if (emailAudienceError()) {
+                              <p>{{ emailAudienceError() }}</p>
+                              @if (form.controls.email_group_type.value !== 'segmented') {
+                                <button
+                                  ejs-button
+                                  type="button"
+                                  class="btn custom-btn lightBtn platform-action-secondary"
+                                  (click)="refreshEmailAudience()"
+                                 iconCss="bi bi-arrow-clockwise">
+                                  Retry count
+                                </button>
+                              }
+                            } @else if (emailAudienceSummary(); as summary) {
+                              <p class="crm-email-audience-total">
+                                <strong
+                                  >{{ summary.eligible | number }} of
+                                  {{ summary.total | number }}</strong
+                                >
+                                contacts eligible to receive this email
+                              </p>
+                              <p>
+                                {{ summary.excluded | number }} excluded ·
+                                {{ summary.duplicateAddresses | number }} duplicate email addresses
+                                removed
+                              </p>
+                              <p class="crm-email-audience-note">
+                                Total counts unique contacts across your selection. Exclusions
+                                include missing or invalid emails, opt-outs, and inactive or
+                                suppressed contacts. This is an estimate, not a delivery count.
+                              </p>
+                              @if (sendDraftCapabilities().includes('audience-inspection')) {
+                                <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-people"
+                                  [disabled]="recipientInspectionLoading() || savingSendDraft()" (click)="inspectAudience('eligible')">Inspect recipients</button>
+                                @if (recipientInspectionError()) { <p role="alert">{{ recipientInspectionError() }}</p> }
+                                @if (recipientInspectionOpen()) {
+                                  <ul [attr.aria-label]="recipientInspectionView() === 'excluded' ? 'Excluded contacts' : 'Eligible recipients'">
+                                    @for (recipient of inspectedRecipients(); track $index) {
+                                      <li>{{ recipient['name'] }} · {{ recipient['email'] }} @if (recipientInspectionView() === 'excluded') { — {{ exclusionReason(recipient['reason']) }} }</li>
+                                    } @empty { <li>No contacts on this page.</li> }
+                                  </ul>
+                                  @if (recipientInspectionCursor()) {
+                                    <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-chevron-right"
+                                      [disabled]="recipientInspectionLoading()" (click)="inspectRecipients(true)">Next recipients</button>
+                                  }
+                                }
+                              }
+                              @if (summary.eligible === 0) {
+                                <p role="status">
+                                  No eligible recipients. Choose another group or review your
+                                  contacts.
+                                </p>
+                              }
+                            } @else {
+                              <p>
+                                Select one or more groups to see how many contacts can receive
+                                email.
+                              </p>
+                            }
+                          </div>
+                        </div>
+                      }
+                        </div>
+                      </section>
+                    }
+                    @if (sendStep() === 'customize') {
+                      <section class="email-composition-section email-compose-details" aria-label="Email details">
+                        <header><h3>Email details</h3><button ejs-button type="button" class="platform-action-secondary" [iconCss]="sendDetailsExpanded() ? 'bi bi-chevron-up' : 'bi bi-pencil-square'" [attr.aria-expanded]="sendDetailsExpanded()" aria-controls="send-detail-fields" (click)="sendDetailsExpanded.update(toggleSection)">{{ sendDetailsExpanded() ? 'Hide' : 'Edit' }}</button></header>
+                        @if (!sendDetailsExpanded()) { <p>Subject: {{ form.controls.subject.value || 'Not entered' }} · From: {{ selectedSenderLabel() || 'Not selected' }}</p> }
+                        <div id="send-detail-fields" [hidden]="!sendDetailsExpanded()">
+                        <div class="platform-compose-field-heading">
+                          <label for="send-email-sender" class="form-lable-update">From</label>
+                        </div>
+                        <ejs-dropdownlist
+                          id="send-email-sender"
+                          [dataSource]="verifiedEmailSenders()"
+                          [fields]="optionFields"
+                          formControlName="from_email_address_id"
+                          placeholder="Select From"
+                        ></ejs-dropdownlist>
+                        <label for="send-email-name">Internal email name (required)</label>
+                        <ejs-textbox id="send-email-name" formControlName="name" placeholder="e.g. December Giving Appeal" [htmlAttributes]="{ 'aria-required': 'true', 'aria-describedby': 'send-email-name-error', 'aria-invalid': form.controls.name.touched && !form.controls.name.value?.trim() ? 'true' : 'false' }" />
+                        @if (form.controls.name.touched && !form.controls.name.value?.trim()) {
+                          <p id="send-email-name-error" class="text-danger" role="alert">Enter an internal email name. This name is for your records.</p>
+                        }
+                        <label for="send-email-subject">Email subject (required)</label>
+                        <ejs-textbox id="send-email-subject" formControlName="subject" placeholder="Enter email subject" />
+                        <label for="send-email-preheader">Short inbox message (optional)</label>
+                        <ejs-textbox id="send-email-preheader" [formControl]="sendContent.controls.preview_text" />
+                        </div>
+                      </section>
+                      <section class="email-composition-section" aria-label="Email content">
+                        <h3>Email content</h3>
+                        <p>Choose how you want your email to look.</p>
+                      @if (emailHasEventSelection()) {
+                        <div class="col-12">
+                          <label for="email-channel-event" class="form-lable-update">{{ emailEventLabel() }}</label>
+                          <ejs-dropdownlist
+                            id="email-channel-event"
+                            [dataSource]="emailEventOptions()"
+                            [fields]="optionFields"
+                            formControlName="email_event_id"
+                            [placeholder]="'Select ' + emailEventLabel()"
+                          />
+                          @if (!emailEventOptions().length) {
+                            <p class="crm-email-audience-note">
+                              No available {{ emailEventLabel().toLowerCase() }} options for this template.
+                            </p>
+                          }
+                        </div>
+                      }
+                      @if (sendEventSections().length) {
+                        <section class="col-12 platform-information-section">
+                          <h3><label for="send-featured-event">Feature an event</label></h3>
+                          <p>Your event's image, details, and registration link will be used throughout this email.</p>
+                          <ejs-dropdownlist id="send-featured-event" [dataSource]="sendEventOptions()" [fields]="{ text: 'name', value: 'id' }"
+                            [value]="selectedSendEvent()" [allowFiltering]="true" placeholder="Choose an event"
+                            [enabled]="!composeBusy() && !saving()" (open)="loadEmailResources('event')"
+                            (change)="$event.isInteracted && updateSendEvent($event.value)" />
+                          @if (emailResourcesLoading()) { <p role="status">Loading events…</p> }
+                          @if (emailResourcesError()) { <p role="alert">We couldn't load your events. Open the selector again to retry.</p> }
+                        </section>
+                      }
+                      @if (sendCampaignSections().length) {
+                        <section class="col-12 platform-information-section email-featured-resource" [attr.aria-busy]="fundraiserLoading()">
+                          <h3>{{ sendOtherResourceSections().length || sendEventSections().length ? 'Choose what to feature in your email' : 'Feature a fundraiser' }}</h3>
+                          <p>Choose the fundraiser you want to highlight in your email.</p>
+                          <label for="featured-fundraiser-search">Search your fundraisers</label>
+                          <div class="platform-search-row">
+                            <ejs-textbox id="featured-fundraiser-search" [value]="fundraiserSearch()" (input)="fundraiserSearch.set($event.value || '')" placeholder="Search by fundraiser name" />
+                            <button ejs-button type="button" class="platform-action-primary" iconCss="bi bi-search" [disabled]="fundraiserLoading()" (click)="searchFundraisers()">Search fundraisers</button>
+                          </div>
+                          <label for="featured-fundraiser-status">Status</label>
+                          <ejs-dropdownlist id="featured-fundraiser-status" [dataSource]="fundraiserStatuses" [fields]="{ text: 'name', value: 'id' }" [value]="fundraiserStatus()" (change)="$event.isInteracted && fundraiserStatus.set($event.value)" />
+                          <label for="featured-fundraiser">Featured fundraiser</label>
+                          <ejs-dropdownlist id="featured-fundraiser" [dataSource]="fundraiserChoices()" [fields]="{ text: 'name', value: 'id' }" [value]="featuredConfiguration().featuredId || null" [enabled]="!fundraiserLoading() && !composeBusy()" placeholder="Select a fundraiser" [showClearButton]="true"
+                            (open)="!fundraiserPage().length && searchFundraisers()" (change)="$event.isInteracted && selectFeaturedFundraiser($event.value || '')">
+                            <ng-template #itemTemplate let-resource><span>{{ resource.name }} @if (resource.status) { · {{ resource.status }} }</span></ng-template>
+                          </ejs-dropdownlist>
+                          @if (fundraiserLoading()) { <p role="status"><span class="onboarding-progress-spinner" aria-hidden="true"></span> Loading your fundraisers…</p> }
+                          @if (fundraiserError()) { <p role="alert">{{ fundraiserError() }}</p><button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-arrow-clockwise" (click)="searchFundraisers()">Try again</button> }
+                          @if (!fundraiserLoading() && !fundraiserError() && !fundraiserPage().length) { <p>No fundraisers on this page. Search or load the next page to find a fundraiser.</p> }
+                          @if (fundraiserCursor()) { <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-chevron-right" [disabled]="fundraiserLoading()" (click)="searchFundraisers(true)">Next fundraisers</button> }
+                          @if (featuredFundraiser(); as resource) { <app-email-fundraiser-summary [resource]="resource" /> }
+                          @else if (featuredConfiguration().featuredId) { <p>Previously selected fundraiser. Search to view its current details or choose another fundraiser.</p> }
+                          <h4>Your email will automatically include</h4>
+                          <ul>
+                            @for (summary of featuredSectionsSummary(); track summary.label) {
+                              <li><i [class]="summary.ready ? 'bi bi-check-circle' : 'bi bi-exclamation-circle'" aria-hidden="true"></i> {{ summary.label }} @if (summary.count > 1) { ({{ summary.count }}) } — {{ summary.ready ? 'Assigned' : 'Needs review' }}</li>
+                            }
+                          </ul>
+                          <p>Sections using the featured fundraiser update automatically. Custom selections stay in place. Details and links are verified when you review your email.</p>
+                          @if (sendCampaignSections().length > 1) {
+                            <details [open]="fundraiserCustomization()">
+                              <summary>Customize individual sections · {{ fundraiserOverrides() }} customized</summary>
+                              <p>Optional — feature different fundraisers in the same email. Search above to load more choices.</p>
+                              @for (section of sendCampaignSections(); track section.id) {
+                                <label [for]="'fundraiser-section-' + section.id">{{ fundraiserSectionName(section) }}</label>
+                                <ejs-dropdownlist [id]="'fundraiser-section-' + section.id" [dataSource]="fundraiserSectionOptions()" [fields]="{ text: 'name', value: 'id' }" [value]="featuredConfiguration().assignments[section.id] === 'inherit' ? '__featured__' : section.resourceId || null" [allowFiltering]="true" [enabled]="!composeBusy() && !fundraiserLoading()" placeholder="Choose a fundraiser" (change)="$event.isInteracted && changeFundraiserSection(section.id, $event.value)" />
+                                <p>{{ featuredConfiguration().assignments[section.id] === 'inherit' ? 'Uses featured fundraiser' : 'Custom fundraiser' }} · {{ fundraiserName(section.resourceId) }}</p>
+                                @if (featuredConfiguration().assignments[section.id] === 'override') { <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-arrow-return-left" [disabled]="composeBusy()" (click)="inheritFundraiser(section.id)">Use featured fundraiser instead</button> }
+                              }
+                              <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-arrow-counterclockwise" [disabled]="composeBusy() || !featuredConfiguration().featuredId" (click)="resetFundraiserSections()">Reset all sections to featured fundraiser</button>
+                            </details>
+                          }
+                          @if (fundraiserWarning()) {
+                            <div role="status" class="crm-email-audience-note">
+                              <strong>Your donation or sponsorship button links to a different fundraiser.</strong>
+                              <p>Review the custom fundraiser shown for each button before continuing. You can keep an intentional multi-fundraiser email.</p>
+                              <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-check2" (click)="acknowledgeFundraiserMismatch()">Keep my selection</button>
+                              <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-pencil-square" (click)="fundraiserCustomization.set(true)">Review section choices</button>
+                            </div>
+                          }
+                        </section>
+                      }
+                      @if (sendOtherResourceSections().length) {
+                        <section class="col-12 platform-information-section">
+                          <h3>Which fundraisers would you like to feature?</h3>
+                          <p>Choose a fundraiser for each section. Its details and links will be checked when you review your email.</p>
+                          @for (section of sendOtherResourceSections(); track section.id; let position = $index) {
+                            <label [for]="'send-resource-' + section.id">{{ sendSectionLabel(section.type) }} {{ position + 1 }}</label>
+                            <ejs-dropdownlist [id]="'send-resource-' + section.id" [dataSource]="sendResourceOptions(section)" [fields]="{ text: 'name', value: 'id' }" [value]="section.resourceId || null" [allowFiltering]="true" placeholder="Choose a fundraiser" (open)="loadEmailResources(sendResourceKind(section))" (change)="$event.isInteracted && updateSendResource(section.id, $event.value)" />
+                            @if (emailResourcesLoading()) { <p role="status">Loading fundraisers…</p> }
+                            @if (emailResourcesError()) { <p role="alert">We couldn't load your fundraisers. Open the selector again to retry.</p> }
+                          }
+                        </section>
+                      }
+
+                      <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-eye" (click)="previewSelectedSendTemplate()" [disabled]="composeBusy()">Preview email</button>
+                      <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-arrow-repeat" [disabled]="composeBusy() || savingSendDraft()" (click)="sendCreationChoice.set('template'); choosingSendTemplate.set(true); sendStep.set('setup')">Change template</button>
+                      <p>Your changes belong to this email draft. The reusable template stays unchanged.</p>
+                      <div class="email-format-options" role="radiogroup" aria-label="Email format">
+                        @for (format of blankEditorOptions; track format.id) {
+                          <label (click)="selectSendFormat(format.id)" class="email-format-option" [class.is-selected]="(sendDocument() ? 'designed' : 'classic') === format.id">
+                            <ejs-radiobutton name="send-email-format" [label]="format.id === 'classic' ? 'Classic' : 'Designed'" [value]="format.id" [checked]="(sendDocument() ? 'designed' : 'classic') === format.id" [disabled]="!canSelectSendFormat(format.id)" (change)="selectSendFormat(format.id)" />
+                            <span>{{ format.id === 'classic' ? 'Simple, personal email with rich-text formatting.' : 'Visual email with images, buttons and drag-and-drop layouts.' }}</span>
+                          </label>
+                        }
+                      </div>
+                      @if (!composeBusy() && !savingSendDraft() && !canChangeEmptySendEditor()) { <p class="crm-email-audience-note">{{ sendTemplate()?.['import_source'] ? 'Imported HTML stays in its compatible HTML editor to preserve the original layout and assets.' : sendDocument() ? 'This design stays in the Designed editor to preserve its layout. Switching a populated design to Classic is not supported.' : 'Switching to Designed may simplify formatting. Your original Classic draft is backed up before conversion.' }}</p> }
+                      @if (sendDocument(); as document) {
+                        @defer (on immediate) {
+                          <app-email-builder #sendEmailBuilder [document]="document" [actionOptions]="templateActionOptions()" [actionOptionsError]="templateActionsError()" [canTrackActions]="canAddTrackableAction()" [disabled]="composeBusy()" [resources]="emailResources()" [resourcesLoading]="emailResourcesLoading()" (resourceTypeRequested)="loadEmailResources($event)" (documentChange)="updateSendDocument($event)" [subject]="form.controls.subject.value || ''" (subjectChange)="form.controls.subject.setValue($event); form.markAsDirty()" [templateName]="form.controls.name.value || ''" [mediaEnabled]="mediaEnabled()" />
+                        }
+                      } @else if (sendTemplate()?.['import_source']) {
+                        <label for="send-html-source">HTML source</label>
+                        <ejs-textbox id="send-html-source" [multiline]="true" [formControl]="sendContent.controls.message" />
+                      } @else {
+                        <label id="send-body-label">Email content</label>
+                        <ejs-richtexteditor appRichTextTheme [formControl]="sendContent.controls.message" [height]="500" [toolbarSettings]="templateToolbar" [enableHtmlSanitizer]="true" [htmlAttributes]="{ 'aria-labelledby': 'send-body-label' }" />
+                      }
+                      </section>
+                    }
+                    @if (sendStep() === 'customize' && (!support || support.canCreateTemplates)) {
+                      <div class="email-builder-toolbar email-template-save">
+                        <label for="save-send-template-name">Reusable template name</label>
+                        <div class="email-template-save-field"><ejs-textbox id="save-send-template-name" [formControl]="sendContent.controls.template_name" /></div>
+                        <button ejs-button type="button" class="platform-action-forward" [iconCss]="savingSendDraft() ? 'onboarding-progress-spinner' : 'bi bi-save'" [disabled]="composeBusy() || !sendContent.controls.template_name.value.trim()" (click)="saveSendAsTemplate()">Save as Template</button>
+                      </div>
+                    }
+                    @if (sendStep() === 'review') {
+                      <section class="email-review-card" aria-label="Communication summary">
+                        <header><h3>Communication summary</h3><button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-pencil-square" (click)="returnToSendStep('customize')" [disabled]="composeBusy() || saving()">Edit email</button></header>
+                        <p>Format: {{ sendEditorLabel() }}</p>
+                        <p class="email-review-subject">{{ form.controls.subject.value }}</p>
+                        <dl class="email-review-metadata"><div><dt>From</dt><dd>{{ selectedSenderLabel() }}</dd><dd>{{ selectedSenderAddress() }}</dd></div><div><dt>Email name</dt><dd>{{ form.controls.name.value }}</dd></div></dl>
+                        <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-eye" (click)="previewSelectedSendTemplate()" [disabled]="composeBusy()">Preview email</button>
+                      </section>
+                      @if (sendCampaignSections().length) {
+                        <section class="crm-email-review-card" aria-label="Featured fundraisers">
+                          <h3>Featured fundraisers</h3>
+                          @if (featuredFundraiser(); as resource) { <app-email-fundraiser-summary [resource]="resource" /> }
+                          @for (section of sendCampaignSections(); track section.id) { <p>{{ fundraiserSectionName(section) }} · {{ fundraiserName(section.resourceId) }}</p> }
+                          <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-pencil-square" (click)="editSendEmail()">Edit featured fundraisers</button>
+                        </section>
+                      }
+                      <section class="email-review-card" aria-label="Recipients">
+                        <header><h3>Recipients</h3><button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-pencil-square" (click)="returnToSendStep('recipients')" [disabled]="composeBusy() || saving()">Edit recipients</button></header>
+                        <p>{{ sendAudienceLabel() }}</p>
+                        @if (emailMode() === 2) { <p>{{ selectedTriggerLabels() }}</p><p>Recipients follow the selected events and their existing conditions.</p> }
+                        @else {
+                          @if (emailAudienceError()) { <p role="alert">{{ emailAudienceError() }}</p> }
+                          @else if (emailAudienceSummary(); as audience) {
+                            <div class="email-review-counts"><p><strong>{{ audience.eligible }}</strong>{{ isDynamicScheduledAudience() ? 'Currently eligible recipients' : 'Eligible recipients' }}</p><p><strong>{{ audience.excluded }}</strong>Excluded contacts</p></div>
+                          } @else { <p role="status">Recipient eligibility needs to be checked. Select Review email to refresh.</p> }
+                          <p>Recipient eligibility will be checked again before delivery. {{ emailAudienceSummary()?.duplicateAddresses ?? 0 }} duplicate email addresses receive one copy.</p>
+                          <button ejs-button type="button" class="platform-action-secondary" [iconCss]="composeBusy() ? 'onboarding-progress-spinner' : 'bi bi-arrow-clockwise'" [disabled]="composeBusy() || saving() || savingSendDraft()" (click)="continueSendComposer()">Refresh recipient check</button>
+                          @if (emailAllowanceRemaining() !== null) { <p>{{ emailAllowanceRemaining() }} emails remain in your current allowance. The allowance will be checked again before delivery.</p>
+                            @if ((emailAudienceSummary()?.eligible ?? 0) > emailAllowanceRemaining()!) { <p role="alert">This audience exceeds your current email allowance. Review your audience or subscription before delivery.</p> }
+                          }
+                          @if (isDynamicScheduledAudience()) { <p>Your recipient list will be updated before sending. The final count may increase or decrease.</p> }
+                          @if (sendDraftCapabilities().includes('audience-inspection')) {
+                            <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-people" [disabled]="composeBusy() || savingSendDraft() || recipientInspectionLoading()" (click)="inspectAudience('eligible')">View recipients</button>
+                            @if (sendDraftCapabilities().includes('audience-exclusions')) { <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-person-x" [disabled]="composeBusy() || recipientInspectionLoading()" (click)="inspectAudience('excluded')">View excluded contacts</button> }
+                            @if (recipientInspectionError()) { <p role="alert">{{ recipientInspectionError() }}</p> }
+                            @if (recipientInspectionOpen()) {
+                              <ul [attr.aria-label]="recipientInspectionView() === 'excluded' ? 'Excluded contacts' : 'Eligible recipients'">@for (recipient of inspectedRecipients(); track $index) { <li>{{ recipient['name'] }} · {{ recipient['email'] }} @if (recipient['reason']) { — {{ exclusionReason(recipient['reason']) }} }</li> } @empty { <li>No contacts on this page.</li> }</ul>
+                              @if (recipientInspectionCursor()) { <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-chevron-right" [disabled]="recipientInspectionLoading()" (click)="inspectRecipients(true)">Next recipients</button> }
+                            }
+                          }
+                        }
+                      </section>
+         }
+
+                    @if (sendStep() === 'review') {
+                      <section class="email-test-panel">
+                        <button ejs-button type="button" class="platform-action-secondary email-test-toggle" iconCss="bi bi-envelope"
+                          [attr.aria-expanded]="testEmailExpanded()" aria-controls="email-test-content" (click)="toggleTestEmail()">
+                          <span>Test email</span><span>{{ testEmailExpanded() ? 'Hide' : 'Show' }} <i [class]="testEmailExpanded() ? 'bi bi-chevron-up' : 'bi bi-chevron-down'" aria-hidden="true"></i></span>
+                        </button>
+                        <div id="email-test-content" [hidden]="!testEmailExpanded()">
+                          <label for="send-test-recipient">Test recipient</label>
+                          <div class="email-test-controls">
+                            <ejs-textbox id="send-test-recipient" [formControl]="sendContent.controls.test_address" placeholder="name@example.org"
+                              [htmlAttributes]="{ 'aria-label': 'Test recipient', 'aria-describedby': 'email-test-validation', 'aria-invalid': ((sendContent.controls.test_address.dirty || sendContent.controls.test_address.touched) && !isTestRecipientValid()).toString(), 'inputmode': 'email' }" />
+                            <button ejs-button type="button" class="platform-action-secondary" [iconCss]="testEmailSending() ? 'onboarding-progress-spinner' : 'bi bi-envelope-check'" [disabled]="composeBusy() || saving() || savingSendDraft() || testEmailSending() || !isTestRecipientValid()" (click)="sendDraftTest()" [attr.aria-busy]="testEmailSending()">{{ testEmailSending() ? 'Sending test email…' : testEmailFailed() ? 'Try again' : testEmailFeedback() ? 'Send another test' : 'Send test email' }}</button>
+                          </div>
+                          <p id="email-test-validation" role="status">@if ((sendContent.controls.test_address.dirty || sendContent.controls.test_address.touched) && !isTestRecipientValid()) { Enter a valid email address. }</p>
+                          @if (testEmailFeedback()) { <p role="status" aria-live="polite" [class.crm-feedback-error]="testEmailFailed()">{{ testEmailFeedback() }}</p> }
+                        </div>
+                      </section>
+                      <section class="col-12">
+                        <h3>When should we send it?</h3>
+                        <p>Choose how you want to deliver your email.</p>
+                        <div class="email-delivery-choices" role="radiogroup" aria-label="Delivery method">
+                          @for (choice of deliveryChoices; track choice.id) {
+                            <div class="email-delivery-card" [class.is-selected]="emailMode() === choice.id" [class.is-disabled]="deliveryChoiceDisabled(choice.id)" (click)="chooseDeliveryMode(choice.id)">
+                              <i [class]="choice.icon" aria-hidden="true"></i>
+                              <div class="email-delivery-card-content">
+                                <ejs-radiobutton name="email-delivery-method" [value]="choice.id" [checked]="emailMode() === choice.id" [label]="choice.title" [disabled]="deliveryChoiceDisabled(choice.id)" (change)="chooseDeliveryMode(choice.id)" />
+                                <p>{{ choice.description }}</p>
+                                @if ((choice.id === 1 && !deliveryAllowed('scheduling')) || (choice.id === 2 && !deliveryAllowed('automation'))) { <p><i class="bi bi-lock" aria-hidden="true"></i> Available with an eligible plan.</p> }
+                              </div>
+                            </div>
+                          }
+                        </div>
+                        @if (!deliveryAllowed('scheduling') || !deliveryAllowed('automation')) { <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-box-arrow-up-right" [disabled]="composeBusy() || savingSendDraft()" (click)="viewUpgradeOptions()">View upgrade options</button> }
+                        @if (emailMode() === 0) { <h4>Ready when you are</h4><p>Your email will be sent to eligible recipients after you review and confirm.</p> }
+
+                      </section>
+                      @if (emailMode() === 1) {
+                        <div class="col-12">
+                          <h4>Schedule your email</h4>
+                          <div class="email-schedule-fields"><div><label for="email-schedule-date" class="form-lable-update"
+                            >Send date</label
+                          >
+                          <ejs-datepicker
+                            id="email-schedule-date" [min]="earliestScheduleDate()"
+                            [enabled]="!composeBusy() && !saving() && !savingSendDraft()"
+                            formControlName="notify_date"
+                            placeholder="Select Date"
+                            [htmlAttributes]="{ 'aria-describedby': 'email-schedule-help' }"
+                          ></ejs-datepicker>
+                          </div><div><label for="email-schedule-time">Send time</label>
+                          <ejs-timepicker [enabled]="!composeBusy() && !saving() && !savingSendDraft()" id="email-schedule-time" [value]="sendScheduleTime()" [format]="scheduleTimeFormat()" [step]="15" (change)="changeSendScheduleTime($event.value)" placeholder="9:00 AM" /></div></div>
+                          <p id="email-schedule-help">Time zone: {{ organizationTimeZoneLabel() }}</p>
+                          @if (scheduleValidationError()) { <p role="alert">{{ scheduleValidationError() }}</p> }
+                          @else { <p class="email-schedule-summary" aria-live="polite">Your email will begin sending on <strong>{{ sendScheduleLabel() }}</strong>.</p> }
+                          @if (sendDraftCapabilities().includes('scheduled-audience-policy')) {
+                            <details class="email-review-card" [open]="isDynamicScheduledAudience() && !deliveryAllowed('dynamic_audience')"><summary>Advanced delivery settings <span>Fundraising updates and audience preferences</span></summary>
+                              @if (hasDynamicFundraising() && sendDraftCapabilities().includes('fundraising-refresh') && deliveryAllowed('fundraising_refresh')) {
+                                <h4>Update fundraising amounts</h4>
+                                <ejs-checkbox label="Update the amount raised before sending" [checked]="sendContent.controls.fundraising_policy.value !== 'frozen'" [disabled]="composeBusy() || saving()" (change)="setFundraisingRefresh($event.checked)" />
+                                <p>Your approved message, images, goals, and links remain unchanged.</p>
+                              }
+                              @if (form.controls.email_group_type.value !== 'individual' && (deliveryAllowed('dynamic_audience') || isDynamicScheduledAudience())) {
+                                <h4>Who should receive this email?</h4>
+                                @if (!deliveryAllowed('dynamic_audience')) { <p role="alert">Your saved audience setting is preserved, but your current plan does not allow a changing audience. Select currently selected supporters or review your plan before confirming.</p> }
+                                <div class="email-audience-preferences" role="radiogroup" aria-label="Scheduled audience">
+                                  <ejs-radiobutton name="scheduled-audience" [disabled]="composeBusy() || saving() || savingSendDraft()" label="Currently selected supporters" value="fixed" [formControl]="sendContent.controls.audience_policy" /><p>Only include supporters you have already selected.</p>
+                                  <ejs-radiobutton name="scheduled-audience" label="Include new supporters" value="dynamic" [formControl]="sendContent.controls.audience_policy" /><p>Include eligible supporters who join your selected groups before sending. The final count may increase or decrease.</p>
+                                </div>
+                              }
+                            </details>
+                          }
+                          <p>{{ scheduledAudienceLabel() }}</p>
+                        </div>
+                      }
+
+                      @if (emailLookupError()) {
+                        <p role="alert">{{ emailLookupError() }}</p>
+                      }
+                      @if (emailMode() === 2) {
+                        <div class="col-12">
+                          <h4>Set up automatic delivery</h4><p>Choose when GiveAnywhere should send this email automatically.</p>
+                          <label for="send-trigger-events">Supported events</label>
+                          <ejs-multiselect id="send-trigger-events" [dataSource]="sendableEmailTemplates()" [fields]="optionFields" formControlName="email_trigger_template_ids" placeholder="Select supported events" />
+                          <p>Each selected event determines who receives the email and when. Activation does not send to your entire CRM audience.</p>
+                        </div>
+                      }
+                    }
+                    @if (sendStep() === 'review') {
+                      <section class="email-review-card" aria-label="Delivery summary"><h3>Delivery summary</h3>
+                        <p><strong>{{ emailMode() === 0 ? 'Immediate delivery' : emailMode() === 1 ? 'Scheduled delivery' : 'Automatic delivery' }}</strong></p>
+                        @if (emailMode() === 1 && !scheduleValidationError()) { <p>{{ sendScheduleLabel() }}</p> }
+                        @if (emailMode() !== 2) { <p>{{ emailAudienceError() ? 'Recipient eligibility needs checking' : (emailAudienceSummary()?.eligible ?? 'Not checked') + (isDynamicScheduledAudience() ? ' currently eligible recipients' : ' eligible recipients') }}</p> }
+                        <p>{{ emailMode() === 2 ? selectedTriggerLabels() : isDynamicScheduledAudience() ? 'Include new supporters before sending. The final recipient count may increase or decrease.' : 'Currently selected supporters' }}</p>
+                        @if (emailMode() === 0) { <p>Your email will begin sending after you confirm.</p> }
+                        @if (emailMode() === 1 && hasDynamicFundraising()) { <p>{{ sendContent.controls.fundraising_policy.value === 'frozen' ? 'Keep approved fundraising values.' : 'Update the amount raised before sending.' }}</p> }
+                      </section>
+                    }
+                    <div class="crm-send-email-actions">
+                      @if (sendStep() !== 'setup' || sendCreationChoice() !== 'choose') {
+                        <button ejs-button type="button" class="platform-action-back" iconCss="bi bi-arrow-left" [disabled]="composeBusy() || saving() || savingSendDraft()" (click)="backSendWorkflow()">Back</button>
+                      } @else {
+                        <a ejs-button [routerLink]="backRoute()" class="platform-action-stop" iconCss="bi bi-x-lg">Cancel</a>
+                      }
+                      @if (sendStep() !== 'setup') {
+                        <button ejs-button type="button" class="platform-action-forward" [iconCss]="savingSendDraft() ? 'onboarding-progress-spinner' : 'bi bi-save'" [disabled]="composeBusy() || savingSendDraft() || saving() || !sendTemplate()" (click)="saveSendDraft()">{{ savingSendDraft() ? 'Saving…' : 'Save draft' }}</button>
+                      }
+                      @if (sendStep() === 'setup' && sendCreationChoice() === 'reuse') {
+                        <button ejs-button type="button" class="platform-action-forward" [iconCss]="reuseLibrary().phase === 'copy' ? 'onboarding-progress-spinner' : 'bi bi-copy'" [disabled]="reuseLibrary().phase !== 'idle' || !reuseLibrary().html || !reuseLibrary().selected" (click)="reuseSendEmail(reuseLibrary().selected!)">{{ reuseLibrary().phase === 'copy' ? 'Creating your copy…' : 'Use this email' }}</button>
+                      }
+                      @if (sendStep() !== 'setup' || sendCreationChoice() === 'choose') {
+                        <button ejs-button type="submit" class="platform-action-forward" [iconCss]="composeBusy() || saving() ? 'onboarding-progress-spinner' : sendStep() === 'review' ? emailMode() === 1 ? 'bi bi-calendar-event' : 'bi bi-send' : 'bi bi-arrow-right'"
+                          [disabled]="composeBusy() || savingSendDraft() || saving() || recordLoading() || recordLoadError() || (sendStep() === 'setup' ? !selectedSendCreation() && !sendTemplate() : !sendTemplate()) || (sendStep() === 'review' && !!triggerSaveConfirmation())">
+                          {{ composeBusy() || saving() ? sendOperationLabel() : sendStep() === 'setup' ? 'Continue' : sendStep() === 'customize' ? 'Continue to review' : sendStep() === 'recipients' ? deliveryReviewLabel() : sendReviewChanged() ? deliveryReviewLabel() : triggerSaveConfirmation() ? 'Automation saved' : emailMode() === 1 ? 'Schedule email' : emailMode() === 2 ? 'Activate automation' : 'Send email' }}
+                        </button>
+                      }
+                    </div>
+                    @if (sendStep() === 'setup' && sendCreationChoice() === 'choose' && !selectedSendCreation() && !sendTemplate()) { <p>Choose a creation method to continue.</p> }
+                    @if (sendStep() === 'review' && sendReviewChanged()) { <p role="status">Delivery settings changed. Select {{ deliveryReviewLabel() }} to check the latest details before confirming.</p> }
+                    }
+
+                  </div>
+                }
+
+                @if (editType() !== 'email' && editType() !== 'fromEmail') {
+                  @if (editType() === 'template' && statusType() === 'error' && statusMessage()) {
+                    <app-crm-feedback [message]="statusMessage()" [tone]="statusType()" />
+                  }
+                  <div class="crm-form-actions">
+                    <button
+                      ejs-button
+                      type="submit"
+                      [disabled]="saving() || recordLoading() || recordLoadError()"
+                      class="btn custom-btn addstoreBtn py-2 platform-action-forward"
+                     iconCss="bi bi-save">
+                      {{ saving() ? 'Saving…' : recordLoading() ? 'Loading…' : saveLabel() }}
+                    </button>
+                    <a ejs-button [routerLink]="backRoute()" class="btn custom-btn lightBtn py-2 platform-action-stop"
+                       iconCss="bi bi-x-lg">Cancel</a>
+                  </div>
+                }
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+</main>
+@if (tokenDialogVisible()) {
+  <ejs-dialog
+    header="Template Tokens"
+    [visible]="true"
+    [isModal]="true"
+    [showCloseIcon]="true"
+    width="600px"
+    (close)="closeTemplateTokens()"
+  >
+    <ng-template #content>
+      @if (tokenLoading()) {
+        <p role="status">Loading token definitions…</p>
+      }
+      @if (tokenError()) {
+        <p role="alert">{{ tokenError() }}</p>
+      }
+      <ul>
+        @for (entry of tokenDefinitions(); track entry.token) {
+          <li>
+            <strong>{{ entry.token }}</strong> {{ entry.definition }}
+          </li>
+        } @empty {
+          <li>This template has no defined tokens.</li>
+        }
+      </ul>
+    </ng-template>
+  </ejs-dialog>
+}
+@if (templatePreviewVisible()) {
+  <ejs-dialog
+    header="Preview Email"
+    [visible]="true"
+    [isModal]="true"
+    [showCloseIcon]="true"
+    width="850px"
+    (close)="closeTemplatePreview()"
+  >
+    <ng-template #content>
+      <p>Action links are disabled in Preview Mode. No email is sent.</p>
+      @if (templatePreviewLoading()) {
+        <p role="status">Loading email preview…</p>
+      }
+      @if (templatePreviewError()) {
+        <p role="alert">{{ templatePreviewError() }}</p>
+      }
+      @if (templatePreviewHtml()) {
+        <iframe
+          class="crm-email-preview"
+          title="Email content preview"
+          sandbox=""
+          referrerpolicy="no-referrer"
+          [srcdoc]="templatePreviewHtml() | emailPreview:importedHtml()"
+        ></iframe>
+      }
+    </ng-template>
+  </ejs-dialog>
+}
+
+@if (templateStartOpen()) {
+  <ejs-dialog [visible]="true" [isModal]="true" [showCloseIcon]="true" width="1180px" header="Browse Templates" (close)="templateStartOpen.set(false)">
+    <div class="email-design-library">
+      <p>Choose a professionally designed email to customize for your organization.</p>
+      <div class="email-design-filters">
+        <label>Search templates<ejs-textbox placeholder="Search by name or purpose" [value]="presetSearch" (input)="presetSearch = $event.value || ''" [showClearButton]="true"></ejs-textbox></label>
+        <label>Category<ejs-dropdownlist [dataSource]="presetCategories" [value]="presetCategory" (change)="presetCategory = $event.value"></ejs-dropdownlist></label>
+        <label>Design style<ejs-dropdownlist [dataSource]="presetStyles" [value]="presetStyle" (change)="presetStyle = $event.value"></ejs-dropdownlist></label>
+      </div>
+      @if (galleryError()) {
+        <p role="alert">{{ galleryError() }}</p>
+        <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-arrow-clockwise" (click)="openTemplateGallery()">Retry</button>
+      }
+      @if (galleryLoading()) { <p role="status">Loading designs and branded previews…</p> }
+      <div class="email-template-cards">
+        @for (preset of visiblePresets; track preset.id) {
+          <article class="email-template-card">
+            <div class="email-design-thumbnail">
+              @if (presetThumbnails()[preset.id]; as thumbnail) {
+                <iframe tabindex="-1" sandbox="" referrerpolicy="no-referrer" [title]="preset.name + ' sample'" [srcdoc]="thumbnail | emailPreview"></iframe>
+              } @else { <p>Use Preview to view this design.</p> }
+            </div>
+            <div class="email-template-card-content">
+              <p class="email-design-category">{{ presetCategoryFor(preset) }} · {{ preset.style }}</p>
+              <h3>{{ preset.name }}</h3><p>{{ preset.description }}</p>
+              <div class="email-design-card-actions">
+                <button ejs-button type="button" (click)="previewPreset(preset)" iconCss="bi bi-eye" class="platform-action-secondary platform-surface-action">Preview</button>
+                <button ejs-button type="button" [disabled]="designCopyLoading()" (click)="startPreset(preset)" iconCss="bi bi-layout-text-window" class="platform-action-forward platform-surface-action">Use Template</button>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+      @if (!galleryLoading() && !galleryError() && !visiblePresets.length) { <p>No designs match these filters.</p> }
+    </div>
+  </ejs-dialog>
+}

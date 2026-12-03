@@ -1,0 +1,24 @@
+@if (loading()) {
+  <p role="status">Loading team information…</p>
+}
+@if (error()) {
+  <p role="alert">{{ error() }}</p>
+  @if (!team()) {
+    <button ejs-button type="button" (click)="load()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">Retry</button>
+  }
+}
+@if (message()) {
+  <p role="status">{{ message() }}</p>
+}
+@if (team(); as info) {
+  <app-team-editor
+    [form]="form"
+    [externalIdentity]="info"
+    [ready]="true"
+    [saving]="busy()"
+    [loading]="loading()"
+    saveLabel="Update Team"
+    [showCancel]="false"
+    (saveRequested)="save()"
+  />
+}

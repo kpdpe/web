@@ -1,0 +1,329 @@
+<app-account-workspace-header />
+
+<main
+  class="inside-body-content campaign-admin web-campaign-page web-campaign-edit-page auction-admin-page"
+>
+  <section class="features-hero-section purple-block-background">
+    <article class="container-new topheader-feature-relative">
+      <div class="features-content position-relative">
+        <h1 class="banner-title mb-4 text-white">
+          {{ itemId ? 'Edit' : 'Add' }} <span class="light-text">Auction Item</span>
+        </h1>
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb breadcrumb-header">
+            <li class="breadcrumb-item"><a routerLink="/dashboard">Management Console</a></li>
+            <li class="breadcrumb-item"><a [routerLink]="supportRoute('/auction')">Auction Management</a></li>
+            <li class="breadcrumb-item">
+              <a [routerLink]="supportRoute(['/auction', auctionId, 'auctionitem'])">Manage Auction Items</a>
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">
+              {{ itemId ? 'Edit Auction Item' : 'Add Auction Item' }}
+            </li>
+          </ol>
+        </nav>
+      </div>
+    </article>
+  </section>
+
+  <section class="terms-sections-list pt-4">
+    <article class="container-new">
+      @if (supportContext) { <app-campaign-support-banner /> }
+      @if (statusMessage()) {
+      <p class="home-config-status" [ngClass]="statusType()">{{ statusMessage() }}</p>
+      }
+      <div class="platform-page-actions"><a
+                    ejs-button
+                    [routerLink]="supportRoute(['/auction', auctionId, 'auctionitem'])"
+                    class="ga-back-button btn custom-btn lightBtn py-2 mb-3 align-self-center platform-action-back"
+                     iconCss="bi bi-arrow-left">Go Back</a></div>
+      <div
+        class="d-flex align-items-start flex-lg-nowrap flex-md-nowrap flex-sm-wrap flex-wrap w-100 accounts-tabs"
+      >
+        @if (supportContext) { <aside app-channel-support-navigation></aside> } @else {<aside
+          class="nav flex-lg-column flex-md-column flex-sm-row flex-row nav-pills me-0 w-auto sub-menu-list p-0 web-campaign-submenu auction-sidebar"
+        >
+          <div class="web-menu-section-heading">Auction</div>
+          <button
+            ejs-button
+            type="button"
+            class="web-campaign-menu-item platform-action-secondary"
+            [routerLink]="supportRoute(['/auction/edit', auctionId])"
+          >
+            <img
+              src="/assets/images/new-ui-image/general-information.png"
+              alt=""
+              aria-hidden="true"
+            /><span>Information</span>
+          </button>
+          <div class="web-menu-section-heading">Catalog</div>
+          <button
+            ejs-button
+            type="button"
+            class="web-campaign-menu-item active platform-action-secondary"
+            [routerLink]="supportRoute(['/auction', auctionId, 'auctionitem'])"
+          >
+            <img src="/assets/images/new-ui-image/items.png" alt="" aria-hidden="true" /><span
+              >Auction Items</span
+            >
+          </button>
+          <div class="web-menu-section-heading">Orders</div>
+          <button
+            ejs-button
+            type="button"
+            class="web-campaign-menu-item platform-action-secondary"
+            [routerLink]="supportRoute(['/auction/winners', auctionId])"
+          >
+            <img src="/assets/images/new-ui-image/winners.png" alt="" aria-hidden="true" /><span
+              >Auction Winners</span
+            >
+          </button>
+          <div class="web-menu-section-heading">Resources</div>
+          <button
+            ejs-button
+            type="button"
+            class="web-campaign-menu-item platform-action-secondary"
+            [routerLink]="supportRoute(['/auction', auctionId, 'downloads'])"
+          >
+            <img
+              src="/assets/images/new-ui-image/downloads-buttons.png"
+              alt=""
+              aria-hidden="true"
+            /><span>Downloads</span>
+          </button>
+        </aside>}
+
+        <section class="tab-content flex-auto profileSetting-list-Content">
+          <div class="profile-settings">
+            
+            <h2 class="platform-section-title-bar">Item Details</h2>
+            <div class="data-entries-store-lists right-side-form">
+              <div class="action-buttons-top-table">
+                <div class="table-top-btns d-flex justify-content-end flex-wrap">
+                  <a class="lightBtnText boldtext py-2 mb-3 px-0 me-auto align-self-center"
+                    >{{ itemId ? 'Edit Auction Item' : 'Add Auction Item' }}</a
+                  >
+                  
+                </div>
+              </div>
+            </div>
+            <div class="tabel-data table-preview-box auction-form-card" [formGroup]="itemForm">
+              <form class="edit-store-form-update">
+                <div class="form-row row w-100 m-0">
+                  <div
+                    class="form-group mb-2 col-lg-6 col-md-10 col-sm-12 col-12 auction-item-column"
+                  >
+                    <div class="row">
+                      <div class="form-group mb-2 col-sm-12">
+                        <label class="form-lable-update">Auction Item Name</label>
+                        <ejs-textbox
+                          formControlName="name"
+                          placeholder="Auction Item Name"
+                          [ngClass]="{ 'is-invalid': showFieldError('name') }"
+                        ></ejs-textbox>
+                        @if (showFieldError('name')) {
+                        <small class="e-error">Auction Item Name is required</small>
+                        }
+                      </div>
+                      <div class="form-group mb-2 col-sm-12">
+                        <label class="form-lable-update">Bidding Type</label>
+                        <ejs-dropdownlist
+                          formControlName="silent"
+                          [dataSource]="biddingTypes"
+                          [fields]="biddingTypeFields"
+                          popupHeight="220px"
+                          placeholder="Select Bidding Type"
+                          [zIndex]="1100"
+                          [allowFiltering]="true"
+                        ></ejs-dropdownlist>
+                      </div>
+                      <div class="form-group mb-2 col-sm-6">
+                        <label class="form-lable-update">Start Date Time</label>
+                        <ejs-datetimepicker
+                          formControlName="start_datetime"
+                          [strictMode]="true"
+                          [step]="15"
+                          placeholder="Select Event Start Date Time"
+                          [ngClass]="{ 'is-invalid': showFieldError('start_datetime') }"
+                        ></ejs-datetimepicker>
+                        @if (showFieldError('start_datetime')) {
+                          <small class="e-error">Start Date Time is required</small>
+                        }
+                      </div>
+                      <div class="form-group mb-2 col-sm-6">
+                        <label class="form-lable-update">End Date Time</label>
+                        <ejs-datetimepicker
+                          formControlName="end_datetime"
+                          [strictMode]="true"
+                          [step]="15"
+                          placeholder="Select Event End Date Time"
+                          [ngClass]="{ 'is-invalid': showFieldError('end_datetime') }"
+                        ></ejs-datetimepicker>
+                        @if (showFieldError('end_datetime')) {
+                          <small class="e-error">End Date Time is required</small>
+                        }
+                      </div>
+                      <app-image-field
+                        #selectFile
+                        wrapperClass="form-group mb-2 col-sm-12"
+                        label="Item Image"
+                        imageAlt="Auction item image"
+                        [previewUrl]="previewUrl()"
+                        [class.is-invalid]="showFieldError('imageSet')"
+                        (selected)="clickUpload($event)"
+                        (removed)="removeImage($event)"
+                      />
+                      @if (showFieldError('imageSet')) {
+                        <small class="e-error">Item Image is required</small>
+                      }
+                      <div class="form-group mb-2 col-sm-12 auction-item-description">
+                        <label class="form-lable-update">Item Description</label>
+                        <ejs-textbox
+                          [multiline]="true"
+                          formControlName="description"
+                          placeholder="About your auction item"
+                          [ngClass]="{ 'is-invalid': showFieldError('description') }"
+                        ></ejs-textbox>
+                        @if (showFieldError('description')) {
+                        <small class="e-error">Item Description is required</small>
+                        }
+                      </div>
+                    </div>
+                  </div>
+
+                  <div
+                    class="form-group mb-2 col-lg-6 col-md-10 col-sm-12 col-12 auction-item-column"
+                  >
+                    <div class="row">
+                      <div class="form-group mb-2 col-sm-12">
+                        <label class="form-lable-update">Video Link</label>
+                        <ejs-textbox
+                          formControlName="video_url"
+                          placeholder="Youtube Video Link"
+                        ></ejs-textbox>
+                      </div>
+                      <div class="form-group mb-2 col-sm-12">
+                        <label class="form-lable-update">Item Terms</label>
+                        <ejs-textbox
+                          [multiline]="true"
+                          formControlName="terms"
+                          placeholder="Provide your auction item terms"
+                          [ngClass]="{ 'is-invalid': showFieldError('terms') }"
+                        ></ejs-textbox>
+                        @if (showFieldError('terms')) {
+                        <small class="e-error">Item Terms is required</small>
+                        }
+                      </div>
+                      <div class="form-group mb-2 col-sm-12">
+                        <label class="form-lable-update">Item Category</label>
+                        <ejs-textbox
+                          formControlName="category"
+                          placeholder="Category"
+                        ></ejs-textbox>
+                      </div>
+                      <div class="form-group mb-2 col-sm-12">
+                        <label class="form-lable-update">Item Condition</label>
+                        <ejs-textbox
+                          formControlName="condition"
+                          placeholder="Auction item current condition"
+                        ></ejs-textbox>
+                      </div>
+                      <div class="form-group mb-2 col-sm-12">
+                        <label class="form-lable-update">Item Sell By</label>
+                        <ejs-textbox
+                          formControlName="sellby"
+                          placeholder="Auction item sell by"
+                        ></ejs-textbox>
+                      </div>
+                      <div class="form-group mb-2 col-sm-6">
+                        <label class="form-lable-update">Item Starting Price</label>
+                        <ejs-numerictextbox
+                          formControlName="start_price"
+                          format="c2"
+                          currency="USD"
+                          decimals="2"
+                          min="0"
+                          placeholder="Item starting price"
+                          [ngClass]="{ 'is-invalid': showFieldError('start_price') }"
+                        ></ejs-numerictextbox>
+                        @if (showFieldError('start_price')) {
+                          <small class="e-error">Item Starting Price is required</small>
+                        }
+                      </div>
+                      <div class="form-group mb-2 col-sm-6">
+                        <label class="form-lable-update">Current Price</label>
+                        <ejs-numerictextbox
+                          formControlName="current_price"
+                          format="c2"
+                          currency="USD"
+                          decimals="2"
+                          min="0"
+                          placeholder="Current price"
+                          [readonly]="bidExists()"
+                        ></ejs-numerictextbox>
+                      </div>
+                      <div class="form-group mb-2 col-sm-6">
+                        <label class="form-lable-update">Item Increment Price</label>
+                        <ejs-numerictextbox
+                          formControlName="increment_price"
+                          format="c2"
+                          currency="USD"
+                          decimals="2"
+                          min="1"
+                          placeholder="Item increment price"
+                        ></ejs-numerictextbox>
+                      </div>
+                      <div class="form-group mb-2 col-sm-6">
+                        <label class="form-lable-update">Item Estimated Value</label>
+                        <ejs-numerictextbox
+                          formControlName="estimate_price"
+                          format="c2"
+                          currency="USD"
+                          decimals="2"
+                          min="0"
+                          placeholder="Item estimated value"
+                        ></ejs-numerictextbox>
+                      </div>
+                      <div class="form-group mb-2 col-sm-12">
+                        <label class="form-lable-update">Item Reserve Price</label>
+                        <ejs-numerictextbox
+                          formControlName="reserve_price"
+                          format="c2"
+                          currency="USD"
+                          decimals="2"
+                          min="0"
+                          placeholder="Item reserve price"
+                        ></ejs-numerictextbox>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div
+                    class="table-top-btns d-flex justify-content-end flex-lg-nowrap flex-wrap mt-4 col-sm-12"
+                  >
+                    <button
+                      ejs-button
+                      type="button"
+                      class="btn custom-btn greenBtn py-2 me-2 platform-action-forward"
+                      [disabled]="saving() || loadingItem() || (!!itemId && !bidSummaryReady())"
+                      (click)="saveAuctionItem()"
+                     iconCss="bi bi-save">
+                      Save Auction Item
+                    </button>
+                    <button
+                      ejs-button
+                      type="button"
+                      class="btn custom-btn pinkBtn py-2 platform-action-stop"
+                      [routerLink]="supportRoute(['/auction', auctionId, 'auctionitem'])"
+                     iconCss="bi bi-x-lg">
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+      </div>
+    </article>
+  </section>
+</main>

@@ -1,0 +1,287 @@
+<div class="campaign-live-experience" [class.event-live-experience]="resourceType === 'event'">
+  <section class="campaign-live-panel">
+    <header class="campaign-live-banner">
+      <span class="campaign-live-check" aria-hidden="true"><i class="bi bi-check-lg"></i></span>
+      <div class="campaign-live-success-copy">
+        <h2>{{ heading }}</h2>
+        <p>{{ successMessage }}</p>
+      </div>
+      <i class="bi bi-stars campaign-live-celebration" aria-hidden="true"></i>
+      @if (goal > 0) {
+        <div class="campaign-live-goal">
+          <i class="bi bi-bullseye" aria-hidden="true"></i>
+          <div>
+            <b>{{ resourceLabel }} Goal</b><strong>{{ goal | currency: 'USD' : 'symbol' : '1.0-0' }}</strong>
+          </div>
+        </div>
+      }
+    </header>
+    <div class="campaign-live-columns" [class.channel-created-no-sharing]="!hasSharing">
+      <section class="campaign-live-summary" [attr.aria-busy]="loading()">
+        <header class="campaign-live-summary-heading">
+          <i [class]="'bi ' + summaryIcon" aria-hidden="true"></i>
+          <div><h3>Your {{ resourceLabel }}</h3><p>{{ resourceLabel }} details and availability.</p></div>
+        </header>
+        <div class="campaign-live-summary-content">
+        <div class="campaign-live-identity">
+          @if (image) {
+            <img
+              class="campaign-live-image"
+              [src]="image"
+              (error)="imageFailed()"
+              [alt]="title + ' image'"
+            />
+          } @else {
+            <div class="campaign-live-image campaign-live-image-placeholder">
+              <i class="bi bi-megaphone" aria-hidden="true"></i>
+            </div>
+          }
+          <div class="campaign-live-copy">
+            <span class="campaign-live-kind">{{ resourceLabel }}</span>
+            <h3>{{ title }}</h3>
+            <span class="campaign-live-status"
+              ><i class="bi bi-circle-fill" aria-hidden="true"></i>{{ statusLabel }}</span
+            >
+            @if (tagline) {
+              <p>{{ tagline }}</p>
+            }
+            @if (description) {
+              <p class="campaign-live-description" [class.expanded]="descriptionExpanded()">
+                {{ description }}
+              </p>
+              @if (description) {
+                <button
+                  ejs-button
+                  type="button"
+                  class="campaign-live-text-button platform-action-secondary"
+                  [attr.aria-expanded]="descriptionExpanded()"
+                  (click)="descriptionExpanded.set(!descriptionExpanded())"
+                >
+                  {{ descriptionExpanded() ? 'Show less' : 'Read more'
+                  }}<i
+                    class="bi"
+                    [class.bi-chevron-down]="!descriptionExpanded()"
+                    [class.bi-chevron-up]="descriptionExpanded()"
+                    aria-hidden="true"
+                  ></i>
+                </button>
+              }
+            }
+          </div>
+        </div>
+        @if (campaignMetadata.length) {
+          <dl class="campaign-live-metadata">
+            @for (item of campaignMetadata; track item.label) {
+              <div>
+                <i [class]="'bi ' + item.icon" aria-hidden="true"></i>
+                <dt>{{ item.label }}</dt>
+                <dd>{{ item.value }}</dd>
+              </div>
+            }
+          </dl>
+        }
+        <div class="campaign-live-main-actions">
+          @if (url || viewAction) {
+            <button
+              ejs-button
+              type="button"
+              class="campaign-live-primary platform-action-secondary"
+              [disabled]="busy"
+              (click)="viewCampaign()"
+            >
+              <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>View {{ resourceLabel }}
+            </button>
+          }
+          @if (campaignId && (!['campaign', 'event', 'workshop'].includes(resourceType) || savedDraft)) {
+            <button ejs-button type="button" [disabled]="busy" (click)="openCampaignManagement()" class="platform-action-secondary">
+              <i class="bi bi-pencil" aria-hidden="true"></i>Edit {{ resourceLabel }}
+            </button>
+          }
+        </div>
+        </div>
+      </section>
+      @if (hasSharing) {
+        <section class="campaign-live-sharing">
+          <header>
+            <i class="bi bi-share" aria-hidden="true"></i>
+            <div>
+              <h3>Share Your {{ resourceLabel }}</h3>
+              <p>Help spread the word and make a bigger impact.</p>
+            </div>
+          </header>
+          <div class="campaign-live-share-content">
+            @if (downloadError()) { <p role="alert">{{ downloadError() }}</p> }
+            @if (downloadStatus()) { <p role="status">{{ downloadStatus() }}</p> }
+            <h4><i class="bi bi-link-45deg" aria-hidden="true"></i>{{ resourceLabel }} Link</h4>
+            @if (url) {
+              <div class="campaign-live-link-row">
+                <a
+                  class="campaign-live-url"
+                  [href]="url"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >{{ url }}</a
+                >
+                <button
+                  ejs-button
+                  type="button"
+                  class="campaign-live-primary platform-action-secondary"
+                  [disabled]="busy"
+                  (click)="copyLink()"
+                >
+                  <i class="bi bi-files" aria-hidden="true"></i
+                  >{{ copied() ? 'Copied!' : 'Copy Link' }}
+                </button>
+              </div>
+              <p role="status" class="campaign-live-copy-status">
+                {{ copied() ? 'Link copied.' : copyError() }}
+              </p>
+              <a class="campaign-live-open" [href]="url" target="_blank" rel="noopener noreferrer"
+                ><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>Open in New Tab</a
+              >
+            } @else {
+              <p role="status">
+                No link was returned. Open {{ resourceLabel }} Management to find your record and
+                sharing options.
+              </p>
+            }
+            <div class="campaign-live-qr-row">
+              <div>
+                <h4><i class="bi bi-qr-code" aria-hidden="true"></i>QR Code</h4>
+                <p>Scan to view this {{ resourceLabel.toLowerCase() }}.</p>
+              </div>
+              @if (qr) {
+                <img
+                  [src]="qr"
+                  (error)="qrImageFailed()"
+                  [alt]="resourceLabel + ' QR code'"
+                  width="132"
+                  height="132"
+                />
+                <button ejs-button type="button" [disabled]="busy" (click)="downloadQr()" class="platform-action-secondary">
+                  <i class="bi bi-download" aria-hidden="true"></i>Download QR Code
+                </button>
+              } @else {
+                <p role="status">
+                  {{
+                    loading()
+                      ? 'Loading QR code...'
+                      : 'QR preview unavailable. Open management to access downloads.'
+                  }}
+                </p>
+                @if (qrFailed()) {
+                  <button ejs-button type="button" (click)="qrFailed.set(false)" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">
+                    Retry QR Preview
+                  </button>
+                }
+              }
+            </div>
+            <app-poster-editor [publishCard]="true" [channel]="resourceType" [channelId]="campaignId" [draft]="savedDraft" [recommendation]="data" />
+          </div>
+        </section>
+      }
+    </div>
+  </section>
+  @if (!hasSharing && campaignId) {
+    <section class="campaign-live-poster">
+      <app-poster-editor [channel]="resourceType" [channelId]="campaignId" [draft]="savedDraft" [recommendation]="data" />
+    </section>
+  }
+  <section class="campaign-live-next">
+    <header>
+      <i class="bi bi-rocket-takeoff" aria-hidden="true"></i>
+      <div>
+        <h2>What would you like to do next?</h2>
+        <p>
+          Your {{ resourceLabel.toLowerCase() }} has been created. You can continue with these
+          optional tools or simply finish now.
+        </p>
+      </div>
+    </header>
+    <div class="campaign-live-next-grid">
+      @for (item of nextActions; track item) {
+        <button
+          ejs-button
+          type="button"
+          class="campaign-live-next-card platform-action-forward"
+          [disabled]="busy"
+          (click)="runAction(item)"
+        >
+          <i [class]="'bi ' + (primary(item) ? 'bi-envelope' : icon(item))" aria-hidden="true"></i>
+          <span
+            ><b>{{ item['label'] }}</b
+            ><small>{{
+              item['description'] ||
+                (primary(item)
+                  ? 'Create an AI-powered outreach plan using your available channels.'
+                  : '')
+            }}</small></span
+          >
+          <i class="bi bi-chevron-right" aria-hidden="true"></i>
+        </button>
+      }
+      @if (campaignId) {
+        <button
+          ejs-button
+          type="button"
+          class="campaign-live-next-card platform-action-secondary"
+          [disabled]="busy"
+          (click)="openCampaignManagement()"
+        >
+          <i class="bi bi-bar-chart" aria-hidden="true"></i
+          ><span
+            ><b>View {{ resourceLabel }} Dashboard</b
+            ><small>Open {{ resourceLabel }} Management for details and tools.</small></span
+          ><i class="bi bi-chevron-right" aria-hidden="true"></i>
+        </button>
+      }
+    </div>
+    @if (result['recommended_next_steps']?.length) {
+      <div class="campaign-live-suggestions">
+        <button
+          ejs-button
+          type="button"
+          class="campaign-live-text-button platform-action-secondary"
+          [attr.aria-expanded]="suggestionsExpanded()"
+          (click)="suggestionsExpanded.set(!suggestionsExpanded())"
+         iconCss="bi bi-list-ul">
+          More ways to build momentum
+        </button>
+        @if (suggestionsExpanded()) {
+          <ul>
+            @for (step of result['recommended_next_steps']; track step) {
+              <li>
+                {{ stepTitle(step) }}
+                @if (stepDescription(step)) {
+                  <span>{{ stepDescription(step) }}</span>
+                }
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    }
+    <footer class="campaign-live-finish">
+      @if (finishAction; as item) {
+        <button ejs-button type="button" [disabled]="busy" (click)="runAction(item)" class="platform-action-secondary">
+          <i class="bi bi-check-circle" aria-hidden="true"></i>I'm Done for Now
+        </button>
+      }
+      <p>You can always come back to these tools later from {{ resourceLabel }} Management.</p>
+      <button
+        ejs-button
+        type="button"
+        class="campaign-live-text-button platform-action-back"
+        [disabled]="busy"
+        (click)="backToCampaigns()"
+       iconCss="bi bi-arrow-left">
+        Back to {{ resourceLabel }} Management
+      </button>
+    </footer>
+  </section>
+</div>
+@if (downloadError()) {
+  <p role="alert">{{ downloadError() }}</p>
+}
+
+<app-download-fallback [url]="downloadFallbackUrl()" />

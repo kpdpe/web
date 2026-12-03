@@ -1,0 +1,71 @@
+<section class="outreach-donor-selector" aria-label="Select Donor Groups" [attr.aria-busy]="loading">
+  <header class="donor-selector-heading">
+    <i class="bi bi-people" aria-hidden="true"></i>
+    <div><h3>Select Donor Groups</h3><p>Choose the donor groups that should receive this outreach.</p></div>
+    <strong aria-live="polite">{{ selected().length }} of {{ groups().length }} groups selected</strong>
+  </header>
+  <div class="donor-selector-search"><i class="bi bi-search" aria-hidden="true"></i>
+  <ejs-textbox placeholder="Search donor groups..." [showClearButton]="true"
+    [value]="search()" (input)="setSearch($event.value)" (change)="setSearch($event.value)"
+    [enabled]="!disabled && !loading" [htmlAttributes]="{ 'aria-label': 'Search donor groups' }" />
+  </div>
+  <div class="donor-selector-toolbar">
+    <ejs-checkbox [label]="'Select All (' + groups().length + ')'" [checked]="allSelected()"
+      [indeterminate]="partiallySelected()" [disabled]="disabled || loading || !groups().length"
+      (change)="select(groups(), partiallySelected() || $event.checked)" />
+    <label class="donor-selector-filter">Show:
+      <ejs-dropdownlist [dataSource]="filters" [fields]="filterFields" [value]="filter()"
+        (change)="filter.set($event.value)" [enabled]="!disabled && !loading"
+        [htmlAttributes]="{ 'aria-label': 'Filter donor groups' }" popupHeight="200px" />
+    </label>
+  </div>
+  <div class="donor-selector-scroll" tabindex="0" role="region" aria-label="Donor groups">
+    <div class="donor-selector-columns"><strong>Donor Group</strong>
+      @for (metric of metrics(); track metric.key) { <span class="donor-count">{{ metric.label }}</span> }
+      @if (!metrics().length && hasEstimates()) { <span>Estimated contacts</span> }
+    </div>
+    @if (loading && !groups().length) {
+      <p class="donor-selector-empty" role="status">Loading donor groups...</p>
+    } @else if (!groups().length) {
+      <p class="donor-selector-empty">No donor groups were included in this recommendation.</p>
+    } @else if (!visible().length) {
+      <div class="donor-selector-empty" role="status">
+        @if (search().trim()) { <p>No donor groups match "{{ search() }}" in this filter.</p> }
+        @else { <p>No donor groups match this filter.</p> }
+        <button ejs-button type="button" [disabled]="disabled || loading"
+          (click)="search.set(''); filter.set('all')" iconCss="bi bi-people" class="platform-action-secondary">Show All Groups</button>
+      </div>
+    } @else {
+      <ul>
+        @for (group of visible(); track group) {
+          <li [class.donor-selected]="group['selected'] === true">
+            <ejs-checkbox [label]="groupName(group)" [checked]="group['selected'] === true"
+              [disabled]="disabled || loading" (change)="select([group], $event.checked)" />
+            @for (metric of metrics(); track metric.key) {
+              <span class="donor-count" [attr.aria-label]="metric.label + ': ' + (count(group, metric.key) ?? 'Unavailable')">{{ count(group, metric.key) ?? '—' }}</span>
+            }
+            @if (!metrics().length && hasEstimates()) { <span class="donor-estimate">{{ estimate(group) ?? '—' }}</span> }
+          </li>
+        }
+      </ul>
+    }
+  </div>
+  <footer class="donor-selector-summary">
+    <i class="bi bi-people" aria-hidden="true"></i>
+    <div aria-live="polite"><strong>{{ selected().length }} groups selected</strong>
+      @if (metrics().length) {
+        <p class="donor-selection-counts">
+          @for (metric of metrics(); track metric.key) {
+            <span>{{ metric.label }}: {{ selectedTotal(metric.key) ?? 'Unavailable' }}</span>
+          }
+        </p>
+        <small>Group totals include overlapping members; they are not unique recipient totals.</small>
+      } @else if (selectedEstimate() !== null) {
+        <p>{{ selectedEstimate() }} estimated group memberships</p>
+        <small>Contacts may belong to more than one group.</small>
+      }
+    </div>
+    <button ejs-button type="button" cssClass="e-outline platform-action-secondary" [disabled]="disabled || loading || !selected().length"
+      (click)="select(groups(), false)" iconCss="bi bi-eraser">Clear Selection</button>
+  </footer>
+</section>

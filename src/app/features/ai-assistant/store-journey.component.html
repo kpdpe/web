@@ -1,0 +1,36 @@
+@if (completed) {
+<app-campaign-published resourceType="store" [data]="data" [actions]="actions" [busy]="busy" (action)="action.emit($event)" />
+} @else {
+<section class="ai-structured-card ai-event-response ai-branded-event ai-store-journey">
+<header class="ai-recommendation-label"><i class="bi bi-shop" aria-hidden="true"></i><h2>{{ review ? 'Review Your Store' : 'Store Recommendation' }}</h2></header>
+<p>{{ review ? 'Review the details below and make any changes before publishing.' : "Here's a recommended store based on your input." }}</p>
+@if (!guided) {
+<p>{{ review ? 'Step 3 of 4' : 'Step 2 of 4' }} &middot; {{ review ? 'Store Setup' : 'Recommendation' }}</p>
+<div class="ai-progress" role="progressbar" aria-label="Store journey progress" [attr.aria-valuenow]="review ? 75 : 50" aria-valuemin="0" aria-valuemax="100"><i [style.width.%]="review ? 75 : 50"></i></div>
+}
+<section class="platform-panel ai-store-summary">
+<app-recommendation-image [showPublishNotice]="showPublishNotice" channel="store" [data]="data" (imageReadyChange)="publicationImageReady = $event" />
+<div><div class="ai-store-heading"><h3>{{ values['name'] }}</h3><button ejs-button class="ai-event-edit-main platform-action-secondary" type="button" [disabled]="busy || inventoryEditing" aria-label="Edit Store information" (click)="edit()"><i class="bi bi-pencil-square" aria-hidden="true"></i></button></div>
+<p>{{ values['tagline'] }}</p><p>{{ values['description'] }}</p>
+</div></section>
+<app-journey-inventory channel="store" [storeAttributes]="attributes()" [attributesLoading]="attributesLoading()" [attributeError]="attributeError()" (retryAttributes)="loadAttributes()" [prizes]="items" [busy]="busy" (changed)="itemsChanged($event)" (editingChange)="inventoryEditing = $event" />
+@if (review) { <section class="platform-panel"><h3>Ready to publish</h3><p>Review product prices, available stock, options, and shipping-address requirements. Publishing opens this Store for supporters.</p><ul><li>Store draft saved</li><li>{{ items.length }} Store items</li><li>Supports your organizationÃ¢â‚¬â„¢s General Fund</li></ul></section> }
+<div class="ai-event-footer"><div class="ai-action-row ai-event-actions">
+@for (item of footerActions; track item['action_type']) { <button ejs-button type="button" [class.ai-journey-forward]="!item['action_type'].startsWith('undo_')" [disabled]="busy || inventoryEditing || !!draft || imageBlocksAction(item)" (click)="submit(item)" class="platform-action-secondary">{{ item['label'] }} @if (!item['action_type'].startsWith('undo_')) { <i class="bi bi-arrow-right" aria-hidden="true"></i> }</button> }
+</div></div>
+</section>
+}
+@if (draft; as editValues) {
+<ejs-dialog [visible]="true" [isModal]="true" [showCloseIcon]="!busy" [closeOnEscape]="!busy" width="720px" header="Edit Store information" (close)="cancel()"><ng-template #content>
+@if (error) { <p role="alert" class="home-config-status error">{{ error }}</p> }
+<div class="ai-store-form">
+<label>Campaign association<ejs-dropdownlist [(ngModel)]="editValues['campaign_id']" [dataSource]="campaignOptions" [fields]="campaignFields" [allowFiltering]="true" [enabled]="!busy" placeholder="General Fund" /></label>
+@if (campaignError()) { <p role="alert">{{ campaignError() }}</p><button ejs-button type="button" [disabled]="busy" (click)="loadCampaigns()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">Retry campaigns</button> }
+<label>Store name *<ejs-textbox [(ngModel)]="editValues['name']" [enabled]="!busy" /></label>
+<label>Tagline<ejs-textbox [(ngModel)]="editValues['tagline']" [enabled]="!busy" /></label>
+<label>Description *<ejs-textbox [(ngModel)]="editValues['description']" [multiline]="true" [enabled]="!busy" /></label>
+<label>Duration<ejs-dropdownlist [(ngModel)]="editValues['duration_type']" [dataSource]="durationOptions" [fields]="optionFields" [enabled]="!busy" /></label>
+@if (editValues['duration_type'] === 'limited') { <label>Planned closing date<ejs-textbox [(ngModel)]="editValues['end_date']" placeholder="e.g., December 31, 2026" [enabled]="!busy" /></label><p>This is a planning note. Close the Store manually in Store Management.</p> }
+</div><div class="ai-prize-footer"><button ejs-button type="button" [disabled]="busy" (click)="cancel()" class="platform-action-stop" iconCss="bi bi-x-lg">Cancel</button><button ejs-button class="ai-journey-forward platform-action-forward" type="button" [disabled]="busy" (click)="save()" iconCss="bi bi-pencil-square">Update Store</button></div>
+</ng-template></ejs-dialog>
+}

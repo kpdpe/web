@@ -1,0 +1,46 @@
+:host { display: block; font-family: Poppins, sans-serif; }
+.pricing-hero-band { background: #502488; padding: 80px 32px; }
+.pricing-hero-band h1, .pricing-hero-band h1 strong, .pricing-hero-band p { color: #fff; }
+.pricing-hero-band h1 { font-weight: 300; }
+.pricing-hero-band h1 strong { font-weight: 700; }
+.pricing-hero-band p { font-weight: 400; }
+.pricing-hero-actions { flex-wrap: wrap; align-items: stretch; overflow: visible; }
+.pricing-hero-actions > a { background: #f9521d; border-radius: 6px; font-family: inherit; font-size: 14px; font-weight: 600; padding: 15px 20px; }
+.pricing-hero-actions > button { min-height: 54px; flex-direction: column; text-transform: none; border-radius: 6px; }
+.pricing-hero-actions > button, .pricing-hero-actions > button.annual:not(.active) { background: #502488; color: #fff; border: 1px solid white; font-family: inherit; font-size: 14px; }
+.pricing-hero-actions > button.active { background: #dfff36; color: #30204b; }
+.pricing-hero-actions small { position: absolute; display: block; top: -14px; left: 50%; transform: translateX(-50%); padding: 3px 9px; margin: 0; background: #ff1616; color: #fff; font-size: 12px; line-height: 21px; white-space: nowrap; border-radius: 6px; }
+.pricing-mobile-plans { display: none; }
+.pricing-faq-section { max-width: 1140px; margin: 0 auto; padding: 3rem 16px; }
+.pricing-faq-section > h2 { text-align: center; font-size: 32px; }
+.pricing-faq-section > h2 span { font-weight: 300; }
+.pricing-guide { display: block; width: fit-content; margin: 1rem auto 2rem; background: #502488; color: white; text-transform: none; }
+.pricing-faq-group { background: white; padding: 16px; margin-bottom: 16px; }
+.pricing-faq-group h3 { font-size: 22px; margin: 1rem 0; }
+:host ::ng-deep .pricing-faq-section .e-acrdn-header { height: auto !important; min-height: 48px; padding-block: 12px; }
+:host ::ng-deep .pricing-faq-section .e-acrdn-header-content { white-space: normal !important; overflow-wrap: anywhere; line-height: 1.5 !important; font-family: Poppins, sans-serif; }
+:host ::ng-deep .pricing-faq-section .e-acrdn-item.e-select.e-active > .e-acrdn-header .e-acrdn-header-content { color: #502488; }
+:host ::ng-deep .pricing-faq-section .e-acrdn-content { font-family: Poppins, sans-serif; line-height: 1.6; }
+@media (max-width: 767px) {
+  .pricing-matrix-wrap { display: none; }
+  .pricing-hero-band h1 { font-size: 30px; line-height: 36px; }
+  .pricing-hero-band p { font-size: 14px; line-height: 22px; margin: 8px 0 26px; }
+  .pricing-hero-actions { gap: 0; width: 100%; }
+  .pricing-hero-actions > button { margin-top: 32px; }
+  .pricing-mobile-plans { display: grid; gap: 1rem; padding: 0 16px 24px; margin-top: -56px; position: relative; background: linear-gradient(transparent 56px, #e9e4f0 56px); }
+  .mobile-plan-card { --plan-color: #198754; border: 1px solid #ddd; border-radius: 6px; background: #fff; padding: 0 0 30px; min-width: 0; overflow: hidden; }
+  .mobile-plan-card.purple { --plan-color: #502488; }
+  .mobile-plan-card.orange { --plan-color: #ff8a00; }
+  .mobile-plan-card header { text-align: center; padding: 20px 15px 1px; background: #f8f8f8; font-size: 14px; }
+  .mobile-plan-card h2 { font-size: 24px; }
+  .mobile-plan-price { font-size: 28px; color: var(--plan-color); font-weight: 700; margin-bottom: 0; }
+  .mobile-plan-price small { font-size: 14px; font-weight: 400; }
+  .mobile-plan-card dl { margin: 1rem 20px; font-size: 14px; }
+  .mobile-plan-card dl > div { border-bottom: 1px solid #eee; padding: 10px 0; overflow-wrap: anywhere; }
+  .mobile-plan-card dt { display: inline; font-weight: 600; }
+  .mobile-plan-card dt::after { content: ': '; }
+  .mobile-plan-card dd { display: inline; margin: 0; }
+  .mobile-plan-card .matrix-cta { display: block; background: #502488; color: #fff; border-radius: 6px; white-space: normal; text-transform: none; box-shadow: none; margin: 20px 15px; font-family: inherit; }
+  .mobile-plan-card header .matrix-cta { margin: 24px 0 10px; }
+  .pricing-hero-actions > a { flex-basis: 100%; }
+}

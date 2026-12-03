@@ -1,0 +1,187 @@
+<app-account-workspace-header />
+
+<main class="inside-body-content campaign-admin web-campaign-page">
+  <app-management-banner [showGuide]="true" (guideRequested)="guideVisible.set(true)" />
+
+  <section class="terms-sections-list web-campaign-list-section">
+    <article class="container-new">
+      <div class="data-entries-store-lists">
+        <div class="action-buttons-top-table">
+          <div class="table-top-btns d-flex justify-content-end flex-wrap">
+            <a
+              ejs-button
+              routerLink="/dashboard"
+              class="ga-back-button btn custom-btn lightBtn py-2 me-lg-3 me-md-3 me-sm-3 me-0 mb-3 platform-action-back"
+               iconCss="bi bi-arrow-left">GO BACK</a>
+            @if (showCampaignPageLink()) {
+              <a
+                ejs-button
+                [href]="organizationCampaignUrl()"
+                target="_blank"
+                rel="noopener"
+                class="btn custom-btn addstoreBtn py-2 mb-3 platform-action-primary"
+                 iconCss="bi bi-flag">GO TO CAMPAIGN PAGE</a>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div
+        class="d-flex align-items-start flex-lg-nowrap flex-md-nowrap flex-sm-wrap flex-wrap w-100 accounts-tabs"
+      >
+        <aside
+          class="nav flex-lg-column flex-md-column flex-sm-row flex-row nav-pills me-0 w-auto sub-menu-list p-0 web-campaign-submenu"
+          aria-label="Campaign sections"
+        >
+          <div class="web-menu-section-heading">Campaign</div>
+          @for (item of campaignListMenu; track item) {
+            <button
+              ejs-button
+              type="button"
+              class="web-campaign-menu-item platform-action-secondary"
+              [class.active]="item.id === 'campaignlist'"
+            >
+              <img src="/assets/images/new-ui-image/campaign.png" alt="" aria-hidden="true" />
+              <span>{{ item.label }}</span>
+            </button>
+          }
+        </aside>
+        <div class="tab-content flex-auto profileSetting-list-Content">
+          <div class="tab-pane fade show active" id="v-event-n-order" role="tabpanel">
+            <div class="profile-settings">
+            <h2 class="platform-section-title-bar">Campaigns</h2>
+              <div class="crm-data-imp-box bg-light p-3 border-solid">
+                <div class="tabel-data table-preview-box">
+                  <div class="table-top-btns d-flex justify-content-start flex-wrap">
+                    <label class="campaign-search web-search-box">
+                      <span class="sr-only">Search campaigns</span>
+                      <ejs-textbox
+                        class="searchtext"
+                        type="text"
+                        placeholder="Search..."
+                        (input)="search($any($event.event))"
+                        [showClearButton]="true"
+                      ></ejs-textbox>
+                      <span aria-hidden="true"></span>
+                    </label>
+                    <a
+                      ejs-button
+                      class="btn custom-btn addstoreBtn py-2 ms-lg-3 ms-md-3 ms-sm-3 ms-0 mb-3 platform-action-forward"
+                      (click)="addCampaign()"
+                       iconCss="bi bi-plus-lg">ADD CAMPAIGN</a>
+                  </div>
+
+                  @if (statusMessage()) {
+                    <p class="home-config-status" [class.error]="statusType() === 'error'">
+                      {{ statusMessage() }}
+                    </p>
+                  }
+
+                  <div class="table-responsive table-shield-box">
+                    <ejs-grid
+                      #platformDateGrid1
+                      [sortSettings]="{
+                        columns: [{ field: 'createDate', direction: 'Descending' }],
+                      }"
+                      #grid
+                      class="campaign-sync-grid table table-striped table-bordered"
+                      [dataSource]="campaigns()"
+                      [allowSorting]="true"
+                      [allowPaging]="true"
+                      [pageSettings]="{ pageSize: 50, pageSizes: [10, 20, 50] }"
+                      [enableHover]="false"
+                      [allowSelection]="false"
+                    >
+                      <e-columns>
+                        <e-column
+                          field="name"
+                          headerText="Campaign Name"
+                          width="145"
+                          clipMode="EllipsisWithTooltip"
+                          textAlign="Left"
+                          headerTextAlign="Left"
+                        ></e-column>
+                        <e-column
+                          field="description"
+                          headerText="Description"
+                          width="150"
+                          clipMode="EllipsisWithTooltip"
+                          textAlign="Left"
+                          headerTextAlign="Left"
+                        ></e-column>
+                        <e-column
+                          [sortComparer]="compareGridDates(platformDateGrid1, 'createDate')"
+                          field="createDate"
+                          type="date"
+                          format="MM/dd/yyyy"
+                          headerText="Create Date"
+                          width="100"
+                          textAlign="Left"
+                          headerTextAlign="Left"
+                        ></e-column>
+                        <e-column
+                          [sortComparer]="compareGridDates(platformDateGrid1, 'startDate')"
+                          field="startDate"
+                          headerText="Start Date"
+                          width="100"
+                          textAlign="Left"
+                          headerTextAlign="Left"
+                        ></e-column>
+                        <e-column
+                          field="goalAmount"
+                          headerText="Goal Amount"
+                          width="120"
+                          format="C2"
+                          type="number"
+                          textAlign="Right"
+                          headerTextAlign="Right"
+                        ></e-column>
+                        <e-column
+                          headerText="Actions"
+                          width="110"
+                          textAlign="Center"
+                          headerTextAlign="Center"
+                        >
+                          <ng-template #template let-data>
+                            <div class="campaign-row-actions web-grid-actions">
+                              <button
+                                ejs-button
+                                type="button"
+                                title="Edit Campaign"
+                                aria-label="Edit Campaign"
+                                (click)="editCampaign(data.qrcodeId)"
+                               class="platform-grid-icon-action platform-action-secondary">
+                                <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                              </button>
+                              <button
+                                ejs-button
+                                type="button"
+                                title="Delete Campaign"
+                                aria-label="Delete Campaign"
+                                [disabled]="deletingCampaign()"
+                                (click)="deleteCampaign(data.qrcodeId)"
+                               class="platform-grid-icon-action platform-action-stop">
+                                <i class="bi bi-trash2" aria-hidden="true"></i>
+                              </button>
+                            </div>
+                          </ng-template>
+                        </e-column>
+                      </e-columns>
+                    </ejs-grid>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+</main>
+@if (guideVisible()) {
+  <app-guide-dialog
+    heading="Guide Me — Campaign"
+    [topics]="guideTopics"
+    (closed)="guideVisible.set(false)"
+  />
+}

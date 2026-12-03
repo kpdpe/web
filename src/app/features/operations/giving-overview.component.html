@@ -1,0 +1,275 @@
+<section class="giving-dashboard" aria-label="Giving overview">
+  <div class="giving-dashboard-kpis">
+    <button
+      ejs-button
+      type="button"
+      class="platform-panel platform-action-secondary"
+      (click)="browse.emit({ kind: 'donation' })"
+    >
+      <i class="bi bi-gift" aria-hidden="true"></i><span>Recorded Donations</span>
+      @for (value of donations?.currencies || []; track value.currency) {
+        <strong>{{ value.recorded | currency: value.currency : 'code' }}</strong>
+      }
+      @if (!donations) {
+        <strong>{{ donationLoading ? 'Loading…' : 'Unavailable' }}</strong>
+      } @else if (!donations.currencies.length) {
+        <strong>No currency totals</strong>
+      }
+    </button>
+    <button
+      ejs-button
+      type="button"
+      class="platform-panel platform-action-secondary"
+      (click)="browse.emit({ kind: 'donation', status: 'Collected report match' })"
+    >
+      <i class="bi bi-check-circle" aria-hidden="true"></i><span>Collected Donations</span>
+      @for (value of donations?.currencies || []; track value.currency) {
+        <strong>{{
+          value.collected == null
+            ? 'Unavailable'
+            : (value.collected | currency: value.currency : 'code')
+        }}</strong>
+      }
+      @if (!donations?.currencies?.length) {
+        <strong>{{ donationLoading ? 'Loading…' : 'Unavailable' }}</strong>
+      }
+      <small>Matched successful transaction-report gifts; not settlement.</small>
+    </button>
+    <button
+      ejs-button
+      type="button"
+      class="platform-panel platform-action-secondary"
+      (click)="browse.emit({ kind: 'pledge' })"
+    >
+      <i class="bi bi-calendar-check" aria-hidden="true"></i><span>Outstanding Pledges</span>
+      @for (value of pledges?.currencies || []; track value.currency) {
+        <strong>{{ value.outstanding | currency: value.currency : 'code' }}</strong>
+      }
+      @if (!pledges) {
+        <strong>{{ pledgeLoading ? 'Loading…' : 'Unavailable' }}</strong>
+      } @else if (!pledges.currencies.length) {
+        <strong>No currency totals</strong>
+      }
+    </button>
+    <div class="platform-panel giving-dashboard-kpi">
+      <i class="bi bi-exclamation-triangle" aria-hidden="true"></i><span>Items Need Attention</span>
+      <button ejs-button type="button" (click)="browse.emit({ kind: 'donation', attention: true })" iconCss="bi bi-heart" class="platform-action-secondary">
+        Donations: {{ donations?.attention ?? 'Unavailable' }}
+      </button>
+      <button ejs-button type="button" (click)="browse.emit({ kind: 'pledge', attention: true })" iconCss="bi bi-heart" class="platform-action-secondary">
+        Pledges: {{ pledges?.attention ?? 'Unavailable' }}
+      </button>
+    </div>
+  </div>
+  @if (donationError) {
+    <div role="alert">
+      Donation reporting: {{ donationError }}
+      <button ejs-button (click)="retry.emit('donation')" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">Retry donations</button>
+    </div>
+  }
+  @if (pledgeError) {
+    <div role="alert">
+      Pledge reporting: {{ pledgeError }}
+      <button ejs-button (click)="retry.emit('pledge')" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">Retry pledges</button>
+    </div>
+  }
+  <p>
+    {{ donations?.collection_matched ?? 'Unknown' }} gifts have an unambiguous successful report
+    match; {{ donations?.collection_conflicts ?? 'Unknown' }} conflicting report matches are
+    excluded. Amounts are separate by ISO currency. Recorded gifts are ledger values, not settlement
+    or net-of-refund totals. Pledge balances are commitments and are never added to donation totals.
+    {{ donations?.unknown_currency ?? 'Unknown' }} donation records lack a currency.
+  </p>
+  <div class="giving-dashboard-charts">
+    <section class="platform-panel">
+      <h2 class="platform-section-title-bar">Donation &amp; Collection Trends</h2>
+      <div class="platform-channel-section-body">
+        <p>
+          Recorded and matched collected gifts over the last 12 UTC calendar months, including the
+          current partial month. Collected series uses matched successful transaction-report gifts,
+          excluding supporter fees. Missing or conflicting report matches are excluded, not assumed
+          collected.
+        </p>
+        @for (value of donations?.currencies || []; track value.currency) {
+          <h3>{{ value.currency }} recorded donations</h3>
+          <ejs-chart [primaryXAxis]="axis" [tooltip]="tooltip" height="280px"
+            ><e-series-collection
+              ><e-series
+                [dataSource]="months(value.currency)"
+                type="Column"
+                xName="month"
+                yName="recorded"
+                name="Recorded donations" /><e-series
+                [dataSource]="months(value.currency)"
+                type="Column"
+                xName="month"
+                yName="collected"
+                name="Matched collected gifts" /></e-series-collection
+          ></ejs-chart>
+        } @empty {
+          <p>
+            {{
+              donationLoading
+                ? 'Loading donation trends…'
+                : 'No recorded currency totals available.'
+            }}
+          </p>
+        }
+      </div>
+    </section>
+    <section class="platform-panel">
+      <h2 class="platform-section-title-bar">Donation Status</h2>
+      <div class="platform-channel-section-body">
+        <p>
+          {{ donations?.total ?? 'Unavailable' }} ledger records. Each record belongs to one stored
+          status.
+        </p>
+        @if (donations?.total) {
+          <ejs-accumulationchart [legendSettings]="legend" [tooltip]="tooltip" height="280px"
+            ><e-accumulation-series-collection
+              ><e-accumulation-series
+                [dataSource]="donations!.statuses"
+                xName="label"
+                yName="count"
+                type="Pie"
+                innerRadius="65%" /></e-accumulation-series-collection
+          ></ejs-accumulationchart>
+        }
+        @for (value of donations?.statuses || []; track value.label) {
+          <p>
+            {{ value.label }}: {{ value.count }} ({{
+              value.count / donations!.total | percent: '1.0-1'
+            }})
+          </p>
+        }
+      </div>
+    </section>
+  </div>
+  <div class="giving-dashboard-charts">
+    <section class="platform-panel">
+      <h2 class="platform-section-title-bar">Pledge Fulfillment &amp; Aging</h2>
+      <div class="platform-channel-section-body">
+        <p>
+          Known stored CRM paid amounts and remaining balances (incomplete records contribute only
+          their known fields) use the organization's current currency. Aging uses the pledge's
+          single due date in the organization's time zone. Missing dates/zones remain unknown. The
+          mirror does not expose installment schedules or cancellation status; balances are not
+          certified collectible.
+        </p>
+        @for (value of pledges?.currencies || []; track value.currency) {
+          <h3>{{ value.currency }}</h3>
+          <p>
+            Recorded payments: {{ value.paid | currency: value.currency : 'code' }} · Remaining:
+            {{ value.outstanding | currency: value.currency : 'code' }}
+          </p>
+          <ejs-accumulationchart [legendSettings]="legend" [tooltip]="tooltip" height="240px"
+            ><e-accumulation-series-collection
+              ><e-accumulation-series
+                [dataSource]="[
+                  { label: 'Recorded paid', count: value.paid || 0 },
+                  { label: 'Remaining', count: value.outstanding || 0 },
+                ]"
+                xName="label"
+                yName="count"
+                type="Pie"
+                innerRadius="65%" /></e-accumulation-series-collection
+          ></ejs-accumulationchart>
+          <p>
+            Known balance components only; incomplete fields and adjustments can prevent
+            reconciliation to original commitment totals.
+          </p>
+          <ejs-chart [primaryXAxis]="axis" [tooltip]="tooltip" height="280px"
+            ><e-series-collection
+              ><e-series
+                [dataSource]="aging(value.currency)"
+                type="Column"
+                xName="label"
+                yName="amount"
+                name="Remaining balance" /></e-series-collection
+          ></ejs-chart>
+          @for (bucket of aging(value.currency); track bucket.label) {
+            <p>
+              {{ bucket.label }}: {{ bucket.amount | currency: value.currency : 'code' }} ({{
+                bucket.count
+              }}
+              pledges)
+            </p>
+          }
+        } @empty {
+          <p>
+            {{
+              pledgeLoading ? 'Loading pledge reporting…' : 'No pledge currency totals available.'
+            }}
+          </p>
+        }
+      </div>
+    </section>
+    <section class="platform-panel">
+      <h2 class="platform-section-title-bar">Quick Actions</h2>
+      <div class="platform-channel-section-body giving-dashboard-actions">
+        <button ejs-button (click)="browse.emit({ kind: 'donation', status: 'Failed payment' })" iconCss="bi bi-eye" class="platform-action-secondary">
+          View Failed Donations
+        </button>
+        <button ejs-button (click)="browse.emit({ kind: 'pledge', attention: true })" iconCss="bi bi-eye" class="platform-action-secondary">
+          Review Pledge Exceptions
+        </button>
+        <button ejs-button (click)="browse.emit({ kind: 'donation' })" iconCss="bi bi-search" class="platform-action-secondary">
+          Search Donation Records
+        </button>
+        <a routerLink="/operations/support-center">Go to Operations Support</a>
+        <p>
+          Export the current page from Donations or Pledges. Other transaction channels remain in
+          existing reporting.
+        </p>
+      </div>
+    </section>
+  </div>
+  <div class="giving-dashboard-charts">
+    <section class="platform-panel">
+      <h2 class="platform-section-title-bar">Recent Donations</h2>
+      <div class="platform-channel-section-body">
+        @for (row of donations?.recent || []; track row.record_id) {
+          <button ejs-button class="platform-channel-record-link platform-action-secondary" (click)="openRecord.emit(row)" iconCss="bi bi-plus-lg">
+            <span
+              >{{ apiDate(row.create_date) | date: 'MMM d, y HH:mm' : 'UTC' }} UTC ·
+              {{ row.organization_name }} · {{ row.campaign }}</span
+            ><span>
+              @if (row.currency) {
+                {{ row.amount | currency: row.currency : 'code' }}
+              } @else {
+                {{ row.amount }} · currency not recorded
+              }
+              · {{ row.status_state }}</span
+            >
+          </button>
+        } @empty {
+          <p>No recent donations available.</p>
+        }
+        <button ejs-button (click)="browse.emit({ kind: 'donation' })" iconCss="bi bi-eye" class="platform-action-secondary">View All Donations</button>
+      </div>
+    </section>
+    <section class="platform-panel">
+      <h2 class="platform-section-title-bar">Pledges Needing Attention</h2>
+      <div class="platform-channel-section-body">
+        @for (row of pledges?.attention_items || []; track row.record_id) {
+          <button ejs-button class="platform-channel-record-link platform-action-secondary" (click)="openRecord.emit(row)" iconCss="bi bi-flag">
+            <span>{{ row.organization_name }} · {{ row.campaign }}</span
+            ><span
+              >Remaining
+              @if (row.currency) {
+                {{ row.balance_amount | currency: row.currency : 'code' }}
+              } @else {
+                {{ row.balance_amount }} · currency not recorded
+              }
+            </span>
+          </button>
+        } @empty {
+          <p>No pledge exceptions available.</p>
+        }
+        <button ejs-button (click)="browse.emit({ kind: 'pledge', attention: true })" iconCss="bi bi-eye" class="platform-action-secondary">
+          View All Pledge Exceptions
+        </button>
+      </div>
+    </section>
+  </div>
+</section>

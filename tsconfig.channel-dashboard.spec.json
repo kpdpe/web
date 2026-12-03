@@ -1,0 +1,8 @@
+{
+  "extends": "E:/GiveAnywhere/WebApps/Web2.0/tsconfig.spec.json",
+  "include": [
+    "E:/GiveAnywhere/WebApps/Web2.0/src/**/*.d.ts",
+    "E:/GiveAnywhere/WebApps/Web2.0/src/app/features/operations/dashboard-breakdown.spec.ts",
+    "E:/GiveAnywhere/WebApps/Web2.0/src/app/features/operations/channel-creation-overview.spec.ts"
+  ]
+}

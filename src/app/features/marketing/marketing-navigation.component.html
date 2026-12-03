@@ -1,0 +1,24 @@
+<nav class="marketing-area-navigation" aria-label="Marketing sections">
+  <a
+    routerLink="/marketing"
+    routerLinkActive="active"
+    [routerLinkActiveOptions]="{ exact: true }"
+    ariaCurrentWhenActive="page"
+    >Marketing overview</a
+  >
+  @if (access.allowed()) {
+    <a routerLink="/operations/resources" routerLinkActive="active" ariaCurrentWhenActive="page"
+      >Content Library</a
+    >
+    <a routerLink="/operations/marketing" routerLinkActive="active" ariaCurrentWhenActive="page"
+      >Email Campaigns</a
+    >
+  } @else {
+    <a routerLink="/crm/email-marketing" routerLinkActive="active" ariaCurrentWhenActive="page"
+      >Email Campaigns</a
+    >
+  }
+  <a routerLink="/crm/contacts" routerLinkActive="active" ariaCurrentWhenActive="page"
+    >CRM / Contacts</a
+  >
+</nav>

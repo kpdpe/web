@@ -1,0 +1,31 @@
+<main class="inside-body-content social-callback-page">
+  <section class="container-new">
+    <div class="row justify-content-center">
+      <div class="col-lg-6 col-md-8 col-12">
+        <div class="social-callback-card">
+          @if (loading()) {
+            <div role="status" aria-live="polite">
+              <div class="callback-spinner" aria-hidden="true"></div>
+              <h4>Connecting Social Account</h4>
+              <p class="callback-muted">Please wait while we secure your authorization token...</p>
+            </div>
+          } @else if (successMessage()) {
+            <div class="callback-result" role="status" aria-live="polite">
+              <i class="bi bi-check-circle-fill callback-icon callback-success" aria-hidden="true"></i>
+              <h4 class="callback-success">Connection Complete!</h4>
+              <p class="callback-success-message">{{ successMessage() }}</p>
+              <button ejs-button type="button" class="btn btn-primary callback-return platform-action-back" (click)="goToPlatforms()" iconCss="bi bi-arrow-left">Return to Social Platforms</button>
+            </div>
+          } @else {
+            <div class="callback-result" role="alert">
+              <i class="bi bi-exclamation-triangle-fill callback-icon callback-error" aria-hidden="true"></i>
+              <h4 class="callback-error">Authorization Failed</h4>
+              <p>{{ errorMessage() }}</p>
+              <button ejs-button type="button" class="btn btn-outline-secondary callback-return platform-action-back" (click)="goToPlatforms()" iconCss="bi bi-arrow-left">Back to Social Platforms</button>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+</main>

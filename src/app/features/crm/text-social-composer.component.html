@@ -1,0 +1,70 @@
+<section class="platform-panel crm-outreach-content" [attr.aria-label]="title + ' publishing'">
+  <h2>Publish to {{ title }}</h2>
+  <p>
+    Connected account:
+    <strong>{{ connection['display_name'] || connection['account_name'] || connection['username'] || 'Connected Account'
+      }}</strong>
+    @if (platform === 'x' && connection['username']) {
+    <span class="crm-x-handle">&nbsp;(@{{ connection['username'] }})</span>
+    }
+  </p>
+
+  @if (platform === 'x') {
+  <div class="crm-platform-advisory crm-x-advisory" role="note">
+    <strong>X post requirements</strong>
+    <ul>
+      <li>Posts are limited to <strong>{{ X_CHAR_LIMIT }} characters</strong>. URLs are wrapped by X and count as
+        approximately 23 characters regardless of actual length.</li>
+      <li>Emoji count as 2 characters each. Media attachments do not count toward the character limit.</li>
+      <li>The post is published immediately to your connected X account.</li>
+    </ul>
+  </div>
+  }
+
+  @if (platform === 'linkedin') {
+  <div>
+    <p>LinkedIn Page publishing requires approved Community Management access and a Page administrator or content
+      administrator role.</p>
+    <button ejs-button type="button" (click)="loadPages()" [disabled]="busy() || !!postId()" iconCss="bi bi-list-ul" class="platform-action-secondary">Load LinkedIn
+      Pages</button>
+    <ejs-dropdownlist [dataSource]="pages()" [fields]="pageFields" [(ngModel)]="pageUrn"
+      (ngModelChange)="consent = false" placeholder="Choose the nonprofit Page"
+      [enabled]="!busy() && !postId()"></ejs-dropdownlist>
+  </div>
+  }
+  <ejs-textbox [(ngModel)]="content" (ngModelChange)="consent = false" [multiline]="true"
+    [placeholder]="title + ' post text'" [enabled]="!busy() && !postId()"></ejs-textbox>
+  <ejs-textbox [(ngModel)]="destinationUrl" (ngModelChange)="consent = false"
+    placeholder="Optional campaign link (https://...)" [enabled]="!busy() && !postId()"></ejs-textbox>
+  @if (platform === 'x') {
+  <p class="crm-x-char-info">X applies the connected account's post-length limits, including its rules for links and
+    emoji.
+    <span class="crm-x-char-count" [class.near]="charCount > 260 && charCount <= X_CHAR_LIMIT"
+      [class.over]="charCount > X_CHAR_LIMIT"> {{ charCount }}&nbsp;/&nbsp;{{ X_CHAR_LIMIT }}</span>
+  </p>
+  }
+  @if (platform === 'linkedin') {
+  <p class="crm-linkedin-char-info"> LinkedIn text posts are limited to {{ LINKEDIN_CHAR_LIMIT }} characters.
+    <span class="crm-linkedin-char-count"
+      [class.near]="linkedinContentLength > 2700 && linkedinContentLength <= LINKEDIN_CHAR_LIMIT"
+      [class.over]="linkedinContentLength > LINKEDIN_CHAR_LIMIT"> {{ linkedinContentLength }}&nbsp;/&nbsp;{{
+      LINKEDIN_CHAR_LIMIT }} </span>
+  </p>
+  }
+  <h3>Preview</h3>
+  <p class="platform-social-text-preview">{{ preview }}</p>
+  <ejs-checkbox label="I have reviewed this post and its destination and want to publish it now." [(ngModel)]="consent"
+    [disabled]="busy() || !!postId()"></ejs-checkbox>
+  <p>
+    <button ejs-button type="button" [isPrimary]="true" (click)="publish()"
+      [disabled]="busy() || !!postId() || !consent || (platform === 'x' && charCount > X_CHAR_LIMIT)" iconCss="bi bi-rocket-takeoff" class="platform-action-forward">
+      Publish to {{ title }}
+    </button>
+  </p>
+  <p role="status" aria-live="polite">{{ message() }}</p>
+  @if (postId()) {
+  <button ejs-button type="button" (click)="checkStatus()" [disabled]="busy()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">
+    Check status
+  </button>
+  }
+</section>

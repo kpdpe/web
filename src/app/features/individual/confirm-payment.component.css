@@ -1,0 +1,51 @@
+.payment-confirmation {
+  padding: 3rem 1rem;
+}
+.payment {
+  max-width: 570px;
+  min-height: 280px;
+  margin: 0 auto;
+  border-radius: 20px;
+  background: #fff;
+}
+.payment.failed {
+  border: 1px solid #d14545;
+}
+.payment.success {
+  border: 1px solid #9abc66;
+}
+.payment_header {
+  padding: 20px;
+  border-radius: 20px 20px 0 0;
+}
+.payment_header.failed {
+  background: #d14545;
+}
+.payment_header.success {
+  background: #9abc66;
+}
+.success_check,
+.failed_cross {
+  border-radius: 50%;
+  height: 50px;
+  width: 50px;
+  margin: 0 auto;
+  background: #f8faf5;
+  font-size: 42px;
+  line-height: 50px;
+  text-align: center;
+}
+.success_check {
+  color: #9abc66;
+}
+.failed_cross {
+  color: #d14545;
+}
+.content {
+  text-align: center;
+  padding: 1.5rem 1rem;
+  overflow-wrap: anywhere;
+}
+.content h1 {
+  font-size: 25px;
+}

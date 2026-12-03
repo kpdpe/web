@@ -1,0 +1,92 @@
+<ejs-dialog
+  [header]="landingPage() ? 'Upload a destination page' : 'Upload an email design'"
+  [visible]="true"
+  [isModal]="true"
+  width="760px"
+  [showCloseIcon]="false"
+  [closeOnEscape]="false"
+  cssClass="marketing-upload-dialog"
+>
+  <ng-template #content>
+    <p>
+      {{ landingPage() ? 'Upload your HTML page. Review the preview below, then save a draft. You can publish it from your email.' : 'Upload an email you’ve already designed. We’ll save it in your content library so you can reuse it.' }}
+    </p>
+    <p class="text-muted">
+      Choose an HTML file (.html or .htm) exported from your email design tool. Word documents and
+      PDFs cannot be used as the email body.
+    </p>
+    <details>
+      <summary>Use the GiveAnywhere logo in your email</summary>
+      <p>Use this public image address in your design tool or your HTML image source:</p>
+      <a href="https://gogiveanywhere.com/assets/giveanywhere-logo.png" target="_blank" rel="noopener">https://gogiveanywhere.com/assets/giveanywhere-logo.png</a>
+      <p>Suggested size: 191 × 60 pixels. Use the full address so the logo loads in recipients’ inboxes.</p>
+    </details>
+    @if (error()) {
+      <div class="alert alert-danger" role="alert">{{ error() }}</div>
+    }
+    <app-resource-attachment
+      kind="html"
+      [title]="landingPage() ? 'Your page' : 'Your email design'"
+      help="HTML or HTM · Up to 20 MB, including images. We prepare embedded images for you."
+      extensions=".html,.htm"
+      [buttonLabel]="landingPage() ? 'Choose page file' : 'Choose email file'"
+      [maxBytes]="20 * 1024 * 1024"
+      [url]="draft.html_url"
+      [filename]="filename"
+      [size]="size"
+      [disabled]="busy()"
+      [progress]="progress()"
+      [error]="error()"
+      (selectedFile)="upload($event)"
+      (removed)="remove()"
+    />
+    <div class="marketing-upload-fields">
+      <label for="email-design-name">{{ landingPage() ? 'Name your page' : 'Name your email design' }}</label
+      ><ejs-textbox
+        id="email-design-name"
+        [(ngModel)]="draft.title"
+        [enabled]="!busy()"
+        placeholder="e.g. October newsletter"
+        maxlength="200"
+      />
+      <label for="email-design-description">Short description (optional)</label
+      ><ejs-textbox
+        id="email-design-description"
+        [(ngModel)]="draft.summary"
+        [enabled]="!busy()"
+        [multiline]="true"
+        placeholder="Help your team find this design later"
+        maxlength="2000"
+      />
+    </div>
+    @if (html()) {
+      <h3>Preview your design</h3>
+      <iframe
+        class="marketing-upload-preview"
+        title="Uploaded email design preview"
+        sandbox=""
+        referrerpolicy="no-referrer"
+        [srcdoc]="html() | emailPreview"
+      ></iframe>
+    }
+    <p class="text-muted">
+      {{ landingPage() ? 'Saved as a draft, outside public Resource Center listings. Publish the page when you are ready to share it. Uploaded files have shareable links.' : 'Saved for email use only; it won’t appear in public Resource Center listings. Uploaded files still have shareable links.' }}
+    </p>
+    <div class="marketing-upload-actions">
+      <button
+        ejs-button
+        cssClass="btn custom-btn platform-action-stop"
+        [disabled]="busy()"
+        (click)="cancelled.emit()"
+       iconCss="bi bi-x-lg">
+        Cancel</button><button
+        ejs-button
+        cssClass="btn custom-btn platform-action-forward"
+        [disabled]="busy() || !draft.title.trim() || !draft.html_document_id"
+        (click)="save()"
+       iconCss="bi bi-save">
+        {{ busy() ? 'Working…' : landingPage() ? 'Save page draft' : 'Save email design' }}
+      </button>
+    </div>
+  </ng-template>
+</ejs-dialog>

@@ -1,0 +1,249 @@
+<section class="email-builder" [class.email-builder-fullscreen]="fullscreen" [class.email-builder-preview]="previewOnly" aria-label="Visual email builder" (keydown)="onEditorKeydown($event)">
+  @if (fullscreen) {
+    <header class="email-builder-brand"><img src="/assets/giveanywhere-logo.png" alt="GiveAnywhere" /><span>CRM / Email Templates / <strong>Build Email</strong></span></header>
+  }
+  <div class="email-builder-topbar" role="toolbar" aria-label="Email editing">
+    @if (fullscreen) {
+      <button ejs-button type="button" aria-label="Back to template settings" (click)="settingsRequested.emit()" class="platform-action-back"><i class="bi bi-arrow-left" aria-hidden="true"></i></button>
+      @if (nonprofitSaveFlow) {
+        <ejs-textbox cssClass="email-builder-name" aria-label="Template name" placeholder="Template name" [value]="templateName" [enabled]="!disabled && !saving" (input)="templateNameChange.emit($event.value || '')"></ejs-textbox>
+      } @else {
+        <strong class="email-builder-title">{{ templateName || 'Untitled template' }}</strong>
+        <span class="email-builder-badge">Draft</span>
+      }
+      <span role="status">{{ saveStatus }}</span>
+    }
+    <div class="email-builder-top-actions">
+      <button ejs-button type="button" aria-label="Undo" title="Undo" [disabled]="disabled || !history.canUndo" (click)="undo()" class="platform-action-secondary"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Undo</button>
+      <button ejs-button type="button" aria-label="Redo" title="Redo" [disabled]="disabled || !history.canRedo" (click)="redo()" class="platform-action-secondary"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Redo</button>
+      <button ejs-button type="button" [attr.aria-pressed]="previewOnly" (click)="previewOnly = !previewOnly" [class.platform-action-back]="previewOnly" [iconCss]="previewOnly ? 'bi bi-arrow-left' : ''">{{ previewOnly ? 'Back to editing' : 'Layout preview' }}</button>
+      @if (mediaEnabled) { <button ejs-button type="button" [disabled]="disabled" (click)="openMediaLibrary()" iconCss="bi bi-image" class="platform-action-secondary">Media library</button> }
+      <button ejs-button type="button" cssClass="email-builder-ai platform-action-secondary" [disabled]="disabled" (click)="aiOpen = true"><i class="bi bi-stars" aria-hidden="true"></i> AI Assistant</button>
+      @if (fullscreen) { <button ejs-button type="button" cssClass="email-builder-save platform-action-forward" [disabled]="disabled || saving" (click)="saveRequested.emit()">{{ nonprofitSaveFlow ? 'Save to My Templates' : 'Save & Continue →' }}</button> }
+    </div>
+  </div>
+  <ng-content />
+  @if (saveError) { <p role="alert" class="e-error">{{ saveError }}</p> }
+  @if (resourceIssues.length) {
+    <section class="email-builder-resource-issues" aria-label="Resources needed before sending">
+      <h2><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {{ resourceIssues.length }} {{ resourceIssues.length === 1 ? 'block needs' : 'blocks need' }} a resource</h2>
+      <p>Select a resource below, or remove the unused block. You can still save your draft or template. Undo restores a removed block.</p>
+      @for (issue of resourceIssues; track issue.block.id) {
+        <div class="email-builder-resource-issue" [class.email-builder-resource-active]="selectedId === issue.block.id">
+          <strong>Block {{ issue.position }}: {{ label(issue.block.type) }} — select a {{ resourceKinds[issue.block.type] }}</strong>
+          <div class="email-builder-resource-actions">
+            <button ejs-button type="button" iconCss="bi bi-pencil-square" class="platform-action-forward" [disabled]="disabled" (click)="editResource(issue.block.id)">Select resource for block {{ issue.position }}</button>
+            <button ejs-button type="button" iconCss="bi bi-trash2" class="platform-action-stop" [disabled]="disabled" (click)="removeResourceBlock(issue.block.id)">Remove block {{ issue.position }}</button>
+          </div>
+          @if (selectedId === issue.block.id) {
+            @if (resourcesLoading) { <p role="status">Loading resources…</p> }
+            @else {
+              <label>Select {{ resourceKinds[issue.block.type] }} for block {{ issue.position }}
+                <ejs-dropdownlist [dataSource]="resourceChoices" [fields]="{ text: 'name', value: 'id' }" [value]="issue.block.resourceId || ''" [enabled]="!disabled" [allowFiltering]="true" (change)="selectResource($event.value)"></ejs-dropdownlist>
+              </label>
+              @if (!resourceChoices.length) { <p role="status">No resources available. Choose another resource in Block properties, or remove this unused block.</p> }
+            }
+          }
+        </div>
+      }
+    </section>
+  }
+  @if (error && error !== 'Select a resource for this fundraising block.') { <p role="alert" class="e-error">{{ error }}</p> }
+  <div class="email-builder-workspace">
+    @if (fullscreen && !previewOnly) {
+      <nav class="email-builder-rail" aria-label="Builder sections">
+        <button ejs-button type="button" aria-label="Build content" [attr.aria-pressed]="propertyTab === 'Content'" (click)="propertyTab = 'Content'" class="platform-action-secondary"><i class="bi bi-layers" aria-hidden="true"></i>Build</button>
+        <button ejs-button type="button" aria-label="Block styles" [attr.aria-pressed]="propertyTab === 'Style'" (click)="propertyTab = 'Style'" class="platform-action-secondary"><i class="bi bi-brush" aria-hidden="true"></i>Styles</button>
+        <button ejs-button type="button" (click)="settingsRequested.emit()" class="platform-action-secondary"><i class="bi bi-gear" aria-hidden="true"></i>Settings</button>
+      </nav>
+    }
+    <aside class="email-builder-library" aria-label="Content blocks">
+      <h2>Drag &amp; drop content</h2>
+      <p>Drag blocks into the canvas, or click to add. Alt + ↑/↓ reorders; Ctrl/Cmd + Z undoes.</p>
+
+      @if (activeContainer) { <button ejs-button type="button" (click)="activeContainer = ''" iconCss="bi bi-plus-lg" class="platform-action-forward">Add to email body</button> }
+      @for (palette of palettes; track palette.name) {
+        <strong>{{ palette.name }}</strong>
+        <div class="email-builder-palette">
+          @for (type of palette.types; track type) {
+            <button ejs-button type="button" [disabled]="disabled" draggable="true" (dragstart)="drag($event, { type })" (dragend)="dragEnd()" (click)="add(type)" class="platform-action-secondary"><i [class]="blockIcon(type)" aria-hidden="true"></i><span>{{ label(type) }}</span></button>
+          }
+        </div>
+      }
+      <strong>Layouts</strong>
+      <div class="email-builder-palette">@for (count of columnCounts; track count) {
+        <button ejs-button type="button" [disabled]="disabled" (click)="addLayout(count)" class="platform-action-secondary"><i class="bi bi-layout-split" aria-hidden="true"></i>{{ count }} {{ count === 1 ? 'Column' : 'Columns' }}</button>
+      }</div>
+    </aside>
+    <div class="email-builder-stage">
+      <div class="email-builder-devices" role="group" aria-label="Preview size">
+        <button ejs-button type="button" [attr.aria-pressed]="!mobile" (click)="mobile = false" class="platform-action-secondary"><i class="bi bi-display" aria-hidden="true"></i> Desktop</button>
+        <button ejs-button type="button" [attr.aria-pressed]="mobile" (click)="mobile = true" class="platform-action-secondary"><i class="bi bi-phone" aria-hidden="true"></i> Mobile</button>
+      </div>
+    <div class="email-builder-canvas" [class.email-builder-mobile]="mobile" (dragover)="$event.preventDefault()" (drop)="drop($event, history.document.blocks.length)" aria-label="Email canvas">
+      <ng-container [ngTemplateOutlet]="blockList" [ngTemplateOutletContext]="{ blocks: history.document.blocks, container: '' }"></ng-container>
+    </div>
+    </div>
+    <ng-template #blockList let-blocks="blocks" let-container="container">
+      @for (block of blocks; track block.id; let index = $index) {
+        <div class="email-builder-block" [attr.role]="block.type === 'columns' ? 'group' : 'button'" tabindex="0" [attr.aria-label]="'Select ' + block.type + ' block ' + (index + 1)" [attr.aria-pressed]="selectedId === block.id"
+          [class.email-builder-resource-missing]="needsResource(block)" [attr.aria-invalid]="needsResource(block) ? true : null" [class.email-builder-selected]="selectedId === block.id" [style.padding.px]="block.padding" [style.color]="block.color" [style.background-color]="block.background" [style.text-align]="block.align" [style.font-size.px]="block.fontSize" [style.font-family]="block.font || 'Arial'" [style.font-weight]="block.weight || 400" [style.line-height]="block.lineHeight || 1.5"
+          [draggable]="inlineId !== block.id" (click)="$event.stopPropagation(); select(block.id)" (dblclick)="$event.stopPropagation(); editInline(block.id)" (keydown)="onBlockKeydown($event, block.id)"
+          (dragstart)="$event.stopPropagation(); drag($event, { id: block.id })" (dragend)="dragEnd()" (dragover)="$event.preventDefault()" (drop)="drop($event, index, container)">
+          @if (needsResource(block)) {
+            <div class="email-builder-resource-badge"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {{ label(block.type) }} needs a {{ resourceKind(block) }}</div>
+          }
+          @if (selectedId === block.id && !previewOnly) {
+            <div class="email-builder-block-actions">
+              <span aria-hidden="true">⠿</span>
+              <button ejs-button type="button" aria-label="Duplicate selected block" [disabled]="disabled" (click)="$event.stopPropagation(); duplicate()" class="platform-action-secondary"><i class="bi bi-files" aria-hidden="true"></i></button>
+              <button ejs-button type="button" aria-label="Delete selected block" [disabled]="disabled" (click)="$event.stopPropagation(); remove()" class="platform-action-stop"><i class="bi bi-trash2" aria-hidden="true"></i></button>
+            </div>
+          }
+          @if (block.type === 'columns') {
+            <div class="email-builder-columns" [class.email-builder-columns-mobile]="mobile">
+              @for (column of block.columns || []; track $index; let columnIndex = $index) {
+                <div class="email-builder-column" [style.flex-basis.%]="column.width" (dragover)="$event.preventDefault()" (drop)="drop($event, column.blocks.length, block.id + ':' + columnIndex)">
+                  <button ejs-button type="button" [attr.aria-pressed]="activeContainer === block.id + ':' + columnIndex" (click)="$event.stopPropagation(); activeContainer = block.id + ':' + columnIndex" iconCss="bi bi-plus-lg" class="platform-action-secondary">Add to column {{ columnIndex + 1 }}</button>
+                  <ng-container [ngTemplateOutlet]="blockList" [ngTemplateOutletContext]="{ blocks: column.blocks, container: block.id + ':' + columnIndex }"></ng-container>
+                </div>
+              }
+            </div>
+          } @else if (inlineId === block.id && textTypes.includes(block.type)) {
+            <ejs-textbox [multiline]="true" [value]="block.text" [enabled]="!disabled" (input)="patch({ text: $event.value || '' })"></ejs-textbox>
+          } @else if (block.callToAction) {
+            <strong>{{ block.callToAction.name }}</strong><p>{{ block.callToAction.description }}</p>
+            <span class="email-builder-button-preview">{{ block.callToAction.action_label || 'Call To Action' }}</span>
+          } @else if (resourceKind(block)) {
+            <strong>{{ resourceName(block) }}</strong>
+            <p>{{ label(block.type) }}</p>
+            <small>Use Preview to see authorized resource details.</small>
+          } @else if (imageTypes.includes(block.type)) {
+            @if (safeUrl(block.url)) { <img [src]="importImagePreview(block.url)" [alt]="block.alt" [style.max-width.px]="block.width || 568" /> }
+            @else { <span>Add a hosted image URL and alt text.</span> }
+          } @else {
+          @switch (block.type) {
+            @case ('custom-html') { <iframe title="Custom HTML block" sandbox="" referrerpolicy="no-referrer" [srcdoc]="importHtmlPreview(block.text) | emailPreview:true"></iframe> }
+            @case ('heading') { <strong>{{ block.text }}</strong> }
+            @case ('text') { <span>{{ block.text }}</span> }
+            @case ('image') {
+              @if (safeUrl(block.url)) { <img [src]="importImagePreview(block.url)" [alt]="block.alt" /> }
+              @else { <span>Add a hosted image URL and alt text.</span> }
+            }
+            @case ('button') { <span class="email-builder-button-preview" [style.background-color]="block.color" [style.color]="block.background">{{ block.text }}</span> }
+            @case ('divider') { <hr /> }
+            @case ('spacer') { <div class="email-builder-spacer" aria-label="Spacer"></div> }
+            @default { <span>{{ block.text }}</span> }
+          }
+          }
+        </div>
+      } @empty { <p>Add your first block to start this email.</p> }
+    </ng-template>
+    <aside class="email-builder-properties" aria-label="Block properties">
+      @if (selected; as block) {
+        <h2><i [class]="blockIcon(block.type)" aria-hidden="true"></i> {{ label(block.type) }}</h2>
+        <div class="email-builder-property-tabs" role="group" aria-label="Property section">@for (tab of propertyTabs; track tab) {
+          <button ejs-button type="button" [attr.aria-pressed]="propertyTab === tab" (click)="propertyTab = tab" iconCss="bi bi-sliders" class="platform-action-secondary">{{ tab }}</button>
+        }</div>
+        <div class="email-builder-property-fields" [hidden]="propertyTab !== 'Content'">
+        @if (block.type === 'columns') {
+          <label>Columns<ejs-dropdownlist [dataSource]="columnCounts" [value]="block.columns?.length || 2" [enabled]="!disabled" (change)="setColumns($event.value)"></ejs-dropdownlist></label>
+          @for (column of block.columns || []; track $index; let columnIndex = $index) {
+            <label>Column {{ columnIndex + 1 }} width (%)<ejs-numerictextbox [value]="column.width" [min]="10" [max]="100" [decimals]="0" [enabled]="!disabled" (change)="setColumnWidth(columnIndex, $event.value ?? column.width)"></ejs-numerictextbox></label>
+          }
+          <p>Widths must total 100%. Columns stack on mobile. Reducing columns moves their content into the final remaining column.</p>
+        } @else {
+          <label>Move block to<ejs-dropdownlist [dataSource]="containerOptions" [fields]="{ text: 'name', value: 'id' }" [enabled]="!disabled" [value]="null" placeholder="Choose destination" (change)="moveToContainer($event.value)"></ejs-dropdownlist></label>
+        }
+        @if (actionBlocks.includes(block.type)) {
+          <label>Call To Action<ejs-dropdownlist [dataSource]="actionModes" [value]="actionMode(block)" [enabled]="!disabled" (change)="setActionMode($event.value)"></ejs-dropdownlist></label>
+          @if (block.callToAction) {
+            @if (actionOptionsError) { <p role="alert">{{ actionOptionsError }}</p> }
+            <app-crm-template-action-fields [action]="actionForm" [options]="actionOptions" [disabled]="disabled"></app-crm-template-action-fields>
+            <p>Uses the same tracked links as the classic editor. Links are inactive in the canvas preview.</p>
+          }
+          <p>Up to three calls to action per email. Trackable Actions require a paid subscription.</p>
+        }
+        @if (resourceKind(block)) {
+          <label>Select {{ isDonationDestination(block) ? 'campaign or General Fund' : block.resourceType }}
+            @if (resourcesLoading) {
+              <span role="status">Loading destinations…</span>
+            } @else {
+              <ejs-dropdownlist [dataSource]="resourceChoices" [fields]="{ text: 'name', value: 'id' }" [value]="block.resourceId || ''" [enabled]="!disabled" [allowFiltering]="true" (change)="selectResource($event.value)"></ejs-dropdownlist>
+            }
+          </label>
+          <p>Resource details refresh when saved, previewed, or published.</p>
+          @if (block.type === 'event-registration' || block.type === 'event-details') {
+            <ejs-checkbox label="Show date" [checked]="block.showDate !== false" [disabled]="disabled" (change)="patch({ showDate: $event.checked })"></ejs-checkbox>
+            <ejs-checkbox label="Show location" [checked]="block.showLocation !== false" [disabled]="disabled" (change)="patch({ showLocation: $event.checked })"></ejs-checkbox>
+          }
+          @if (block.type === 'campaign-progress') {
+            <ejs-checkbox label="Show goal" [checked]="block.showGoal !== false" [disabled]="disabled" (change)="patch({ showGoal: $event.checked })"></ejs-checkbox>
+            <ejs-checkbox label="Show amount raised" [checked]="block.showRaised !== false" [disabled]="disabled" (change)="patch({ showRaised: $event.checked })"></ejs-checkbox>
+            <ejs-checkbox label="Show percentage" [checked]="block.showPercentage !== false" [disabled]="disabled" (change)="patch({ showPercentage: $event.checked })"></ejs-checkbox>
+          }
+        }
+        @if (!block.callToAction) {
+        <label>Insert personalization field<ejs-dropdownlist [dataSource]="mergeFields" [value]="null" [enabled]="!disabled" placeholder="Choose field" (change)="insertMergeField($event.value)"></ejs-dropdownlist></label>
+        <label>Content<ejs-textbox [multiline]="true" [value]="block.text" [enabled]="!disabled" (input)="patch({ text: $event.value || '' })"></ejs-textbox></label>
+        @if (imageTypes.includes(block.type) || block.type === 'button' || block.type === 'social-links') {
+          <label>HTTPS URL<ejs-textbox [value]="block.url" [enabled]="!disabled" (input)="patch({ url: $event.value || '' })"></ejs-textbox></label>
+        }
+        }
+        @if (imageTypes.includes(block.type)) {
+          <label>Organization image source<ejs-dropdownlist [dataSource]="mediaKinds" [value]="mediaKind" [enabled]="!disabled" (change)="loadMedia($event.value)"></ejs-dropdownlist></label>
+          <button ejs-button type="button" [disabled]="disabled || resourcesLoading" (click)="loadMedia(mediaKind)" iconCss="bi bi-image" class="platform-action-secondary">Load existing images</button>
+          @if (resourcesLoading) { <p role="status">Loading organization images…</p> }
+          @else if (mediaOptions.length) {
+            <label>Select an existing image<ejs-dropdownlist [dataSource]="mediaOptions" [fields]="{ text: 'name', value: 'id' }" [enabled]="!disabled" [allowFiltering]="true" (change)="chooseMedia($event.value)"></ejs-dropdownlist></label>
+          } @else { <p>No images loaded from this source. Choose a source and load its images.</p> }
+          @if (safeUrl(block.url)) {
+            <div class="platform-image-control email-media-preview">
+              <img [src]="safeUrl(block.url) ? block.url : null" [alt]="block.alt || 'Selected email image'" />
+              <button ejs-button type="button" cssClass="platform-image-delete" [disabled]="disabled" aria-label="Remove selected image" (click)="$event.stopPropagation(); removeMedia()"><i class="bi bi-trash2" aria-hidden="true"></i></button>
+            </div>
+          }
+          <label>Alternative text<ejs-textbox [value]="block.alt" [enabled]="!disabled" (input)="patch({ alt: $event.value || '' })"></ejs-textbox></label>
+          <label>Image link<ejs-textbox [value]="block.destinationUrl || ''" [enabled]="!disabled" (input)="patch({ destinationUrl: $event.value || '' })"></ejs-textbox></label>
+          <label>Width<ejs-numerictextbox [value]="block.width || 568" [min]="32" [max]="600" [decimals]="0" [enabled]="!disabled" (change)="patch({ width: $event.value ?? 568 })"></ejs-numerictextbox></label>
+        }
+        </div>
+        <div class="email-builder-property-fields" [hidden]="propertyTab !== 'Style'">
+        <label>Font<ejs-dropdownlist [dataSource]="fonts" [value]="block.font || 'Arial'" [enabled]="!disabled" (change)="patch({ font: $event.value })"></ejs-dropdownlist></label>
+        <label>Weight<ejs-dropdownlist [dataSource]="weights" [value]="block.weight || 400" [enabled]="!disabled" (change)="patch({ weight: $event.value })"></ejs-dropdownlist></label>
+        <label>Text / button color<ejs-textbox [value]="block.color" [enabled]="!disabled" (change)="patch({ color: $event.value || '' })"></ejs-textbox></label>
+        <label>Background<ejs-textbox [value]="block.background" [enabled]="!disabled" (change)="patch({ background: $event.value || '' })"></ejs-textbox></label>
+        <label>Alignment<ejs-dropdownlist [dataSource]="alignments" [value]="block.align" [enabled]="!disabled" (change)="patch({ align: $event.value })"></ejs-dropdownlist></label>
+
+        <label>Font size<ejs-numerictextbox [value]="block.fontSize" [min]="10" [max]="48" [decimals]="0" [enabled]="!disabled" (change)="patch({ fontSize: $event.value ?? 16 })"></ejs-numerictextbox></label>
+        </div>
+        <div class="email-builder-property-fields" [hidden]="propertyTab !== 'Spacing'">
+        <label>Padding<ejs-numerictextbox [value]="block.padding" [min]="0" [max]="64" [decimals]="0" [enabled]="!disabled" (change)="patch({ padding: $event.value ?? 16 })"></ejs-numerictextbox></label>
+        </div>
+        <div class="email-builder-toolbar">
+          <button ejs-button type="button" [disabled]="disabled" (click)="move(-1)" iconCss="bi bi-arrow-up" class="platform-action-secondary">Move up</button>
+          <button ejs-button type="button" [disabled]="disabled" (click)="move(1)" iconCss="bi bi-arrow-down" class="platform-action-secondary">Move down</button>
+          <button ejs-button type="button" [disabled]="disabled" (click)="duplicate()" iconCss="bi bi-files" class="platform-action-secondary">Duplicate</button>
+          <button ejs-button type="button" [disabled]="disabled" (click)="remove()" iconCss="bi bi-trash2" class="platform-action-stop">Delete</button>
+        </div>
+      } @else { <h2>Make it yours</h2><p>Select a block in the canvas to edit content, style, and spacing.</p> }
+  <label class="email-builder-preview-text">Preview text<ejs-textbox [value]="history.document.previewText" [enabled]="!disabled" (input)="previewText($event.value || '')"></ejs-textbox></label>
+  <p class="email-builder-render-note">Layout preview only. Save persists the structured document; the server generates email HTML.</p>
+    </aside>
+
+  </div>
+
+</section>
+
+    @if (aiOpen) {
+      <app-email-ai-assistant [guidedCreation]="true" [document]="history.document" [subject]="subject" [hideTopBanner]="hideTopBanner" [blockId]="selectedId" [selectedText]="selected?.callToAction?.action_label || selected?.text || ''" (applyProposal)="applyAiProposal($event)" (closed)="aiOpen = false; guidedAi = false"></app-email-ai-assistant>
+    }
+
+@if (proposalError) { <p role="alert">{{ proposalError }}</p> }
+
+
+@if (mediaLibraryOpen && mediaEnabled) {
+  @defer (on immediate) {
+    <app-email-media-library [disabled]="disabled" (selected)="applyLibraryMedia($event)" (closed)="mediaLibraryOpen = false"></app-email-media-library>
+  }
+}

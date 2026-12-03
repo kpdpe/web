@@ -1,0 +1,63 @@
+
+    .giving-engagement-block {
+      margin: 0 24px 30px;
+      border: 1px solid #e5daef;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #f4eef9;
+      box-shadow: 0 8px 24px #17375c08;
+    }
+    .giving-engagement-heading {
+      padding: 18px 24px;
+      background:
+        radial-gradient(circle at 19% -150%, rgb(255 255 255 / 13%) 0 190px, transparent 191px),
+        radial-gradient(circle at 53% -200%, rgb(255 255 255 / 8%) 0 225px, transparent 226px),
+        #542488;
+      border-bottom: 1px solid #542488;
+    }
+    .giving-engagement-heading h2 {
+      margin: 0;
+      color: #fff;
+      font-size: 23px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    .giving-engagement-heading p {
+      margin: 4px 0 0;
+      color: #eadff6;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+    .giving-engagement-block .individual-dashboard-grid {
+      max-width: none;
+      margin: 0;
+      padding: 14px 18px 18px;
+      background: #f4eef9;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .giving-engagement-block .individual-tile-panel { border-radius: 12px; }
+    .giving-engagement-block .individual-tile {
+      box-sizing: border-box;
+      min-width: 0;
+      max-width: 100%;
+      border-radius: 12px;
+      min-height: 112px;
+      aspect-ratio: auto;
+      padding: 16px 12px;
+      flex-direction: row;
+      justify-content: flex-start;
+      gap: 12px;
+      text-align: left;
+    }
+    .giving-engagement-block .individual-tile img { width: 48px; height: 48px; flex-shrink: 0; }
+    .giving-engagement-block .individual-tile strong span { display: block; }
+    @media (max-width: 1100px) {
+      .giving-engagement-block .individual-dashboard-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 650px) {
+      .giving-engagement-block { margin-inline: 12px; }
+      .giving-engagement-heading { padding: 16px; }
+      .giving-engagement-heading h2 { font-size: 20px; }
+      .giving-engagement-block .individual-dashboard-grid { padding: 12px; }
+      .giving-engagement-block .individual-tile { min-height: 96px; }
+    }

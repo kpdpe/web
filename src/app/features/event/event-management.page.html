@@ -1,0 +1,596 @@
+<app-account-workspace-header />
+
+<main class="inside-body-content campaign-admin web-campaign-page event-admin-page">
+  <app-event-workspace-banner [support]="!!supportContext" />
+
+  <section class="terms-sections-list web-campaign-list-section">
+    <article class="container-new">
+      <app-campaign-support-banner />
+      <div class="data-entries-store-lists">
+        <div class="action-buttons-top-table">
+          <div class="table-top-btns d-flex justify-content-end flex-wrap">
+            <a
+              ejs-button
+              routerLink="/dashboard"
+              class="ga-back-button btn custom-btn lightBtn py-2 me-lg-3 me-md-3 me-sm-3 me-0 mb-3 platform-action-back"
+               iconCss="bi bi-arrow-left">Go Back</a>
+            @if (showEventPageLink()) {
+              <a
+                ejs-button
+                [href]="organizationEventUrl()"
+                target="_blank"
+                rel="noopener"
+                class="btn custom-btn addstoreBtn py-2 mb-3 platform-action-primary"
+                 iconCss="bi bi-calendar-event">Go To Event Page</a>
+            }
+          </div>
+        </div>
+      </div>
+
+      @if (statusMessage()) {
+        <p class="home-config-status" [ngClass]="statusType()">
+          {{ statusMessage() }}
+        </p>
+      }
+
+      <div
+        class="d-flex align-items-start flex-lg-nowrap flex-md-nowrap flex-sm-wrap flex-wrap w-100 accounts-tabs"
+      >
+        @if (supportContext) { <aside app-event-support-navigation></aside> } @else {
+<aside
+          class="nav flex-lg-column flex-md-column flex-sm-row flex-row nav-pills me-0 w-auto sub-menu-list p-0 web-campaign-submenu event-sidebar"
+          aria-label="Event sections"
+        >
+          @for (section of visibleMenuSections(); track section) {
+            <div class="web-menu-section-heading">{{ section.label }}</div>
+            @for (item of eventItemsForSection(section.id); track item) {
+              <button
+                ejs-button
+                type="button"
+                class="web-campaign-menu-item platform-action-secondary"
+                [ngClass]="{ active: activeTab() === item.id }"
+                (click)="goToTab(item)"
+              >
+                <img [src]="item.icon" alt="" aria-hidden="true" />
+                <span>{{ item.label }}</span>
+              </button>
+            }
+            @if (section.id === 'event') {
+              <a ejs-button [routerLink]="eventRoute('/event/sponsorshippackages')" class="web-campaign-menu-item platform-action-secondary"
+                ><i class="bi bi-heart-fill event-packages-tab-icon" aria-hidden="true"></i
+                ><span>Sponsorships</span></a>
+            }
+          }
+        </aside>
+}
+
+        <section class="tab-content flex-auto profileSetting-list-Content">
+          <div class="tab-pane fade show active">
+            <div class="profile-settings">
+              <app-tab-section-heading [title]="activeLabel()" />
+              @if (supportContext && ['attributes', 'pricecategory', 'promocodes', 'orders'].includes(activeTab())) {
+                <p class="platform-channel-note">These settings and orders belong to the supported organization and may be shared across its events.</p>
+              }
+              @if (activeTab() === 'sponsorshiporders') {
+                <app-sponsorship-orders [moduleData]="events()" moduleType="event" />
+              }
+              @if (activeTab() !== 'sponsorshiporders') {
+                <div class="crm-data-imp-box bg-light p-3 border-solid">
+                  <div class="tabel-data table-preview-box">
+                    <div
+                      class="table-top-btns d-flex justify-content-start flex-wrap event-list-toolbar"
+                    >
+                      <label class="campaign-search web-search-box">
+                        <span class="sr-only">Search {{ activeLabel() }}</span>
+                        <ejs-textbox
+                          class="searchtext"
+                          type="text"
+                          [placeholder]="'Search ' + activeLabel() + '…'"
+                          (input)="search($any($event.event))"
+                          [showClearButton]="true"
+                        ></ejs-textbox>
+                        <span aria-hidden="true"></span>
+                      </label>
+                      @if (activeTab() === 'events') {
+                        <a
+                          ejs-button
+                          [routerLink]="eventRoute('/event/add')"
+                          class="btn custom-btn addstoreBtn py-2 ms-lg-3 ms-md-3 ms-sm-3 ms-0 mb-3 platform-action-forward"
+                           iconCss="bi bi-plus-lg">Add Event</a>
+                      }
+                      @if (activeTab() === 'attributes') {
+                        <a
+                          ejs-button
+                          [routerLink]="eventRoute('/event/attributes/add')"
+                          class="btn custom-btn addstoreBtn py-2 ms-lg-3 ms-md-3 ms-sm-3 ms-0 mb-3 platform-action-forward"
+                           iconCss="bi bi-plus-lg">Add Event Attribute</a>
+                      }
+                      @if (activeTab() === 'pricecategory') {
+                        <a
+                          ejs-button
+                          [routerLink]="eventRoute('/event/pricecategory/add')"
+                          class="btn custom-btn addstoreBtn py-2 ms-lg-3 ms-md-3 ms-sm-3 ms-0 mb-3 platform-action-forward"
+                           iconCss="bi bi-plus-lg">Add Event Price Category</a>
+                      }
+                      @if (activeTab() === 'promocodes') {
+                        <a
+                          ejs-button
+                          [routerLink]="eventRoute('/event/promocodes/add')"
+                          class="btn custom-btn addstoreBtn py-2 ms-lg-3 ms-md-3 ms-sm-3 ms-0 mb-3 platform-action-forward"
+                           iconCss="bi bi-plus-lg">Add Event Promo Code</a>
+                      }
+                      @if (activeTab() === 'tickettypes') {
+                        <button
+                          ejs-button
+                          type="button"
+                          class="btn custom-btn addstoreBtn py-2 ms-lg-3 ms-md-3 ms-sm-3 ms-0 mb-3 platform-action-forward"
+                          (click)="addTicketType()"
+                         iconCss="bi bi-plus-lg">
+                          Add Ticket Type
+                        </button>
+                      }
+                    </div>
+                    @if (activeTab() === 'events') {
+                      <div class="table-responsive table-shield-box">
+                        @if (timeZoneWarning()) {
+                          <p role="status">{{ timeZoneWarning() }}</p>
+                        }
+                        <ejs-grid
+                          #platformDateGrid1
+                          #grid
+                          class="campaign-sync-grid table table-striped table-bordered"
+                          [sortSettings]="eventSortSettings"
+                          [searchSettings]="{
+                            fields: [
+                              'name',
+                              'campaign_name',
+                              'event_datetime_str',
+                              'event_datetime',
+                            ],
+                          }"
+                          [dataSource]="events()"
+                          [allowSorting]="true"
+                          [allowPaging]="true"
+                          [pageSettings]="pageSettings"
+                          [allowSelection]="false"
+                          [enableHover]="false"
+                        >
+                          <e-columns>
+                            <e-column
+                              field="name"
+                              headerText="Name"
+                              width="210"
+                              clipMode="EllipsisWithTooltip"
+                              textAlign="Left"
+                              headerTextAlign="Left"
+                            ></e-column>
+                            <e-column
+                              field="campaign_name"
+                              headerText="Campaign Association"
+                              width="210"
+                              clipMode="EllipsisWithTooltip"
+                              textAlign="Left"
+                              headerTextAlign="Left"
+                            ></e-column>
+                            <e-column
+                              [sortComparer]="compareGridDates(platformDateGrid1, 'eventDateSort')"
+                              field="eventDateSort"
+                              type="number"
+                              headerText="Start Date / Time"
+                              width="180"
+                              textAlign="Left"
+                              headerTextAlign="Left"
+                              ><ng-template #template let-data>{{
+                                formatEventTime(data.event_datetime, timeZone())
+                              }}</ng-template></e-column
+                            >
+                            <e-column
+                              field="event_end_datetime"
+                              headerText="End Date / Time"
+                              width="180"
+                              textAlign="Left"
+                              headerTextAlign="Left"
+                            >
+                              <ng-template #template let-data>{{
+                                formatEventTime(data.event_end_datetime, timeZone())
+                              }}</ng-template>
+                            </e-column>
+                            <e-column
+                              headerText="Action"
+                              width="120"
+                              textAlign="Center"
+                              headerTextAlign="Center"
+                            >
+                              <ng-template #template let-data>
+                                <div class="campaign-row-actions web-grid-actions">
+                                  <a
+                                    title="Edit Event"
+                                    aria-label="Edit Event"
+                                    [routerLink]="eventRoute(['/event/edit', eventId(data)])"
+                                     class="platform-grid-icon-action"><i class="bi bi-pencil-square" aria-hidden="true"></i
+                                  ></a>
+                                  <button
+                                    ejs-button
+                                    type="button"
+                                    title="Delete Event"
+                                    aria-label="Delete Event"
+                                    (click)="deleteEvent(data)"
+                                   class="platform-grid-icon-action platform-action-stop">
+                                    <i class="bi bi-trash2" aria-hidden="true"></i>
+                                  </button>
+                                </div>
+                              </ng-template>
+                            </e-column>
+                          </e-columns>
+                        </ejs-grid>
+                      </div>
+                    }
+                    @if (activeTab() === 'tickettypes') {
+                      <div class="table-responsive table-shield-box">
+                        <ejs-grid
+                          #grid
+                          class="campaign-sync-grid table table-striped table-bordered"
+                          [dataSource]="ticketTypes()"
+                          [allowSorting]="true"
+                          [allowPaging]="true"
+                          [pageSettings]="pageSettings"
+                          [allowSelection]="false"
+                          [enableHover]="false"
+                        >
+                          <e-columns>
+                            <e-column
+                              field="name"
+                              headerText="Name"
+                              width="150"
+                              clipMode="EllipsisWithTooltip"
+                              textAlign="Left"
+                              headerTextAlign="Left"
+                            ></e-column>
+                            <e-column
+                              field="description"
+                              headerText="Description"
+                              width="190"
+                              clipMode="EllipsisWithTooltip"
+                              textAlign="Left"
+                              headerTextAlign="Left"
+                            ></e-column>
+                            <e-column
+                              headerText="Price"
+                              width="200"
+                              clipMode="EllipsisWithTooltip"
+                              textAlign="Left"
+                              headerTextAlign="Left">
+                              <ng-template #template let-data>
+                                {{ priceText(data) }}
+                              </ng-template>
+                            ></e-column>
+                            <e-column
+                              field="max_capacity"
+                              headerText="Capacity"
+                              width="110"
+                              textAlign="Left"
+                              headerTextAlign="Left"
+                            ></e-column>
+                            <e-column
+                              field="availableText"
+                              headerText="Available"
+                              width="110"
+                              textAlign="Left"
+                              headerTextAlign="Left"
+                            ></e-column>
+                            <e-column
+                              headerText="Action"
+                              width="140"
+                              textAlign="Center"
+                              headerTextAlign="Center"
+                            >
+                              <ng-template #template let-data>
+                                <div class="campaign-row-actions web-grid-actions">
+                                  <a
+                                    title="Edit Ticket Type"
+                                    aria-label="Edit Ticket Type"
+                                    [routerLink]="eventRoute([
+                                      '/event',
+                                      selectedEventId(),
+                                      'tickettypes',
+                                      'edit',
+                                      ticketTypeId(data),
+                                    ])"
+                                     class="platform-grid-icon-action"><i class="bi bi-pencil-square" aria-hidden="true"></i
+                                  ></a>
+                                  <button
+                                    ejs-button
+                                    type="button"
+                                    title="Delete Ticket Type"
+                                    aria-label="Delete Ticket Type"
+                                    (click)="deleteTicketType(data)"
+                                   class="platform-grid-icon-action platform-action-stop">
+                                    <i class="bi bi-trash2" aria-hidden="true"></i>
+                                  </button>
+                                </div>
+                              </ng-template>
+                            </e-column>
+                          </e-columns>
+                        </ejs-grid>
+                      </div>
+                    }
+                    @if (activeTab() === 'attributes') {
+                      <div class="table-responsive table-shield-box">
+                        <ejs-grid
+                          #grid
+                          class="campaign-sync-grid table table-striped table-bordered"
+                          [dataSource]="attributes()"
+                          [allowSorting]="true"
+                          [allowPaging]="true"
+                          [pageSettings]="pageSettings"
+                          [allowSelection]="false"
+                          [enableHover]="false"
+                        >
+                          <e-columns>
+                            <e-column
+                              field="name"
+                              headerText="Name"
+                              width="240"
+                              clipMode="EllipsisWithTooltip"
+                              textAlign="Left"
+                              headerTextAlign="Left"
+                            ></e-column>
+                            <e-column
+                              field="description"
+                              headerText="Description"
+                              width="240"
+                              clipMode="EllipsisWithTooltip"
+                              textAlign="Left"
+                              headerTextAlign="Left"
+                            ></e-column>
+                            <e-column
+                              headerText="Action"
+                              width="160"
+                              textAlign="Center"
+                              headerTextAlign="Center"
+                            >
+                              <ng-template #template let-data>
+                                <div class="campaign-row-actions web-grid-actions">
+                                  <a
+                                    title="Edit Event Attribute"
+                                    aria-label="Edit Event Attribute"
+                                    [routerLink]="eventRoute(['/event/attributes/edit', attributeId(data)])"
+                                     class="platform-grid-icon-action"><i class="bi bi-pencil-square" aria-hidden="true"></i
+                                  ></a>
+                                  <button
+                                    ejs-button
+                                    type="button"
+                                    title="Delete Event Attribute"
+                                    aria-label="Delete Event Attribute"
+                                    (click)="deleteAttribute(data)"
+                                   class="platform-grid-icon-action platform-action-stop">
+                                    <i class="bi bi-trash2" aria-hidden="true"></i>
+                                  </button>
+                                </div>
+                              </ng-template>
+                            </e-column>
+                          </e-columns>
+                        </ejs-grid>
+                      </div>
+                    }
+                    @if (activeTab() === 'pricecategory') {
+                      <div class="table-responsive table-shield-box">
+                        <ejs-grid
+                          #grid
+                          class="campaign-sync-grid table table-striped table-bordered"
+                          [dataSource]="priceCategories()"
+                          [allowSorting]="true"
+                          [allowPaging]="true"
+                          [pageSettings]="pageSettings"
+                          [allowSelection]="false"
+                          [enableHover]="false"
+                        >
+                          <e-columns>
+                            <e-column
+                              field="name"
+                              headerText="Name"
+                              width="220"
+                              clipMode="EllipsisWithTooltip"
+                              textAlign="Left"
+                              headerTextAlign="Left"
+                            ></e-column>
+                            <e-column
+                              field="description"
+                              headerText="Description"
+                              width="240"
+                              clipMode="EllipsisWithTooltip"
+                              textAlign="Left"
+                              headerTextAlign="Left"
+                            ></e-column>
+                            <e-column
+                              field="price"
+                              headerText="Price"
+                              width="120"
+                              format="C2"
+                              type="number"
+                              textAlign="Right"
+                              headerTextAlign="Right"
+                            ></e-column>
+                            <e-column
+                              headerText="Action"
+                              width="160"
+                              textAlign="Center"
+                              headerTextAlign="Center"
+                            >
+                              <ng-template #template let-data>
+                                <div class="campaign-row-actions web-grid-actions">
+                                  <a
+                                    title="Edit Price Category"
+                                    aria-label="Edit Price Category"
+                                    [routerLink]="eventRoute([
+                                      '/event/pricecategory/edit',
+                                      priceCategoryId(data),
+                                    ])"
+                                     class="platform-grid-icon-action"><i class="bi bi-pencil-square" aria-hidden="true"></i
+                                  ></a>
+                                  <button
+                                    ejs-button
+                                    type="button"
+                                    title="Delete Price Category"
+                                    aria-label="Delete Price Category"
+                                    (click)="deletePriceCategory(data)"
+                                   class="platform-grid-icon-action platform-action-stop">
+                                    <i class="bi bi-trash2" aria-hidden="true"></i>
+                                  </button>
+                                </div>
+                              </ng-template>
+                            </e-column>
+                          </e-columns>
+                        </ejs-grid>
+                      </div>
+                    }
+                    @if (activeTab() === 'promocodes') {
+                      <div class="table-responsive table-shield-box">
+                        <app-promo-code-grid
+                          [rows]="promoCodes()"
+                          category="event"
+                          [pageSettings]="pageSettings"
+                          (deleteRequested)="deletePromoCode($event)"
+                        />
+                      </div>
+                    }
+                    @if (activeTab() === 'orders') {
+                      <div
+                        class="table-responsive table-shield-box"
+                        tabindex="0"
+                        role="region"
+                        aria-label="Event Ticket orders, scroll horizontally for all columns"
+                      >
+                        <ejs-grid
+                          #platformDateGrid2
+                          #grid
+                          class="campaign-sync-grid table table-striped table-bordered"
+                          [sortSettings]="{
+                            columns: [{ field: 'date', direction: 'Descending' }],
+                          }"
+                          [dataSource]="orders()"
+                          [allowSorting]="true"
+                          [allowPaging]="true"
+                          [pageSettings]="pageSettings"
+                          [allowSelection]="false"
+                          [enableHover]="false"
+                        >
+                          <e-columns>
+                            <e-column
+                              field="order_number"
+                              headerText="Order Number"
+                              width="160"
+                              clipMode="EllipsisWithTooltip"
+                              textAlign="Left"
+                              headerTextAlign="Left"
+                            ></e-column>
+                            <e-column
+                              [sortComparer]="compareGridDates(platformDateGrid2, 'date')"
+                              field="date"
+                              type="date"
+                              format="MM/dd/yyyy"
+                              headerText="Date"
+                              width="120"
+                              clipMode="EllipsisWithTooltip"
+                              textAlign="Left"
+                              headerTextAlign="Left"
+                            ></e-column>
+                            <e-column
+                              field="status_state"
+                              headerText="Status"
+                              width="100"
+                              clipMode="EllipsisWithTooltip"
+                              textAlign="Left"
+                              headerTextAlign="Left"
+                            ></e-column>
+                            <e-column
+                              field="email"
+                              headerText="Email"
+                              width="220"
+                              clipMode="EllipsisWithTooltip"
+                              textAlign="Left"
+                              headerTextAlign="Left"
+                            ></e-column>
+                            <e-column
+                              field="notes"
+                              headerText="Notes"
+                              width="220"
+                              clipMode="EllipsisWithTooltip"
+                              textAlign="Left"
+                              headerTextAlign="Left"
+                            ></e-column>
+                            <e-column
+                              headerText="Action"
+                              width="120"
+                              textAlign="Center"
+                              headerTextAlign="Center"
+                            >
+                              <ng-template #template let-data>
+                                @if (data.additional_info?.length) {
+                                  <button
+                                    ejs-button
+                                    type="button"
+                                    class="btn-apply info-btn me-2 platform-action-secondary"
+                                    title="View Additional Info"
+                                    aria-label="View Additional Info"
+                                    (click)="
+                                      additionalInfo.set(
+                                        formatAdditionalInfo(data.additional_info)
+                                      );
+                                      showAdditionalInfo.set(true)
+                                    "
+                                  >
+                                    <i class="bi bi-info-circle" aria-hidden="true"></i>
+                                  </button>
+                                }
+                                <a
+                                  title="Edit Event Order"
+                                  aria-label="Edit Event Order"
+                                  [routerLink]="eventRoute(['/event/orderedit', orderId(data)])"
+                                   class="platform-grid-icon-action"><i class="bi bi-pencil-square" aria-hidden="true"></i
+                                ></a>
+                              </ng-template>
+                            </e-column>
+                          </e-columns>
+                        </ejs-grid>
+                      </div>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        </section>
+      </div>
+    </article>
+  </section>
+</main>
+@if (showAdditionalInfo()) {
+  <ejs-dialog
+    header="Additional Information"
+    [isModal]="true"
+    [visible]="true"
+    [showCloseIcon]="true"
+    [closeOnEscape]="true"
+    width="min(500px, 94vw)"
+    (close)="showAdditionalInfo.set(false)"
+  >
+    <ng-template #content>
+      @for (detail of additionalInfo(); track $index) {
+        <p>
+          <strong>{{ detail.label }}:</strong> {{ detail.value }}
+        </p>
+      }
+    </ng-template>
+    <ng-template #footerTemplate
+      ><button
+        ejs-button
+        type="button"
+        class="btn custom-btn lightBtn platform-action-stop"
+        (click)="showAdditionalInfo.set(false)"
+       iconCss="bi bi-x-lg">
+        Close
+      </button></ng-template
+    >
+  </ejs-dialog>
+}

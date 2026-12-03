@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.spec.json",
+  "include": [
+    "src/**/*.d.ts",
+    "src/app/shared/poster/*.spec.ts",
+    "src/app/features/home-page-configuration/home-page-downloads.spec.ts",
+    "src/app/features/campaign/campaign-downloads.spec.ts"
+  ]
+}

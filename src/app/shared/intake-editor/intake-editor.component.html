@@ -1,0 +1,451 @@
+<h2 class="platform-section-title-bar">Donation Intake</h2>
+<form [formGroup]="form" (ngSubmit)="submitSettings()" class="personalization-theme-editor">
+  <div class="personalization-grid" [class.intake-additional-information-active]="fullWidthEditorSelected">
+    <div class="personalization-form-panel">
+      <ejs-tab
+        cssClass="platform-horizontal-tabs personalization-theme-tabs"
+        [selectedItem]="selectedTabIndex"
+        (selected)="selectedTabIndex = $event.selectedIndex"
+        loadOn="Init"
+        overflowMode="MultiRow"
+        ><e-tabitems
+          ><e-tabitem [header]="{ text: 'Appearance', iconCss: 'bi bi-palette' }"
+            ><ng-template #content
+              ><div [formGroup]="form" class="personalization-theme-fields">
+                <div class="home-config-accordion-content">
+                    <label class="home-config-checkline"><span>Show nonprofit logo</span><ejs-switch formControlName="useOrganizationBranding" [disabled]="saving" /></label>
+                    <p>Show your organization logo above the intake. When off or no logo is available, no logo space is displayed. The appearance colors below always apply.</p>
+                  <div class="home-config-color-setting">
+                    <label>Background Color</label>
+                    <div class="home-config-color-field">
+                      <input
+                        ejs-colorpicker
+                        type="color"
+                        formControlName="backgroundColor"
+                        mode="Palette"
+                      />
+                      <span class="home-config-color-value">{{
+                        form.controls.backgroundColor.value
+                      }}</span>
+                    </div>
+                    <p>Note: Affects the background.</p>
+                  </div>
+                  <div class="home-config-color-setting">
+                    <label>Primary Color</label>
+                    <div class="home-config-color-field">
+                      <input
+                        ejs-colorpicker
+                        type="color"
+                        formControlName="primaryColor"
+                        mode="Palette"
+                      />
+                      <span class="home-config-color-value">{{
+                        form.controls.primaryColor.value
+                      }}</span>
+                    </div>
+                    <p>Note: Affects the header and interactive elements.</p>
+                  </div>
+                  <div class="home-config-color-setting">
+                    <label>Button Color</label>
+                    <div class="home-config-color-field">
+                      <input
+                        ejs-colorpicker
+                        type="color"
+                        formControlName="buttonColor"
+                        mode="Palette"
+                      />
+                      <span class="home-config-color-value">{{
+                        form.controls.buttonColor.value
+                      }}</span>
+                    </div>
+                    <p>Note: Affects the buttons on your form.</p>
+                  </div>
+                  <div class="home-config-color-setting">
+                    <label>Button Text Color</label>
+                    <div class="home-config-color-field">
+                      <input
+                        ejs-colorpicker
+                        type="color"
+                        formControlName="buttonTextColor"
+                        mode="Palette"
+                      />
+                      <span class="home-config-color-value">{{
+                        form.controls.buttonTextColor.value
+                      }}</span>
+                    </div>
+                    <p>Note: Affects the buttons on your form.</p>
+                  </div>
+                </div>
+              </div></ng-template
+            ></e-tabitem
+          >
+          <e-tabitem [header]="{ text: 'Layout', iconCss: 'bi bi-layout-text-window' }"
+            ><ng-template #content
+              ><div [formGroup]="form" class="personalization-theme-fields">
+                <div class="home-config-accordion-content">
+                  <label class="home-config-checkline"
+                    ><span>Display Campaign Image</span
+                    ><ejs-switch formControlName="displayImage"></ejs-switch
+                  ></label>
+                  <label
+                    >Call To Action
+                    <ejs-textbox
+                      formControlName="callToAction"
+                      placeholder="Call To Action"
+                    ></ejs-textbox
+                  ></label>
+                  <div>
+                    <label>Change "Donate" labels to:</label>
+                    <div class="home-config-radio-row">
+                      <ejs-radiobutton
+                        label="donate"
+                        formControlName="buttonLabel"
+                        value="donate"
+                      ></ejs-radiobutton>
+                      <ejs-radiobutton
+                        label="give"
+                        formControlName="buttonLabel"
+                        value="give"
+                      ></ejs-radiobutton>
+                      <ejs-radiobutton
+                        label="pay"
+                        formControlName="buttonLabel"
+                        value="pay"
+                      ></ejs-radiobutton>
+                    </div>
+                  </div>
+                </div></div></ng-template
+          ></e-tabitem>
+          <e-tabitem [header]="{ text: 'Giving Options', iconCss: 'bi bi-heart' }"
+            ><ng-template #content
+              ><div [formGroup]="form" class="personalization-theme-fields">
+                <h3>Donation Intervals</h3><p>Select the giving frequencies available to donors.</p>
+                <div class="home-config-accordion-content">
+                  <label>
+                    Donation Intervals
+                    <ejs-multiselect
+                      [dataSource]="intervalOptions"
+                      [fields]="optionFields"
+                      formControlName="recurringFrequencies"
+                      mode="CheckBox"
+                      [showDropDownIcon]="true"
+                      [showSelectAll]="true"
+                      placeholder="Recurring Frequencies"
+                    ></ejs-multiselect>
+                  </label>
+                  @if (unavailableIntervals.length) {
+                    <p class="e-error" role="alert">These saved intervals are not supported by the payment scheduler: {{ unavailableIntervals.join(', ') }}. Disable them before saving the new configuration.</p>
+                    <button ejs-button type="button" iconCss="bi bi-x-circle" class="platform-action-stop" (click)="removeUnsupportedIntervals()">Disable unsupported intervals</button>
+                  }
+                  @if (currency !== 'USD' && !configurations) {
+                    <p role="status">Interval-specific amounts currently require USD checkout. This form keeps its existing currency configuration.</p>
+                  }
+                  <label>
+                    Default Interval
+                    <ejs-dropdownlist
+                      [dataSource]="enabledOptions" [fields]="optionFields" formControlName="defaultFrequency"
+                      placeholder="Select Default"
+                    ></ejs-dropdownlist>
+                  </label>
+                  <label>
+                    Recommended Interval
+                    <ejs-dropdownlist
+                      [dataSource]="recommendationOptions"
+                      [fields]="optionFields"
+                      [value]="enabledRecommendation"
+                      (change)="changeRecommendedInterval($event)"
+                      placeholder="Select Recommended"
+                    ></ejs-dropdownlist>
+                  </label>
+                </div>
+
+                @if (configurations !== null) {
+                  <section class="platform-interval-editor" aria-label="Donation Amounts">
+                    <h3>Donation Amounts</h3>
+                    <p>Customize suggested donation amounts and impact descriptions for each giving frequency.</p>
+                    <div class="platform-intake-amount-toolbar">
+                      <button ejs-button type="button" class="platform-action-forward" iconCss="bi bi-plus-lg"
+                        [disabled]="!enabledOptions.length" (click)="addTableAmount()">Add Amount</button>
+                    </div>
+                    <div class="platform-intake-amount-scroll" tabindex="0" role="region" aria-label="Donation amounts">
+                      <table class="platform-intake-amount-table">
+                        <thead><tr><th scope="col">Interval</th><th scope="col">Amount</th><th scope="col">Description</th><th scope="col">Actions</th></tr></thead>
+                        <tbody>
+                        @for (configuration of configurations; track configuration.interval) {
+                          @if (form.controls.recurringFrequencies.value?.includes(configuration.interval)) {
+                      @for (amount of configuration.amounts; track amount.id; let index = $index) {
+                        <tr>
+                          <td><ejs-dropdownlist [dataSource]="enabledOptions" [fields]="optionFields" [value]="configuration.interval"
+                            (change)="changeAmountInterval(configuration.interval, amount.id, $event.value)"
+                            [htmlAttributes]="{ 'aria-label': 'Donation interval ' + configuration.interval + ' ' + (index + 1) }"></ejs-dropdownlist></td><td>
+                          <label>Amount ({{ currency }})
+                            <ejs-numerictextbox [id]="'amount-' + amount.id" [value]="amount.amount"
+                              [currency]="currency" [format]="'c' + currencyDecimals" [decimals]="currencyDecimals"
+                              [min]="form.controls.minimumDonationAmount.value ?? 1"
+                              (change)="activeInterval = configuration.interval; updateAmount(amount.id, { amount: $event.value })"
+                              [htmlAttributes]="{ 'aria-label': 'Donation amount ' + (index + 1) }"></ejs-numerictextbox>
+                          </label></td><td>
+                          <label>Impact Description
+                            <ejs-textbox [multiline]="true" [value]="amount.description"
+                              (input)="activeInterval = configuration.interval; updateAmount(amount.id, { description: $event.value ?? '' })"
+                              [htmlAttributes]="{ 'aria-label': 'Impact description ' + (index + 1), maxlength: '1000' }"></ejs-textbox>
+                          </label>
+                          </td><td><div class="platform-interval-amount-actions">
+                            <button ejs-button type="button" iconCss="bi bi-arrow-up" class="platform-action-secondary"
+                              aria-label="Move amount up" [disabled]="index === 0" (click)="activeInterval = configuration.interval; moveAmount(index, -1)"></button>
+                            <button ejs-button type="button" iconCss="bi bi-arrow-down" class="platform-action-secondary"
+                              aria-label="Move amount down" [disabled]="index === configuration.amounts.length - 1" (click)="activeInterval = configuration.interval; moveAmount(index, 1)"></button>
+                            <button ejs-button type="button" iconCss="bi bi-trash2" class="platform-action-stop"
+                              aria-label="Remove donation amount" (click)="activeInterval = configuration.interval; removeIntervalAmount(amount.id)"></button>
+                          </div>
+                        </td></tr>
+                      }
+
+                          }
+                        }
+                        </tbody>
+                      </table>
+                    </div>
+                    <label class="home-config-checkline">Allow donors to enter a custom amount
+                      <ejs-switch [checked]="allEnabledAllowCustomAmount" [disabled]="!enabledOptions.length"
+                        (change)="updateEnabledConfigurations({ allow_custom_amount: $event.checked })"></ejs-switch>
+                    </label>
+                    @if (customAmountSettingsMixed) {
+                      <p role="status">Custom amounts are currently allowed for some selected intervals. Changing this switch applies to all selected intervals.</p>
+                    }
+                    @if (!enabledOptions.length) { <p class="e-error" role="alert">Enable at least one donation interval.</p> }
+                    @for (error of configurationErrors; track $index) { <p class="e-error" role="alert">{{ error }}</p> }
+                    <p role="status" aria-live="polite">{{ intervalNotice }}</p>
+                  </section>
+                } @else {
+                <h3>Amounts</h3>
+                <div class="home-config-accordion-content">
+                  <div formArrayName="predefinedAmounts" class="platform-intake-amounts">
+                    <div class="platform-intake-amount-toolbar">
+                      <span>Donation Amounts</span>
+                      <button ejs-button type="button" (click)="addDonationAmount()" [disabled]="!amountIntervals.length" iconCss="bi bi-plus-lg" class="platform-action-forward">
+                        Add Amount
+                      </button>
+                    </div>
+                    <div
+                      class="platform-intake-amount-scroll"
+                      tabindex="0"
+                      role="region"
+                      aria-label="Donation amounts"
+                    >
+                      <table class="platform-intake-amount-table">
+                        <thead>
+                          <tr>
+                            <th scope="col">Interval</th>
+                            <th scope="col">Amount</th>
+                            <th scope="col">Description</th>
+                            <th scope="col">
+                              <span class="platform-intake-sr-only">Actions</span>
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          @for (
+                            amount of form.controls.predefinedAmounts.controls;
+                            track amount;
+                            let index = $index
+                          ) {
+                            @if (form.controls.recurringFrequencies.value?.includes(amount.controls.frequency.value ?? 'onetime')) {
+                            <tr [formGroupName]="index">
+                              <td>
+                                <ejs-dropdownlist
+                                  formControlName="frequency"
+                                  [dataSource]="amountIntervals"
+                                  [fields]="amountIntervalFields"
+                                  [htmlAttributes]="{ 'aria-label': 'Donation interval ' + (index + 1) }"
+                                ></ejs-dropdownlist>
+                              </td>
+                              <td>
+                                <ejs-numerictextbox
+                                  formControlName="amount"
+                                  [min]="1"
+                                  [decimals]="0"
+                                  format="c0"
+                                  currency="USD"
+                                  [htmlAttributes]="{
+                                    'aria-label': 'Donation amount ' + (index + 1),
+                                  }"
+                                ></ejs-numerictextbox>
+                                @if (
+                                  amount.controls.amount.invalid &&
+                                  (amount.controls.amount.touched || amount.controls.amount.dirty)
+                                ) {
+                                  <small class="e-error">Enter an amount of at least $1.</small>
+                                }
+                              </td>
+                              <td>
+                                <ejs-textbox
+                                  formControlName="description"
+                                  placeholder="Description"
+                                  [htmlAttributes]="{
+                                    'aria-label': 'Donation description ' + (index + 1),
+                                  }"
+                                ></ejs-textbox>
+                              </td>
+                              <td>
+                                <button
+                                  ejs-button
+                                  type="button"
+                                  class="platform-grid-icon-action platform-intake-amount-delete platform-action-secondary"
+                                  (click)="removeDonationAmount(index)"
+                                  [attr.aria-label]="'Remove donation amount ' + (index + 1)"
+                                >
+                                  <i class="bi bi-trash2" aria-hidden="true"></i>
+                                </button>
+                              </td>
+                            </tr>
+                            }
+                          }
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                  <label class="home-config-checkline"
+                    ><span>Allow Custom Donation (all intervals)</span
+                    ><ejs-switch formControlName="allowCustomDonation"></ejs-switch
+                  ></label>
+                  <label
+                    >Minimum Donation Amount
+                    <ejs-numerictextbox
+                      format="c2"
+                      currency="USD"
+                      [min]="1"
+                      formControlName="minimumDonationAmount"
+                    ></ejs-numerictextbox
+                  ></label>
+                </div>} </div></ng-template
+          ></e-tabitem>
+          <e-tabitem [header]="{ text: 'Payments', iconCss: 'bi bi-credit-card' }"
+            ><ng-template #content
+              ><div [formGroup]="form" class="personalization-theme-fields">
+                <h3>Payments</h3>
+                <div class="home-config-accordion-content">
+                  <label class="home-config-checkline"
+                    ><span>Donors cover fees</span
+                    ><ejs-switch formControlName="payerCoverFee"></ejs-switch
+                  ></label>
+                </div>
+
+                <h3>Payment Methods</h3>
+                <div class="home-config-accordion-content">
+                  <label class="home-config-checkline"
+                    ><span>Google and Apple Pay</span
+                    ><ejs-switch formControlName="allowSwiftPayments"></ejs-switch
+                  ></label>
+                  <label class="home-config-checkline"
+                    ><span>Ach (US Bank Account)</span
+                    ><ejs-switch formControlName="allowAchPayment"></ejs-switch
+                  ></label>
+                  <label class="home-config-checkline"
+                    ><span>Crypto - Stablecoin</span
+                    ><ejs-switch formControlName="allowCryptoPayment"></ejs-switch
+                  ></label>
+                </div>
+                @if (context === 'campaign') {
+                  <h3>Optimization</h3>
+                  <div class="home-config-accordion-content">
+                    <label class="home-config-checkline" for="campaign-measurement">
+                      <span>Optimization (measurement only)</span>
+                      <ejs-switch id="campaign-measurement" formControlName="optimization" [disabled]="saving"
+                        aria-describedby="campaign-measurement-help" />
+                    </label>
+                    <p id="campaign-measurement-help">Allow measurement of checkout sessions and donation outcomes for this campaign. Collection also requires the global measurement switch, which remains off for this pilot. Donation amounts and payment behavior stay unchanged. This does not authorize experiments or retention messages.</p>
+                  </div>
+                }
+                <h3>Tracking Code</h3>
+                <div class="home-config-accordion-content">
+                  <label class="home-config-checkline"
+                    ><span>Allow to Use Tracking Code</span
+                    ><ejs-switch formControlName="allowTrackingCode"></ejs-switch
+                  ></label>
+                  @if (form.controls.allowTrackingCode.value) {
+                    <label
+                      >Tracking Label
+                      <ejs-textbox
+                        formControlName="trackingLabel"
+                        placeholder="Tracking Label"
+                      ></ejs-textbox
+                    ></label>
+                  }
+                  @if (form.controls.allowTrackingCode.value) {
+                    <label
+                      >Tracking Code
+                      <ejs-textbox
+                        formControlName="trackingCodes"
+                        placeholder="Enter Tracking Code"
+                      ></ejs-textbox
+                    ></label>
+                  }
+                </div>
+                <h3>Bank Account</h3>
+                <div class="home-config-accordion-content">
+                  <app-intake-bank-account
+                    [organizationId]="organizationId"
+                    [selected]="bankAccount"
+                    (selectedChange)="bankAccountChange.emit($event)"
+                  />
+                </div></div></ng-template></e-tabitem>
+  <e-tabitem [header]="{ text: 'Additional Information', iconCss: 'bi bi-card-checklist' }">
+    <ng-template #content>
+      <div [formGroup]="form" class="personalization-theme-fields">
+        <div class="campaign-information-intro">
+          <div class="campaign-information-toggle">
+            <ejs-switch id="collect-campaign-information" formControlName="additionalInformationEnabled" [disabled]="saving" />
+            <div>
+              <label for="collect-campaign-information">Ask donors a few questions</label>
+              <p>Add optional or required questions before payment.</p>
+            </div>
+          </div>
+          <div class="campaign-information-help">
+            <span>Up to 20 questions · 10 required</span>
+            <details>
+              <summary>Question guidelines</summary>
+              <p>Ask only what you need for this gift. Do not request medical information, government identifiers, payment credentials, or marketing consent.</p>
+              <p>Changes go live when you select Save and Preview.</p>
+            </details>
+          </div>
+        </div>
+        @if (form.controls.additionalInformationEnabled.value) {
+          <app-registration-additional-info source="campaign" [moduleId]="campaignId" [enabled]="true" heading="Additional Information"
+            [draftFields]="form.controls.additionalInformationFields.value"
+            [readOnly]="saving" (givingOptionsRequested)="selectedTabIndex = 2"
+            (draftFieldsChange)="form.controls.additionalInformationFields.setValue($event)" />
+        }
+      </div>
+    </ng-template>
+  </e-tabitem>
+
+</e-tabitems
+      ></ejs-tab>
+    </div>
+    <div class="personalization-preview-panel" [hidden]="fullWidthEditorSelected">
+      <app-intake-preview [campaignId]="campaignId" [revision]="previewRevision" [draftSettings]="givingPreviewSettings" />
+    </div>
+  </div>
+
+  <div class="personalization-theme-actions">
+    <span role="status" aria-live="polite">{{ saveStatus || (configurations !== null ? 'Giving preview includes unsaved edits. Save to apply.' : 'Save to update the preview.') }}</span>
+    <div class="platform-intake-action-buttons">
+      <button
+        ejs-button
+        class="home-config-btn home-config-btn-save custom-btn platform-action-forward"
+        type="submit"
+        [disabled]="!campaignId || form.invalid || saving"
+       iconCss="bi bi-save">
+        Save And Preview</button><button
+        ejs-button
+        class="home-config-btn home-config-btn-reset custom-btn platform-action-secondary"
+        type="button"
+        (click)="resetRequested.emit()"
+        [disabled]="saving"
+       iconCss="bi bi-eraser">
+        Reset To Default
+      </button>
+    </div>
+  </div>
+</form>

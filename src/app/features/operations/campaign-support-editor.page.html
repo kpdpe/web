@@ -1,0 +1,21 @@
+@if (creating && !creationReason()) {
+  <main class="platform-page">
+  <section class="platform-panel">
+    <h2 class="platform-section-title-bar">Add channel record</h2>
+    <div class="platform-channel-section-body">
+    <p>The existing Expert form will create this record for the selected organization.</p>
+    <label for="channel-create-reason">Reason for adding this record</label>
+    <ejs-textbox id="channel-create-reason" [multiline]="true" [(ngModel)]="reasonInput" />
+    <div class="platform-channel-grid-actions">
+      <button ejs-button class="platform-action-forward" (click)="startCreation()" [disabled]="reasonInput.trim().length < 5 || reasonInput.trim().length > 1000" iconCss="bi bi-arrow-right">Continue</button>
+      <a ejs-button [routerLink]="returnPath" class="platform-action-stop" iconCss="bi bi-x-lg">Cancel</a>
+    </div>
+  </div>
+  </section>
+  </main>
+}
+@if (loading()) { <p role="status">Verifying editor access…</p> }
+@if (error()) { <p role="alert">{{ error() }}</p><a [routerLink]="returnPath">Return to Admin Support</a> }
+@if (editor(); as current) {
+  <ng-container *ngComponentOutlet="current.component; injector: current.injector" />
+}

@@ -1,0 +1,270 @@
+<app-account-workspace-header />
+
+<main class="inside-body-content campaign-admin operations-admin-page">
+  <section class="features-hero-section purple-block-background">
+    <article class="container-new topheader-feature-relative">
+      <div class="row">
+        <div class="col-lg-6 col-md-6 col-sm-6 col-12 align-self-center">
+          <div class="features-content position-relative">
+            <h1 class="banner-title mb-4 text-white">
+              Operations <span class="light-text">{{ heroSuffix() }}</span>
+            </h1>
+            <nav aria-label="Breadcrumb" style="--bs-breadcrumb-divider: '>'">
+              <ol class="breadcrumb breadcrumb-header">
+                <li class="breadcrumb-item">
+                  <a routerLink="/marketing">Marketing</a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">
+                  {{ breadcrumbLabel() }}
+                </li>
+              </ol>
+            </nav>
+          </div>
+        </div>
+        <div class="col-lg-6 col-md-6 col-sm-6 col-12 align-self-center">
+          <div
+            class="fetaures-side-hero-image text-end position-relative d-flex justify-content-end"
+          >
+            <div class="button-video-icon-box d-flex flex-wrap flex-column align-items-center">
+              <img
+                src="/assets/management-console/near-real.webp"
+                alt=""
+                aria-hidden="true"
+                class="img-fluid topFeatures-icon-images w-100 operations-guide-image"
+              />
+              <span class="guide-me-label platform-guide-trigger"
+                ><span class="web-guide-camera" aria-hidden="true"></span> Guide Me</span
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="terms-sections-list accounts-tabs operations-workspace">
+    <article class="container-new w-100">
+      <div class="tab-content flex-auto w-100 profileSetting-list-Content">
+        <div class="tabs-main-flor mt-2">
+          @if (parentTab() !== 'platform') {
+            <ejs-tab
+              cssClass="operations-sync-tabs"
+              overflowMode="Scrollable"
+              [selectedItem]="parentTabIndex()"
+              (selected)="onParentTabSelected($event)"
+            >
+              <e-tabitems>
+                @for (tab of parentTabs; track tab) {
+                  <e-tabitem [header]="{ text: tab.label, iconCss: 'bi bi-grid' }"></e-tabitem>
+                }
+              </e-tabitems>
+            </ejs-tab>
+          }
+          @if (parentTab() === 'organization') {
+            <app-organization-reporting (organizationChanged)="setReportOrganization($event)" />
+            <button ejs-button type="button" [attr.aria-expanded]="additionalInsights()" (click)="additionalInsights.set(!additionalInsights()); loadInsightData()" iconCss="bi bi-bar-chart-line" class="platform-action-secondary">Additional Operations reports</button>
+          }
+          @if (parentTab() !== 'organization' || additionalInsights()) {
+          <div class="tab-content hasparentTabs">
+            <div class="tab-insidecontent">
+              @if (parentTab() === 'organization') {
+                <ejs-tab
+                  cssClass="operations-sync-tabs"
+                  overflowMode="Scrollable"
+                  [selectedItem]="organizationTabIndex()"
+                  (selected)="onOrganizationTabSelected($event)"
+                >
+                  <e-tabitems>
+                    <e-tabitem
+                      [header]="{ text: 'Financial Overview', iconCss: 'bi bi-bar-chart' }"
+                    ></e-tabitem>
+                    <e-tabitem
+                      [header]="{ text: 'Operational Insights', iconCss: 'bi bi-speedometer2' }"
+                    ></e-tabitem>
+                    <e-tabitem
+                      [header]="{ text: 'CRM Metrics', iconCss: 'bi bi-people' }"
+                    ></e-tabitem>
+                  </e-tabitems>
+                </ejs-tab>
+              }
+              <div class="operations-layout">
+                <aside
+                  class="nav flex-lg-column flex-md-column flex-sm-row flex-row nav-pills me-0 w-auto sub-menu-list p-0 web-campaign-submenu operations-sidebar"
+                  aria-label="Operations sections"
+                >
+                  @if (sideMenuSections().length) {
+                    @for (section of sideMenuSections(); track section) {
+                      <div class="web-menu-section-heading">
+                        {{ section.label }}
+                      </div>
+                      @for (item of sideItemsForSection(section.id); track item) {
+                        <button
+                          ejs-button
+                          type="button"
+                          class="web-campaign-menu-item platform-action-secondary"
+                          [ngClass]="{ active: isSideActive(item.id) }"
+                          (click)="selectSide(item.id)"
+                        >
+                          <img [src]="item.icon" alt="" aria-hidden="true" />
+                          <span>{{ item.label }}</span>
+                        </button>
+                      }
+                      @if (parentTab() === 'platform' && section.id === 'content') {
+                        <a routerLink="/crm/contacts" class="web-campaign-menu-item"
+                          ><img
+                            src="/assets/management-console/crm.webp"
+                            alt=""
+                            aria-hidden="true"
+                          /><span>CRM / Contacts</span></a
+                        >
+                      }
+                    }
+                  } @else {
+                    @for (item of sideMenu(); track item) {
+                      <button
+                        ejs-button
+                        type="button"
+                        class="web-campaign-menu-item platform-action-secondary"
+                        [ngClass]="{ active: isSideActive(item.id) }"
+                        (click)="selectSide(item.id)"
+                      >
+                        <img [src]="item.icon" alt="" aria-hidden="true" />
+                        <span>{{ item.label }}</span>
+                      </button>
+                    }
+                  }
+                </aside>
+
+                <section
+                  class="tab-content flex-auto w-100 profileSetting-list-Content operations-content"
+                  aria-labelledby="operations-section-heading"
+                >
+                  <header class="operations-tab-section-header">
+                    @if (parentTab() !== 'platform') {
+                      <p class="operations-tab-section-context">
+                        {{ sectionContext() }}
+                      </p>
+                    }
+                    <h2
+                      id="operations-section-heading"
+                      class="operations-section-title platform-section-title-bar"
+                    >
+                      {{ sectionTitle() }}
+                    </h2>
+                  </header>
+                  @if (errorMessage()) {
+                    <div class="alert alert-danger">
+                      {{ errorMessage() }}
+                    </div>
+                  }
+                  @if (successMessage()) {
+                    <div class="alert alert-success">
+                      {{ successMessage() }}
+                    </div>
+                  }
+
+                  @if (parentTab() !== 'platform') {
+                    <form
+                      class="main-filter-tab section-tab-block h-100 pb-2 operations-filter"
+                      [formGroup]="filterForm"
+                      (ngSubmit)="loadInsightData()"
+                    >
+                      <div class="row w-100 m-0 align-items-end">
+                        <div class="col-lg-12 col-md-12 col-sm-12 col-12">
+                          <h4 class="sub-title mb-3">Filter</h4>
+                        </div>
+                        <div class="col-lg-7 col-md-7 col-sm-12 col-12">
+                          <div class="form-group mb-2">
+                            <label class="form-lable-update">Date Range</label>
+                            <ejs-daterangepicker
+                              formControlName="dateRange"
+                              [firstDayOfWeek]="0"
+                              strictMode="true"
+                              format="MM/dd/yyyy"
+                              placeholder="Select a range"
+                            ></ejs-daterangepicker>
+                          </div>
+                        </div>
+                        <div class="col-lg-2 col-md-3 col-sm-12 col-12">
+                          <button
+                            ejs-button
+                            type="submit"
+                            class="btn custom-btn addstoreBtn py-2 operations-apply-btn platform-action-forward"
+                            [disabled]="loading()"
+                           iconCss="bi bi-check2-circle">
+                            Apply
+                          </button>
+                        </div>
+                      </div>
+                    </form>
+                    <div class="operations-summary-grid">
+                      @for (card of summaryCards(); track card) {
+                        <section class="operations-summary-card">
+                          <strong>{{ card.value }}</strong>
+                          <span>{{ card.label }}</span>
+                          <small>{{ card.note }}</small>
+                        </section>
+                      }
+                    </div>
+                    <div class="tabel-data table-preview-box bg-transparent operations-table-panel">
+                      <div class="operations-panel-header">
+                        <h2>Results</h2>
+                        @if (loading()) {
+                          <span>Loading...</span>
+                        }
+                      </div>
+                      <ejs-grid
+                        [dataSource]="insightRows()"
+                        [allowSorting]="true"
+                        [allowPaging]="true"
+                        [pageSettings]="pageSettings"
+                        [enableHover]="false"
+                        class="campaign-sync-grid table table-striped table-bordered"
+                      >
+                        <e-columns>
+                          @for (column of insightColumns(); track column) {
+                            <e-column
+                              [field]="column"
+                              [headerText]="column | titlecase"
+                              clipMode="EllipsisWithTooltip"
+                              [textAlign]="numericInsightColumns.has(column) ? 'Right' : 'Left'"
+                              [headerTextAlign]="
+                                numericInsightColumns.has(column) ? 'Right' : 'Left'
+                              "
+                              width="170"
+                            ></e-column>
+                          }
+                        </e-columns>
+                      </ejs-grid>
+                    </div>
+                  }
+
+                  @if (parentTab() === 'platform' && platformTab() === 'support') {
+                    <app-operations-support />
+                  }
+                  @if (parentTab() === 'platform' && platformTab() === 'marketing-emails') {
+                    <app-marketing-emails />
+                  }
+                  @if (parentTab() === 'platform' && platformTab() === 'resource-center') {
+                    <app-resource-editor-page />
+                  }
+                  @if (parentTab() === 'platform' && platformTab() === 'commissions') {
+                    <app-commission-dashboard (managePrograms)="selectSide('referral-program')" />
+                  }
+                  @if (parentTab() === 'platform' && platformTab() === 'referral-program') {
+                    <app-referral-program />
+                  }
+
+                  @if (parentTab() === 'platform' && platformTab() === 'spotlight') {
+                    <app-spotlight-list />
+                  }
+                </section>
+              </div>
+            </div>
+          </div>
+          }
+        </div>
+      </div>
+    </article>
+  </section>
+</main>

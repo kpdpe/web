@@ -1,0 +1,17 @@
+@if (context().record; as record) {
+  <div class="platform-page-actions" aria-label="Selected record actions">
+    @if (validUrl(record.public_url); as url) {
+      <a [href]="url" target="_blank" rel="noopener noreferrer">View Public Page</a>
+      <button ejs-button type="button" (click)="copyLink()" iconCss="bi bi-files" class="platform-action-secondary">Copy Link</button>
+    }
+    @if (validUrl(record.qrcode_url); as url) {
+      <a [href]="url" target="_blank" rel="noopener noreferrer">View QR Code</a>
+      <button ejs-button type="button" [disabled]="downloading()" (click)="download('qrcode')" iconCss="bi bi-download" class="platform-action-secondary">Download QR Code</button>
+    }
+    <a [routerLink]="['/operations/campaigns', context().organization.organization_id, record.record_type, record.record_id, 'edit']" aria-label="Edit selected record"><i class="bi bi-pencil-square" aria-hidden="true"></i> Edit</a>
+    <button ejs-button type="button" cssClass="e-primary platform-action-secondary" [disabled]="state() === 'confirming' || state() === 'processing' || state() === 'unknown'" (click)="refreshPoster()" iconCss="bi bi-arrow-clockwise">{{ state() === 'processing' ? 'Refreshing…' : 'Refresh Poster' }}</button>
+    @if (validUrl(poster())) { <button ejs-button type="button" [disabled]="downloading()" (click)="download('poster')" iconCss="bi bi-download" class="platform-action-secondary">Download Poster</button> }
+    @if (state() === 'unknown') { <button ejs-button type="button" (click)="checkStatus()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">Check Refresh Status</button> }
+  </div>
+  @if (message()) { <p role="status">{{ message() }}</p> }
+}

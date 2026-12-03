@@ -1,0 +1,227 @@
+<div class="ai-event-recommendation ai-campaign-recommendation">
+  <div class="ai-event-hero">
+    <section class="ai-event-overview">
+      <div class="ai-event-heading">
+        <app-recommendation-image [showPublishNotice]="showPublishNotice" channel="campaign" [data]="campaign" [imageUrl]="imageUrl"
+          [pollGeneratedImage]="pollGeneratedImage" [imageRequested]="imageRequested" [imageGenerationStatus]="imageGenerationStatus"
+          (imageUpdated)="retainGeneratedImage($event)"
+          (imageReadyChange)="imageReadyChange.emit($event)" (imageDefaulted)="imageDefaulted.emit()"
+          (imageLoaded)="imageLoaded.emit($event)" (imageFailed)="imageFailed.emit()" />
+        <div>
+          <span class="campaign-kind">Campaign</span>
+          <h3>{{ campaign['name'] || 'Recommended Campaign' }}</h3>
+          @if (campaign['tagline'] || campaign['headline']) {
+            <p>
+              {{ campaign['tagline'] || campaign['headline'] }}
+            </p>
+          }
+          @if (!isDraft) {
+            <p>
+              {{ campaign['story'] || campaign['description'] || campaign['recommendation'] }}
+            </p>
+          }
+        </div>
+      </div>
+    </section>
+    <section class="ai-event-summary-details">
+      <header>
+        <h4>Campaign Details</h4>
+        <button
+          ejs-button
+          type="button"
+          class="ai-event-edit-main platform-action-secondary"
+          [attr.aria-label]="'Edit campaign details'"
+          [title]="'Edit Campaign'"
+          (click)="editDetails.emit()"
+          [disabled]="busy"
+        >
+          <i class="bi bi-pencil-square" aria-hidden="true"></i>
+        </button>
+      </header>
+      <p>
+        <i class="bi bi-calendar3" aria-hidden="true"></i
+        ><span
+          ><strong>End Date:</strong
+          >{{
+            campaign['is_open_ended']
+              ? 'Open-ended'
+              : campaign['deadline'] ||
+                campaign['end_date'] ||
+                'To
+                            be confirmed'
+          }}</span
+        >
+      </p>
+      <p>
+        <i class="bi bi-heart" aria-hidden="true"></i
+        ><span><strong>Giving Options:</strong>{{ campaignGivingLabel(campaign) }}</span>
+      </p>
+    </section>
+    <aside class="ai-event-goal">
+      <div class="ai-event-goal-heading">
+        <span class="ai-event-target" aria-hidden="true"><i class="bi bi-bullseye"></i></span>
+        <div>
+          <small>Goal Amount</small>
+          <strong>
+            @if (campaign['has_target_goal'] === false) {
+              No target goal
+            } @else if (numberValue(campaign['goal_amount']) > 0) {
+              {{ numberValue(campaign['goal_amount']) | currency: 'USD' : 'symbol' : '1.0-2' }}
+            } @else {
+              Not set
+            }
+          </strong>
+        </div>
+      </div>
+      <p>
+        <i class="bi bi-check-circle" aria-hidden="true"></i> Goal-based donation recommendation
+        included
+      </p>
+    </aside>
+  </div>
+  @if (isDraft && (campaign['story'] || campaign['description'])) {
+    <section class="ai-event-panel ai-campaign-story">
+      <header>
+        <span aria-hidden="true"><i class="bi bi-file-text"></i></span>
+        <h4>Campaign Story</h4>
+        @if (storyEditable) {
+          <button
+            ejs-button
+            type="button"
+            class="ai-event-edit-main platform-action-secondary"
+            aria-label="Edit campaign story"
+            [disabled]="busy"
+            (click)="editDetails.emit()"
+          >
+            <i class="bi bi-pencil-square" aria-hidden="true"></i>
+          </button>
+        }
+      </header>
+      <p>{{ campaign['story'] || campaign['description'] }}</p>
+    </section>
+  }
+  @if (isDraft && campaign['review_prompt']) {
+    <p>
+      {{ campaign['review_prompt'] }}
+    </p>
+  }
+  <div class="ai-event-columns">
+    @for (frequency of ['onetime', 'monthly']; track frequency) {
+      @if (campaignTiers(campaign, frequency).length || frequency === 'onetime') {
+        <section class="ai-event-panel">
+          <header>
+            <span aria-hidden="true"
+              ><i [class]="frequency === 'monthly' ? 'bi bi-arrow-repeat' : 'bi bi-heart'"></i
+            ></span>
+            <div>
+              <h4>
+                {{
+                  frequency === 'monthly'
+                    ? 'Monthly Giving'
+                    : 'One-Time
+                                      Giving'
+                }}
+              </h4>
+              <p>Suggested donation amounts and descriptions for your campaign.</p>
+            </div>
+            <button ejs-button
+              type="button"
+              class="ai-event-edit-main ai-card-add platform-icon-action platform-action-secondary"
+              [attr.aria-label]="frequency === 'monthly' ? 'Add monthly giving amount' : 'Add one-time giving amount'"
+              [attr.title]="frequency === 'monthly' ? 'Add monthly giving amount' : 'Add one-time giving amount'"
+              [disabled]="busy"
+              (click)="addTier.emit(frequency)"><i
+              class="bi bi-plus-lg" aria-hidden="true"></i>
+            </button>
+            @if (!changed) {
+              <small class="campaign-recommended">AI Recommended</small>
+            }
+          </header>
+          @for (tier of campaignTiers(campaign, frequency); track tier) {
+            <article class="ai-event-line-item ai-campaign-tier">
+              <span class="ai-campaign-tier-icon" aria-hidden="true"
+                ><i class="bi bi-gift"></i
+              ></span>
+              <div class="ai-event-item-copy">
+                @if (tier['name'] || tier['title']) {
+                  <strong>{{ tier['name'] || tier['title'] }}</strong>
+                }
+                <p>{{ tier['description'] }}</p>
+              </div>
+              <div class="ai-event-item-meta">
+                <strong>{{
+                  numberValue(tier['amount']) | currency: 'USD' : 'symbol' : '1.0-0'
+                }}</strong>
+                @if (frequency === 'monthly') {
+                  <span>/ month</span>
+                }
+              </div>
+              <div class="ai-event-item-actions">
+                <button
+                  ejs-button
+                  type="button"
+                  title="Edit donation tier"
+                  aria-label="Edit donation tier"
+                  (click)="editTier.emit(tier)"
+                  [disabled]="busy"
+                 class="platform-icon-action platform-action-secondary">
+                  <i class="bi bi-pencil-square" aria-hidden="true"></i></button><button
+                  ejs-button
+                  type="button"
+                  title="Delete donation tier"
+                  aria-label="Delete donation tier"
+                  (click)="deleteTier.emit(tier)"
+                  [disabled]="busy"
+                 class="platform-icon-action platform-action-stop">
+                  <i class="bi bi-trash2" aria-hidden="true"></i>
+                </button>
+              </div>
+            </article>
+          }
+        </section>
+      }
+    }
+    @if (!campaignTiers(campaign, 'monthly').length) {
+      <section class="ai-event-panel campaign-strategy">
+        <header>
+          <span aria-hidden="true"><i class="bi bi-lightbulb"></i></span>
+          <div>
+            <h4>Why This Strategy?</h4>
+            <p>{{ campaignGivingLabel(campaign) }} Recommended</p>
+          </div>
+        </header>
+        <p>
+          {{
+            campaign['strategy_reasoning'] ||
+              campaign['reasoning'] ||
+              'Review the suggested giving options and
+                                adjust them to suit your campaign.'
+          }}
+        </p>
+        @if (campaignReasons(campaign).length) {
+          <ul>
+            @for (reason of campaignReasons(campaign); track reason) {
+              <li><i class="bi bi-check-circle" aria-hidden="true"></i>{{ reason }}</li>
+            }
+          </ul>
+        }
+        <div class="campaign-monthly-callout">
+          <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+          <p>
+            Monthly giving is not included in the current recommendation. You can add monthly giving
+            if you would like to offer it.
+          </p>
+        </div>
+        <button
+          ejs-button
+          type="button"
+          class="ai-event-edit-main ai-card-add platform-action-forward" aria-label="Add monthly giving" title="Add monthly giving"
+          (click)="addTier.emit('monthly')"
+          [disabled]="busy"
+        >
+          <i class="bi bi-plus-lg" aria-hidden="true"></i>
+        </button>
+      </section>
+    }
+  </div>
+</div>

@@ -1,0 +1,66 @@
+<app-account-workspace-header />
+<main
+  class="inside-body-content campaign-admin web-campaign-page web-campaign-edit-page class-admin-page"
+>
+  <section class="features-hero-section purple-block-background">
+    <article class="container-new topheader-feature-relative">
+      <h1 class="banner-title mb-4 text-white">
+        {{ promoCodeId ? 'Edit Class' : 'Add Class' }}
+        <span class="light-text">Promo Code</span>
+      </h1>
+      <ol class="breadcrumb breadcrumb-header">
+        <li class="breadcrumb-item">
+          <a routerLink="/dashboard">Management Console</a>
+        </li>
+        <li class="breadcrumb-item">
+          <a [routerLink]="supportRoute('/class')">Class Management</a>
+        </li>
+        <li class="breadcrumb-item">
+          <a [routerLink]="supportRoute('/class/promocodes')">Promo Codes</a>
+        </li>
+      </ol>
+    </article>
+  </section>
+  <section class="terms-sections-list pt-4">
+    <article class="container-new">
+      @if (supportContext) { <app-campaign-support-banner /> }
+      @if (statusMessage()) {
+        <p class="home-config-status" [ngClass]="statusType()">
+          {{ statusMessage() }}
+        </p>
+      }
+      <div class="platform-page-actions"><a
+                ejs-button
+                [routerLink]="supportRoute('/class/promocodes')"
+                class="ga-back-button btn custom-btn lightBtn py-2 mb-3 platform-action-back"
+                 iconCss="bi bi-arrow-left">Go Back</a></div>
+      <div
+        class="d-flex align-items-start flex-lg-nowrap flex-md-nowrap flex-sm-wrap flex-wrap w-100 accounts-tabs"
+      >
+        <app-class-navigation active="promocodes" />
+        <section class="tab-content flex-auto profileSetting-list-Content">
+          
+            <h2 class="platform-section-title-bar">Promo Code</h2>
+          <div class="crm-data-imp-box bg-light p-3 border-solid">
+            <div class="table-top-btns d-flex justify-content-end flex-wrap">
+              
+            </div>
+            <div class="tabel-data table-preview-box class-form-card">
+              <app-promo-code-editor
+                [form]="form"
+                [items]="classes()"
+                [itemFields]="classFields"
+                itemsLabel="Organization Classes"
+                selectPlaceholder="Select Classes"
+                searchPlaceholder="Search Classes"
+                [cancelLink]="supportRoute('/class/promocodes').join('/')"
+                [saving]="saving()"
+                (saveRequested)="save()"
+              />
+            </div>
+          </div>
+        </section>
+      </div>
+    </article>
+  </section>
+</main>

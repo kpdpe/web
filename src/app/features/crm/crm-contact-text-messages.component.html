@@ -1,0 +1,349 @@
+@if (!support) { <app-account-workspace-header /> }
+<main
+  class="platform-page inside-body-content campaign-admin web-campaign-page crm-admin-page crm-contact-sms-page"
+>
+  @if (!support) {
+    <section class="features-hero-section purple-block-background">
+      <article class="container-new topheader-feature-relative">
+        <div class="row align-items-center">
+          <div class="col-md-8 col-12">
+            <h1 class="banner-title mb-4 text-white">
+              Contact <span class="light-text">Text Messages</span>
+            </h1>
+            <nav aria-label="breadcrumb">
+              <ol class="breadcrumb breadcrumb-header">
+                <li class="breadcrumb-item">
+                  <a [routerLink]="crmPath('/crm/sms-campaigns')">SMS Campaigns</a>
+                </li>
+                <li class="breadcrumb-item">
+                  <a [routerLink]="crmPath('/crm/contacts')">Contacts</a>
+                </li>
+                <li class="breadcrumb-item">
+                  <a [routerLink]="[crmPath('/crm/contacts/edit'), contactId()]"
+                    >Contact Details</a
+                  >
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">
+                  Text Messages
+                </li>
+              </ol>
+            </nav>
+          </div>
+          <div class="col-md-4 col-12 text-end">
+            <img
+              src="/assets/management-console/crm.webp"
+              alt=""
+              class="img-fluid topFeatures-icon-images crm-guide-image"
+            />
+          </div>
+        </div>
+      </article>
+    </section>
+  }
+  <section class="terms-sections-list web-campaign-list-section">
+    <article class="container-new">
+      <a
+        ejs-button
+        class="ga-back-button btn custom-btn mb-3 platform-action-back"
+        [routerLink]="[crmPath('/crm/contacts/edit'), contactId()]"
+         iconCss="bi bi-arrow-left">Go Back</a>
+      <div
+        class="d-flex align-items-start flex-lg-nowrap flex-md-nowrap flex-sm-wrap flex-wrap w-100 accounts-tabs"
+      >
+        <aside
+          class="nav flex-lg-column flex-md-column flex-sm-row flex-row nav-pills me-0 w-auto sub-menu-list p-0 web-campaign-submenu crm-sidebar"
+          aria-label="Contact sections"
+        >
+          <div class="web-menu-section-heading">Contact Activity</div>
+          @for (section of sections; track section.slug) {
+            <a
+              ejs-button
+              class="web-campaign-menu-item platform-action-secondary"
+              [class.active]="section.slug === 'text-messages'"
+              [attr.aria-current]="
+                section.slug === 'text-messages' ? 'page' : null
+              "
+              [routerLink]="[crmPath('/crm/contacts'), contactId(), section.slug]"
+            >
+              <i [class]="'bi ' + section.icon" aria-hidden="true"></i
+              ><span>{{ section.label }}</span>
+            </a>
+          }
+        </aside>
+        <div
+          class="tab-content flex-auto profileSetting-list-Content platform-panel p-3"
+        >
+          @if (error()) {
+            <p role="alert" class="home-config-status error">{{ error() }}</p>
+          }
+          @if (notice()) {
+            <p role="status" class="home-config-status">{{ notice() }}</p>
+          }
+          @if (loading()) {
+            <p role="status">Loading contact and text messages…</p>
+          }
+          <h2>{{ name() }}</h2>
+          <p>{{ phone() || "No phone number" }}</p>
+          <div
+            class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3"
+          >
+            <div>
+              <strong>SMS Consent Status:</strong> {{ consentStatus()
+              }}<br />Total Messages: {{ messages().length }}
+            </div>
+            @if (!support) { <button
+              ejs-button
+              class="btn custom-btn platform-primary-action platform-action-secondary"
+              [disabled]="busy() || loading() || !phone()"
+              (click)="updateConsent(!hasConsent())"
+             iconCss="bi bi-x-circle">
+              {{ hasConsent() ? "Record Opt-Out" : "Record Opt-In" }}
+            </button> }
+          </div>
+          <p>
+            {{
+              timeZone()
+                ? "Dates and delivery times use " + timeZone() + "."
+                : "Organization time zone unavailable. Configure it before scheduling SMS."
+            }}
+          </p>
+          <h3>Message History</h3>
+          <div class="table-top-btns d-flex flex-wrap gap-3 mb-3">
+            <label class="campaign-search web-search-box"
+              ><span class="sr-only">Search text messages</span
+              ><ejs-textbox
+                placeholder="Search text messages…"
+                [showClearButton]="true"
+                [value]="search()"
+                (input)="search.set($event.value || '')" /><span
+                aria-hidden="true"
+              ></span
+            ></label>
+            @if (!support) { <button
+              ejs-button
+              class="btn custom-btn platform-primary-action platform-action-forward"
+              [disabled]="busy() || loading() || !!exclusion()"
+              (click)="openComposer()"
+             iconCss="bi bi-send">
+              Send Text Message
+            </button> }
+            <button
+              ejs-button
+              class="btn custom-btn platform-primary-action platform-action-secondary"
+              [disabled]="busy() || loading()"
+              (click)="load()"
+             iconCss="bi bi-arrow-clockwise">
+              Refresh
+            </button>
+          </div>
+          @if (exclusion() && !loading()) {
+            <p>{{ exclusion() }}</p>
+          }
+          <ejs-grid
+            #messageGrid
+            [dataSource]="rows()"
+            [allowPaging]="true"
+            [allowSorting]="true"
+            [pageSettings]="pageSettings"
+            [sortSettings]="dateSort"
+            width="100%"
+          >
+            <e-columns>
+              <e-column
+                field="messageDate"
+                headerText="Date"
+                width="210"
+                textAlign="Left"
+                headerTextAlign="Left"
+                [sortComparer]="compareGridDates(messageGrid, 'messageDate')"
+                ><ng-template #template let-row>{{
+                  displayTime(row.messageDate, timeZone())
+                }}</ng-template></e-column
+              >
+              <e-column
+                field="to_phone_number"
+                headerText="Recipient Phone"
+                width="170"
+                textAlign="Left"
+                headerTextAlign="Left"
+              />
+              <e-column
+                field="body"
+                headerText="Message"
+                width="280"
+                textAlign="Left"
+                headerTextAlign="Left"
+                clipMode="EllipsisWithTooltip"
+              />
+              <e-column
+                field="status"
+                headerText="Status"
+                width="120"
+                textAlign="Left"
+                headerTextAlign="Left"
+              />
+              <e-column
+                field="delivered"
+                headerText="Delivered"
+                width="115"
+                textAlign="Right"
+                headerTextAlign="Right"
+              />
+              <e-column
+                field="failed"
+                headerText="Failed"
+                width="100"
+                textAlign="Right"
+                headerTextAlign="Right"
+              />
+              <e-column
+                headerText="Actions"
+                width="160"
+                textAlign="Center"
+                headerTextAlign="Center"
+                ><ng-template #template let-row>
+                  <button
+                    ejs-button
+                    class="btn custom-btn lightBtn platform-action-secondary"
+                    (click)="showDetails(row)"
+                   iconCss="bi bi-eye">
+                    View
+                  </button>
+                  @if (row.status === "scheduled") {
+                    @if (!support) { <button
+                      ejs-button
+                      class="platform-grid-icon-action btn custom-btn lightBtn platform-action-stop"
+                      aria-label="Cancel scheduled SMS"
+                      [disabled]="busy()"
+                      (click)="cancel(row)"
+                    >
+                      <i
+                        class="bi bi-trash2 text-danger"
+                        aria-hidden="true"
+                      ></i>
+                    </button> }
+                  }</ng-template
+              ></e-column>
+            </e-columns>
+          </ejs-grid>
+        </div>
+      </div>
+    </article>
+  </section>
+</main>
+@if (composer()) {
+  <ejs-dialog
+    cssClass="platform-dialog-form"
+    [header]="'Send SMS to ' + name()"
+    [visible]="true"
+    [isModal]="true"
+    [showCloseIcon]="!busy()"
+    [closeOnEscape]="!busy()"
+    width="600px"
+    (close)="composer.set(false)"
+  >
+    <ng-template #content>
+      @if (error()) {
+        <p role="alert">{{ error() }}</p>
+      }
+      <label for="contact-sms-phone">To Mobile Number</label
+      ><ejs-textbox
+        id="contact-sms-phone"
+        [value]="phone()"
+        [enabled]="false"
+      />
+      <app-sms-tracking-campaign [value]="trackingCampaignId" (valueChange)="changeTrackingCampaign($event)" [disabled]="busy()" />
+      <label for="contact-sms-body">Message</label
+      ><ejs-textbox
+        id="contact-sms-body"
+        [(ngModel)]="body"
+        [multiline]="true"
+        [enabled]="!busy()"
+        [htmlAttributes]="{ maxlength: '1600', rows: '4' }"
+      />
+      <p>{{ segmentInfo(body) }}</p>
+      <label for="contact-sms-schedule">Schedule for later</label
+      ><ejs-switch
+        id="contact-sms-schedule"
+        [(ngModel)]="schedule"
+        [disabled]="busy()"
+      />
+      @if (schedule) {
+        <label for="contact-sms-time"
+          >Delivery date/time ({{
+            timeZone() || "organization time zone missing; configure it before scheduling"
+          }})</label
+        >
+        <ejs-datetimepicker
+          id="contact-sms-time"
+          [(ngModel)]="scheduledAt"
+          [enabled]="!busy() && !!timeZone()"
+        />
+      }
+      <div class="platform-dialog-actions">
+        <button
+          ejs-button
+          class="btn custom-btn lightBtn platform-action-stop"
+          [disabled]="busy()"
+          (click)="composer.set(false)"
+         iconCss="bi bi-x-lg">
+          Cancel
+        </button>
+        <button
+          ejs-button
+          class="btn custom-btn platform-primary-action platform-action-forward"
+          [disabled]="busy() || (schedule && !timeZone())"
+          (click)="send()"
+         iconCss="bi bi-send">
+          {{ schedule ? "Schedule SMS" : "Send Now" }}
+        </button>
+      </div>
+    </ng-template>
+  </ejs-dialog>
+}
+@if (detail(); as message) {
+  <ejs-dialog
+    cssClass="platform-dialog-form"
+    header="SMS Message Details"
+    [visible]="true"
+    [isModal]="true"
+    [showCloseIcon]="true"
+    width="650px"
+    (close)="detail.set(null)"
+  >
+    <ng-template #content>
+      @if (detailLoading()) {
+        <p role="status">Loading delivery details…</p>
+      }
+      @if (error()) {
+        <p role="alert">{{ error() }}</p>
+      }
+      <p><strong>To:</strong> {{ message["to_phone_number"] }}</p>
+      <p><strong>Status:</strong> {{ message["status"] }}</p>
+      <p>
+        <strong>Date:</strong>
+        {{ displayTime(message["messageDate"], timeZone()) }}
+      </p>
+      <p class="crm-sms-message-body">{{ message["body"] }}</p>
+      @if (!support && message['id']) { <app-sms-insights [messageId]="'' + message['id']" /> }
+      <p>
+        <strong>Delivery:</strong> {{ message["delivered"] }} delivered /
+        {{ message["failed"] }} failed
+      </p>
+      @if (
+        message["error_code"] ||
+        message["error_message"] ||
+        message["status"] === "failed"
+      ) {
+        <p role="alert">
+          {{ message["error_code"] }}
+          {{ message["error_message"] || "Delivery failed" }}
+        </p>
+      }
+      <p><strong>Provider:</strong> {{ message["provider"] || "—" }}</p>
+      <button ejs-button class="btn custom-btn platform-primary-action platform-action-stop" (click)="detail.set(null)" iconCss="bi bi-x-lg">
+        Close
+      </button>
+    </ng-template>
+  </ejs-dialog>
+}

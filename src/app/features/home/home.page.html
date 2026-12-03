@@ -1,0 +1,371 @@
+<section class="home-hero" aria-labelledby="home-title">
+  <div class="hero-copy">
+    <p class="eyebrow">People. Purpose. Progress.</p>
+    <h1 id="home-title">Launch your next fundraiser in <span>minutes—not weeks.</span></h1>
+    <p class="hero-lede">
+      Tell us what you want to accomplish. GiveAnywhere helps you create the campaign, donation
+      page, QR code, and supporter outreach—all in one guided experience.
+    </p>
+    <div class="button-row hero-actions">
+      <a routerLink="/register" [queryParams]="query.queryParams()" class="button button-green platform-action-forward"
+        >Start Fundraising Free <i class="bi bi-arrow-right" aria-hidden="true"></i
+      ></a>
+      <a
+        routerLink="/nonprofit-spotlight"
+        [queryParams]="query.queryParams()"
+        class="button secondary platform-action-secondary"
+        ><i class="bi bi-eye" aria-hidden="true"></i> See a Real Example</a>
+    </div>
+    <ul class="trust-list" aria-label="Reasons to start">
+      <li><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Free forever</li>
+      <li><i class="bi bi-credit-card" aria-hidden="true"></i> No credit card required</li>
+      <li><i class="bi bi-headset" aria-hidden="true"></i> Real phone and email support</li>
+    </ul>
+  </div>
+
+  <section
+    class="benefit-carousel"
+    aria-label="Explore GiveAnywhere benefits"
+    aria-roledescription="carousel"
+  >
+    <div class="benefit-slides" aria-live="polite">
+      <article
+        class="benefit-slide speed-slide"
+        [hidden]="selectedBenefit !== 0"
+        aria-label="1 of 3: Launch faster"
+      >
+        <img
+          class="benefit-photo"
+          src="/assets/about-mission-team.png"
+          alt="A nonprofit team planning its next fundraiser together"
+        />
+        <div class="benefit-caption">
+          <span class="benefit-label">LESS SETUP. MORE MOMENTUM.</span>
+          <h2>Turn your idea into<br />a fundraiser.</h2>
+          <p>Campaign, giving page, QR code, and outreach—ready for your review.</p>
+        </div>
+        <div class="benefit-stamp">
+          <i class="bi bi-check-circle" aria-hidden="true"></i> You approve. You launch.
+        </div>
+      </article>
+      <article
+        class="benefit-slide cost-slide"
+        [hidden]="selectedBenefit !== 1"
+        aria-label="2 of 3: Start free"
+      >
+        <span class="benefit-label">START WITH YOUR MISSION</span>
+        <h2>Big purpose.<br />A free place to start.</h2>
+        <div class="free-plan">
+          <div>
+            <span>Start plan</span><strong>$0<small>/ month</small></strong>
+            <p>No monthly subscription fee.</p>
+          </div>
+          <span class="free-plan-icon" aria-hidden="true"><i class="bi bi-heart"></i></span>
+        </div>
+        <ul>
+          <li>500 contacts</li>
+          <li>500 emails per month</li>
+          <li>Core donation and peer-to-peer fundraising</li>
+        </ul>
+        <p class="benefit-footnote">Platform and payment processing fees apply.</p>
+      </article>
+      <article
+        class="benefit-slide tools-slide"
+        [hidden]="selectedBenefit !== 2"
+        aria-label="3 of 3: Connect your tools"
+      >
+        <span class="benefit-label">ONE CONNECTED PLATFORM</span>
+        <h2>Less switching.<br />More working together.</h2>
+        <div class="tool-map">
+          <div><i class="bi bi-heart" aria-hidden="true"></i>Fundraising</div>
+          <div><i class="bi bi-send" aria-hidden="true"></i>Outreach</div>
+          <div class="tool-center">GiveAnywhere</div>
+          <div><i class="bi bi-people" aria-hidden="true"></i>Supporters</div>
+          <div><i class="bi bi-bar-chart" aria-hidden="true"></i>Reporting</div>
+        </div>
+        <p>Keep your campaigns, supporter relationships, and results connected.</p>
+      </article>
+    </div>
+    <div class="benefit-controls">
+      <button
+        ejs-button
+        type="button"
+        (click)="selectBenefit(selectedBenefit - 1)"
+        aria-label="Previous benefit"
+       class="platform-action-secondary">
+        ←
+      </button>
+      <div class="benefit-choices" role="group" aria-label="Choose a benefit">
+        <button
+          ejs-button
+          type="button"
+          (click)="selectBenefit(0)"
+          [attr.aria-pressed]="selectedBenefit === 0"
+         iconCss="bi bi-rocket-takeoff" class="platform-action-secondary">
+          Launch faster</button><button
+          ejs-button
+          type="button"
+          (click)="selectBenefit(1)"
+          [attr.aria-pressed]="selectedBenefit === 1"
+         iconCss="bi bi-arrow-right-circle" class="platform-action-secondary">
+          Start free</button><button
+          ejs-button
+          type="button"
+          (click)="selectBenefit(2)"
+          [attr.aria-pressed]="selectedBenefit === 2"
+         iconCss="bi bi-plug" class="platform-action-secondary">
+          Connect tools
+        </button>
+      </div>
+      <button
+        ejs-button
+        type="button"
+        (click)="selectBenefit(selectedBenefit + 1)"
+        aria-label="Next benefit"
+       class="platform-action-secondary">
+        →
+      </button>
+    </div>
+  </section>
+</section>
+
+<section class="steps-section" aria-labelledby="steps-title">
+  <div class="section-intro compact-intro">
+    <p class="eyebrow">From idea to impact</p>
+    <h2 id="steps-title">From your next idea to your next fundraiser.</h2>
+  </div>
+  <ol class="steps-list">
+    @for (step of steps; track step.title; let index = $index) {
+      <li>
+        <span class="step-number">{{ index + 1 }}</span
+        ><i [class]="step.icon" aria-hidden="true"></i>
+        <div>
+          <h3>{{ step.title }}</h3>
+          <p>{{ step.text }}</p>
+        </div>
+      </li>
+    }
+  </ol>
+  <p class="approval-note">
+    <i class="bi bi-shield-check" aria-hidden="true"></i> You stay in control. Nothing is published
+    or sent until you approve it.
+  </p>
+</section>
+
+<section class="proof-section" aria-labelledby="proof-title">
+  <div class="section-intro">
+    <p class="eyebrow">Real nonprofit stories</p>
+    <h2 id="proof-title">Built around the work nonprofits actually do.</h2>
+    <p>
+      From QR giving to team fundraising and donor tracking, these organizations use GiveAnywhere in
+      practical ways.
+    </p>
+  </div>
+  <div class="story-grid">
+    @for (item of testimonials; track item.name) {
+      <article class="story">
+        <div class="story-result">
+          <strong>{{ item.highlight }}</strong
+          ><span>{{ item.detail }}</span>
+        </div>
+        <blockquote>“{{ item.quote }}”</blockquote>
+        <div class="story-person">
+          <img [src]="item.image" [alt]="item.name" width="64" height="64" loading="lazy" />
+          <p>
+            <strong>{{ item.name }}</strong
+            ><span>{{ item.role }}</span>
+          </p>
+        </div>
+      </article>
+    }
+  </div>
+</section>
+
+<section class="capabilities-section" aria-labelledby="capabilities-title">
+  <div class="section-intro compact-intro">
+    <p class="eyebrow">More than fundraising</p>
+    <h2 id="capabilities-title">Everything you need to make a bigger impact.</h2>
+  </div>
+  <div class="outcome-grid">
+    @for (group of outcomeGroups; track group.title) {
+      <a
+        [routerLink]="group.path"
+        [fragment]="group.fragment"
+        [queryParams]="query.queryParams()"
+        [class]="'outcome ' + group.tone"
+        ><i [class]="group.icon" aria-hidden="true"></i>
+        <h3>{{ group.title }}</h3>
+        <p>{{ group.text }}</p>
+        <span>Explore <i class="bi bi-arrow-right" aria-hidden="true"></i></span
+      ></a>
+    }
+  </div>
+</section>
+
+<section class="fragmentation-section" aria-labelledby="fragmentation-title">
+  <div class="fragmentation-layout">
+    <div class="fragmentation-copy">
+      <p class="eyebrow">Less complexity. More impact.</p>
+      <h2 id="fragmentation-title">Fundraising should not require five separate tools.</h2>
+      <p>
+        Many nonprofits use one system for donations, another for events, another for outreach, and
+        spreadsheets to connect everything. That creates duplicate work, disconnected supporter
+        information, and unnecessary cost.
+      </p>
+      <p class="fragmentation-answer">
+        <strong
+          >GiveAnywhere brings fundraising, outreach, supporter relationships, payments, and
+          reporting together in one platform.</strong
+        >
+      </p>
+    </div>
+    <figure class="fragmentation-visual">
+      <img
+        src="/assets/fundraising-frankenstein-ecosystem-v2.png"
+        width="1536"
+        height="1024"
+        loading="lazy"
+        alt="Disconnected fundraising, event, outreach, payment, donor, and reporting tools creating a tangled workflow"
+      />
+    </figure>
+  </div>
+</section>
+
+<section class="connected-section" aria-labelledby="connected-title">
+  <div>
+    <p class="eyebrow">One connected platform</p>
+    <h2 id="connected-title">Everything your fundraiser needs, working together.</h2>
+    <p>
+      Create campaigns, manage donors, host events, send outreach, accept payments, and understand
+      your results without jumping between separate tools.
+    </p>
+    <a routerLink="/solutions" [queryParams]="query.queryParams()" class="inline-link"
+      >Explore the platform <i class="bi bi-arrow-right" aria-hidden="true"></i
+    ></a>
+  </div>
+  <div class="connection-map" aria-label="Connected platform capabilities">
+    @for (item of connectedGroups; track item.label) {
+      <span><i [class]="item.icon" aria-hidden="true"></i>{{ item.label }}</span>
+    }
+  </div>
+</section>
+
+<section class="fundraising-maturity" aria-labelledby="maturity-title">
+  <div class="section-heading">
+    <p class="eyebrow">Built for every stage</p>
+    <h2 id="maturity-title">Support for where your fundraising is today.</h2>
+    <p>
+      Your organization’s size does not define your fundraising needs. Start with the support your
+      program needs, and add more as it develops.
+    </p>
+  </div>
+  <div class="maturity-grid">
+    <article>
+      <h3>Getting started</h3>
+      <p>
+        Turn a fundraising idea into a clear plan, giving page, and supporter outreach—even if your
+        organization is established and your fundraising program is new.
+      </p>
+      <button ejs-button type="button" class="maturity-benefit-toggle platform-action-secondary"
+          [attr.aria-expanded]="expandedStages['getting-started']" aria-controls="getting-started-benefits"
+          (click)="expandedStages['getting-started'] = !expandedStages['getting-started']">
+          Build your fundraising foundation {{ expandedStages['getting-started'] ? '−' : '+' }}
+        </button>
+        <div class="maturity-benefits" id="getting-started-benefits" [hidden]="!expandedStages['getting-started']">
+          <h4>Everything you need to take the first step.</h4>
+          <p>Focus on your cause. We’ll help you get your first fundraiser up and running—with the tools, guidance, and support to start confidently.</p>
+          <ul>
+            <li>No IT team or website build required</li>
+            <li>Start free, with no monthly subscription</li>
+            <li>Share your fundraiser with a link or QR code</li>
+            <li>Real people ready to help you get started</li>
+            <li>Start building supporter relationships without juggling spreadsheets.</li>
+          </ul>
+        </div>
+    </article>
+    <article>
+      <h3>Growing fundraising</h3>
+      <p>
+        Build repeatable campaigns, organize supporter relationships, and coordinate outreach so you
+        can build on what works.
+      </p>
+      <button ejs-button type="button" class="maturity-benefit-toggle platform-action-secondary"
+          [attr.aria-expanded]="expandedStages['growing-fundraising']" aria-controls="growing-fundraising-benefits"
+          (click)="expandedStages['growing-fundraising'] = !expandedStages['growing-fundraising']">
+          Strengthen supporter engagement {{ expandedStages['growing-fundraising'] ? '−' : '+' }}
+        </button>
+        <div class="maturity-benefits" id="growing-fundraising-benefits" [hidden]="!expandedStages['growing-fundraising']">
+          <h4>Go beyond collecting donations. Build lasting support.</h4>
+          <p>Your donation form collects a gift. GiveAnywhere helps you build the relationship around it—with connected outreach, recurring giving, and more ways to get involved.</p>
+          <ul>
+            <li>Turn one-time gifts into recurring support</li>
+            <li>Keep donor history and follow-up connected</li>
+            <li>Reach supporters with timely email and text outreach</li>
+            <li>Add events and peer-to-peer fundraising</li>
+            <li>Understand what brings donors back</li>
+          </ul>
+        </div>
+    </article>
+    <article>
+      <h3>Scaling operations</h3>
+      <p>
+        Connect fundraising activities, payments, and reporting as your program becomes more
+        complex. Spend less time reconciling separate tools.
+      </p>
+      <button ejs-button type="button" class="maturity-benefit-toggle platform-action-secondary"
+          [attr.aria-expanded]="expandedStages['scaling-operations']" aria-controls="scaling-operations-benefits"
+          (click)="expandedStages['scaling-operations'] = !expandedStages['scaling-operations']">
+          Connect your fundraising operations {{ expandedStages['scaling-operations'] ? '−' : '+' }}
+        </button>
+        <div class="maturity-benefits" id="scaling-operations-benefits" [hidden]="!expandedStages['scaling-operations']">
+          <h4>Less complexity. Lower overhead. More for your mission.</h4>
+          <p>As fundraising grows, your workload and costs don’t have to grow at the same pace. Bring more of your work together so fewer resources go toward administration and more go toward your mission.</p>
+          <ul>
+            <li>Bring fundraising, outreach, and reporting together</li>
+            <li>Reduce the need for separate tools and subscriptions</li>
+            <li>Spend less time moving data and reconciling records</li>
+            <li>Automate routine work</li>
+            <li>Free more staff time and budget for impact</li>
+          </ul>
+        </div>
+    </article>
+  </div>
+</section>
+
+<section class="pricing-home" aria-labelledby="pricing-title">
+  <div class="section-intro">
+    <p class="eyebrow">Simple, transparent plans</p>
+    <h2 id="pricing-title">Start free. Add more as your fundraising grows.</h2>
+    <p>
+      Every plan includes the essentials to accept donations and manage a fundraiser. Upgrade when
+      you need more contacts, outreach, automation, or advanced reporting.
+    </p>
+  </div>
+  <div class="plan-row">
+    @for (plan of plans; track plan.name) {
+      <article>
+        <span>{{ plan.name }}</span
+        ><strong>${{ plan.price }}<small>/month</small></strong>
+        <p>{{ plan.note }}</p>
+      </article>
+    }
+  </div>
+  <div class="pricing-home-cta">
+    <a routerLink="/pricing" [queryParams]="query.queryParams()" fragment="pricing-introduction" class="inline-link">
+      See complete pricing <i class="bi bi-arrow-right" aria-hidden="true"></i>
+    </a>
+  </div>
+</section>
+
+<section class="home-final" aria-labelledby="final-title">
+  <p class="eyebrow">Ready when you are</p>
+  <h2 id="final-title">Bring your next fundraiser to life.</h2>
+  <p>
+    Tell us what you want to accomplish, and GiveAnywhere will help you turn the idea into a
+    practical fundraising experience your team can review and launch.
+  </p>
+  <div class="button-row">
+    <a routerLink="/register" [queryParams]="query.queryParams()" class="button button-green platform-action-forward"
+      ><i class="bi bi-heart" aria-hidden="true"></i> Start Fundraising Free</a><a href="https://calendly.com/gogiveanywhere-sales/support-call" target="_blank" rel="noopener noreferrer" class="button secondary platform-action-primary"><i class="bi bi-calendar-event" aria-hidden="true"></i> Request a Demo</a>
+  </div>
+</section>

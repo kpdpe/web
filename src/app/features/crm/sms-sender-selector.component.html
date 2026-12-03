@@ -1,0 +1,43 @@
+<div class="platform-compose-field-heading">
+  <label for="sms-from" class="form-lable-update">From</label>
+  <button ejs-button type="button" class="btn custom-btn platform-secondary-action platform-action-primary" [disabled]="disabled || loading()"
+    (click)="dialog.set(true)" iconCss="bi bi-send">Manage SMS Senders</button>
+</div>
+<ejs-dropdownlist id="sms-from" [dataSource]="senders()" [value]="value"
+  (change)="select($event.value)" [enabled]="!disabled && loaded() && !saving()"
+  [showClearButton]="true" placeholder="No signature" noRecordsTemplate="Add a signature using Manage SMS Senders" />
+<small class="crm-email-audience-note">Appended to your message as a signature.</small>
+@if (loading()) { <p role="status">Loading SMS senders…</p> }
+@if (error() && !dialog()) {
+  <p role="alert">{{ error() }}</p>
+  <button ejs-button type="button" class="btn custom-btn lightBtn platform-action-secondary" [disabled]="loading()" (click)="load()" iconCss="bi bi-arrow-clockwise">Retry</button>
+}
+@if (dialog()) {
+  <ejs-dialog header="Manage SMS Senders" [visible]="true" [isModal]="true" width="560px"
+    [showCloseIcon]="!saving()" [closeOnEscape]="!saving()" (close)="dialog.set(false)">
+    <ng-template #content>
+      <p>Save signatures to append to SMS messages. No sending-number verification is required.</p>
+      @if (error()) { <p role="alert">{{ error() }}</p> }
+      @if (!loaded()) {
+        <button ejs-button type="button" [disabled]="loading()" (click)="load()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">Retry loading senders</button>
+      }
+      <label for="sms-new-signature">New signature</label>
+      <div class="sms-signature-add">
+        <ejs-textbox id="sms-new-signature" [(ngModel)]="draft" [enabled]="loaded() && !saving()"
+          placeholder="e.g. HurtDemo Team" [htmlAttributes]="{ maxlength: '100' }" />
+        <button ejs-button type="button" class="btn custom-btn greenBtn platform-action-forward" [disabled]="!loaded() || saving() || !draft.trim()"
+          (click)="add()"><i class="bi bi-plus-lg" aria-hidden="true"></i> Add</button>
+      </div>
+      <ul class="sms-signature-list">
+        @for (signature of senders(); track signature) {
+          <li><span>{{ signature }}</span>
+            <button ejs-button type="button" class="btn custom-btn pinkBtn platform-action-stop" [disabled]="saving()"
+              [attr.aria-label]="'Delete SMS sender ' + signature" (click)="remove(signature)">
+              <i class="bi bi-trash2" aria-hidden="true"></i> Delete
+            </button>
+          </li>
+        } @empty { @if (loaded()) { <li>No SMS signatures added yet.</li> } }
+      </ul>
+    </ng-template>
+  </ejs-dialog>
+}

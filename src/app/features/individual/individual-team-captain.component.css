@@ -1,0 +1,44 @@
+.table-preview-box {
+  margin-bottom: 1.5rem;
+}
+.table-preview-box button {
+  margin-top: 1rem;
+}
+.team-member-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+.individual-table-wrap {
+  max-width: 100%;
+  min-width: 0;
+  max-height: none;
+  overflow: visible;
+}
+
+/* Override the global campaign grid clipping rule on the actual data scroller.
+   Syncfusion synchronizes this element's scrollLeft with the column header. */
+:host ::ng-deep .individual-table-wrap .team-members-grid.e-grid {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0 !important;
+}
+
+:host ::ng-deep .individual-table-wrap .team-members-grid.e-grid .e-gridcontent > .e-content {
+  overflow-x: auto !important;
+}
+
+:host ::ng-deep .individual-table-wrap .team-members-grid.e-grid .e-headercontent {
+  overflow-x: hidden;
+}
+
+:host ::ng-deep .individual-table-wrap .team-members-grid.e-grid .e-headercontent .e-table,
+:host ::ng-deep .individual-table-wrap .team-members-grid.e-grid .e-content .e-table {
+  min-width: 620px;
+}
+
+:host ::ng-deep .individual-table-wrap .team-members-grid.e-grid .e-gridpager {
+  max-width: 100%;
+  overflow-x: auto;
+}

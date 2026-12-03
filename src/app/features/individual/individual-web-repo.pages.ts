@@ -1,0 +1,22 @@
+// Compatibility exports preserve existing routes and consumers during the migration.
+export { IndividualFeatureShellComponent } from './individual-feature-shell.component';
+export { IndividualDonateComponent } from './donate.component';
+export { NewuiIndividualRecurringDonationsComponent } from './newui-individual-recurring-donations.component';
+export { PaymentSourcesComponent } from './payment-sources.component';
+export { IndividualDashboardComponent } from './individual-dashboard.component';
+export { NewuiIndividualTrackDonationComponent } from './newui-individual-track-donation.component';
+export { NewuiIndividualPledgeDonationComponent } from './newui-individual-pledge-donation.component';
+export { NewuiIndividualSponsorTrackingComponent } from './newui-individual-sponsor-tracking.component';
+export { RewardEligibilityComponent } from './reward-eligibility.component';
+export { IndividualGivingSetupComponent } from './individual-giving-setup.component';
+export { IndividualReferralsComponent } from './individual-referrals.component';
+export { IndividualWalletCardComponent } from './individual-wallet-card.component';
+export { IndividualWalletBankComponent } from './individual-wallet-bank.component';
+export { IndividualVerifyBankComponent } from './individual-verify-bank.component';
+export { IndividualTicketStatusComponent } from './individual-ticket-status.component';
+export { IndividualClassAdmissionComponent } from './individual-class-admission.component';
+export { IndividualSponsorNonprofitComponent } from './individual-sponsor-nonprofit.component';
+export { IndividualPledgeHistoryComponent } from './individual-pledge-history.component';
+export { IndividualTeamInviteComponent } from './individual-team-invite.component';
+export { IndividualTeamCaptainComponent } from './individual-team-captain.component';
+export { IndividualCancelSchedulePaymentComponent } from './individual-cancel-schedule-payment.component';

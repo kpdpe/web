@@ -1,0 +1,147 @@
+<section class="operations-support" aria-label="Support case management" [attr.aria-busy]="loading() || opening()">
+  @if (selected(); as incident) {
+    <app-incident-detail [incident]="incident" (closed)="closeDetail()" />
+  } @else {
+    <p>Manage platform incidents and channel support cases. Internal notes remain visible only to platform operators.</p>
+    <p class="text-muted">Runway: {{ environment() || 'Loading' }} · Platform incident dates and daily totals use UTC.</p>
+    @if (showSummary) {
+    @if (summary(); as counts) {
+      <div class="support-summary">
+        <button ejs-button type="button" class="platform-panel support-summary-card platform-action-secondary" (click)="card('open')"><i class="bi bi-bell support-metric-icon" aria-hidden="true"></i><strong>{{ counts.open }}</strong><span>Open Cases</span></button>
+        <button ejs-button type="button" class="platform-panel support-summary-card platform-action-secondary" (click)="card('critical')"><i class="bi bi-exclamation-circle support-metric-icon" aria-hidden="true"></i><strong>{{ counts.critical }}</strong><span>Critical</span></button>
+        <button ejs-button type="button" class="platform-panel support-summary-card platform-action-secondary" (click)="card('investigating')"><i class="bi bi-search support-metric-icon" aria-hidden="true"></i><strong>{{ counts.investigating }}</strong><span>Investigating</span></button>
+        <button ejs-button type="button" class="platform-panel support-summary-card platform-action-secondary" (click)="card('resolved')"><i class="bi bi-check-circle support-metric-icon" aria-hidden="true"></i><strong>{{ counts.statuses ? (counts.statuses['Resolved'] ?? 0) : '—' }}</strong><span>Resolved Cases</span></button>
+      </div>
+    } @else {
+      <div class="support-summary">
+        @for (label of ['Open Cases', 'Critical', 'Investigating', 'Resolved Cases']; track label) {
+          <button ejs-button type="button" class="platform-panel support-summary-card platform-action-secondary" [disabled]="true" iconCss="bi bi-bar-chart-line"><strong>—</strong><span>{{ label }}</span></button>
+        }
+      </div>
+    }
+    }
+    @if (summaryError()) { <p role="alert" class="alert alert-warning">The summary could not be loaded. {{ summaryError() }} Reload the page to retry.</p> }
+    @if (mode === 'overview') {
+      <section class="platform-panel"><h2 class="platform-section-title-bar">Channel Support</h2>
+        <div class="support-channel-cards">
+          @for (item of channelOptions.slice(1); track item.value) {
+            <button ejs-button type="button" class="platform-panel support-summary-card platform-action-secondary" (click)="channel(item.value)"><i class="bi support-channel-icon" [class]="'bi support-channel-icon ' + channelIcons[item.value]" aria-hidden="true"></i><span>{{ item.label }}</span><strong>{{ summary()?.channels?.[item.value] ?? '—' }}</strong><span>Open cases</span></button>
+          }
+        </div>
+      </section>
+    }
+    @if (mode === 'reports') {
+      <section class="platform-panel"><h2 class="platform-section-title-bar">Support Reports</h2>
+        <div class="platform-channel-section-body">
+          <p>Current cases in this environment, excluding historical incident generations. Resolved Today uses UTC.</p>
+          @if (summary()?.statuses; as statuses) { <h3>Cases by status</h3>@for (item of statuses | keyvalue; track item.key) { <p>{{ item.key }}: {{ item.value }}</p> } }
+          @if (summary()?.severities; as severities) { <h3>Cases by severity</h3>@for (item of severities | keyvalue; track item.key) { <p>{{ item.key }}: {{ item.value }}</p> } }
+          @if (summary()?.assignees; as assignees) { <h3>Assignee workload</h3>@for (item of assignees | keyvalue; track item.key) { <p>{{ item.key }}: {{ item.value }}</p> } }
+          <p>Resolved cases with valid duration: {{ summary()?.resolved_count ?? 'Unavailable' }}. Average resolution: {{ summary()?.average_resolution_ms == null ? 'Unavailable' : durationMilliseconds(summary()!.average_resolution_ms!) }}.</p>
+          <p>Historical trend snapshots are not recorded. Current counts are not a historical workload series.</p>
+        </div>
+      </section>
+    } @else {
+    <h2 class="platform-section-title-bar">Support Cases</h2>
+    <div class="support-actions"><button ejs-button type="button" class="btn custom-btn platform-action-forward" cssClass="e-primary" (click)="startCase()"><i class="bi bi-plus-lg" aria-hidden="true"></i> Create Support Case</button><button ejs-button type="button" [disabled]="loading() || !items().length" (click)="exportPage()" iconCss="bi bi-download" class="platform-action-secondary">Export Current Page</button></div>
+    <form class="platform-panel support-filters" (ngSubmit)="applyFilters()">
+      <label>Search cases<ejs-textbox name="search" [(ngModel)]="filters.q" [showClearButton]="true" [placeholder]="mode === 'platform' ? 'Incident, service, error, correlation ID' : 'Case ID, title, organization, or keyword'" /></label>
+      <label>Case type<ejs-dropdownlist id="case-filter-type" name="case-filter-type" [(ngModel)]="filters.case_type" [dataSource]="filterTypes" [fields]="optionFields" [enabled]="mode !== 'platform' && mode !== 'channel'" /></label>
+      <label>Channel<ejs-dropdownlist name="channel" [(ngModel)]="filters.channel" [dataSource]="channelOptions" [fields]="optionFields" /></label>
+      <label>Organization ID<ejs-textbox name="organization" [(ngModel)]="filters.organization" [showClearButton]="true" /></label>
+      <label>Related record ID<ejs-textbox name="record" [(ngModel)]="filters.record" [showClearButton]="true" /></label>
+      <label>Runway<ejs-dropdownlist name="runway" [(ngModel)]="filters.runway" [dataSource]="runwayOptions" [fields]="optionFields" /></label>
+      <label>Status<ejs-dropdownlist name="status" [(ngModel)]="filters.status" [dataSource]="statusOptions" /></label>
+      <label>Severity<ejs-dropdownlist name="severity" [(ngModel)]="filters.severity" [dataSource]="severityOptions" [fields]="optionFields" /></label>
+      <label>Service<ejs-textbox name="service" [(ngModel)]="filters.service" [showClearButton]="true" placeholder="Service name" /></label>
+      <label>Assignee<ejs-textbox name="assignee" [(ngModel)]="filters.assignee" [showClearButton]="true" placeholder="Account ID or unassigned" /></label>
+      <label>Created dates (UTC)<ejs-daterangepicker name="dates" [(ngModel)]="dateRange" /></label>
+      <label>Created order<ejs-dropdownlist name="sort" [(ngModel)]="filters.sort" [dataSource]="sortOptions" [fields]="optionFields" /></label>
+      <div class="support-actions">
+        <button ejs-button type="submit" class="btn custom-btn platform-action-forward" cssClass="e-primary" [disabled]="loading()" iconCss="bi bi-funnel">Apply filters</button>
+        <button ejs-button type="button" class="btn custom-btn lightBtn platform-action-secondary" (click)="clear()" [disabled]="loading()" iconCss="bi bi-eraser">Reset</button>
+        <button ejs-button type="button" class="btn custom-btn lightBtn platform-action-secondary" (click)="refresh()" [disabled]="loading()" iconCss="bi bi-arrow-clockwise">Refresh</button>
+      </div>
+      @if (filters.resolved_today === 'true') { <p>Showing cases resolved today (UTC). Reset to clear.</p> }
+    </form>
+    @if (error()) { <p class="alert alert-danger" role="alert">{{ error() }}</p> }
+    @if (loading()) { <p role="status">Loading support cases…</p> }
+    @if (opening()) { <p role="status">Opening incident…</p> }
+    @if (!error() && !loading() && !items().length) {
+      <div class="platform-panel support-empty" role="status">
+        <h3>{{ summary()?.open === 0 && filters.status === 'active' ? 'No active cases' : 'No matching cases on this page' }}</h3>
+        <p>{{ nextCursor() ? 'Continue to the next page to search older incidents.' : 'No cases match the selected filters.' }}</p>
+        <button ejs-button type="button" class="btn custom-btn lightBtn platform-action-secondary" (click)="filters.status = 'Resolved'; filters.resolved_today = ''; applyFilters()" iconCss="bi bi-check2-circle">View resolved cases</button>
+      </div>
+    }
+    @if (!error()) {
+    <div class="table-responsive table-shield-box">
+      <ejs-grid [dataSource]="items()" [allowPaging]="false" [allowSorting]="true" [sortSettings]="sortSettings" (actionBegin)="onSort($event)" [allowMultiSorting]="false" [allowSelection]="true" (rowSelected)="rowSelected($event)" class="campaign-sync-grid table table-striped table-bordered">
+        <e-columns>
+          <e-column [allowSorting]="false" field="title" headerText="Case / Title" width="300" textAlign="Left" headerTextAlign="Left"><ng-template #template let-data><button ejs-button type="button" class="support-incident-link platform-action-secondary" (click)="$event.stopPropagation(); open(data)" iconCss="bi bi-info-circle">{{ data.title || data.incident_number }}</button><small>{{ data.incident_number }}</small></ng-template></e-column>
+          <e-column [allowSorting]="false" field="case_type" headerText="Type" width="120" textAlign="Left" headerTextAlign="Left" />
+          <e-column [allowSorting]="false" field="channel" headerText="Channel" width="120" textAlign="Left" headerTextAlign="Left" />
+          <e-column [allowSorting]="false" field="organization_name" headerText="Organization" width="190" textAlign="Left" headerTextAlign="Left" />
+          <e-column [allowSorting]="false" field="severity" headerText="Severity" width="110" textAlign="Left" headerTextAlign="Left"><ng-template #template let-data><span class="support-severity" [attr.data-severity]="data.severity">{{ data.severity }}</span></ng-template></e-column>
+          @if (mode === 'platform') {
+          <e-column [allowSorting]="false" field="runway" headerText="Runway" width="125" textAlign="Left" headerTextAlign="Left" />
+          }
+          @if (mode === 'platform') {
+          <e-column [allowSorting]="false" field="service" headerText="Service" width="170" textAlign="Left" headerTextAlign="Left" />
+          }
+          @if (mode === 'platform') {
+          <e-column [allowSorting]="false" field="source" headerText="Source" width="190" textAlign="Left" headerTextAlign="Left" />
+          }
+          <e-column [allowSorting]="false" field="status" headerText="Status" width="130" textAlign="Left" headerTextAlign="Left" />
+          <e-column field="created_at" headerText="Created (UTC)" width="180" textAlign="Left" headerTextAlign="Left"><ng-template #template let-data>{{ data.created_at | date:'MMM d, y HH:mm':'UTC' }}</ng-template></e-column>
+          @if (mode === 'platform') {
+          <e-column [allowSorting]="false" field="updated_at" headerText="Updated (UTC)" width="180" textAlign="Left" headerTextAlign="Left"><ng-template #template let-data>{{ data.updated_at | date:'MMM d, y HH:mm':'UTC' }}</ng-template></e-column>
+          }
+          @if (mode === 'platform') {
+          <e-column [allowSorting]="false" headerText="Duration" width="110" textAlign="Left" headerTextAlign="Left"><ng-template #template let-data>{{ duration(data) }}</ng-template></e-column>
+          }
+          <e-column [allowSorting]="false" field="assigned_to" headerText="Assignee" width="200" textAlign="Left" headerTextAlign="Left"><ng-template #template let-data>{{ data.assigned_to || 'Unassigned' }}</ng-template></e-column>
+          @if (mode === 'platform') {
+          <e-column [allowSorting]="false" field="occurrences" headerText="Occurrences" width="120" textAlign="Right" headerTextAlign="Right" />
+          }
+          <e-column [allowSorting]="false" headerText="Actions" width="90" textAlign="Center" headerTextAlign="Center"><ng-template #template let-data><button ejs-button type="button" iconCss="bi bi-eye" [attr.aria-label]="'View case ' + data.incident_number" title="View case" (click)="$event.stopPropagation(); open(data)" class="platform-action-secondary"></button></ng-template></e-column>
+        </e-columns>
+      </ejs-grid>
+    </div>
+    <div class="support-actions" aria-label="Support case pages">
+      <button ejs-button type="button" class="btn custom-btn lightBtn platform-action-back" [disabled]="loading() || !cursorHistory().length" (click)="previous()" iconCss="bi bi-arrow-left">Previous</button>
+      <span>Page {{ cursorHistory().length + 1 }} · {{ items().length }} matching cases</span>
+      <button ejs-button type="button" class="btn custom-btn lightBtn platform-action-forward" [disabled]="loading() || !nextCursor()" (click)="next()" iconCss="bi bi-arrow-right">Next</button>
+    </div>
+    }
+    }
+    @if (creating()) {
+      <ejs-dialog header="Create Support Case" [visible]="true" [isModal]="true" [showCloseIcon]="!saving()" [closeOnEscape]="!saving()" width="640px" (close)="creating.set(false)">
+        <ng-template #content>
+          <form class="support-create-form" (ngSubmit)="createCase()">
+            <label for="case-title">Title<ejs-textbox id="case-title" name="case-title" [(ngModel)]="draft['title']" [enabled]="!saving()" /></label>
+            <label for="case-type_input">Case type<ejs-dropdownlist id="case-type" name="case-type" [(ngModel)]="draft['case_type']" [dataSource]="caseTypes" [fields]="optionFields" [enabled]="!saving()" /></label>
+            <label for="case-description">Description<ejs-textbox id="case-description" name="case-description" [(ngModel)]="draft['description']" [multiline]="true" [enabled]="!saving()" /></label>
+            <label for="case-severity_input">Severity<ejs-dropdownlist id="case-severity" name="case-severity" [(ngModel)]="draft['severity']" [dataSource]="createSeverities" [fields]="optionFields" [enabled]="!saving()" /></label>
+            <label for="case-organization">Organization ID{{ draft['case_type'] === 'channel' ? ' (required)' : ' (optional)' }}<ejs-textbox id="case-organization" name="case-organization" [(ngModel)]="draft['organization_id']" [enabled]="!saving()" /></label>
+            @if (draft['case_type'] === 'channel') {
+              <label for="case-channel_input">Channel<ejs-dropdownlist id="case-channel" name="case-channel" [(ngModel)]="draft['channel']" [dataSource]="channelOptions.slice(1)" [fields]="optionFields" [enabled]="!saving()" /></label>
+              <label for="case-record">Related record ID<ejs-textbox id="case-record" name="case-record" [(ngModel)]="draft['record_id']" [enabled]="!saving()" /></label>
+              <p>The server verifies the record belongs to this organization, channel, and environment.</p>
+            }
+            <label for="case-assignee">Assignee account ID (optional)<ejs-textbox id="case-assignee" name="case-assignee" [(ngModel)]="draft['assigned_to']" [enabled]="!saving()" /></label>
+            <label for="case-note">Internal note (optional)<ejs-textbox id="case-note" name="case-note" [(ngModel)]="draft['note']" [multiline]="true" [enabled]="!saving()" /></label>
+            @if (createError()) { <p role="alert">{{ createError() }}</p> }
+            <div class="support-actions">
+              <button ejs-button type="submit" class="btn custom-btn platform-action-forward" cssClass="e-primary" [disabled]="saving()" iconCss="bi bi-save">{{ saving() ? 'Creating…' : 'Create Support Case' }}</button>
+              <button ejs-button type="button" [disabled]="saving()" (click)="creating.set(false)" class="platform-action-stop" iconCss="bi bi-x-lg">Cancel</button>
+            </div>
+          </form>
+        </ng-template>
+      </ejs-dialog>
+    }
+
+    <p class="text-muted">Refreshes every minute while this list is visible. @if (refreshedAt()) { Last refreshed {{ refreshedAt() | date:'HH:mm:ss':'UTC' }} UTC. } Counts and lists may briefly differ as the index updates.</p>
+  }
+</section>
+

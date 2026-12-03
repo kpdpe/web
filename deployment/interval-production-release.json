@@ -1,0 +1,10 @@
+{
+  "sourceBranch": "Production",
+  "bucket": "gogiveanywhere1.com",
+  "distribution": "E3293012YDHW2L",
+  "hostname": "gogiveanywhere.com",
+  "configuration": "production",
+  "backendDeployment": "4pc3yo",
+  "strategy": "Build from pushed production source. Upload assets without deleting prior assets; publish index last. Preserve prior index for rollback.",
+  "pipeline": "No production CodePipeline targets this bucket in account 245092049965; use source-backed release upload."
+}

@@ -1,0 +1,56 @@
+<ejs-tab cssClass="platform-preview-tabs" [selectedItem]="selectedTab()" (selected)="selectedTab.set($event.selectedIndex || 0)">
+  <e-tabitems>
+    <e-tabitem [header]="emailHeader">
+      <ng-template #content>
+        <p class="text-muted">This is the message your readers receive.</p>
+        <section class="marketing-starter-email" aria-label="Short email preview">
+          <h1>GiveAnywhere</h1><p>Dear [FIRST_NAME],</p><h2>{{ headline }}</h2>
+          <p class="marketing-preserve-lines">{{ selection().introduction }}</p>
+          @if (landingUrl) {
+            <a class="btn custom-btn marketing-email-cta" [href]="landingUrl" target="_blank" rel="noopener noreferrer" data-button-icon-exempt="content-preview">{{ selection().button_text }}</a>
+          } @else {
+            <button ejs-button cssClass="btn custom-btn marketing-email-cta" [disabled]="true" data-button-icon-exempt="content-preview">{{ selection().button_text }}</button>
+          }
+          @if (signature()) { <div [innerHTML]="signature()"></div> }
+        </section>
+        @if (hasSelection()) {
+          <p class="text-muted">The button opens the Resource Center landing page in a new tab.</p>
+          @if (destination()?.status === 'draft') {
+            <p class="text-muted">This button opens a private landing page preview. Your content stays unpublished until you send or schedule.</p>
+          }
+        }
+        @if (!hasSelection()) {
+          <p>Select content on the left to connect this button.</p>
+        }
+      </ng-template>
+    </e-tabitem>
+    <e-tabitem [header]="pageHeader">
+      <ng-template #content>
+        @if (loading()) { <p role="status">Loading your content…</p> }
+        @else if (error()) {
+          <p role="alert">{{ error() }}</p>
+          <button ejs-button cssClass="btn custom-btn lightBtn" (click)="retry.emit()" data-button-icon-exempt="content-preview">Retry preview</button>
+        } @else if (destination(); as page) {
+          <p class="text-muted">{{ page.status === 'published' ? 'Available to readers' : 'Draft — not yet public. We make it available when you send or schedule.' }}</p>
+          <h3>{{ page.title }}</h3>
+          <p>{{ page.summary }}</p>
+          @if (page.html_url) { <app-resource-document [url]="page.html_url" [title]="page.title" /> }
+          @else if (page.html_document_id) {
+            <p role="alert">The uploaded design could not be loaded.</p>
+            <button ejs-button cssClass="btn custom-btn lightBtn" (click)="retry.emit()" data-button-icon-exempt="content-preview">Retry preview</button>
+          } @else {
+            <p class="marketing-preserve-lines">{{ page.body }}</p>
+            @if (!page.body && !page.video_url && !page.pdf_url && !page.external_url) {
+              <p role="alert">No content is available for this page. Choose another item or upload your content.</p>
+            }
+            @if (page.video_url) { <video controls [src]="page.video_url" class="resource-document-frame"></video> }
+            @if (page.pdf_url) { <a [href]="page.pdf_url" target="_blank" rel="noopener noreferrer">Open PDF</a> }
+            @if (page.external_url) { <a [href]="page.external_url" target="_blank" rel="noopener noreferrer">Read on the publisher’s website</a> }
+          }
+        } @else {
+          <p>Select content on the left to preview what readers will open.</p>
+        }
+      </ng-template>
+    </e-tabitem>
+  </e-tabitems>
+</ejs-tab>

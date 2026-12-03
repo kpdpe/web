@@ -1,0 +1,25 @@
+<section class="container-new platform-panel">
+  <h2 class="platform-section-title-bar">Support activity</h2>
+  <div class="platform-channel-section-body">
+    <p>Internal notes are visible to platform operators and are separate from the organization's contact notes. Times are shown in UTC.</p>
+    @if (error()) { <p role="alert">{{ error() }}</p> }
+    <div class="platform-page-actions"><button ejs-button [disabled]="loading()" (click)="load()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">Refresh</button></div>
+    <ejs-grid #activityGrid [dataSource]="rows()" [allowPaging]="true" [allowSorting]="true" [sortSettings]="{ columns: [{ field: 'timestamp', direction: 'Descending' }] }" [pageSettings]="{ pageSize: 20 }">
+      <e-columns>
+        <e-column field="timestamp" headerText="Time (UTC)" width="220" textAlign="Left" headerTextAlign="Left" [sortComparer]="compareGridDates(activityGrid, 'timestamp')" />
+        <e-column field="operator_id" headerText="Operator" width="240" textAlign="Left" headerTextAlign="Left" />
+        <e-column field="action" headerText="Action" width="260" textAlign="Left" headerTextAlign="Left" />
+        <e-column field="result" headerText="Result" width="130" textAlign="Left" headerTextAlign="Left" />
+        <e-column field="note" headerText="Internal note" width="320" textAlign="Left" headerTextAlign="Left" />
+      </e-columns>
+    </ejs-grid>
+    @if (cursor()) { <button ejs-button [disabled]="loading()" (click)="load(true)" iconCss="bi bi-clock-history" class="platform-action-secondary">Load more activity</button> }
+    <div class="crm-support-note-fields">
+      <label for="crm-support-case">Support case reference (optional)</label>
+      <ejs-textbox id="crm-support-case" [(ngModel)]="caseReference" [htmlAttributes]="{ 'aria-label': 'Support case reference' }" />
+      <label for="crm-support-note">Internal support note</label>
+      <ejs-textbox id="crm-support-note" [multiline]="true" [(ngModel)]="note" [htmlAttributes]="{ 'aria-label': 'Internal support note' }" />
+      <button ejs-button [disabled]="saving() || !note.trim()" (click)="save()" iconCss="bi bi-save" class="platform-action-forward">{{ saving() ? 'Saving…' : 'Save support note' }}</button>
+    </div>
+  </div>
+</section>

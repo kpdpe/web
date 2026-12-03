@@ -1,0 +1,6 @@
+@if (message || busy) {
+  <div class="crm-feedback" [class.crm-feedback-error]="tone === 'error'" [attr.role]="tone === 'error' ? 'alert' : 'status'" [attr.aria-busy]="busy">
+    <i [class]="busy ? 'bi bi-hourglass-split' : tone === 'error' ? 'bi bi-exclamation-triangle-fill' : 'bi bi-info-circle-fill'" aria-hidden="true"></i>
+    <span>{{ message || 'Processing your request…' }}</span>
+  </div>
+}

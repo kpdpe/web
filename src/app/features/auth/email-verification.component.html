@@ -1,0 +1,58 @@
+<div class="email-verification-page platform-page">
+  <section class="platform-onboarding-banner">
+    <div class="container-new">
+      <h1>Email <span class="light-text">Verification</span></h1>
+      <p class="email-verification-subtitle">One quick step to confirm your email address.</p>
+    </div>
+  </section>
+  <div class="email-verification-workspace">
+    <section class="platform-panel email-verification-card" aria-labelledby="verification-heading">
+      <i class="bi bi-envelope-check email-verification-icon" aria-hidden="true"></i>
+      <h2 id="verification-heading">Check your inbox</h2>
+      <p id="verification-status" role="status" aria-live="polite">{{ statusMessage() }}</p>
+      <form [formGroup]="form" (ngSubmit)="verify()" [attr.aria-busy]="busy()">
+        <div class="email-verification-field">
+          <label for="verification-code">Verification code</label>
+          <ejs-textbox
+            id="verification-code"
+            formControlName="code"
+            placeholder="Enter your code"
+            [htmlAttributes]="{
+              'aria-label': 'Verification code',
+              'aria-describedby': 'verification-help verification-status',
+              autocomplete: 'one-time-code',
+              inputmode: 'numeric',
+              maxlength: '6',
+              pattern: '[0-9]{6}',
+            }"
+          />
+          <p id="verification-help" class="email-verification-help">Enter the six-digit code from your most recent email.</p>
+          @if (form.controls.code.touched && form.controls.code.invalid) {
+            <p class="e-error" role="alert">Enter the six-digit verification code from your email.</p>
+          }
+        </div>
+        @if (errorMessage()) {
+          <p class="e-error" role="alert">{{ errorMessage() }}</p>
+        }
+        <button
+          ejs-button
+          type="submit"
+          class="email-verification-submit platform-action-secondary"
+          [disabled]="busy() || form.invalid"
+         iconCss="bi bi-shield-check">
+          {{ busy() ? 'Please wait…' : 'Verify email' }}
+        </button>
+        <div class="email-verification-resend">
+          <span>Didn't receive a code?</span>
+          <button ejs-button type="button" class="email-verification-resend-button platform-action-secondary" [disabled]="busy()" (click)="resend()" iconCss="bi bi-send">
+            Resend code
+          </button>
+        </div>
+        <p class="email-verification-help">Check your spam or junk folder, too.</p>
+      </form>
+    </section>
+    <a routerLink="/auth/login" class="email-verification-signin">
+      <i class="bi bi-arrow-left" aria-hidden="true"></i> Return to sign in
+    </a>
+  </div>
+</div>

@@ -1,0 +1,13 @@
+<ejs-tab [selectedItem]="index" (selected)="selectTab($event.selectedIndex)"><e-tabitems>
+  @for (tab of tabs; track tab.key) { <e-tabitem [header]="tab" /> }
+</e-tabitems></ejs-tab>
+<section class="platform-panel crm-workspace-section">
+  <h2 class="platform-section-title-bar">{{ tabs[index].text }}</h2>
+  <div class="platform-channel-section-body platform-section-stack">
+    <section class="crm-section-filters" aria-label="CRM organization filter">
+      <app-campaign-organization-lookup #lookup [compact]="true" [organizationId]="organizationId()" [organizationName]="name()" (selected)="organizationSelected.emit($event)" />
+      @if (organizationId()) { <p class="crm-scope-caption">{{ name() || organizationId() }}</p> }
+    </section>
+    <ng-content />
+  </div>
+</section>

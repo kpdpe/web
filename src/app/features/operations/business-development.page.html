@@ -1,0 +1,694 @@
+<app-account-workspace-header />
+<main class="inside-body-content platform-page campaign-admin business-dashboard">
+  <app-management-banner [heading]="partnerMode ? 'Partner' : 'Business'" [suffix]="partnerMode ? 'Management' : 'Development'" sectionLabel="Operations" [icon]="partnerMode ? 'bi bi-person-badge-fill management-module-icon' : ''" [image]="partnerMode ? '/assets/management-console/crm.webp' : '/assets/management-console/business-development-sprout.png'" [subtitle]="partnerMode ? 'Manage partner relationships, coordinate follow-up, and review renewal dates.' : 'Qualify prospects, develop partnerships, and hand off organizations to Account Management.'" [showGuide]="false" />
+  <section class="terms-sections-list"><article class="container-new">
+  <div class="platform-page-actions">
+    <a routerLink="/dashboard" class="ga-back-button platform-action-back"><i class="bi bi-arrow-left" aria-hidden="true"></i> Go Back</a>
+  </div>
+    <div class="platform-channel-grid-actions bd-dashboard-actions">
+      <button
+        ejs-button
+        type="button"
+        iconCss="bi bi-arrow-clockwise"
+        [disabled]="state.loading() || !state.allowed()"
+        (click)="state.load()"
+       class="platform-action-secondary">
+        Refresh</button><button
+        ejs-button
+        type="button"
+        cssClass="e-primary platform-action-forward"
+        iconCss="bi bi-plus"
+        [disabled]="!state.allowed() || saving()"
+        (click)="edit()"
+      >
+        Add {{ recordLabel }}
+      </button>
+    </div>
+  @if (!state.allowed()) {
+    <p role="alert">Platform Operations access is required.</p>
+  } @else {
+
+    @if (notice()) {
+      <p role="status">{{ notice() }}</p>
+    }
+    @if (state.loading() && (partnerMode || state.view()!==0)) {
+      <p role="status">
+        Loading all {{ partnerMode ? 'partner relationships' : 'opportunities' }}…
+      </p>
+    }
+    @if (state.error() && (partnerMode || state.view()!==0)) {
+      <p class="alert alert-danger" role="alert">{{ state.error() }}</p>
+    }
+    <ejs-tab [selectedItem]="state.view()" (selected)="syncNavigation($event.selectedIndex)"
+      ><e-tabitems>
+        @for (tab of tabs; track tab.text) {
+          <e-tabitem [header]="tab" />
+        }</e-tabitems
+    ></ejs-tab>
+    @if (partnerMode || (state.view()>0 && state.view()<4)) {
+    <app-operations-filter-bar
+      [search]="state.search()"
+      (searchChange)="state.search.set($event)"
+      (searchSubmitted)="inventoryPage.set(1); syncNavigation()"
+      (resetFilters)="reset(); syncNavigation()"
+      [showApply]="!partnerMode"
+      (applyFilters)="syncNavigation()"
+      [label]="title + ' filters'"
+    >
+      <div>
+        <label for="bd-stage">{{ partnerMode ? 'Relationship Status' : 'Stage' }}</label
+        ><ejs-dropdownlist
+          id="bd-stage"
+          [dataSource]="stageFilters"
+          [fields]="fields"
+          [value]="state.status()"
+          (change)="state.status.set($event.value || '')"
+        />
+      </div>
+      <div>
+        <label for="bd-kind">{{ partnerMode ? 'Partner Type' : 'Opportunity Type' }}</label
+        ><ejs-dropdownlist
+          id="bd-kind"
+          [dataSource]="kindFilters"
+          [fields]="fields"
+          [value]="kind()"
+          (change)="kind.set($event.value || '')"
+        />
+      </div>
+      <div>
+        <label for="bd-owner">Owner</label
+        ><ejs-dropdownlist
+          id="bd-owner"
+          [dataSource]="ownerFilters"
+          [fields]="fields"
+          [value]="owner()"
+          (change)="owner.set($event.value || '')"
+        />
+      </div>
+      <div>
+        <label for="bd-created">Created date range (UTC for opportunities)</label
+        ><ejs-daterangepicker
+          id="bd-created"
+          placeholder="All time"
+          [value]="state.dateRange()"
+          (change)="state.dateRange.set($event.value || null)"
+        />
+      </div>
+      @if (!partnerMode) { <div><label for="bd-source">Source</label><ejs-textbox id="bd-source" placeholder="Exact source or Unknown" [value]="source()" (input)="source.set($event.value || '')" /></div> }
+      @if (!partnerMode && state.view()===2) {<div><label for="bd-followup-filter">Follow-up status</label><ejs-dropdownlist id="bd-followup-filter" [dataSource]="followUpFilters" [fields]="fields" [value]="followUpFilter()" (change)="followUpFilter.set($event.value || '')" /></div>}
+    </app-operations-filter-bar>
+    @if (!partnerMode) { @if (activeOnly()) { <p>Showing active opportunities. Reset filters to include closed outcomes.</p> } @if (currentMonthOnly()) { <p>Created this UTC month. Reset filters to include all dates.</p> } }    }
+    @if (!partnerMode && state.view()===0) { <app-business-overview [rows]="state.records()" [now]="state.evaluatedAt()" [ready]="state.ready()" [loading]="state.loading()" [error]="state.error()" (retry)="state.load()" (browse)="overviewBrowse($event)" (open)="openOverview($event)" /> }
+    @if (state.ready() && (partnerMode || state.view()!==0)) {
+      @if (state.view() === 0) {
+        <app-operations-summary [cards]="cards()" />
+        <section class="platform-panel">
+          <h2 class="platform-section-title-bar">
+            {{ partnerMode ? 'Partners by Relationship Status' : 'Pipeline by Stage' }}
+          </h2>
+          <div class="platform-channel-section-body">
+            @for (stage of stageCounts(); track stage.value) {
+              <button
+                ejs-button
+                type="button"
+                class="platform-channel-record-link platform-action-secondary"
+                (click)="selectStage(stage.value)"
+               iconCss="bi bi-people">
+                <strong>{{ stage.label }}</strong
+                ><span>{{ stage.count }} {{ partnerMode ? 'partners' : 'opportunities' }}</span>
+              </button>
+            }
+            <p>
+              {{
+                partnerMode
+                  ? 'Relationship status is recorded separately from sales stage. Active is not inferred from a won opportunity.'
+                  : 'Counts reflect your filters. Won records are tracked outcomes, not recognized revenue.'
+              }}
+            </p>
+          </div>
+        </section>
+      }
+      @if (state.view() !== 4) {
+        <section class="platform-panel bd-pipeline-panel">
+          <h2 class="platform-section-title-bar">
+            {{
+              state.view() === 2
+                ? partnerMode
+                  ? 'Follow-ups & Renewals'
+                  : 'Scheduled Follow-ups'
+                : state.view() === 3
+                  ? 'Needs Attention'
+                  : partnerMode
+                    ? 'Partner Directory'
+                    : 'Opportunity Pipeline'
+            }}
+          </h2>
+          <div class="platform-channel-grid-actions">
+            <span
+              >{{ gridRows().length }} matching
+              {{ partnerMode ? 'partners' : 'opportunities' }}</span
+            ><button
+              ejs-button
+              type="button"
+              iconCss="bi bi-download"
+              [disabled]="!gridRows().length"
+              (click)="export()"
+             class="platform-action-secondary">
+              Export Excel
+            </button>
+          </div>
+          @if (!state.records().length) {
+            <div class="platform-channel-section-body">
+              <p>
+                {{
+                  partnerMode
+                    ? 'No partnership relationships are recorded. Add a partner here or create a partnership in Business Development; both views use the same record.'
+                    : 'Your pipeline is empty. Add an opportunity to record a prospect, choose an owner, and set the next action.'
+                }}
+              </p>
+            </div>
+          }
+          <ejs-grid
+            #pipelineGrid
+            [dataSource]="gridRows()"
+            (actionBegin)="inventorySortChanged($event)"
+            [allowPaging]="partnerMode"
+            [pageSettings]="pageSettings"
+            [allowSorting]="true"
+            [sortSettings]="gridSorting()"
+            [allowExcelExport]="true"
+            width="100%"
+            ><e-columns>
+              <e-column
+                field="name"
+                [headerText]="recordLabel"
+                width="240"
+                textAlign="Left"
+                headerTextAlign="Left"
+                ><ng-template #template let-row
+                  ><button ejs-button type="button" cssClass="e-flat platform-action-secondary" (click)="partnerMode ? state.open(row) : openOverview(row)" iconCss="bi bi-person-lines-fill">
+                    {{ row.name }}</button><small>{{ row.organization_name }}</small></ng-template
+                ></e-column
+              >
+              <e-column
+                [field]="partnerMode ? 'partner_type' : 'kind'"
+                headerText="Type"
+                width="170"
+                textAlign="Left"
+                headerTextAlign="Left"
+                ><ng-template #template let-row>{{
+                  partnerMode ? typeLabel(row) : row.kind
+                }}</ng-template></e-column
+              >
+              <e-column
+                [field]="partnerMode ? 'partner_status' : 'stage'"
+                [headerText]="partnerMode ? 'Relationship Status' : 'Stage'"
+                width="165"
+                textAlign="Left"
+                headerTextAlign="Left"
+                ><ng-template #template let-row>{{ statusLabel(row) }}</ng-template></e-column
+              >
+              @if (!partnerMode) { <e-column field="estimated_annual_revenue" headerText="Annual Platform Estimate" width="190" textAlign="Right" headerTextAlign="Right"><ng-template #template let-row>{{row.estimated_annual_revenue==null?'—':(row.estimated_annual_revenue|currency:row.revenue_currency:'code')}}</ng-template></e-column><e-column field="expected_close_date" headerText="Expected Close" width="150" textAlign="Left" headerTextAlign="Left" /> }
+              <e-column
+                field="contact_name"
+                headerText="Contact"
+                width="180"
+                textAlign="Left"
+                headerTextAlign="Left"
+              />
+              <e-column
+                field="owner_id"
+                headerText="Owner"
+                width="200"
+                textAlign="Left"
+                headerTextAlign="Left"
+                ><ng-template #template let-row>{{
+                  ownerLabel(row.owner_id)
+                }}</ng-template></e-column
+              >
+              <e-column
+                field="next_action"
+                headerText="Next Action"
+                width="250"
+                textAlign="Left"
+                headerTextAlign="Left"
+              />
+              <e-column
+                [sortComparer]="
+                  compareGridDates(pipelineGrid, partnerMode ? 'next_due_date' : 'follow_up_date')
+                "
+                [field]="partnerMode ? 'next_due_date' : 'follow_up_date'"
+                [headerText]="partnerMode ? 'Next Scheduled Date' : 'Follow-up Date'"
+                width="155"
+                textAlign="Left"
+                headerTextAlign="Left"
+                ><ng-template #template let-row>{{
+                  (partnerMode ? row.next_due_date : row.follow_up_date) || 'Not scheduled'
+                }}</ng-template></e-column
+              >
+              <e-column
+                headerText="Follow-up Status"
+                width="160"
+                textAlign="Left"
+                headerTextAlign="Left"
+                ><ng-template #template let-row>{{ followUp(row) }}</ng-template></e-column
+              >
+              @if (partnerMode) {
+                <e-column
+                  field="renewal_date"
+                  headerText="Renewal Date"
+                  width="150"
+                  textAlign="Left"
+                  headerTextAlign="Left"
+                  [sortComparer]="compareGridDates(pipelineGrid, 'renewal_date')"
+                  ><ng-template #template let-row>{{
+                    row.renewal_date || 'Not scheduled'
+                  }}</ng-template></e-column
+                >
+                <e-column
+                  headerText="Renewal Status"
+                  width="180"
+                  textAlign="Left"
+                  headerTextAlign="Left"
+                  ><ng-template #template let-row>{{ renewalState(row) }}</ng-template></e-column
+                >
+              }
+              <e-column
+                field="time_zone"
+                headerText="Organization Time Zone"
+                width="220"
+                textAlign="Left"
+                headerTextAlign="Left"
+              />
+              <e-column
+                field="source"
+                headerText="Source"
+                width="150"
+                textAlign="Left"
+                headerTextAlign="Left"
+              />
+              <e-column
+                field="updated_at"
+                headerText="Updated"
+                width="160"
+                textAlign="Left"
+                headerTextAlign="Left"
+                [sortComparer]="compareGridDates(pipelineGrid, 'updated_at')"
+                ><ng-template #template let-row>{{
+                  date(row.updated_at, row.time_zone)
+                }}</ng-template></e-column
+              >
+              <e-column headerText="Attention" width="240" textAlign="Left" headerTextAlign="Left"
+                ><ng-template #template let-row>{{
+                  issues(row).join(' · ') || 'No flags'
+                }}</ng-template></e-column
+              >
+            </e-columns></ejs-grid
+          >
+          @if (!partnerMode) { <div class="platform-channel-grid-actions"><button ejs-button [disabled]="inventoryPage()===1 || state.loading()" (click)="changeInventoryPage(-1)" iconCss="bi bi-arrow-left" class="platform-action-back">Previous</button><span>Page {{inventoryPage()}} · {{inventoryTotal()}} matching opportunities</span><button ejs-button [disabled]="inventoryPage()*20>=inventoryTotal() || state.loading()" (click)="changeInventoryPage(1)" iconCss="bi bi-arrow-right" class="platform-action-forward">Next</button></div> }
+        </section>
+      } @else {
+        <section class="platform-panel">
+          <h2 class="platform-section-title-bar">{{ recordLabel }} Details</h2>
+          @if (state.selected() || state.detailError()) {
+            <ng-container *ngTemplateOutlet="details" />
+          } @else {
+            <div class="platform-channel-section-body">
+              <p>
+                Select a
+                {{ partnerMode ? 'partner from the directory' : 'record from the pipeline' }}.
+              </p>
+              <button ejs-button type="button" (click)="state.selectView(1)" iconCss="bi bi-people" class="platform-action-primary">
+                Browse {{ partnerMode ? 'Partners' : 'Pipeline' }}
+              </button>
+            </div>
+          }
+        </section>
+      }
+    }
+    @if (state.drawer()) {
+      <ejs-dialog
+        [header]="recordLabel + ' Quick View'"
+        [visible]="true"
+        [isModal]="true"
+        [showCloseIcon]="true"
+        width="560px"
+        [position]="{ X: 'right', Y: 'top' }"
+        [closeOnEscape]="true"
+        (close)="closeDrawer()"
+        cssClass="platform-channel-detail-dialog"
+        ><ng-template #content
+          ><ng-container *ngTemplateOutlet="details" />
+          @if (state.selected()) {
+            <button
+              ejs-button
+              type="button"
+              class="platform-filter-reset platform-action-primary"
+              (click)="state.selectView(4)"
+             iconCss="bi bi-eye">
+              Open Full Details
+            </button>
+          }
+        </ng-template></ejs-dialog
+      >
+    }
+    @if (editing()) {
+      <ejs-dialog
+        [header]="recordLabel + ' Editor'"
+        [visible]="true"
+        [isModal]="true"
+        [showCloseIcon]="false"
+        width="760px"
+        [closeOnEscape]="false"
+      >
+        <ng-template #content>
+          <form [formGroup]="form" (ngSubmit)="save()" class="platform-channel-section-body">
+            <p>
+              Record the relationship name, organization, sales stage and organization time zone.
+              Saving records internal work; it sends no messages.
+            </p>
+            <div class="platform-channel-filters">
+              <div>
+                <label for="bd-name">{{ recordLabel }} name *</label
+                ><ejs-textbox id="bd-name" formControlName="name" />
+              </div>
+              <div>
+                <label for="bd-org"
+                  >{{ partnerMode ? 'Partner Organization' : 'Prospective Organization' }} *</label
+                ><ejs-textbox id="bd-org" formControlName="organization_name" />
+              </div>
+              <div>
+                <label for="bd-edit-kind">Type *</label
+                ><ejs-dropdownlist
+                  id="bd-edit-kind"
+                  formControlName="kind"
+                  [dataSource]="kinds"
+                  [fields]="fields"
+                />
+              </div>
+              <div>
+                <label for="bd-edit-stage">Sales stage *</label
+                ><ejs-dropdownlist
+                  id="bd-edit-stage"
+                  formControlName="stage"
+                  [dataSource]="salesStages"
+                  [fields]="fields"
+                />
+              </div>
+              @if (form.controls.kind.value === 'partnership') {
+                <div>
+                  <label for="partner-status">Relationship status</label
+                  ><ejs-dropdownlist
+                    id="partner-status"
+                    formControlName="partner_status"
+                    [dataSource]="partnerStatuses"
+                    [fields]="fields"
+                  />
+                </div>
+                <div>
+                  <label for="partner-type">Partner type</label
+                  ><ejs-dropdownlist
+                    id="partner-type"
+                    formControlName="partner_type"
+                    [dataSource]="partnerTypes"
+                    [fields]="fields"
+                  />
+                </div>
+                <div>
+                  <label for="partner-agreement">Agreement reference</label
+                  ><ejs-textbox id="partner-agreement" formControlName="agreement_reference" />
+                </div>
+                <div>
+                  <label for="partner-renewal">Renewal date</label
+                  ><ejs-datepicker
+                    id="partner-renewal"
+                    formControlName="renewal_date"
+                    format="yyyy-MM-dd"
+                    [strictMode]="true"
+                  />
+                </div>
+                <div>
+                  <label for="partner-reason">Relationship reason (Paused / Ended)</label
+                  ><ejs-textbox
+                    id="partner-reason"
+                    formControlName="partner_reason"
+                    [multiline]="true"
+                  />
+                </div>
+              }
+              <div>
+                <label for="bd-contact">Contact name</label
+                ><ejs-textbox id="bd-contact" formControlName="contact_name" />
+              </div>
+              <div>
+                <label for="bd-email">Contact email</label
+                ><ejs-textbox id="bd-email" type="email" formControlName="email" />
+              </div>
+              <div>
+                <label for="bd-phone">Phone</label
+                ><ejs-textbox id="bd-phone" formControlName="phone" />
+              </div>
+              <div>
+                <label for="bd-source">Source / referral reference</label
+                ><ejs-textbox id="bd-source" formControlName="source" />
+              </div>
+              <div>
+                <label for="bd-assignment">Ownership</label
+                ><ejs-dropdownlist
+                  id="bd-assignment"
+                  formControlName="assignment"
+                  [dataSource]="assignments"
+                  [fields]="fields"
+                />
+              </div>
+              <div>
+                <label for="bd-zone">Organization time zone *</label
+                ><ejs-dropdownlist
+                  id="bd-zone"
+                  formControlName="time_zone"
+                  [dataSource]="timeZones"
+                  [allowFiltering]="true"
+                />
+              </div>
+              <div>
+                <label for="bd-next">Next action</label
+                ><ejs-textbox id="bd-next" formControlName="next_action" />
+              </div>
+              <div>
+                <label for="bd-due">Follow-up date</label
+                ><ejs-datepicker
+                  id="bd-due"
+                  formControlName="follow_up_date"
+                  format="yyyy-MM-dd"
+                  [strictMode]="true"
+                />
+              </div>
+              <div>
+                <label for="bd-account-search">Find organization for handoff</label>
+                  <ejs-textbox id="bd-account-search" placeholder="Type at least 2 characters" (input)="searchAccounts($event.value)" />
+                  <label for="bd-account">Account Management handoff</label
+                ><ejs-dropdownlist
+                  id="bd-account"
+                  formControlName="linked_account_id"
+                  [dataSource]="accountOptions()"
+                  [fields]="fields"
+                  placeholder="Choose a matching organization"
+                  [enabled]="!accountsLoading()"
+                />
+              </div>
+              <div><label for="bd-revenue">Estimated annual platform revenue</label><ejs-numerictextbox id="bd-revenue" formControlName="estimated_annual_revenue" [min]="0" [max]="1000000000000" [decimals]="2" format="n2" /><small>GiveAnywhere platform revenue, not nonprofit fundraising volume.</small></div>
+      <div><label for="bd-currency">Revenue currency (ISO)</label><ejs-textbox id="bd-currency" formControlName="revenue_currency" placeholder="USD" /></div>
+      <div><label for="bd-probability">Approved win probability (%)</label><ejs-numerictextbox id="bd-probability" formControlName="probability_percent" [min]="0" [max]="100" [decimals]="2" /><small>Leave unknown estimates blank; no stage probability is assumed.</small></div>
+      <div><label for="bd-expected-close">Expected close date</label><ejs-datepicker id="bd-expected-close" formControlName="expected_close_date" /></div>
+      <div><label for="bd-follow-up-status">Follow-up status</label><ejs-dropdownlist id="bd-follow-up-status" formControlName="follow_up_status" [dataSource]="followUpStatuses" [fields]="fields" /></div>
+      <div>
+                <label for="bd-reason">Close reason (required for Lost)</label
+                ><ejs-textbox id="bd-reason" formControlName="close_reason" [multiline]="true" />
+              </div>
+            </div>
+            @if (accountsLoading()) {
+              <p role="status">Loading organization accounts…</p>
+            }
+            @if (accountError()) {
+              <p role="status">{{ accountError() }}</p>
+            }
+            <p>
+              Type at least 2 characters in the handoff search. Up to 25 matching organizations are shown; refine the search to find the right account. Choose an existing account to hand off an organization. Its configured time zone is
+              authoritative. A partnership may be Won without creating an organization account.
+            </p>
+            <div>
+              <label for="bd-note">Internal note</label
+              ><ejs-textbox id="bd-note" formControlName="note" [multiline]="true" />
+            </div>
+            @if (saveError()) {
+              <p class="alert alert-danger" role="alert">{{ saveError() }}</p>
+            }
+            <div class="platform-channel-grid-actions">
+              <button ejs-button type="button" [disabled]="saving()" (click)="cancelEdit()" class="platform-action-stop" iconCss="bi bi-x-lg">
+                Cancel</button><button
+                ejs-button
+                type="submit"
+                cssClass="e-primary platform-action-forward"
+                [disabled]="saving() || !state.allowed()"
+               iconCss="bi bi-save">
+                {{ saving() ? 'Saving…' : 'Save ' + recordLabel }}
+              </button>
+            </div>
+          </form>
+        </ng-template>
+      </ejs-dialog>
+    }
+  }
+  </article></section>
+</main>
+<ng-template #details>
+  @if (state.detailLoading()) {
+    <p role="status">Loading {{ recordLabel.toLowerCase() }} details…</p>
+  }
+  @if (state.detailError()) {
+    <p role="alert">{{ state.detailError() }}</p>
+  }
+  @if (state.selected(); as row) {
+    <div class="platform-channel-section-body">
+      <h3>{{ row.name }}</h3>
+      <div class="platform-channel-context">
+        <strong>{{ row.organization_name }}</strong>
+        <p>
+          {{ statusLabel(row) }} · {{ partnerMode ? typeLabel(row) : row.kind }} ·
+          {{ row.time_zone }}
+        </p>
+        <p>{{ row.record_id }} · Version {{ row.version }}</p>
+      </div>
+      <dl class="platform-channel-facts">
+        @if (row.kind === 'partnership') {
+          <dt>Partner status</dt>
+          <dd>{{ partnerStatusLabel(row) }}</dd>
+          <dt>Partner type</dt>
+          <dd>{{ typeLabel(row) }}</dd>
+          <dt>Sales stage</dt>
+          <dd>{{ stageLabel(row.stage) }}</dd>
+          <dt>Agreement reference</dt>
+          <dd>{{ row.agreement_reference || 'Not recorded' }}</dd>
+          <dt>Renewal date</dt>
+          <dd>{{ row.renewal_date || 'Not scheduled' }} · {{ renewalState(row) }}</dd>
+          <dt>Relationship reason</dt>
+          <dd>{{ row.partner_reason || 'Not recorded' }}</dd>
+        }
+        <dt>Contact</dt>
+        <dd>{{ row.contact_name || 'Not recorded' }}</dd>
+        <dt>Email</dt>
+        <dd>{{ row.email || 'Not recorded' }}</dd>
+        <dt>Phone</dt>
+        <dd>{{ row.phone || 'Not recorded' }}</dd>
+        <dt>Owner</dt>
+        <dd>{{ ownerLabel(row.owner_id) }}</dd>
+        <dt>Source</dt>
+        <dd>{{ row.source || 'Not recorded' }}</dd>
+        <dt>Next action</dt>
+        <dd>{{ row.next_action || 'Not set' }}</dd>
+        <dt>Follow-up</dt>
+        <dd>{{ row.follow_up_date || 'Not scheduled' }} · {{ followUp(row) }}</dd>
+        <dt>Created</dt>
+        <dd>{{ date(row.create_date, row.time_zone) }}</dd>
+        <dt>Updated</dt>
+        <dd>{{ date(row.updated_at, row.time_zone) }}</dd>
+        <dt>Close reason</dt>
+        <dd>{{ row.close_reason || 'Not recorded' }}</dd>
+      </dl>
+      @for (issue of issues(row); track issue) {
+        <p>{{ issue }}</p>
+      }
+      @if (!state.drawer() && !state.detailLoading()) {
+        <h4>Activity &amp; Internal Notes</h4>
+        @if (row.more_activity) {
+          <p>Showing the latest 50 changes. Earlier entries remain in the audit store.</p>
+        }
+        <ejs-grid
+          #activityGrid
+          [dataSource]="row.activity || []"
+          [allowPaging]="true"
+          [pageSettings]="pageSettings"
+          [allowSorting]="true"
+          [sortSettings]="activitySorting"
+          width="100%"
+          ><e-columns>
+            <e-column
+              field="create_date"
+              headerText="Recorded"
+              width="160"
+              textAlign="Left"
+              headerTextAlign="Left"
+              [sortComparer]="compareGridDates(activityGrid, 'create_date')"
+              ><ng-template #template let-item>{{
+                date(item.create_date, row.time_zone)
+              }}</ng-template></e-column
+            >
+            <e-column
+              field="action"
+              headerText="Action"
+              width="180"
+              textAlign="Left"
+              headerTextAlign="Left"
+            />
+            <e-column
+              field="actor_id"
+              headerText="Actor"
+              width="200"
+              textAlign="Left"
+              headerTextAlign="Left"
+            />
+            <e-column
+              headerText="Changed Fields"
+              width="240"
+              textAlign="Left"
+              headerTextAlign="Left"
+              ><ng-template #template let-item>{{
+                item.changed_fields.join(', ')
+              }}</ng-template></e-column
+            >
+            <e-column
+              field="note"
+              headerText="Internal Note"
+              width="360"
+              textAlign="Left"
+              headerTextAlign="Left"
+            /> </e-columns
+        ></ejs-grid>
+      }
+      <h4>Actions &amp; Handoff</h4>
+      @if (row.kind === 'partnership') {
+        <p>
+          <a
+            [routerLink]="partnerMode ? '/operations/business-development' : '/operations/partners'"
+            [queryParams]="{ q: row.record_id }"
+            >{{ partnerMode ? 'Open in Business Development' : 'Open in Partner Management' }}</a
+          >
+        </p>
+      }
+      <div class="platform-channel-grid-actions">
+        <button
+          ejs-button
+          type="button"
+          iconCss="bi bi-pencil-square"
+          [disabled]="state.detailLoading() || saving()"
+          (click)="edit(row)"
+         class="platform-action-secondary">
+          Edit / Add Note
+        </button>
+      </div>
+      @if (row.linked_account_id) {
+        <p>
+          <a routerLink="/operations/accounts" [queryParams]="{ q: row.linked_account_id }"
+            >Open Linked Account in Account Management</a
+          >
+        </p>
+      }
+      <p>
+        <a routerLink="/growth/marketing">Open Marketing</a> ·
+        <a routerLink="/growth/referrals">Open Referral Programs</a>
+      </p>
+    </div>
+  }
+</ng-template>
+
+

@@ -1,0 +1,8 @@
+<ejs-uploader
+  #uploader
+  [autoUpload]="false"
+  [showFileList]="showFileList()"
+  [multiple]="false"
+  [allowedExtensions]="accept()"
+  (selected)="select($event)"
+/>

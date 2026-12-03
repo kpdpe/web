@@ -1,0 +1,7 @@
+{
+  "exclude": [],
+  "extends": "./tsconfig.spec.json",
+  "include": [
+    "src/app/shared/intake-editor/intake-workflow.spec.ts"
+  ]
+}

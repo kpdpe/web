@@ -1,0 +1,201 @@
+<app-account-workspace-header />
+
+<main
+  class="inside-body-content campaign-admin web-campaign-page web-campaign-edit-page raffle-admin-page"
+>
+  <section class="features-hero-section purple-block-background">
+    <article class="container-new topheader-feature-relative">
+      <div class="features-content position-relative">
+        <h1 class="banner-title mb-4 text-white">
+          {{ prizeId ? 'Edit' : 'Add' }} <span class="light-text">Raffle Prize</span>
+        </h1>
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb breadcrumb-header">
+            <li class="breadcrumb-item"><a routerLink="/dashboard">Management Console</a></li>
+            <li class="breadcrumb-item"><a [routerLink]="supportRoute('/raffle')">Raffle Management</a></li>
+            <li class="breadcrumb-item active" aria-current="page">
+              {{ prizeId ? 'Edit Raffle Prize' : 'Add Raffle Prize' }}
+            </li>
+          </ol>
+        </nav>
+      </div>
+    </article>
+  </section>
+
+  <section class="terms-sections-list pt-4">
+    <article class="container-new">
+      @if (supportContext) { <app-campaign-support-banner /> }
+      <div class="data-entries-store-lists">
+        <div class="action-buttons-top-table">
+          <div class="table-top-btns d-flex justify-content-end flex-wrap">
+            <a
+              ejs-button
+              [routerLink]="supportRoute(['/raffle', raffleId, 'prizes'])"
+              class="ga-back-button btn custom-btn lightBtn py-2 mb-3 platform-action-back"
+               iconCss="bi bi-arrow-left">Go Back</a>
+          </div>
+        </div>
+      </div>
+      @if (statusMessage()) {
+      <p class="home-config-status" [ngClass]="statusType()">{{ statusMessage() }}</p>
+      }
+      <div
+        class="d-flex align-items-start flex-lg-nowrap flex-md-nowrap flex-sm-wrap flex-wrap w-100 accounts-tabs"
+      >
+        @if (supportContext) { <aside app-channel-support-navigation></aside> } @else {<aside
+          class="nav flex-lg-column flex-md-column flex-sm-row flex-row nav-pills me-0 w-auto sub-menu-list p-0 web-campaign-submenu raffle-sidebar"
+        >
+          <div class="web-menu-section-heading">Raffle</div>
+          <button
+            ejs-button
+            type="button"
+            class="web-campaign-menu-item platform-action-secondary"
+            [routerLink]="supportRoute(['/raffle/edit', raffleId])"
+          >
+            <img
+              src="/assets/images/new-ui-image/general-information.png"
+              alt=""
+              aria-hidden="true"
+            /><span>Information</span>
+          </button>
+          <button ejs-button type="button" class="web-campaign-menu-item active platform-action-secondary">
+            <img src="/assets/images/new-ui-image/trophy.png" alt="" aria-hidden="true" /><span
+              >Raffle Prizes</span
+            >
+          </button>
+          <button
+            ejs-button
+            type="button"
+            class="web-campaign-menu-item platform-action-secondary"
+            [routerLink]="supportRoute(['/raffle/drawing', raffleId])"
+          >
+            <img src="/assets/images/new-ui-image/drawing.png" alt="" aria-hidden="true" /><span
+              >Raffle Drawing</span
+            >
+          </button>
+          <div class="web-menu-section-heading">Activity</div>
+          <button
+            ejs-button
+            type="button"
+            class="web-campaign-menu-item platform-action-secondary"
+            [routerLink]="supportRoute(['/raffle/winners', raffleId])"
+          >
+            <img src="/assets/images/new-ui-image/winners.png" alt="" aria-hidden="true" /><span
+              >Raffle Winners</span
+            >
+          </button>
+        </aside>}
+        <section class="tab-content flex-auto profileSetting-list-Content">
+          <div class="profile-settings">
+            <h2 class="platform-section-title-bar">Prize Details</h2>
+            <div class="tabel-data table-preview-box raffle-form-card" [formGroup]="prizeForm">
+              <form class="edit-store-form-update">
+                <div class="form-row row w-100 m-0">
+                  <div class="col-lg-12 col-md-12 col-sm-12 col-12">
+                    <div class="form-group mb-2">
+                      <label class="form-lable-update">Name</label>
+                      <ejs-textbox
+                        formControlName="name"
+                        placeholder="Name"
+                        [ngClass]="{ 'is-invalid': showFieldError('name') }"
+                      ></ejs-textbox>
+                      @if (showFieldError('name')) {
+                      <small class="e-error">Name is required</small>
+                      }
+                    </div>
+                    <div class="form-group mb-2">
+                      <label class="form-lable-update">Description</label>
+                      <ejs-textbox
+                        [multiline]="true"
+                        formControlName="description"
+                        placeholder="Description"
+                        [ngClass]="{ 'is-invalid': showFieldError('description') }"
+                      ></ejs-textbox>
+                      @if (showFieldError('description')) {
+                      <small class="e-error">Description is required</small>
+                      }
+                    </div>
+                    <div class="form-group mb-2">
+                      <label class="form-lable-update">Sponsored By</label>
+                      <ejs-textbox
+                        formControlName="sponsored_by"
+                        placeholder="Sponsored By"
+                      ></ejs-textbox>
+                    </div>
+                    <div class="form-group mb-2">
+                      <label class="form-lable-update">Disclaimer</label>
+                      <ejs-textbox
+                        [multiline]="true"
+                        formControlName="disclaimer"
+                        placeholder="Disclaimer"
+                      ></ejs-textbox>
+                    </div>
+                  </div>
+                  <div class="col-lg-12 col-md-12 col-sm-12 col-12">
+                    <div class="form-group mb-2">
+                      <label class="form-lable-update">Prize Value</label>
+                      <ejs-numerictextbox
+                        format="c2"
+                        currency="USD"
+                        decimals="2"
+                        min="0"
+                        formControlName="prize_value"
+                      ></ejs-numerictextbox>
+                    </div>
+                    <div class="form-group mb-2">
+                      <label class="form-lable-update">Quantity</label>
+                      <ejs-numerictextbox
+                        min="0"
+                        format="###"
+                        decimals="0"
+                        formControlName="quantity"
+                        placeholder="Quantity"
+                      ></ejs-numerictextbox>
+                    </div>
+                    <app-image-field
+                      #selectFile
+                      wrapperClass="form-group mb-2"
+                      label="Prize Image"
+                      imageAlt="Prize image"
+                      [previewUrl]="previewUrl()"
+                      (selected)="clickUpload($event)"
+                      (removed)="removeImage($event)"
+                    />
+                    <div class="form-group mb-2">
+                      <label class="form-lable-update">Video Link</label>
+                      <ejs-textbox
+                        formControlName="video_url"
+                        placeholder="Paste Your Youtube Video Link"
+                      ></ejs-textbox>
+                    </div>
+                  </div>
+                  <div
+                    class="table-top-btns d-flex justify-content-end flex-lg-nowrap flex-wrap mt-4 col-sm-12"
+                  >
+                    <button
+                      ejs-button
+                      type="button"
+                      class="btn custom-btn greenBtn py-2 me-2 platform-action-forward"
+                      [disabled]="saving()"
+                      (click)="savePrize()"
+                     iconCss="bi bi-save">
+                      Save Raffle Prize
+                    </button>
+                    <button
+                      ejs-button
+                      type="button"
+                      class="btn custom-btn pinkBtn py-2 platform-action-stop"
+                      [routerLink]="supportRoute(['/raffle', raffleId, 'prizes'])"
+                     iconCss="bi bi-x-lg">
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+      </div>
+    </article>
+  </section>
+</main>

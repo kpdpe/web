@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.spec.json",
+  "include": [
+    "src/app/shared/registration-additional-info/registration-additional-info.component.spec.ts",
+    "src/app/shared/registration-additional-info/show-toggle.integration.spec.ts",
+    "src/app/shared/intake-editor/intake-workflow.spec.ts"
+  ],
+  "exclude": []
+}

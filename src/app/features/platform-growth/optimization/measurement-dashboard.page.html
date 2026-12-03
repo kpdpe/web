@@ -1,0 +1,69 @@
+<app-account-workspace-header />
+@if (allowed()) {
+  <main class="inside-body-content platform-page campaign-admin web-campaign-page operations-admin-page measurement-dashboard-page">
+    <app-management-banner heading="Optimization" suffix="" sectionLabel="Operations" icon="bi bi-bar-chart-line" [showGuide]="false" />
+    <section class="container-new measurement-dashboard-content">
+      <h2>Measurement insights</h2>
+      <p><strong>{{ runway === 'prod' ? 'Production' : 'Development' }} runway</strong> · Read-only · No optimization controls</p>
+      <section class="platform-panel measurement-dashboard-filters" aria-label="Report filters">
+        <app-campaign-organization-lookup [allowAll]="true" [organizationId]="organization()" (selected)="chooseOrganization($event)" />
+        <div>
+          <label for="measurement-campaign">Campaign or General Fund ID (optional)</label>
+          <ejs-textbox id="measurement-campaign" [(ngModel)]="campaign" (ngModelChange)="clear()" [enabled]="!!organization()" placeholder="All campaigns and funds" />
+        </div>
+        <div>
+          <label for="measurement-period">Observation window</label>
+          <ejs-dropdownlist id="measurement-period" [dataSource]="periods" [fields]="fields" [(ngModel)]="days" (ngModelChange)="clear()" />
+        </div>
+        <div class="platform-campaign-toolbar">
+          <button ejs-button [isPrimary]="true" [disabled]="busy()" (click)="load()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">Refresh report</button>
+        </div>
+      </section>
+      @if (busy()) { <p role="status">Reading measurement records…</p> }
+      @if (error()) { <p class="alert alert-danger" role="alert">{{ error() }}</p> }
+      @if (report(); as data) {
+        <p role="status"><strong>{{ optimizationStatus(data.runtime) }}</strong> · Collection:
+          {{ data.runtime.measurement_enabled === true && data.runtime.platform_collection_enabled === true ? 'on' : 'off or unavailable' }}</p>
+        <p>The window ends at the latest refresh. Refresh to include new observations.</p>
+        <div class="measurement-dashboard-cards">
+          <article class="platform-panel"><h3>Registered sessions</h3><strong>{{ data.summary.sessions | number }}</strong><p>Browser sessions, not unique donors</p></article>
+          <article class="platform-panel"><h3>Observed checkout starts</h3><strong>{{ data.summary.checkout_sessions | number }}</strong><p>Sessions with a client checkout event</p></article>
+          <article class="platform-panel"><h3>Sessions with payment links</h3><strong>{{ data.summary.linked_sessions | number }}</strong><p>Not verified successful donations</p></article>
+          <article class="platform-panel"><h3>Fee coverage selected</h3><strong>{{ data.summary.fee_selected_sessions | number }} / {{ data.summary.fee_known_choice_sessions | number }}</strong><p>Known choices when coverage was offered</p></article>
+        </div>
+        @if (data.summary.sessions === 0) { <p role="status">No registered sessions were found in this scope and window. This does not mean there were no visitors or donations.</p> }
+        <section class="platform-panel measurement-dashboard-breakdown">
+          <h3>Compare observed behavior</h3>
+          <label for="measurement-dimension">Group sessions by</label>
+          <ejs-dropdownlist id="measurement-dimension" [dataSource]="dimensions" [fields]="fields" [(ngModel)]="dimension" />
+          <p>Scroll the table horizontally to see checkout and fee coverage details.</p>
+          <ejs-grid [dataSource]="data[dimension]" [allowSorting]="true" [allowPaging]="true" [pageSettings]="{ pageSize: 12 }" width="100%" class="campaign-sync-grid">
+            <e-columns>
+              <e-column field="label" headerText="Group" width="210" textAlign="Left" headerTextAlign="Left">
+                <ng-template #template let-row>{{ groupLabel(row.label) }}</ng-template>
+              </e-column>
+              <e-column field="sessions" headerText="Sessions" width="120" textAlign="Right" headerTextAlign="Right" />
+              <e-column field="exposed_sessions" headerText="Observed exposure" width="165" textAlign="Right" headerTextAlign="Right" />
+              <e-column field="checkout_sessions" headerText="Checkout starts" width="150" textAlign="Right" headerTextAlign="Right" />
+              <e-column field="linked_sessions" headerText="Payment linked" width="150" textAlign="Right" headerTextAlign="Right" />
+              <e-column field="fee_offered_sessions" headerText="Fee offered" width="135" textAlign="Right" headerTextAlign="Right" />
+              <e-column field="fee_known_choice_sessions" headerText="Known fee choices" width="165" textAlign="Right" headerTextAlign="Right" />
+              <e-column field="fee_selected_sessions" headerText="Fee selected" width="140" textAlign="Right" headerTextAlign="Right" />
+              <e-column field="fee_selection_percent" headerText="Selected (%)" width="140" textAlign="Right" headerTextAlign="Right">
+                <ng-template #template let-row>{{ row.fee_selection_percent === null ? 'Unknown' : (row.fee_selection_percent | number:'1.0-1') }}</ng-template>
+              </e-column>
+              <e-column field="fee_unknown_sessions" headerText="Fee unknown" width="140" textAlign="Right" headerTextAlign="Right" />
+            </e-columns>
+          </ejs-grid>
+        </section>
+        <section class="platform-panel measurement-dashboard-breakdown">
+          <h3>Coverage and interpretation</h3>
+          <p>Unknown context: {{ data.coverage.unknown_context_sessions }} sessions · Ambiguous fee choices: {{ data.coverage.ambiguous_fee_sessions }} sessions · Events without an in-window session: {{ data.coverage.events_without_cohort_session }} · Invalid record timestamps: {{ data.coverage.invalid_timestamp_rows }}</p>
+          <ul>@for (limitation of data.limitations; track limitation) { <li>{{ limitation }}</li> }</ul>
+        </section>
+      } @else if (!busy() && !error()) {
+        <p>Select a scope and refresh to read measurements. Runway status is verified when the report loads.</p>
+      }
+    </section>
+  </main>
+} @else { <p role="alert">Platform Account access is required.</p> }

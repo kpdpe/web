@@ -1,0 +1,34 @@
+> Building...
+√ Building...
+Application bundle generation complete. [12.710 seconds] - 2026-09-24T16:35:39.089Z
+
+
+ RUN  v4.1.11 E:/GiveAnywhere/WebApps/Web2.0
+
+ ❯ |NewWeb| src/app/migration-router-regression.spec.ts (4 tests | 1 failed) 732ms
+     × resolves account redirects at the application root and preserves query strings 22ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |NewWeb| src/app/migration-router-regression.spec.ts > Module router migration > resolves account redirects at the application root and preserves query strings
+AssertionError: expected '/account/profile' to be '/account/profile?ref=email' // Object.is equality
+
+Expected: "/account/profile?ref=email"
+Received: "/account/profile"
+
+ ❯ src/app/migration-router-regression.spec.ts:70:24
+     68|     const router = TestBed.inject(Router);
+     69|     await harness.navigateByUrl('/account?ref=email');
+     70|     expect(router.url).toBe('/account/profile?ref=email');
+       |                        ^
+     71|     await harness.navigateByUrl('/account/socialplatforms?organization…
+     72|     expect(router.url).toBe('/crm/socialplatforms?organizationid=org-1…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  09:35:39
+   Duration  2.02s (transform 285ms, setup 279ms, import 271ms, tests 732ms, environment 578ms)
+

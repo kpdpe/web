@@ -1,0 +1,70 @@
+<section class="page-hero compact">
+  <p class="eyebrow">About GiveAnywhere</p>
+  <h1>Every stage of fundraising deserves powerful tools—and real people who will help.</h1>
+  <p class="lede">
+    GiveAnywhere was built around a simple belief: <strong class="about-mission-belief">fundraising should start with your mission, not with learning complicated software.</strong> Whether you are building a fundraising program, growing
+    supporter engagement, or coordinating complex operations, we help you take the next step.
+  </p>
+</section>
+
+<section class="section-block split about-split">
+  <img
+    src="/assets/about-mission-team.png"
+    alt="Nonprofit team planning a fundraiser with GiveAnywhere"
+    loading="lazy"
+  />
+  <div>
+    <p class="eyebrow">Why we exist</p>
+    <h2>Democratizing fundraising for nonprofits of every size.</h2>
+    <p>
+      Every day, nonprofits strengthen communities, support families, create opportunities, and
+      bring hope to people who need it most. Too often, those same organizations are asked to do
+      more with less while managing expensive, fragmented tools that slow down the work.
+    </p>
+    <p>
+      <strong
+        >Every feature, pricing decision, and support policy starts with one question: is this good
+        for the nonprofits we serve?</strong
+      >
+    </p>
+  </div>
+</section>
+
+<section class="section-block">
+  <div class="section-heading">
+    <p class="eyebrow">Helpful guidance</p>
+    <h2>Turn your goal into a fundraising plan.</h2>
+    <p>
+      You bring the mission and goal. GiveAnywhere helps make it actionable, supports your launch,
+      and helps your team learn from the results.
+    </p>
+  </div>
+  <div class="step-grid">
+    @for (step of learningSteps; track step.title; let index = $index) {
+      <article>
+        <span>{{ index + 1 }}</span>
+        <h3>{{ step.title }}</h3>
+        <p>{{ step.text }}</p>
+      </article>
+    }
+  </div>
+</section>
+
+<section class="section-block trust-grid about-principles">
+  @for (item of principles; track item.title) {
+    <article>
+      <h3>{{ item.title }}</h3>
+      <p>{{ item.text }}</p>
+    </article>
+  }
+</section>
+
+<section class="final-cta">
+  <p class="eyebrow">Talk with GiveAnywhere</p>
+  <h2>See how the platform can support your fundraising goals.</h2>
+  <div class="button-row">
+    <a href="https://calendly.com/gogiveanywhere-sales/support-call" target="_blank" rel="noopener noreferrer" class="button platform-action-primary"><i class="bi bi-calendar-event" aria-hidden="true"></i> Request a Demo</a>
+    <a routerLink="/register" [queryParams]="query.queryParams()" class="button secondary platform-action-forward"
+      ><i class="bi bi-arrow-right-circle" aria-hidden="true"></i> Start Free</a>
+  </div>
+</section>

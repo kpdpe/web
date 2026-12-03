@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.spec.json",
+  "compilerOptions": { "types": ["vitest/globals"] },
+  "include": [
+    "src/**/*.d.ts",
+    "src/app/shared/downloads/campaign-download-api.spec.ts",
+    "src/app/features/home-page-configuration/home-page-downloads.spec.ts",
+    "src/app/features/campaign/campaign-downloads.spec.ts"
+  ]
+}
+

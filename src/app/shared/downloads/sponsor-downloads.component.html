@@ -1,0 +1,32 @@
+<app-channel-download-notice channel="campaign" activity="donations" />
+<h3 class="platform-section-title-bar">Downloads</h3>
+@if (error()) {
+  <p role="alert">{{ error() }}</p>
+}
+<label
+  >Personal note for your poster (optional)
+  <ejs-textbox [(ngModel)]="message" [multiline]="true" [enabled]="!busy()" />
+</label>
+<div class="home-config-downloads-layout">
+    <app-download-card
+      title="Download Poster"
+      description="Share your sponsored campaign with a printable poster."
+      image="/assets/home-page-configuration/download-poster-ftr.png"
+      buttonLabel="Download Poster"
+      [available]="!!campaignId"
+      unavailableText="No sponsored campaign is selected. Open a sponsored campaign to access its downloads."
+      [busy]="busy()"
+      (downloadRequested)="download('poster')"
+    />
+    <app-download-card
+      title="Download QR Code"
+      description="Let supporters scan to open your sponsored campaign."
+      image="/assets/home-page-configuration/download-qr-code.png"
+      buttonLabel="Download QR Code"
+      [available]="!!campaignId"
+      unavailableText="No sponsored campaign is selected. Open a sponsored campaign to access its downloads."
+      [busy]="busy()"
+      (downloadRequested)="download('qrcode')"
+    />
+</div>
+<app-download-fallback [url]="fallback()" />

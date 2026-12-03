@@ -1,0 +1,8 @@
+.web-campaign-menu-item {
+  text-transform: none;
+}
+
+:host ::ng-deep .campaign-sync-grid .e-headercell .e-headertext,
+:host ::ng-deep .campaign-sync-grid .e-headercell .e-sortfilterdiv {
+  color: #fff;
+}

@@ -1,0 +1,68 @@
+@import './partners-source.css';
+
+.partner-visual-1 {
+  background: #c5cdee;
+}
+
+.partner-visual-2 {
+  font-family: cursive;
+  margin: 20px 0px 10px;
+  font-size: 20px;
+}
+
+.partner-visual-3 {
+  background: url('/assets/web-source/partners/partner-image.png');
+  background-size: cover;
+  background-position: center;
+  min-height: 350px;
+}
+
+.partner-visual-4 {
+  width: 80px;
+  height: 80px;
+}
+
+.partner-visual-5 {
+  width: 120px;
+  height: 120px;
+}
+
+.partner-visual-6 {
+  background: #2e1065;
+}
+
+.partner-visual-7 {
+  background: #2e1065;
+}
+
+.partner-visual-8 {
+  background: linear-gradient(135deg, #2e1065 0%, #4c1d95 100%);
+}
+
+/* Preserve Web's dark FAQ treatment around the required Syncfusion control. */
+:host ::ng-deep #partnerFAQ.e-accordion,
+:host ::ng-deep #partnerFAQ .e-acrdn-item,
+:host ::ng-deep #partnerFAQ .e-acrdn-header,
+:host ::ng-deep #partnerFAQ .e-acrdn-panel {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+:host ::ng-deep #partnerFAQ .e-acrdn-item {
+  border-bottom: 1px solid #6c757d;
+}
+
+:host ::ng-deep #partnerFAQ .e-acrdn-header-content,
+:host ::ng-deep #partnerFAQ .e-toggle-icon {
+  color: #fff;
+}
+
+:host ::ng-deep #partnerFAQ .e-acrdn-content {
+  color: rgb(255 255 255 / 50%);
+}
+
+:host ::ng-deep #partnerFAQ .e-acrdn-header:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -2px;
+}

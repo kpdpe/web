@@ -1,0 +1,8 @@
+<section class="platform-information-section" aria-label="Location" [formGroup]="form">
+  <h2>Location</h2>
+  <label class="platform-location-name">Location Name<ejs-textbox formControlName="location_name" placeholder="Location Name" /></label>
+  @if (form.get('location_name')?.touched && form.get('location_name')?.invalid) {
+    <small class="e-error" role="alert">Location Name is required</small>
+  }
+  <app-address-fields [form]="form" />
+</section>

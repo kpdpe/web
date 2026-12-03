@@ -1,0 +1,100 @@
+@if (loading()) { <p role="status">Loading referral programs…</p> }
+@if (errorMessage()) { <p class="alert alert-danger" role="alert">{{ errorMessage() }}</p> }
+@if (successMessage()) { <p class="alert alert-success" role="status">{{ successMessage() }}</p> }
+                    <div
+                      class="tabel-data table-preview-box bg-transparent operations-table-panel"
+                    >
+                      <div
+                        class="table-top-btns d-flex justify-content-start flex-wrap"
+                      >
+                        <label class="campaign-search web-search-box">
+                          <span class="sr-only"
+                            >Search {{ 'Referral Program' }}</span
+                          >
+                          <ejs-textbox
+                            class="searchtext"
+                            type="text"
+                            placeholder="Search..."
+                            [attr.aria-label]="'Search ' + 'Referral Program'"
+                            [value]="searchTerm()"
+                            (input)="searchTerm.set($event.value || '')"
+                            [showClearButton]="true"
+                          ></ejs-textbox>
+                          <span aria-hidden="true"></span>
+                        </label>
+                        <a
+                          ejs-button
+                          routerLink="/operations/add"
+                          class="btn custom-btn addstoreBtn py-2 ms-lg-3 ms-md-3 ms-sm-3 ms-0 mb-3 platform-action-forward"
+                           iconCss="bi bi-plus-lg">Add Referral</a>
+                      </div>
+                      <ejs-grid #platformDateGrid1
+                        [sortSettings]="{ columns: [{ field: 'start_date', direction: 'Descending' }] }"
+                        [dataSource]="filteredReferralPrograms()"
+                        [allowSorting]="true"
+                        [allowPaging]="true"
+                        [pageSettings]="pageSettings"
+                        [allowSelection]="false"
+                        [enableHover]="false"
+                        class="campaign-sync-grid table table-striped table-bordered"
+                      >
+                        <e-columns>
+                          <e-column
+                            [sortComparer]="compareGridDates(platformDateGrid1, 'start_date')"
+                            field="start_date"
+                            headerText="Start Date"
+                            format="MM/dd/yyyy"
+                            type="dateTime"
+                            width="150"
+                            textAlign="Left"
+                            headerTextAlign="Left"
+                          ></e-column>
+                          <e-column
+                            field="program_name"
+                            headerText="Name"
+                            clipMode="EllipsisWithTooltip"
+                            width="230"
+                            textAlign="Left"
+                            headerTextAlign="Left"
+                          ></e-column>
+                          <e-column
+                            field="program_description"
+                            headerText="Description"
+                            clipMode="EllipsisWithTooltip"
+                            width="320"
+                            textAlign="Left"
+                            headerTextAlign="Left"
+                          ></e-column>
+                          <e-column
+                            headerText="Action"
+                            width="180"
+                            textAlign="Center"
+                            headerTextAlign="Center"
+                          >
+                            <ng-template #template let-data>
+                              <a
+                                ejs-button
+                                class="platform-grid-icon-action platform-edit-action btn-apply editbtn platform-action-secondary"
+                                [routerLink]="['/operations/edit', data.program_id]"
+                                title="Edit Referral"
+                                aria-label="Edit"
+                                ><i
+                                  class="bi bi-pencil-square"
+                                  aria-hidden="true"
+                                ></i
+                              ></a>
+                              <button
+                                ejs-button
+                                type="button"
+                                class="platform-grid-icon-action platform-delete-action btn btn-apply deleteBtnList btn-trash-action p-0 platform-action-stop"
+                                title="Delete Referral"
+                                (click)="deleteReferral(data.program_id)"
+                                aria-label="Delete"
+                              >
+                                <i class="bi bi-trash2" aria-hidden="true"></i>
+                              </button>
+                            </ng-template>
+                          </e-column>
+                        </e-columns>
+                      </ejs-grid>
+                    </div>

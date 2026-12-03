@@ -1,0 +1,35 @@
+{
+  "results": [
+    {
+      "page": "product",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "page": "product",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "page": "order",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "page": "order",
+      "width": 390,
+      "overflow": false
+    }
+  ],
+  "errors": [],
+  "calls": [
+    "/css",
+    "/dev/organization/pod-preview/storeitemattributes",
+    "/dev/organization/pod-preview/storeitems/pod-item",
+    "/dev/organization/pod-preview/profile",
+    "/dev/organization/pod-preview/storeitems/pod-item/print-on-demand-options",
+    "/css",
+    "/dev/store/order/pod-order",
+    "/dev/organization/pod-preview/profile"
+  ]
+}

@@ -1,0 +1,482 @@
+<app-account-workspace-header />
+<main class="inside-body-content platform-page campaign-admin account-dashboard">
+  <app-management-banner icon="bi bi-person-gear management-module-icon" heading="Account" sectionLabel="Operations" image="/assets/management-console/crm.webp" subtitle="Manage nonprofit relationships, onboarding, subscriptions, and account health." [showGuide]="false" />
+  <section class="terms-sections-list"><article class="container-new">
+    <div class="platform-page-actions">
+      <a routerLink="/dashboard" class="ga-back-button btn custom-btn lightBtn platform-action-back"><i class="bi bi-arrow-left" aria-hidden="true"></i> Go Back</a>
+      <button ejs-button type="button" iconCss="bi bi-arrow-clockwise" [disabled]="!state.allowed() || state.loading()" (click)="refresh()" class="platform-action-secondary">Refresh</button>
+    </div>
+    @if (!state.allowed()) { <p role="alert">Platform Account access is required.</p> } @else {
+      <ejs-tab [selectedItem]="state.view()" (selected)="selectView($event.selectedIndex)"><e-tabitems>
+        @for (tab of tabs; track tab.text) { <e-tabitem [header]="tab" /> }
+      </e-tabitems></ejs-tab>
+      @if (state.view() === 0) {
+        @if (overviewLoading()) { <p role="status">Loading account overview…</p> }
+        @if (overviewError()) { <div class="alert alert-danger" role="alert">{{ overviewError() }} <button ejs-button type="button" (click)="refreshOverview()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">Retry overview</button></div> }
+        <div class="account-dashboard-kpis">
+          @for (card of cards(); track card.kind) {
+            <button ejs-button type="button" class="platform-panel account-dashboard-kpi platform-action-secondary" (click)="metric(card.kind)" [disabled]="!overview()" iconCss="bi bi-bar-chart-line">
+              <span [class]="card.icon" aria-hidden="true"></span>
+              <span><strong>{{ card.value === undefined ? '—' : (card.value | number) }}</strong><span>{{ card.label }}</span></span>
+            </button>
+          }
+        </div>
+        <p class="platform-channel-note">Active Accounts includes organizations with saved status “activated” or “onboarded”. This lifecycle count does not certify current payment readiness. Onboarding means saved status “onboarding”. Need Attention counts distinct accounts with recorded requirements or missing setup fields. Counts cover the reporting mirror for this environment.</p>
+        <div class="account-dashboard-layout">
+          <div class="account-dashboard-main">
+            <div class="account-dashboard-analytics">
+              <section class="platform-panel">
+                <h2 class="platform-section-title-bar">Account Health</h2>
+                <div class="platform-channel-section-body">
+                  <p>Health classifications are not recorded. Review the setup and verification signals in Needs Attention.</p>
+                  <button ejs-button type="button" (click)="metric('attention')" iconCss="bi bi-bar-chart-line" class="platform-action-secondary">Review account signals</button>
+                </div>
+              </section>
+              <section class="platform-panel">
+                <h2 class="platform-section-title-bar">Onboarding Pipeline</h2>
+                <div class="platform-channel-section-body">
+                  <p>Current saved stages; this is a snapshot, not a monthly transition history.</p>
+                  @for (stage of overview()?.stages ?? []; track stage.label) {
+                    <p><strong>{{ stage.value | number }}</strong> {{ stage.label }}</p>
+                  } @empty { <p>Stage counts are unavailable.</p> }
+                </div>
+              </section>
+              <section class="platform-panel">
+                <h2 class="platform-section-title-bar">Subscription Plans</h2>
+                <div class="platform-channel-section-body">
+                  @if (overview(); as data) {
+                    @if (data.total) {
+                      <ejs-accumulationchart height="220px" [legendSettings]="{ visible: false }" [tooltip]="{ enable: true }">
+                        <e-accumulation-series-collection>
+                          <e-accumulation-series [dataSource]="data.plans" xName="label" yName="value" type="Pie" innerRadius="65%" />
+                        </e-accumulation-series-collection>
+                      </ejs-accumulationchart>
+                    }
+                    <p>{{ data.total | number }} accounts. Saved plan distribution includes unknown and legacy plans; it does not certify live billing status.</p>
+                    @for (plan of data.plans; track plan.label) {
+                      <button ejs-button type="button" cssClass="e-flat platform-action-secondary" (click)="filterPlan(plan.label)" iconCss="bi bi-credit-card">{{ plan.label | titlecase }}: {{ plan.value | number }}</button>
+                    }
+                  } @else { <p>Plan counts are unavailable.</p> }
+                </div>
+              </section>
+            </div>
+            <section class="platform-panel">
+              <h2 class="platform-section-title-bar">Accounts Requiring Attention</h2>
+              <div class="platform-channel-section-body">
+                <p>Account signals are not support tickets. Assignment and resolution use Operations Support. Issue start times and owners are not recorded here.</p>
+                @for (row of overview()?.attention_accounts ?? []; track row.record_id) {
+                  <button ejs-button type="button" class="platform-channel-record-link platform-action-secondary" (click)="openDetails(row)">
+                    <strong>{{ row.name || row.record_id }}</strong><span>{{ issues(row).join(' · ') }}</span><span>Review account details <span class="bi bi-arrow-right" aria-hidden="true"></span></span>
+                  </button>
+                } @empty { <p>{{ overview() ? 'No actionable setup signals found.' : 'Account signals are unavailable.' }}</p> }
+                <button ejs-button type="button" (click)="metric('attention')" iconCss="bi bi-eye" class="platform-action-secondary">View all accounts requiring attention</button>
+              </div>
+            </section>
+            <section class="platform-panel">
+              <h2 class="platform-section-title-bar">Account Trends</h2>
+              <div class="platform-channel-section-body">
+                <p>New accounts by creation month (UTC), last 12 months including the current partial month. Historical active-account counts are unavailable.</p>
+                <div class="account-dashboard-bars">
+                  @for (month of overview()?.trends ?? []; track month.label) {
+                    <div><span>{{ month.label }}</span><meter min="0" [max]="trendMaximum()" [value]="month.value" [attr.aria-label]="month.label + ': ' + month.value + ' new accounts'"></meter><strong>{{ month.value | number }}</strong></div>
+                  } @empty { <p>Creation history is unavailable.</p> }
+                </div>
+              </div>
+            </section>
+          </div>
+          <aside class="account-dashboard-aside" aria-label="Account actions and activity">
+            <section class="platform-panel">
+              <h2 class="platform-section-title-bar">Quick Actions</h2>
+              <div class="platform-channel-section-body account-dashboard-actions">
+                <a routerLink="/operations/accounts" [queryParams]="{ view: 'attention', issue: 'Tax-exempt verification needs review' }">Review tax verification signals <span class="bi bi-arrow-right" aria-hidden="true"></span></a>
+                <a routerLink="/operations/accounts" [queryParams]="{ view: 'attention', issue: 'Account onboarding in progress' }">Review onboarding <span class="bi bi-arrow-right" aria-hidden="true"></span></a>
+                <a routerLink="/operations/support-center">View support cases <span class="bi bi-arrow-right" aria-hidden="true"></span></a>
+                <p>Payment-provider issues and organization creation remain in their authorized workflows.</p>
+              </div>
+            </section>
+            <section class="platform-panel">
+              <h2 class="platform-section-title-bar">Recent Activity</h2>
+              <div class="platform-channel-section-body"><p>A consolidated account lifecycle feed is not available. Account details retain saved timestamps and links to support activity.</p></div>
+            </section>
+            <section class="platform-panel">
+              <h2 class="platform-section-title-bar">Top Plan Types</h2>
+              <div class="platform-channel-section-body account-dashboard-bars">
+                @for (plan of overview()?.plans ?? []; track plan.label) {
+                  <div><button ejs-button type="button" cssClass="e-flat platform-action-secondary" (click)="filterPlan(plan.label)" iconCss="bi bi-credit-card">{{ plan.label | titlecase }}</button><meter min="0" [max]="overview()?.total || 1" [value]="plan.value" [attr.aria-label]="plan.label + ': ' + plan.value"></meter><strong>{{ plan.value | number }}</strong></div>
+                } @empty { <p>Plan counts are unavailable.</p> }
+              </div>
+            </section>
+          </aside>
+        </div>
+        @if (overview(); as data) { <p class="platform-channel-note">Reporting snapshot: {{ apiDate(data.as_of) | date:'medium':'UTC' }} UTC.</p> }
+      }
+
+      @if (state.view() === 1 || state.view() === 2) {
+    <app-operations-filter-bar
+      [search]="state.search()"
+      (searchChange)="state.search.set($event)"
+      (searchSubmitted)="apply()"
+      (resetFilters)="reset()"
+      label="Account filters"
+    >
+      <div>
+        <label for="account-status">Status</label
+        ><ejs-dropdownlist
+          id="account-status"
+          [dataSource]="statuses()"
+          [fields]="fields"
+          [value]="state.status()"
+          (change)="state.status.set($event.value || '')"
+        />
+      </div>
+      <div>
+        <label for="account-plan">Plan</label
+        ><ejs-dropdownlist
+          id="account-plan"
+          [dataSource]="plans()"
+          [fields]="fields"
+          [value]="plan()"
+          (change)="plan.set($event.value || '')"
+        />
+      </div>
+      <div>
+        <label for="account-onboarding">Onboarding</label
+        ><ejs-dropdownlist
+          id="account-onboarding"
+          [dataSource]="onboardingOptions"
+          [fields]="fields"
+          [value]="onboarding()"
+          (change)="onboarding.set($event.value || '')"
+        />
+      </div>
+      <div>
+        <label for="account-created">Created date range</label
+        ><ejs-daterangepicker
+          id="account-created"
+          placeholder="All time"
+          [value]="state.dateRange()"
+          (change)="state.dateRange.set($event.value || null)"
+        />
+      </div>
+    </app-operations-filter-bar>
+    @if (state.view() === 2) {
+      <label for="account-issue">Issue type</label><ejs-dropdownlist id="account-issue" [dataSource]="issueOptions" [fields]="fields" [value]="issue()" (change)="issue.set($event.value || '')" />
+    }
+    <button ejs-button type="button" cssClass="e-primary platform-action-forward" (click)="apply()" iconCss="bi bi-funnel">Apply Filters</button>
+    <p class="platform-channel-note">
+      Dates use each organization's time zone, with UTC when unavailable. Onboarding reflects the saved account status;
+      payment-provider verification is separate.
+    </p>
+
+        @if (state.loading()) { <p role="status">Loading account page…</p> }
+        @if (state.error()) { <div class="alert alert-danger" role="alert">{{ state.error() }} <button ejs-button type="button" (click)="state.load()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">Retry accounts</button></div> }
+        @if (state.ready()) {
+        <section class="platform-panel">
+          <h2 class="platform-section-title-bar">
+            {{ state.view() === 2 ? 'Needs Attention' : 'Organization Directory' }}
+          </h2>
+          <div class="platform-channel-grid-actions">
+            <span>{{ total() | number }} matching accounts</span
+            ><button
+              ejs-button
+              type="button"
+              iconCss="bi bi-download"
+              [disabled]="!gridRows().length"
+              (click)="export()"
+             class="platform-action-secondary">
+              Export Current Page
+            </button>
+          </div>
+          <ejs-grid
+            #accountsGrid
+            [dataSource]="gridRows()"
+            [allowPaging]="false"
+            [pageSettings]="pageSettings"
+            [allowSorting]="true"
+            [sortSettings]="sorting"
+            (actionBegin)="sort($event)"
+            [allowExcelExport]="true"
+            width="100%"
+          >
+            <e-columns>
+              <e-column
+                field="name"
+                headerText="Organization"
+                width="240"
+                textAlign="Left"
+                headerTextAlign="Left"
+                ><ng-template #template let-row
+                  ><button ejs-button type="button" cssClass="e-flat platform-action-secondary" (click)="openDetails(row)" iconCss="bi bi-person-lines-fill">
+                    {{ row.name || 'Incomplete organization profile' }}</button><small>{{ row.record_id }}</small></ng-template
+                ></e-column
+              >
+              <e-column
+                field="status_state"
+                headerText="Account Status"
+                width="150"
+                textAlign="Left"
+                headerTextAlign="Left"
+                ><ng-template #template let-row>{{
+                  row.status_state || 'Unknown' | titlecase
+                }}</ng-template></e-column
+              >
+              <e-column
+                field="email"
+                headerText="Contact Email"
+                width="230"
+                textAlign="Left"
+                headerTextAlign="Left"
+              />
+              <e-column
+                field="plan"
+                headerText="Plan"
+                width="120"
+                textAlign="Left"
+                headerTextAlign="Left"
+                ><ng-template #template let-row>{{
+                  row.plan || 'Not recorded' | titlecase
+                }}</ng-template></e-column
+              >
+              <e-column headerText="Onboarding" width="170" textAlign="Left" headerTextAlign="Left"
+                ><ng-template #template let-row>{{ onboardingLabel(row) }}</ng-template></e-column
+              >
+              <e-column
+                field="create_date"
+                headerText="Created"
+                width="170"
+                textAlign="Left"
+                headerTextAlign="Left"
+                [sortComparer]="compareGridDates(accountsGrid, 'create_date')"
+                ><ng-template #template let-row>{{
+                  formatDate(row.create_date, row.time_zone)
+                }}</ng-template></e-column
+              >
+              <e-column
+                field="updated_at"
+                headerText="Record Updated"
+                width="170"
+                textAlign="Left"
+                headerTextAlign="Left"
+                [sortComparer]="compareGridDates(accountsGrid, 'updated_at')"
+                ><ng-template #template let-row>{{
+                  formatDate(row.updated_at, row.time_zone)
+                }}</ng-template></e-column
+              >
+              <e-column headerText="Attention" width="300" textAlign="Left" headerTextAlign="Left"
+                ><ng-template #template let-row>{{
+                  issues(row).join(' · ') || 'No setup checks'
+                }}</ng-template></e-column
+              >
+            </e-columns>
+          </ejs-grid>
+          <nav class="platform-channel-grid-actions" aria-label="Account pages">
+            <button ejs-button type="button" [disabled]="page() <= 1 || state.loading()" (click)="apply(page() - 1)" iconCss="bi bi-arrow-left" class="platform-action-back">Previous</button>
+            <span>Page {{ page() }} of {{ pages() }}</span>
+            <button ejs-button type="button" [disabled]="page() >= pages() || state.loading()" (click)="apply(page() + 1)" iconCss="bi bi-arrow-right" class="platform-action-forward">Next</button>
+          </nav>
+        </section>
+
+        }
+      }
+      @if (state.view() === 3) {
+        <section class="platform-panel"><h2 class="platform-section-title-bar">Account Details</h2>
+          @if (state.selected() || state.detailError() || state.detailLoading()) { <ng-container *ngTemplateOutlet="details" /> }
+          @else { <div class="platform-channel-section-body"><p>Select an organization to view its account details.</p><button ejs-button type="button" (click)="selectView(1)" iconCss="bi bi-person-lines-fill" class="platform-action-primary">Browse Accounts</button></div> }
+        </section>
+      }
+    }
+  </article></section>
+</main>
+<ng-template #details>
+  @if (state.detailLoading()) {
+    <p role="status">Loading account details…</p>
+  }
+  @if (state.detailError()) {
+    <p role="alert">{{ state.detailError() }}</p>
+  }
+  @if (state.selected(); as row) {
+    <div class="platform-channel-section-body">
+      <h3>{{ row.name || 'Incomplete organization profile' }}</h3>
+      <p>{{ row.record_id }} · {{ row.status_state || 'Unknown' | titlecase }}</p>
+      <div class="platform-channel-context">
+        <strong>Operating Context</strong>
+        <p>Platform Operations · Read-only account overview</p>
+        <p>{{ row.time_zone || 'Time zone not configured' }}</p>
+      </div>
+      @if (canOpenWorkspace()) {
+        <p><a routerLink="/dashboard">Open Organization Workspace</a></p>
+      }
+      @if (!state.drawer()) {
+        <ejs-tab
+          [selectedItem]="state.detailTab()"
+          (selected)="state.detailTab.set($event.selectedIndex)"
+          ><e-tabitems>
+            @for (tab of detailTabs; track tab.text) {
+              <e-tabitem [header]="tab" />
+            }</e-tabitems
+        ></ejs-tab>
+      }
+      @switch (state.drawer() ? 0 : state.detailTab()) {
+        @case (0) {
+          <dl class="platform-channel-facts">
+            <dt>Contact email</dt>
+            <dd>{{ row.email || 'Not recorded' }}</dd>
+            <dt>Plan</dt>
+            <dd>{{ row.plan || 'Not recorded' | titlecase }}</dd>
+            <dt>Onboarding</dt>
+            <dd>{{ onboardingLabel(row) }}</dd>
+            <dt>Account manager</dt>
+            <dd>Assignment not available</dd>
+          </dl>
+          <h4>Next Actions</h4>
+          @for (issue of issues(row); track issue) {
+            <p>{{ issue }}</p>
+          } @empty {
+            <p>No setup or required-action checks.</p>
+          }
+          @if (row.require_action_reason) {
+            <p>{{ row.require_action_reason }}</p>
+          }
+          <a routerLink="/operations/support-center" [queryParams]="{ view: 'all', organization: row.organization_id }"
+            >Review support and coordinate follow-up</a
+          >
+        }
+        @case (1) {
+          <dl class="platform-channel-facts">
+            <dt>Legal name</dt>
+            <dd>{{ row.legal_name || 'Not recorded' }}</dd>
+            <dt>Display name</dt>
+            <dd>{{ row.name || 'Not recorded' }}</dd>
+            <dt>Contact email</dt>
+            <dd>{{ row.email || 'Not recorded' }}</dd>
+            <dt>Phone</dt>
+            <dd>{{ row.phone || 'Not recorded' }}</dd>
+            <dt>Address</dt>
+            <dd>{{ row.address || 'Not recorded' }}</dd>
+            <dt>Country</dt>
+            <dd>{{ row.country || 'Not recorded' }}</dd>
+            <dt>Time zone</dt>
+            <dd>{{ row.time_zone || 'Not configured' }}</dd>
+            <dt>Currency</dt>
+            <dd>{{ row.currency || 'Not configured' }}</dd>
+          </dl>
+          <p>Profile changes use the existing authorized organization workspace.</p>
+        }
+        @case (2) {
+          <dl class="platform-channel-facts">
+            <dt>Organization profile</dt>
+            <dd>{{ row.profile_available ? 'Available' : 'Incomplete' }}</dd>
+            <dt>Contact email</dt>
+            <dd>{{ row.email ? 'Recorded' : 'Missing' }}</dd>
+            <dt>Account onboarding</dt>
+            <dd>{{ onboardingLabel(row) }}</dd>
+            <dt>Tax verification</dt>
+            <dd>{{ row.tax_verification_failed ? 'Needs review' : 'No failure recorded' }}</dd>
+          </dl>
+          <p>
+            Live payment-provider verification is not included in this account summary. Complete
+            payment onboarding through the existing organization workflow.
+          </p>
+        }
+        @case (3) {
+          <h4>Organization Staff</h4>
+          @if (!state.detailLoading()) {
+            <ejs-grid
+              [dataSource]="row.staff || []"
+              [allowPaging]="true"
+              [pageSettings]="pageSettings"
+              width="100%"
+              ><e-columns>
+                <e-column headerText="Staff" width="200" textAlign="Left" headerTextAlign="Left"
+                  ><ng-template #template let-staff
+                    >{{ staff.first_name }} {{ staff.last_name
+                    }}<small>{{ staff.organization_staff_id }}</small></ng-template
+                  ></e-column
+                >
+                <e-column
+                  field="email"
+                  headerText="Email"
+                  width="220"
+                  textAlign="Left"
+                  headerTextAlign="Left"
+                />
+                <e-column
+                  headerText="Permissions"
+                  width="280"
+                  textAlign="Left"
+                  headerTextAlign="Left"
+                  ><ng-template #template let-staff>{{ permissions(staff) }}</ng-template></e-column
+                >
+              </e-columns></ejs-grid
+            >
+          }
+          <p>
+            Invitations, role changes, and recovery remain in the authorized staff-management
+            workflow.
+          </p>
+        }
+        @case (4) {
+          <dl class="platform-channel-facts">
+            <dt>Plan</dt>
+            <dd>{{ row.plan || 'Not recorded' | titlecase }}</dd>
+            <dt>Subscription status</dt>
+            <dd>{{ row.subscription_status || 'Not recorded' | titlecase }}</dd>
+            <dt>Billing cycle</dt>
+            <dd>{{ row.billing_cycle || 'Not recorded' | titlecase }}</dd>
+            <dt>Currency</dt>
+            <dd>{{ row.currency || 'Not configured' }}</dd>
+          </dl>
+          <p>
+            Invoices, renewal dates, payment methods, and billing changes remain in the existing
+            organization billing workflow.
+          </p>
+        }
+        @case (5) {
+          <p>Open the Operations channel filtered to this organization.</p>
+          <p>
+            <a
+              routerLink="/operations/donations-pledges"
+              [queryParams]="{ organization: row.organization_id }"
+              >Donations &amp; Pledges</a
+            >
+          </p>
+          @for (channel of channels; track channel.path) {
+            <p>
+              <a
+                [routerLink]="'/operations/' + channel.path"
+                [queryParams]="{ organization: row.organization_id }"
+                >{{ channel.plural }}</a
+              >
+            </p>
+          }
+        }
+        @case (6) {
+          <p><a [routerLink]="['/operations/crm', row.organization_id, 'contacts']">Open CRM</a></p>
+          <p>
+            Reuse Operations Support for incident assignments, internal notes, and resolution work.
+            Account-manager assignment and standalone follow-up tasks are not available in this
+            view.
+          </p>
+          <a routerLink="/operations/support-center" [queryParams]="{ view: 'all', organization: row.organization_id }"
+            >Open Organization Support</a
+          >
+        }
+        @case (7) {
+          <dl class="platform-channel-facts">
+            <dt>Account created</dt>
+            <dd>{{ formatDate(row.create_date, row.time_zone) }}</dd>
+            <dt>Account record updated</dt>
+            <dd>{{ formatDate(row.updated_at, row.time_zone) }}</dd>
+          </dl>
+          <p>
+            Record timestamps are not a login history or administrative audit feed. Support
+            incidents retain their own activity history.
+          </p>
+          <a routerLink="/operations/support-center" [queryParams]="{ view: 'all', organization: row.organization_id }"
+            >Review Support Activity</a
+          >
+        }
+      }
+    </div>
+  }
+</ng-template>

@@ -1,0 +1,162 @@
+<app-account-workspace-header />
+
+<main
+  class="inside-body-content campaign-admin web-campaign-page web-campaign-edit-page event-admin-page"
+>
+  <section class="features-hero-section purple-block-background">
+    <article class="container-new topheader-feature-relative">
+      <div class="row">
+        <div class="col-lg-6 col-md-6 col-sm-6 col-12 align-self-center">
+          <div class="features-content position-relative">
+            <h1 class="banner-title mb-4 text-white">
+              {{ promoCodeId ? 'Edit Event' : 'Add Event' }}
+              <span class="light-text">Promo Code</span>
+            </h1>
+            <nav aria-label="breadcrumb">
+              <ol class="breadcrumb breadcrumb-header">
+                <li class="breadcrumb-item">
+                  <a routerLink="/dashboard">Management Console</a>
+                </li>
+                <li class="breadcrumb-item">
+                  <a [routerLink]="eventRoute('/event')">Event Management</a>
+                </li>
+                <li class="breadcrumb-item">
+                  <a [routerLink]="eventRoute('/event/promocodes')">Promo Codes</a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">
+                  {{ promoCodeId ? 'Edit Promo Code' : 'Add Promo Code' }}
+                </li>
+              </ol>
+            </nav>
+          </div>
+        </div>
+        <div class="col-lg-6 col-md-6 col-sm-6 col-12 align-self-center">
+          <div
+            class="fetaures-side-hero-image text-end position-relative d-flex justify-content-end"
+          >
+            <div class="button-video-icon-box d-flex flex-wrap flex-column align-items-center">
+              <img
+                src="/assets/management-console/event.webp"
+                alt=""
+                aria-hidden="true"
+                class="img-fluid topFeatures-icon-images w-100 campaign-guide-image event-guide-image"
+              />
+              @if (!supportContext) { <app-module-guide module="event" /> }
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="terms-sections-list pt-3">
+    <article class="container-new">
+      <app-campaign-support-banner />
+      @if (statusMessage()) {
+        <p class="home-config-status" [ngClass]="statusType()">
+          {{ statusMessage() }}
+        </p>
+      }
+      <div class="platform-page-actions"><a
+                        ejs-button
+                        [routerLink]="eventRoute('/event/promocodes')"
+                        class="ga-back-button btn custom-btn lightBtn py-2 me-lg-3 me-md-3 me-sm-3 me-0 mb-3 align-self-center platform-action-back"
+                         iconCss="bi bi-arrow-left">Go Back</a></div>
+      <div
+        class="d-flex align-items-start flex-lg-nowrap flex-md-nowrap flex-sm-wrap flex-wrap w-100 accounts-tabs"
+      >
+        @if (supportContext) { <aside app-event-support-navigation></aside> } @else {
+<aside
+          class="nav flex-lg-column flex-md-column flex-sm-row flex-row nav-pills me-0 w-auto sub-menu-list p-0 web-campaign-submenu event-sidebar"
+          aria-label="Event sections"
+        >
+          <div class="web-menu-section-heading">Event</div>
+          <button ejs-button type="button" class="web-campaign-menu-item platform-action-secondary" [routerLink]="eventRoute('/event')">
+            <img
+              src="/assets/images/new-ui-image/event-sideimage.png"
+              alt=""
+              aria-hidden="true"
+            /><span>Events</span>
+          </button>
+          <div class="web-menu-section-heading">Ticketing</div>
+          <button
+            ejs-button
+            type="button"
+            class="web-campaign-menu-item platform-action-secondary"
+            [routerLink]="eventRoute('/event/attributes')"
+          >
+            <img
+              src="/assets/images/new-ui-image/ticket-attr-image.png"
+              alt=""
+              aria-hidden="true"
+            /><span>Attributes</span>
+          </button>
+          <button
+            ejs-button
+            type="button"
+            class="web-campaign-menu-item platform-action-secondary"
+            [routerLink]="eventRoute('/event/pricecategory')"
+          >
+            <img
+              src="/assets/images/new-ui-image/price-cat-image.png"
+              alt=""
+              aria-hidden="true"
+            /><span>Price Categories</span>
+          </button>
+          <button
+            ejs-button
+            type="button"
+            class="web-campaign-menu-item active platform-action-secondary"
+            [routerLink]="eventRoute('/event/promocodes')"
+          >
+            <img src="/assets/images/new-ui-image/coupon.png" alt="" aria-hidden="true" /><span
+              >Promo Codes</span
+            >
+          </button>
+          <app-event-order-navigation />
+        </aside>
+}
+
+        <section
+          class="tab-content flex-auto w-lg-auto w-md-auto w-sm-100 w-100 profileSetting-list-Content"
+        >
+          <section class="tab-pane fade show active">
+            <div class="profile-settings">
+            
+            <h2 class="platform-section-title-bar">Promo Code</h2>
+              <div class="crm-data-imp-box bg-light p-3 border-solid event-web-edit-panel">
+                <div class="data-entries-store-lists right-side-form">
+                  <div class="action-buttons-top-table">
+                    <div class="table-top-btns d-flex justify-content-end flex-wrap">
+                      <a class="lightBtnText boldtext py-2 mb-3 px-0 me-auto align-self-center">{{
+                        promoCodeId
+                          ? 'Edit Event Promo Code'
+                          : 'Add Event
+                        Promo Code'
+                      }}</a>
+                      
+                    </div>
+                  </div>
+                </div>
+
+                <div class="tabel-data table-preview-box event-form-card">
+                  <app-promo-code-editor
+                    [form]="promoCodeForm"
+                    [items]="events()"
+                    [itemFields]="eventFields"
+                    itemsLabel="Organization Events"
+                    selectPlaceholder="Select Events"
+                    searchPlaceholder="Search Events"
+                    [cancelLink]="eventRoute('/event/promocodes').join('/')"
+                    [saving]="saving()"
+                    (saveRequested)="savePromoCode()"
+                  />
+                </div>
+              </div>
+            </div>
+          </section>
+        </section>
+      </div>
+    </article>
+  </section>
+</main>

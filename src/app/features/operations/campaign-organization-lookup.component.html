@@ -1,0 +1,54 @@
+@if (!compact()) {
+<div class="platform-organization-selector-heading">Select an organization</div>
+@if (!singleOrganization()) {
+<p class="platform-organization-selector-help">Choose All to browse every authorized organization, or select a matching row.</p>
+<button ejs-button cssClass="e-flat platform-organization-option platform-organization-all platform-action-secondary" type="button"
+  [disabled]="!permitted()" [attr.aria-pressed]="!organizationId()" (click)="selected.emit('')" iconCss="bi bi-person-lines-fill">
+  <span class="platform-organization-choice-icon" aria-hidden="true">{{ !organizationId() ? '◉' : '○' }}</span>
+  <span class="platform-organization-copy"><span class="platform-organization-name">All authorized organizations</span></span>
+  <span class="platform-organization-choice-action">{{ !organizationId() ? 'Selected' : 'Select' }}</span>
+</button>
+}
+}
+@if (compact()) {
+  <label for="campaign-overview-organization">Organization</label>
+  <ejs-combobox id="campaign-overview-organization" width="100%" placeholder="All authorized organizations"
+    [dataSource]="options()" [fields]="organizationFields" [value]="organizationId() || null"
+    [allowFiltering]="true" [allowCustom]="false" [showClearButton]="true" [enabled]="permitted()"
+    (filtering)="filterOrganizations($event)" (change)="chooseOrganization($event)">
+    <ng-template #noRecordsTemplate>Type at least 2 characters to search by name or ID.</ng-template>
+  </ejs-combobox>
+  @if (loading()) { <small role="status">Finding organizations…</small> }
+  @if (error()) { <small role="alert">{{ error() }} Type again to retry.</small> }
+  @if (searched() && !results().length) { <small role="status">No matching organizations.</small> }
+  @if (results().length === 25) { <small>First 25 matches. Refine your search.</small> }
+} @else {
+<form class="platform-campaign-toolbar platform-campaign-lookup" (ngSubmit)="find()">
+  <div class="platform-campaign-filter"><label for="campaign-organization-lookup">Find organization by name or ID</label>
+    <ejs-textbox id="campaign-organization-lookup" placeholder="Search organizations…" width="100%" name="organization" [(ngModel)]="query" [showClearButton]="true" />
+  </div>
+  <button ejs-button cssClass="e-primary platform-action-secondary" type="submit" [disabled]="!permitted() || loading() || query.trim().length < 2" iconCss="bi bi-search">Find organization</button>
+</form>
+@if (loading()) { <p role="status">Finding organizations…</p> }
+@if (error()) { <p role="alert">{{ error() }}</p> }
+@if (searched()) {
+  <ul class="platform-organization-matches" aria-label="Matching organizations">
+    @for (organization of results(); track organization.organization_id) {
+      <li>
+        <button ejs-button cssClass="e-flat platform-organization-option platform-action-secondary" type="button"
+          [disabled]="!permitted()" [attr.aria-pressed]="organizationId() === organization.organization_id"
+          (click)="selected.emit(organization.organization_id)" iconCss="bi bi-person-lines-fill">
+          <span class="platform-organization-choice-icon" aria-hidden="true">{{ organizationId() === organization.organization_id ? '◉' : '○' }}</span>
+          <span class="platform-organization-copy">
+            <span class="platform-organization-name">{{ organization.name }}</span>
+            <span class="platform-organization-id">{{ organization.organization_id }}</span>
+          </span>
+          <span class="platform-organization-choice-action">{{ organizationId() === organization.organization_id ? 'Selected' : 'Select' }}</span>
+        </button>
+      </li>
+    } @empty { <li>No matching organizations found.</li> }
+  </ul>
+  @if (results().length === 25) { <p>Showing the first 25 matches. Refine your search to find a specific organization.</p> }
+}
+
+}

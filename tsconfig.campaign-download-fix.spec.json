@@ -1,0 +1,1 @@
+{"extends":"./tsconfig.spec.json","include":["src/**/*.d.ts","src/app/features/campaign/campaign-download-service.spec.ts","src/app/features/campaign/campaign-downloads.spec.ts"],"exclude":[]}

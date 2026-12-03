@@ -1,0 +1,147 @@
+:host {
+  display: block;
+}
+
+.signup-greeting {
+  width: 42px;
+  height: auto;
+  vertical-align: middle;
+}
+
+.auth-form-secrtion {
+  padding: 80px 20px;
+  min-height: 85vh;
+  background: url('/assets/web-source/images/new-ui-image/login-bg.png') center / cover;
+}
+
+.signup-container {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 40px;
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+.side-auth-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.side-auth-form {
+  min-width: 0;
+  padding: 15px;
+}
+.page-main-title {
+  margin: 0 0 24px;
+  font-size: clamp(1.875rem, 3vw, 2.875rem);
+  color: #231849;
+}
+.page-main-title span {
+  font-weight: 400;
+}
+.account-type-links {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 20px;
+}
+.account-type-links a {
+  color: #544564;
+  text-decoration: none;
+}
+.account-type-links a[aria-current='page'] {
+  color: #5b2ca0;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.selected-plan-summary {
+  margin-bottom: 24px;
+}
+.selected-plan-summary p {
+  margin: 6px 0;
+}
+.signup-field {
+  margin-bottom: 20px;
+}
+.signup-field label,
+.signup-code-dialog label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+.password-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.password-field ejs-textbox {
+  flex: 1;
+  min-width: 0;
+}
+.password-toggle {
+  flex: 0 0 40px;
+}
+.signup-codes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 20px 0;
+}
+.signup-codes strong {
+  overflow-wrap: anywhere;
+}
+.signup-submit.e-btn {
+  width: 100%;
+  border: 0;
+  padding: 15px 20px;
+  text-transform: none;
+  font-weight: 600;
+}
+.signup-submit.e-btn:disabled {
+  opacity: 0.65;
+}
+.form-link {
+  display: block;
+  text-align: center;
+  margin-top: 20px;
+  color: #231849;
+  font-size: 14px;
+  text-decoration: none;
+}
+.form-link:hover {
+  color: #c70039;
+}
+.form-error {
+  display: block;
+  color: #a22132;
+  font-size: 14px;
+  margin-top: 8px;
+}
+.form-success {
+  color: #087947;
+}
+.code-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+@media (max-width: 767px) {
+  .auth-form-secrtion {
+    padding: 30px 16px;
+  }
+  .signup-container {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .side-auth-image {
+    max-width: 320px;
+    margin: auto;
+  }
+  .side-auth-form {
+    padding: 0;
+  }
+}

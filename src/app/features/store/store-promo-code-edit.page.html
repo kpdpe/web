@@ -1,0 +1,119 @@
+<app-account-workspace-header />
+
+<main
+  class="platform-page inside-body-content campaign-admin web-campaign-page web-campaign-edit-page store-admin-page"
+>
+  <section class="features-hero-section purple-block-background">
+    <article class="container-new topheader-feature-relative">
+      <div class="row">
+        <div class="col-lg-6 col-md-6 col-sm-6 col-12 align-self-center">
+          <div class="features-content position-relative">
+            <h1 class="banner-title mb-4 text-white">
+              {{ promoCodeId ? 'Edit Store' : 'Add Store' }}
+              <span class="light-text">Promo Code</span>
+            </h1>
+            <nav aria-label="breadcrumb">
+              <ol class="breadcrumb breadcrumb-header">
+                <li class="breadcrumb-item">
+                  <a routerLink="/dashboard">Management Console</a>
+                </li>
+                <li class="breadcrumb-item">
+                  <a [routerLink]="supportRoute('/store')">Store Management</a>
+                </li>
+                <li class="breadcrumb-item">
+                  <a [routerLink]="supportRoute('/store/promocodes')">Promo Codes</a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">
+                  {{ promoCodeId ? 'Edit Promo Code' : 'Add Promo Code' }}
+                </li>
+              </ol>
+            </nav>
+          </div>
+        </div>
+        <div class="col-lg-6 col-md-6 col-sm-6 col-12 align-self-center">
+          <div
+            class="fetaures-side-hero-image text-end position-relative d-flex justify-content-end"
+          >
+            <div class="button-video-icon-box d-flex flex-wrap flex-column align-items-center">
+              <img
+                src="/assets/web-source/images/new-ui-image/features/inner-sder/sideImg-org-account.png"
+                alt=""
+                aria-hidden="true"
+                class="img-fluid topFeatures-icon-images w-100 campaign-guide-image store-guide-image"
+              />
+              @if (!supportContext) { <app-store-guide context="Promo Codes" /> }
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="terms-sections-list pt-3">
+    <article class="container-new">
+      @if (supportContext) { <app-campaign-support-banner /> }
+      @if (statusMessage()) {
+        <p class="home-config-status" [ngClass]="statusType()">
+          {{ statusMessage() }}
+        </p>
+      }
+      <div class="platform-page-actions"><a
+                            ejs-button
+                            [routerLink]="supportRoute('/store/promocodes')"
+                            class="ga-back-button btn custom-btn lightBtn py-2 me-lg-3 me-md-3 me-sm-3 me-0 mb-3 align-self-center platform-action-back"
+                             iconCss="bi bi-arrow-left">Go Back</a></div>
+      <div
+        class="d-flex align-items-start flex-lg-nowrap flex-md-nowrap flex-sm-wrap flex-wrap w-100 accounts-tabs"
+      >
+        <app-store-navigation />
+
+        <section
+          class="tab-content flex-auto w-lg-auto w-md-auto w-sm-100 w-100 profileSetting-list-Content"
+        >
+          <section class="tab-pane fade show active">
+            <div class="profile-settings">
+            
+            <h2 class="platform-section-title-bar">Promo Code</h2>
+              <div class="crm-data-imp-box bg-light p-3 border-solid store-web-edit-panel">
+                <div class="row">
+                  <div class="col-lg-12 col-md-12 col-sm-12 col-12">
+                    <div class="data-entries-store-lists right-side-form">
+                      <div class="action-buttons-top-table">
+                        <div class="table-top-btns d-flex justify-content-end flex-wrap">
+                          <a
+                            class="lightBtnText boldtext py-2 mb-3 px-0 me-auto align-self-center"
+                            >{{
+                              promoCodeId
+                                ? 'Edit Store Promo Code'
+                                : 'Add
+                            Store Promo Code'
+                            }}</a
+                          >
+                          
+                        </div>
+                      </div>
+                    </div>
+                    <div class="tabel-data table-preview-box store-form-card">
+                      <app-promo-code-editor
+                        [form]="promoCodeForm"
+                        [items]="storeItems()"
+                        [itemFields]="storeItemFields"
+                        itemsLabel="Organization Store Items"
+                        selectPlaceholder="Select Store Items"
+                        searchPlaceholder="Search Store Items"
+                        [cancelLink]="supportRoute('/store/promocodes').join('/')"
+                        [saving]="saving()"
+                        [ready]="ready()"
+                        (saveRequested)="savePromoCode()"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </section>
+      </div>
+    </article>
+  </section>
+</main>

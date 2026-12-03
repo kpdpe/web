@@ -1,0 +1,41 @@
+/* Adapt the existing organization module markup; actions and permission branches stay intact. */
+.management-operations-block .container-fluid { box-sizing: border-box; padding: 14px 18px 18px; }
+.management-operations-block .dashboard-column-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr) minmax(0, 1.65fr); gap: 18px; }
+.management-operations-block .offer-cards { border-radius: 12px; padding: 24px; box-shadow: 0 24px 60px rgb(7 20 47 / 7%); }
+.management-operations-block .dashboard-tile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 22px; }
+.management-operations-block .donation-tile-grid { grid-template-columns: minmax(0, 1fr); }
+.management-operations-block .dashboard-tile-grid > div { grid-column: auto; min-width: 0; }
+.management-operations-block .dashboard-tile-grid > div:first-child,
+.management-operations-block .donation-tile-grid > .col-lg-12 { grid-column: 1 / -1; }
+.management-operations-block .sub-title { margin: 0; color: #050b1e; font-size: 17px; font-weight: 800; line-height: 1.2; }
+.management-operations-block .sub-title .light-text { color: inherit; font-weight: 400; }
+.management-operations-block .option-block { box-sizing: border-box; min-width: 0; min-height: 112px; padding: 16px 12px; border-radius: 12px; color: #050b1e; transition: background-color 160ms ease, box-shadow 160ms ease, transform 160ms ease; }
+.management-operations-block .option-block:hover,
+.management-operations-block .option-block:focus-within { background: #fff; box-shadow: 0 16px 40px rgb(91 44 160 / 13%); transform: translateY(-1px); }
+.management-operations-block .front-view-card { grid-template-columns: 48px minmax(0,1fr); gap: 12px; align-items: center; justify-items: start; text-align: left; }
+.management-operations-block .option-blck-imges { width: 48px; height: 48px; object-fit: contain; }
+.management-operations-block .Option-small-title { color: #050b1e; font-size: 14px; font-weight: 800; line-height: 1.25; text-align: left; }
+.management-operations-block .Option-small-title .light-text { font-weight: 400; color: inherit; }
+.management-operations-block .Option-small-title:focus-visible { outline: 3px solid #a86de5; outline-offset: 4px; border-radius: 3px; }
+.management-operations-block .backside-card-view { gap: 8px; }
+.management-operations-block .small-info-tagline { font-size: 12px; line-height: 1.35; }
+@media (max-width: 1100px) {
+  .management-operations-block .dashboard-column-grid { grid-template-columns: minmax(0,1fr); }
+  .management-operations-block .donation-tile-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .management-operations-block .donation-tile-grid > .col-lg-12:not(:first-child) { grid-column: auto; }
+}
+@media (max-width: 650px) {
+  .management-operations-block .container-fluid { padding: 12px; }
+  .management-operations-block .offer-cards { padding: 20px 16px; }
+  .management-operations-block .dashboard-tile-grid { grid-template-columns: minmax(0,1fr); }
+  .management-operations-block .option-block { min-height: 96px; }
+}
+/* Reserve both faces' space so the existing hover help cannot move its action target. */
+.management-operations-block .front-view-card,
+.management-operations-block .backside-card-view { grid-area: 1 / 1; }
+.management-operations-block .backside-card-view { display: grid; visibility: hidden; }
+.management-operations-block .option-block:hover .front-view-card { display: grid; visibility: hidden; }
+.management-operations-block .option-block:hover .backside-card-view { visibility: visible; }
+
+#organization-revenue-channels { scroll-margin-top:100px; }
+#organization-revenue-channels:focus-visible { outline:3px solid #a86de5;outline-offset:4px;border-radius:12px; }

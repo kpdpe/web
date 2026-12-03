@@ -1,0 +1,8 @@
+@if (support; as scope) {
+  <aside class="platform-support-context" aria-label="Platform support context">
+    <strong>Supporting: {{ scope.value.organization.name }} ({{ scope.value.organization.organization_id }})</strong>
+    @if (scope.creationChannel) { <p>Adding {{ scope.creationChannel }} · Time zone: {{ scope.value.organization.time_zone || 'Not configured' }}</p> }
+    <p>Operator: {{ scope.value.operator_id }} · {{ scope.value.record?.name }}</p>
+    <button ejs-button type="button" class="btn custom-btn greenBtn platform-action-back" [routerLink]="supportPath()" [queryParams]="{ organization: scope.value.organization.organization_id, record: scope.value.record?.record_id, type: scope.value.record?.record_type }" iconCss="bi bi-arrow-left">Return to Admin Support</button>
+  </aside>
+}

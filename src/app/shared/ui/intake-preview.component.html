@@ -1,0 +1,14 @@
+@if (previewUrl(); as url) {
+  <iframe
+    #previewFrame
+    class="platform-intake-live-preview"
+    [src]="url"
+    title="Donation intake preview"
+    (load)="sendDraft()"
+  ></iframe>
+} @else {
+  <p role="status">{{ message() }}</p>
+  @if (campaignId()) {
+    <button ejs-button type="button" (click)="retry.set(retry() + 1)" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">Reload Preview</button>
+  }
+}

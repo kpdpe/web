@@ -1,0 +1,102 @@
+<div class="web-campaign-create-page" [class.guided-expert-mode]="expert.value && !completed">
+  @if (!completed) {
+    <app-creation-start
+      [channel]="channel"
+      [expert]="expert"
+      [purpose]="purpose"
+      [showPurpose]="step === 1"
+      [busy]="generating || publishing || saving || locked"
+      [message]="step === 1 ? message : ''"
+      (start)="start.emit()"
+    >
+      <div purpose-details><ng-content select="[guided-intake]" /></div>
+    </app-creation-start>
+  }
+  <section [hidden]="!completed && (expert.value || step === 1)" [attr.aria-label]="channel + ' recommendation'">
+    @if (completed) {
+      <ng-content select="[guided-result]" />
+      @if (managementLink; as link) {
+        <div class="campaign-draft-actions ai-event-actions">
+          <a ejs-button [routerLink]="link.route" class="btn custom-btn ga-back-button platform-action-back" iconCss="bi bi-arrow-left">{{ link.label }}</a>
+        </div>
+      }
+    } @else {
+      <div class="campaign-step-header">
+        <div class="campaign-step-number">2</div>
+        <div>
+          <span class="campaign-step-label">Review &amp; Publish</span>
+          <h2 class="campaign-step-title">Our Recommendation</h2>
+          <p class="campaign-step-description">
+            Review and edit your {{ channel }} details before publishing.
+          </p>
+        </div>
+      </div>
+      <ng-content />
+      @if (message) {
+        <p role="status" aria-live="polite">{{ message }}</p>
+      }
+      @if (publishHint) {
+        <p role="status" aria-live="polite" class="campaign-image-wait-notice">{{ publishHint }}</p>
+      }
+      @if (editing) {
+        <p role="status">Update or cancel the open editor before publishing.</p>
+      }
+      <div class="campaign-draft-actions ai-event-actions">
+        <button
+          ejs-button
+          type="button"
+          class="btn custom-btn ai-journey-forward platform-action-forward"
+          [class.ai-journey-loading]="publishing"
+          [disabled]="
+            publishDisabled ||
+            generating ||
+            publishing ||
+            saving ||
+            editing ||
+            (locked && savingOnly)
+          "
+          [attr.aria-busy]="publishing"
+          (click)="publish.emit()"
+         iconCss="bi bi-arrow-clockwise">
+          @if (publishing) {
+            <span class="onboarding-progress-spinner me-2" aria-hidden="true"></span>
+          }
+          {{
+            publishing
+              ? 'Publishing...'
+              : locked
+                ? 'Check / Retry Publish'
+                : publishHint
+                  ? 'Publish — waiting'
+                  : 'Publish'
+          }}
+        </button>
+        <button
+          ejs-button
+          type="button"
+          class="btn custom-btn guided-save-action platform-action-forward"
+          [class.ai-journey-loading]="saving"
+          [disabled]="
+            saveDisabled || generating || publishing || saving || editing || (locked && !savingOnly)
+          "
+          [attr.aria-busy]="saving"
+          (click)="save.emit()"
+         iconCss="bi bi-arrow-clockwise">
+          @if (saving) {
+            <span class="onboarding-progress-spinner me-2" aria-hidden="true"></span>
+          }
+          {{ saving ? 'Saving...' : locked ? 'Check / Retry Save' : 'Save' }}
+        </button>
+        <button
+          ejs-button
+          type="button"
+          class="platform-undo-action btn custom-btn lightBtn platform-action-secondary"
+          [disabled]="generating || publishing || saving || locked || editing"
+          (click)="undo.emit()"
+         iconCss="bi bi-arrow-counterclockwise">
+          Undo Changes
+        </button>
+      </div>
+    }
+  </section>
+</div>

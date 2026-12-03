@@ -1,0 +1,31 @@
+@if (supportContext?.value.record) { <aside app-channel-support-navigation></aside> } @else if (!supportContext?.creationChannel) {
+<aside
+  class="nav flex-lg-column flex-md-column flex-sm-row flex-row nav-pills me-0 w-auto sub-menu-list p-0 web-campaign-submenu class-sidebar"
+  aria-label="Class sections"
+>
+  @for (section of sections; track section) {
+    <div class="web-menu-section-heading">{{ section.label }}</div>
+    @for (item of itemsFor(section.id); track item) {
+      <button
+        ejs-button
+        type="button"
+        class="web-campaign-menu-item platform-action-secondary"
+        [class.active]="active === item.id && !downloadsActive"
+        (click)="editingClass && item.id === 'classes' && informationRequested.emit()"
+        [routerLink]="editingClass && item.id === 'classes' ? null : item.route"
+      >
+        <img [src]="item.icon" alt="" aria-hidden="true" /><span>{{ item.label }}</span>
+      </button>
+    }
+  }
+  @if (downloadsAvailable) {
+    <div class="web-menu-section-heading">Resources</div>
+    <button ejs-button type="button" class="web-campaign-menu-item platform-action-secondary"
+      [class.active]="downloadsActive" [attr.aria-current]="downloadsActive ? 'page' : null"
+      (click)="downloadsRequested.emit()">
+      <img src="/assets/images/new-ui-image/downloads-buttons.png" alt="" /><span>Downloads</span>
+    </button>
+  }
+</aside>
+
+}

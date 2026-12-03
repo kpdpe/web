@@ -1,0 +1,24 @@
+<section class="container payment-confirmation" aria-live="polite">
+  @if (busy()) {
+    <h1>Confirming your payment</h1>
+    <p role="status">Please wait…</p>
+  } @else if (success()) {
+    <div class="payment success">
+      <div class="payment_header success">
+        <div class="success_check" aria-hidden="true">✓</div>
+      </div>
+      <div class="content">
+        <h1>Success</h1>
+        <p>We have processed your payment successfully.<br />Thank you!</p>
+      </div>
+    </div>
+  } @else {
+    <div class="payment failed">
+      <div class="payment_header failed"><div class="failed_cross" aria-hidden="true">✕</div></div>
+      <div class="content">
+        <h1>Unable to confirm payment</h1>
+        <p role="alert">{{ error() }}</p>
+      </div>
+    </div>
+  }
+</section>

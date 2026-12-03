@@ -1,0 +1,91 @@
+@if (errorMessage()) { <p role="alert" class="alert alert-danger">{{ errorMessage() }}</p> }
+@if (successMessage()) { <p role="status" class="alert alert-success">{{ successMessage() }}</p> }
+@if (loading()) { <p role="status">Loading spotlights...</p> }
+                    <div class="tabel-data table-preview-box bg-transparent operations-table-panel">
+                      <div class="table-top-btns d-flex justify-content-start flex-wrap">
+                        <label class="campaign-search web-search-box">
+                          <span class="sr-only">Search {{ 'Spotlight' }}</span>
+                          <ejs-textbox
+                            class="searchtext"
+                            type="text"
+                            placeholder="Search..."
+                            [attr.aria-label]="'Search ' + 'Spotlight'"
+                            [value]="searchTerm()"
+                            (input)="searchTerm.set($event.value || '')"
+                            [showClearButton]="true"
+                          ></ejs-textbox>
+                          <span aria-hidden="true"></span>
+                        </label>
+                        <a
+                          ejs-button
+                          routerLink="/operations/spotlight/add" [queryParams]="editorQueryParams()"
+                          class="btn custom-btn addstoreBtn py-2 ms-lg-3 ms-md-3 ms-sm-3 ms-0 mb-3 platform-action-forward"
+                           iconCss="bi bi-plus-lg">Add Spotlight</a>
+                      </div>
+                      <ejs-grid
+                        [dataSource]="filteredSpotlights()"
+                        [allowSorting]="true"
+                        [allowPaging]="true"
+                        [pageSettings]="pageSettings"
+                        [allowSelection]="false"
+                        [enableHover]="false"
+                        class="campaign-sync-grid table table-striped table-bordered"
+                      >
+                        <e-columns>
+                          <e-column
+                            field="type"
+                            headerText="Type"
+                            clipMode="EllipsisWithTooltip"
+                            width="150"
+                            textAlign="Left"
+                            headerTextAlign="Left"
+                          ></e-column>
+                          <e-column
+                            field="campaign_name"
+                            headerText="Name"
+                            clipMode="EllipsisWithTooltip"
+                            width="250"
+                            textAlign="Left"
+                            headerTextAlign="Left"
+                          ></e-column>
+                          <e-column
+                            field="description"
+                            headerText="Description"
+                            clipMode="EllipsisWithTooltip"
+                            width="330"
+                            textAlign="Left"
+                            headerTextAlign="Left"
+                          ></e-column>
+                          <e-column
+                            headerText="Action"
+                            width="180"
+                            textAlign="Center"
+                            headerTextAlign="Center"
+                          >
+                            <ng-template #template let-data>
+                              <a
+                                ejs-button
+                                class="platform-grid-icon-action platform-edit-action btn-apply editbtn platform-action-secondary"
+                                [routerLink]="[
+                                  '/operations/spotlight/edit',
+                                  data.spotlight_item_id,
+                                ]"
+                                [queryParams]="editorQueryParams()" title="Edit Spotlight"
+                                aria-label="Edit"
+                                ><i class="bi bi-pencil-square" aria-hidden="true"></i
+                              ></a>
+                              <button
+                                ejs-button
+                                type="button"
+                                class="platform-grid-icon-action platform-delete-action btn btn-apply deleteBtnList btn-trash-action p-0 platform-action-stop"
+                                title="Delete Spotlight"
+                                (click)="deleteSpotlight(data.spotlight_item_id)"
+                                aria-label="Delete"
+                              >
+                                <i class="bi bi-trash2" aria-hidden="true"></i>
+                              </button>
+                            </ng-template>
+                          </e-column>
+                        </e-columns>
+                      </ejs-grid>
+                    </div>

@@ -1,0 +1,24 @@
+/* Source main-filter-tab/table-shield-box structure uses the platform's shared grid theme. */
+:host,
+.profile-settings {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+}
+.usage-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: end;
+  margin-bottom: 1rem;
+}
+.usage-filters label {
+  display: grid;
+  gap: 0.4rem;
+  flex: 1 1 15rem;
+  min-width: 0;
+}
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+}

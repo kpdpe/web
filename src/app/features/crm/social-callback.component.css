@@ -1,0 +1,19 @@
+.social-callback-page { padding-block: 3rem; }
+.social-callback-page .container-new { max-width: 1320px; margin-inline: auto; padding-inline: 12px; }
+.social-callback-page .row { display: flex; justify-content: center; }
+.social-callback-page .col-lg-6 { width: 50%; padding-inline: 12px; }
+.social-callback-card h4 { font-size: 1.5rem; line-height: 1.2; font-weight: 500; margin: 0 0 .5rem; }
+.social-callback-card { padding: 1.5rem; border-radius: 12px; background: #fff; box-shadow: 0 .125rem .25rem rgb(0 0 0 / 7.5%); text-align: center; }
+.callback-result { padding-block: 1rem; }
+.callback-icon { display: block; font-size: 3.5rem; margin-bottom: 1rem; }
+.callback-success { color: #198754; }
+.callback-error { color: #dc3545; }
+.social-callback-card p { color: #6c757d; overflow-wrap: anywhere; }
+.callback-success-message { font-size: 1.25rem; font-weight: 300; }
+.callback-return { margin-top: 1rem; white-space: normal; max-width: 100%; text-transform: none; padding: .375rem .75rem; border: 1px solid #6c757d; border-radius: .375rem; box-shadow: none; font-size: 1rem; color: #6c757d; background: transparent; }
+.callback-return.btn-primary { background: #0d6efd; border-color: #0d6efd; color: #fff; }
+.callback-spinner { width: 3rem; height: 3rem; margin: 1rem auto; border: .25em solid #0d6efd; border-right-color: transparent; border-radius: 50%; animation: callback-spin .75s linear infinite; }
+@keyframes callback-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .callback-spinner { animation: none; } }
+@media (max-width: 991px) { .social-callback-page .col-lg-6 { width: 66.666667%; } }
+@media (max-width: 767px) { .social-callback-page .col-lg-6 { width: 100%; } }

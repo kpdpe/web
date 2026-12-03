@@ -1,0 +1,107 @@
+<app-individual-feature-shell
+  title="Sponsor"
+  titleLight="Tracking"
+  active="sponsortracking"
+  heroImage="/assets/individual-dashboard/donwload-QR.png"
+>
+  <div class="platform-page-actions"><a
+      ejs-button
+      routerLink="/individualdashboard"
+      class="ga-back-button btn custom-btn lightBtn py-2 platform-action-back"
+       iconCss="bi bi-arrow-left">Go Back</a></div>
+  <div class="individual-actions">
+    
+  </div>
+  <div class="sponsor-motivation-layout">
+    <nav class="sponsor-motivation-nav" aria-label="Sponsor Tracking sections">
+      <button
+        ejs-button
+        type="button"
+        [class.active]="activeTab() === 'motivation'"
+        [attr.aria-current]="activeTab() === 'motivation' ? 'page' : null"
+        (click)="activeTab.set('motivation')"
+       class="platform-action-secondary">
+        <img src="/assets/images/new-ui-image/general-information.png" alt="" /> My Motivation
+      </button>
+      <button
+        ejs-button
+        type="button"
+        [class.active]="activeTab() === 'campaigns'"
+        [attr.aria-current]="activeTab() === 'campaigns' ? 'page' : null"
+        (click)="activeTab.set('campaigns')"
+       class="platform-action-secondary">
+        <img src="/assets/images/new-ui-image/help.png" alt="" /> Campaigns
+      </button>
+    </nav>
+    <section class="sponsor-motivation-content">
+      @if (activeTab() === 'motivation') {
+        @if (busy()) {
+          <p role="status">Please wait…</p>
+        }
+        @if (error()) {
+          <p role="alert">{{ error() }}</p>
+        }
+        @if (!loaded() && !busy()) {
+          <button ejs-button type="button" (click)="load()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">Retry loading</button>
+        }
+        <form class="platform-panel sponsor-motivation-form" [formGroup]="form" (ngSubmit)="save()">
+          <label
+            >About Motivation
+            <ejs-textbox
+              formControlName="bio"
+              [multiline]="true"
+              [enabled]="loaded() && !busy()"
+              placeholder="About Motivation"
+            />
+            @if (form.controls.bio.touched && form.controls.bio.invalid) {
+              <small role="alert">About Motivation is required.</small>
+            }
+          </label>
+          <div>
+            <label>Motivation Image</label>
+            <div class="sponsor-motivation-image">
+              @if (preview()) {
+                <img [src]="preview()" alt="Motivation Image" />
+                <button
+                  (keydown)="$event.stopPropagation()"
+                  ejs-button
+                  type="button"
+                  class="btn-apply deleteBtnList btn-trash-action platform-image-delete"
+                  title="Remove Motivation Image"
+                  aria-label="Remove Motivation Image"
+                  [disabled]="busy() || !loaded()"
+                  (click)="$event.stopPropagation(); removeImage()"
+                >
+                  <i class="bi bi-trash2" aria-hidden="true"></i>
+                </button>
+              } @else {
+                <ejs-uploader
+                  [autoUpload]="false"
+                  [multiple]="false"
+                  [enabled]="loaded() && !busy()"
+                  allowedExtensions=".jpg,.jpeg,.png,.gif,.bmp"
+                  [maxFileSize]="10485760"
+                  (selected)="selectImage($event)"
+                />
+              }
+            </div>
+          </div>
+          <div class="individual-actions">
+            <button
+              ejs-button
+              type="submit"
+              class="btn custom-btn greenBtn platform-action-forward"
+              [disabled]="!loaded() || busy() || form.invalid"
+             iconCss="bi bi-save">
+              Save
+            </button>
+            <a ejs-button routerLink="/individualdashboard" class="btn custom-btn pinkBtn platform-action-stop"
+               iconCss="bi bi-x-lg">Cancel</a>
+          </div>
+        </form>
+      } @else {
+        <app-sponsorship-tracking />
+      }
+    </section>
+  </div>
+</app-individual-feature-shell>

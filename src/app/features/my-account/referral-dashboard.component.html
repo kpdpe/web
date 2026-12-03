@@ -1,0 +1,385 @@
+<section class="referral-dashboard">
+  <header>
+    <div>
+      <p class="eyebrow">Referral Program</p>
+      <h2>Referral Dashboard</h2>
+      <p>Share GiveAnywhere and track your referrals and rewards.</p>
+    </div>
+    <ng-content />
+  </header>
+  <img
+    class="referral-steps"
+    src="/assets/individual-dashboard/referral-steps.png"
+    width="981"
+    height="311"
+    alt="How referrals work: 1. Share your referral code or link on social or print media. 2. A nonprofit signs up for a subscription. 3. Referral credits are automatically applied when the referee pays, per program terms. 4. Redeem your credit to receive payment directly into your bank account."
+  />
+  @if (pending()) {
+    <p role="status">Loading referral information…</p>
+  }
+  @if (message()) {
+    <p class="notice" role="status">{{ message() }}</p>
+  }
+  @for (error of errorMessages(); track error) {
+    <p class="error" role="alert">{{ error }}</p>
+  }
+  @if (errorMessages().length) {
+    <button ejs-button (click)="reload()" [disabled]="pending() > 0" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">
+      Retry
+    </button>
+  }
+  <div class="metrics">
+    <div class="earned">
+      <span>Total Earned</span
+      ><strong>{{
+        earnings()["total_earned"] == null
+          ? "�"
+          : (amount(earnings()["total_earned"]) | currency: earningsCurrency())
+      }}</strong
+      ><small>{{ earnings()["commission_count"] ?? 0 }} Commissions</small>
+    </div>
+    <div class="paid">
+      <span>Paid Out</span
+      ><strong>{{
+        earnings()["paid_out"] == null
+          ? "�"
+          : (amount(earnings()["paid_out"]) | currency: earningsCurrency())
+      }}</strong
+      ><small>{{ earnings()["paid_count"] ?? 0 }} Transactions Paid</small>
+    </div>
+    <div class="next">
+      <span>Next Payout</span
+      ><strong>{{
+        earnings()["next_payout_amount"] == null
+          ? "�"
+          : (amount(earnings()["next_payout_amount"])
+            | currency: earningsCurrency())
+      }}</strong
+      ><small>{{
+        earnings()["next_payout_date"]
+          ? (date(earnings()["next_payout_date"]) | date: "MM/dd/yyyy")
+          : "No payout scheduled"
+      }}</small>
+    </div>
+    <div class="available">
+      <span>Available</span
+      ><strong>{{
+        earnings()["available"] == null
+          ? "�"
+          : (amount(earnings()["available"]) | currency: earningsCurrency())
+      }}</strong
+      ><small>{{ earnings()["available_count"] ?? 0 }} Commissions</small>
+    </div>
+    <div class="pending">
+      <span>Pending</span
+      ><strong>{{
+        earnings()["pending"] == null
+          ? "�"
+          : (amount(earnings()["pending"]) | currency: earningsCurrency())
+      }}</strong
+      ><small>{{ earnings()["pending_count"] ?? 0 }} Pending Approval</small>
+    </div>
+  </div>
+  <section class="sharing">
+    <h3>{{ info()["program_name"] || "Your Referral Program" }}</h3>
+    <p>
+      Referral Code : <strong>{{ info()["referral_code"] || "�" }}</strong>
+    </p>
+    <div class="actions">
+      <button
+        ejs-button
+        cssClass="referral-primary platform-action-secondary"
+        iconCss="bi bi-link-45deg"
+        [disabled]="!link()"
+        (click)="copyLink()"
+      >
+        Copy Referral Link
+      </button>
+      <button
+        ejs-button
+        cssClass="referral-secondary platform-action-secondary"
+        iconCss="bi bi-info-circle"
+        (click)="details()"
+      >
+        Program Details
+      </button>
+      @if (info()["program_id"]) {
+        <a
+          ejs-button
+          cssClass="referral-secondary platform-action-secondary"
+          iconCss="bi bi-share"
+          [href]="shareUrl()"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Social Media Sharing</a>
+      }
+      <button
+        ejs-button
+        cssClass="referral-secondary platform-action-secondary"
+        iconCss="bi bi-envelope"
+        [disabled]="!link()"
+        (click)="emailOpen.set(true)"
+      >
+        Email Referral Link
+      </button>
+    </div>
+  </section>
+  <ejs-tab cssClass="referral-tabs" overflowMode="Scrollable">
+    <e-tabitems>
+      @for (table of visibleTables(); track table.name) {
+        <e-tabitem [header]="{ text: table.name, iconCss: 'bi bi-table' }"
+          ><ng-template #content>
+            <div class="table-panel">
+              @if (table.name === "Commissions") {
+                <div class="actions payout-actions">
+                  <label
+                    >Status<ejs-dropdownlist popupHeight="280px" [allowFiltering]="true"
+                      cssClass="e-outline"
+                      [dataSource]="statuses"
+                      [fields]="{ text: 'name', value: 'value' }"
+                      [formControl]="status"
+                      (change)="loadCommissions()"
+                  /></label>
+                  <p class="available-payout">
+                    Available payout:
+                    <strong>{{ available | currency: "USD" }}</strong>
+                  </p>
+                  @if (requiresOnboarding()) {
+                    <button
+                      ejs-button
+                      cssClass="referral-secondary platform-action-secondary"
+                      (click)="verificationOpen.set(true)"
+                     iconCss="bi bi-check2-circle">
+                      Complete Onboarding
+                    </button>
+                  }
+                  <button
+                    ejs-button
+                    cssClass="referral-primary platform-action-secondary"
+                    [isPrimary]="true"
+                    [disabled]="busy() || !canCollect"
+                    (click)="collect()"
+                   iconCss="bi bi-credit-card">
+                    Collect
+                  </button>
+                </div>
+                <p>
+                  Hold period: {{ commissionInfo()["hold_period"] ?? 30 }} days.
+                  Minimum payout:
+                  {{
+                    amount(commissionInfo()["minimum_payout_amount"])
+                      | currency: "USD"
+                  }}.
+                </p>
+              }
+              @if (table.name === "Referral Credits") {
+                <div class="actions">
+                  <p>Referral credit: {{ balance() | currency: "USD" }}</p>
+                  <button
+                    ejs-button
+                    cssClass="referral-primary platform-action-secondary"
+                    [isPrimary]="true"
+                    [disabled]="busy() || !balance()"
+                    (click)="redeem()"
+                   iconCss="bi bi-credit-card">
+                    Redeem
+                  </button>
+                </div>
+              }
+              @if (table.name === "Redemption History") {
+                <div class="referral-redemption-filters">
+                  <label
+                    >Year<ejs-datepicker
+                      [formControl]="year"
+                      start="Decade"
+                      depth="Decade"
+                      format="yyyy"
+                      (change)="loadRedemptions()"
+                  /></label>
+                  <label
+                    >Month<ejs-dropdownlist popupHeight="280px" [allowFiltering]="true"
+                      cssClass="e-outline"
+                      [dataSource]="months"
+                      [fields]="{ text: 'name', value: 'value' }"
+                      [formControl]="month"
+                      [showClearButton]="true"
+                      placeholder="All months"
+                      (change)="loadRedemptions()"
+                  /></label>
+                </div>
+              }
+              <ejs-grid
+                [sortSettings]="dateSortByTable[table.name]"
+                #grid
+                cssClass="referral-grid"
+                [dataSource]="table.rows()"
+                [allowPaging]="true"
+                [allowSorting]="true"
+                [allowExcelExport]="true"
+                [pageSettings]="pageSettings"
+                [toolbar]="['Search', 'ExcelExport']"
+                (toolbarClick)="
+                  $event.item.id?.endsWith('_excelexport') &&
+                    grid.excelExport({ fileName: table.name + '.xlsx' })
+                "
+              >
+                <e-columns>
+                  @for (col of table.columns; track col.field) {
+                    <e-column
+                      [field]="col.field"
+                      [headerText]="col.headerText"
+                      [width]="col.width"
+                      [type]="col.type"
+                      [format]="col.format"
+                      [textAlign]="col.textAlign"
+                      [headerTextAlign]="col.headerTextAlign"
+                      [sortComparer]="
+                        col.type === 'date' ? compareGridDates(grid, col.field!) : undefined
+                      "
+                      clipMode="EllipsisWithTooltip"
+                    />
+                  }
+                  @if (table.name === "Referrals") {
+                    <e-column
+                      headerText="Home Page"
+                      width="130"
+                      [allowSorting]="false"
+                      textAlign="Left"
+                      headerTextAlign="Left"
+                      ><ng-template #template let-row>
+                        @if (row.referee_id) {
+                          <a
+                            ejs-button
+                            [href]="homeUrl(row)"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                             iconCss="bi bi-eye" class="platform-action-secondary">View</a>
+                        }
+                      </ng-template></e-column
+                    >
+                  }
+                </e-columns>
+                @if (table.name === "Commissions") {
+                  <e-aggregates
+                    ><e-aggregate
+                      ><e-columns>
+                        @for (
+                          field of [
+                            "gross_transaction_amount",
+                            "platform_fee_amount",
+                            "commission_amount",
+                          ];
+                          track field
+                        ) {
+                          <e-column [field]="field" type="Sum" format="C2"
+                            ><ng-template #footerTemplate let-total>{{
+                              total.Sum
+                            }}</ng-template></e-column
+                          >
+                        }
+                      </e-columns></e-aggregate
+                    ></e-aggregates
+                  >
+                }
+              </ejs-grid>
+            </div>
+          </ng-template></e-tabitem
+        >
+      }
+    </e-tabitems>
+  </ejs-tab>
+  @if (program()) {
+    <ejs-dialog
+      cssClass="ga-account-dialog referral-program-details-dialog"
+      header="Referral Program Details"
+      [isModal]="true"
+      [visible]="true"
+      width="720px"
+      [showCloseIcon]="true"
+      (close)="program.set(null)"
+    >
+      <h3 class="referral-program-badge">{{ program()?.["program_name"] || info()["program_name"] }}</h3>
+      <form class="referral-program-code-row" (submit)="$event.preventDefault(); updateProgram()">
+        <ejs-textbox aria-label="New program code"
+            [formControl]="programCode"
+            placeholder="Enter New Code" />
+        <button
+          ejs-button
+          type="submit"
+          class="btn custom-btn pinkBtn platform-action-forward"
+          [disabled]="busy()"
+         iconCss="bi bi-pencil-square">
+          Update
+        </button>
+      </form>
+      @if (message()) { <p role="status">{{ message() }}</p> }
+      <p class="referral-program-description">{{ program()?.["program_description"] }}</p>
+      <section class="referral-program-award">
+        <h4>Referrer Award @if (awardDuration('referrer'); as duration) { ({{ duration }}) }</h4>
+        <p>Referral award of {{ awardValue('referrer_percent_discount') }}% of the subscription price. For example, a subscription price of $50 will earn you {{ (50 * awardValue('referrer_percent_discount') / 100) | currency:'USD' }}.</p>
+        @if (awardValue('referrer_amount_discount')) {
+          <p>Referral award amount {{ awardValue('referrer_amount_discount') | currency:'USD' }} for subscription.</p>
+        }
+      </section>
+      @if (awardValue('referee_percent_discount') || awardValue('referee_amount_discount')) {
+        <section class="referral-program-award">
+          <h4>Referee Discount @if (awardDuration('referee'); as duration) { ({{ duration }}) }</h4>
+          <p>Referee gets {{ awardValue('referee_percent_discount') }}% off the subscription price.</p>
+          @if (awardValue('referee_amount_discount')) { <p>Subscription discount: {{ awardValue('referee_amount_discount') | currency:'USD' }}.</p> }
+        </section>
+      }
+    </ejs-dialog>
+  }
+  @if (emailOpen()) {
+    <ejs-dialog
+      cssClass="ga-account-dialog"
+      header="Email Referral Link"
+      [isModal]="true"
+      [visible]="true"
+      width="420px"
+      [showCloseIcon]="true"
+      (close)="emailOpen.set(false)"
+      ><p>Choose your email provider. Review the message before sending.</p>
+      <div class="actions">
+        <a
+          ejs-button
+          [href]="emailUrl('outlook')"
+          target="_blank"
+          rel="noopener noreferrer"
+           iconCss="bi bi-envelope" class="platform-action-secondary">Outlook</a><a
+          ejs-button
+          [href]="emailUrl('gmail')"
+          target="_blank"
+          rel="noopener noreferrer"
+           iconCss="bi bi-envelope" class="platform-action-secondary">Gmail</a>
+      </div></ejs-dialog
+    >
+  }
+  @if (verificationOpen()) {
+    <ejs-dialog
+      header="Verify Your Identity"
+      [isModal]="true"
+      [visible]="true"
+      cssClass="ga-account-dialog referral-verification-dialog"
+      width="420px"
+      [showCloseIcon]="!busy()"
+      [closeOnEscape]="!busy()"
+      (close)="verificationOpen.set(false)"
+      ><p>
+        To receive referral funds, complete identity verification with Stripe.
+      </p>
+      @if (message()) {
+        <p role="status">{{ message() }}</p>
+      }
+      <button
+        ejs-button
+        cssClass="referral-primary platform-action-secondary"
+        [isPrimary]="true"
+        [disabled]="busy()"
+        (click)="verify()"
+       iconCss="bi bi-shield-check">
+        {{ busy() ? "Opening Stripe�" : "Verify" }}
+      </button></ejs-dialog
+    >
+  }
+</section>

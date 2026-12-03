@@ -1,0 +1,494 @@
+@if (!support) { <app-account-workspace-header /> }
+<main class="inside-body-content campaign-admin web-campaign-page crm-admin-page crm-outreach-page">
+  @if (!support) {
+    <section class="features-hero-section purple-block-background crm-engagement-hero">
+      <article class="container-new topheader-feature-relative">
+        <div class="row">
+          <div class="col-lg-8 col-md-8 col-sm-8 col-12 align-self-center">
+            <div class="features-content position-relative">
+              <h1 class="banner-title mb-4 text-white">
+                <strong>{{ channel() === 'social' ? 'Social Media' : 'SMS' }}</strong>
+                <span class="light-text">Engagement</span>
+              </h1>
+              <nav aria-label="breadcrumb">
+                <ol class="breadcrumb breadcrumb-header">
+                  <li class="breadcrumb-item">
+                    <a routerLink="/dashboard">Management Console</a>
+                  </li>
+                  <li class="breadcrumb-item">
+                    <a [routerLink]="crmPath('/crm/email-marketing')">CRM</a>
+                  </li>
+                  <li class="breadcrumb-item active">
+                    {{ channel() === 'social' ? 'Social Media' : 'SMS' }}
+                  </li>
+                </ol>
+              </nav>
+            </div>
+          </div>
+          <div class="col-lg-4 col-md-4 col-sm-4 col-12 align-self-center">
+            <div class="fetaures-side-hero-image text-end d-flex justify-content-end">
+              <div class="button-video-icon-box d-flex flex-column align-items-center">
+                <img src="/assets/management-console/crm.webp" alt=""
+                  class="img-fluid topFeatures-icon-images w-100 crm-guide-image" />
+                <span class="web-guide-me platform-guide-trigger"><span class="web-guide-camera"></span> Guide Me</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+  }
+
+  <section class="container-new crm-outreach-workspace">
+    @if (socialBusy()) { <app-crm-feedback [busy]="true" message="Processing your social post request…" /> }
+    @if (statusMessage()) {
+      <app-crm-feedback [message]="statusMessage()" [tone]="statusType()" />
+    }
+
+    @if (channel() === 'social') {
+      <div class="platform-page-actions">
+        <a
+          ejs-button
+          routerLink="/dashboard"
+          class="ga-back-button btn custom-btn lightBtn py-2 platform-action-back"
+           iconCss="bi bi-arrow-left">Go Back</a>
+      </div>
+      <section class="crm-social-workspace">
+        <aside class="crm-social-sidebar" aria-label="Social Media sections">
+          <h2 class="web-menu-section-heading">Social Media</h2>
+          <button
+            ejs-button
+            type="button"
+            [class.active]="socialTab() === 0"
+            (click)="openSocialTab(0)"
+           class="platform-action-secondary">
+            <span class="crm-social-menu-icon platforms"
+              ><img
+                src="/assets/images/new-ui-image/connect-account-1.png"
+                alt=""
+                aria-hidden="true" /></span
+            ><span>Platforms</span><strong>{{ connections().length }}</strong>
+          </button>
+          <button
+            ejs-button
+            type="button"
+            [class.active]="socialTab() === 1"
+            (click)="openSocialTab(1)"
+           class="platform-action-forward">
+            <span class="crm-social-menu-icon create"
+              ><img
+                src="/assets/images/new-ui-image/new-post.png"
+                alt=""
+                aria-hidden="true" /></span
+            ><span>{{ editingPostId() ? 'Edit Post' : 'Create Post' }}</span>
+          </button>
+          <button
+            ejs-button
+            type="button"
+            [class.active]="socialTab() === 2"
+            (click)="openSocialTab(2)"
+           class="platform-action-secondary">
+            <span class="crm-social-menu-icon posts"
+              ><img src="/assets/images/new-ui-image/letters.png" alt="" aria-hidden="true" /></span
+            ><span>Posts &amp; Deliveries</span>
+          </button>
+        </aside>
+        <div class="crm-social-main">
+          <h2 class="platform-section-title-bar">Social Media</h2>
+          <ejs-tab
+            cssClass="crm-channel-tabs"
+            [selectedItem]="2"
+            (selected)="selectChannel($event)"
+          >
+            <e-tabitems>
+              <e-tabitem [header]="{ text: 'Email', iconCss: 'bi bi-envelope-fill' }"></e-tabitem>
+              <e-tabitem [header]="{ text: 'SMS', iconCss: 'bi bi-chat-dots-fill' }"></e-tabitem>
+              @if (!support) { <e-tabitem
+                [header]="{ text: 'Social Media', iconCss: 'bi bi-share-fill' }"
+              ></e-tabitem> }
+            </e-tabitems>
+          </ejs-tab>
+
+          @if (socialTab() === 0) {
+            <div class="crm-social-connections">
+              <div class="crm-social-intro">
+                <span class="crm-social-share-icon"
+                  ><i class="bi bi-share-fill" aria-hidden="true"></i
+                ></span>
+                <div>
+                  <h2>Social Connections <small>Outreach</small></h2>
+                  <p>
+                    Connect your organization's social accounts to publish posts, grow your reach
+                    and monitor your outreach from one place.
+                  </p>
+                </div>
+                <button
+                  ejs-button
+                  class="btn custom-btn greenBtn platform-action-secondary"
+                  type="button"
+                  (click)="loadSocial()"
+                >
+                  <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Refresh
+                </button>
+              </div>
+              <div class="crm-outreach-content crm-connected-platforms">
+                <div class="crm-section-heading">
+                  <div>
+                    <h2>Connected Social Platforms</h2>
+                    <p>Manage the social accounts connected to your organization.</p>
+                  </div>
+                  <span class="crm-network-icon"><i class="bi bi-diagram-3-fill" aria-hidden="true"></i></span>
+                </div>
+            <div class="crm-platform-list">
+              @for (platform of connectionPlatforms; track platform) {
+              <article class="crm-platform-row">
+                <span class="crm-platform-mark" [class]="'crm-platform-mark ' + platform.id"><i
+                    [class]="'bi bi-' + platform.id" aria-hidden="true"></i></span>
+                <div>
+                  <h3>{{ platform.name }}</h3>
+                  <p>{{ platform.description }}</p>
+                  @if (connectionFor(platform.id); as connection) {
+                  <small>Connected as {{connection['display_name'] || connection['account_name'] ||
+                    connection['page_name'] || 'Connected Account'}}</small>
+                  }
+                </div>
+                <div class="crm-platform-actions">
+                  <span [class.connected]="connectionFor(platform.id)">{{ connectionFor(platform.id) ? 'Connected' :
+                    'Not connected'}}</span>
+                  @if (platform.id === 'tiktok' && connectionFor(platform.id) && !tiktokConnection) {
+                  <span>Reconnect TikTok to enable video publishing or inbox uploads.</span>
+                  <button ejs-button class="btn custom-btn greenBtn platform-action-secondary" type="button" (click)="connect(platform.id)" iconCss="bi bi-plug">
+                    Reconnect TikTok
+                  </button>
+                  }
+                  @if (!connectionFor(platform.id)) {
+                  <button ejs-button class="btn custom-btn greenBtn platform-action-secondary" type="button" (click)="connect(platform.id)">
+                    <i class="bi bi-plus-circle-fill" aria-hidden="true"></i>
+                    Connect
+                  </button>
+                  }
+                  @if (connectionFor(platform.id); as connection) {
+                  <button ejs-button class="btn custom-btn lightBtn platform-action-stop" type="button"
+                    (click)="disconnect(connection, platform.name)" iconCss="bi bi-x-circle">
+                    Disconnect
+                  </button>
+                  }
+                </div>
+              </article>
+              }
+            </div>
+            <div class="crm-social-security">
+              <span><i class="bi bi-shield-check" aria-hidden="true"></i></span>
+              <div>
+                <strong>Your accounts stay secure</strong>
+                <small>Connections are used only to manage your organization's social outreach and publishing
+                  activities.</small>
+              </div>
+            </div>
+          </div>
+        </div>
+        }
+        @if (socialTab() === 1 && linkedinConnection) {
+        <app-text-social-composer platform="linkedin" [organizationId]="organizationId()"
+          [connection]="linkedinConnection!"></app-text-social-composer>
+        }
+        @if (socialTab() === 1 && xConnection) {
+        <app-text-social-composer platform="x" [organizationId]="organizationId()"
+          [connection]="xConnection!"></app-text-social-composer>
+        }
+        @if (socialTab() === 1 && tiktokConnection) {
+        <app-tiktok-composer [organizationId]="organizationId()" [connection]="tiktokConnection!"></app-tiktok-composer>
+        }
+        @if (socialTab() === 1 && !hasSocialPublishingConnections && tiktokConnection) {
+        <div class="crm-outreach-content crm-tiktok-only-notice" role="note">
+          <span class="crm-tiktok-badge" aria-hidden="true">&#9654;</span>
+          <div>
+            <strong>TikTok is your only connected platform.</strong>
+            <p>
+              TikTok requires video content and uses its own dedicated publisher above.
+              To publish text posts to other platforms, connect Facebook, Instagram, Threads, X, or LinkedIn
+              from the <button ejs-button type="button" class="crm-inline-link platform-action-secondary"
+                (click)="openSocialTab(0)" iconCss="bi bi-plug">Platforms</button> tab.
+            </p>
+          </div>
+        </div>
+        }
+        @if (socialTab() === 1) {
+        <form class="crm-outreach-content crm-compose-form" [formGroup]="socialForm" (ngSubmit)="saveSocialPost()">
+          <div class="crm-section-heading">
+            <div>
+              <h2>{{ editingPostId() ? 'Edit Post' : 'Create Post' }}</h2>
+              <p>Create a draft or publish immediately.</p>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-12">
+              <label>Post Content
+                @if (xSelected) {
+                <span class="crm-x-char-count" [class.near]="xContentLength > 260 && xContentLength <= X_CHAR_LIMIT"
+                  [class.over]="xContentLength > X_CHAR_LIMIT">
+                  {{ xContentLength }} / {{ X_CHAR_LIMIT }}
+                </span>
+                }
+                @if (linkedinSelected) {
+                <span class="crm-linkedin-char-count"
+                  [class.near]="linkedinContentLength > 2700 && linkedinContentLength <= LINKEDIN_CHAR_LIMIT"
+                  [class.over]="linkedinContentLength > LINKEDIN_CHAR_LIMIT">
+                  {{ linkedinContentLength }} / {{ LINKEDIN_CHAR_LIMIT }}
+                </span>
+                }
+              </label>
+              <ejs-textbox [multiline]="true" formControlName="content"
+                placeholder="Write your social media post"></ejs-textbox>
+            </div>
+            <div class="col-lg-6 col-12">
+              <label for="social-destination-url">Destination URL</label>
+              <ejs-textbox id="social-destination-url" cssClass="crm-social-url-field" formControlName="destination_url" placeholder="https://example.org/campaign"></ejs-textbox>
+            </div>
+            <div class="col-lg-6 col-12">
+              <label for="social-image-url">Image URL {{ instagramSelected ? '(required for Instagram)' : '(optional)' }}</label>
+              <ejs-textbox id="social-image-url" cssClass="crm-social-url-field" formControlName="image_url" placeholder="https://example.org/photo.jpg"></ejs-textbox>
+              <small>Use a publicly accessible HTTPS image. Instagram requires a JPEG and a professional account. This composer supports one image per post.</small>
+            </div>
+            <div class="col-12" formGroupName="meta_connections">
+              @for (platform of publishingPlatforms; track platform.id) {
+                @if (socialForm.controls.platforms.value.includes(platform.id)) {
+                  <label [for]="'social-account-' + platform.id">{{ platform.name }} account</label>
+                  <ejs-dropdownlist [id]="'social-account-' + platform.id" [formControlName]="platform.id"
+                    cssClass="crm-social-account-dropdown" [dataSource]="connectionsFor(platform.id)" [fields]="platformFields" placeholder="Select a connected account"
+                    (change)="onSocialAccountChange(platform.id, $event.value)"></ejs-dropdownlist>
+                }
+              }
+            </div>
+            @if (socialForm.controls.platforms.value.includes('facebook')) {
+              <div class="col-lg-6 col-12">
+                <label for="social-facebook-page">Facebook Page</label>
+                <ejs-dropdownlist id="social-facebook-page" formControlName="facebook_page_id" [dataSource]="facebookPages()"
+                  [fields]="platformFields" placeholder="Select a Page"></ejs-dropdownlist>
+                <button ejs-button type="button" [disabled]="facebookPagesBusy() || socialBusy()" (click)="loadFacebookPages()" iconCss="bi bi-list-ul" class="platform-action-secondary">Load Pages</button>
+              </div>
+            }
+            @if (xSelected) {
+            <div class="col-12 crm-x-advisory" role="note">
+              <strong>X (Twitter) post requirements</strong>
+              <ul>
+                <li>Posts are limited to <strong>{{ X_CHAR_LIMIT }} characters</strong>. URLs are wrapped by X and count
+                  as approximately 23 characters regardless of actual length.</li>
+                <li>Emoji count as two characters each. Media attachments do not count toward the limit.</li>
+              </ul>
+              <p>GiveAnywhere validates the raw character count before sending. X applies its own weighted counting at
+                publication time.</p>
+            </div>
+            }
+            @if (linkedinSelected) {
+            <div class="col-12 crm-linkedin-advisory" role="note">
+              <strong>LinkedIn post requirements</strong>
+              <ul>
+                <li>Text posts are limited to <strong>{{ LINKEDIN_CHAR_LIMIT }} characters</strong>.</li>
+                <li>LinkedIn requires approved Community Management access and a Page administrator or content
+                  administrator role to publish on behalf of a nonprofit Page.</li>
+                <li>Use the dedicated <strong>LinkedIn composer</strong> (shown above) for full Page-selection and
+                  direct publish controls.</li>
+              </ul>
+              <p>GiveAnywhere validates content length before sending. LinkedIn may apply additional formatting
+                restrictions at publication time.</p>
+            </div>
+            }
+            <div class="col-lg-4 col-12">
+              <label>Resource Type (optional)</label>
+              <ejs-textbox cssClass="crm-social-url-field" formControlName="resource_type" placeholder="e.g. campaign" />
+            </div>
+            <div class="col-lg-4 col-12">
+              <label>Resource ID (optional)</label><ejs-textbox formControlName="resource_id" />
+            </div>
+            <div class="col-lg-4 col-12">
+              <label>Outreach Item ID (optional)</label><ejs-textbox formControlName="outreach_item_id" />
+            </div>
+            <div class="col-lg-6 col-12">
+              <label>Platforms</label><ejs-multiselect [dataSource]="publishingPlatforms" [fields]="platformFields"
+                formControlName="platforms" placeholder="Select connected platforms"></ejs-multiselect>
+              @if (tiktokConnection) {
+              <small class="crm-tiktok-platform-hint">
+                <span aria-hidden="true">&#9654;</span>
+                TikTok (video) uses the TikTok composer above — it cannot be added here.
+              </small>
+              }
+            </div>
+            <div class="col-lg-6 col-12 crm-inline-switch">
+              <label>Schedule Post</label><ejs-switch [disabled]="true"></ejs-switch><small>Scheduled delivery is not available. Use Publish now.</small>
+            </div>
+            @if (socialForm.controls.scheduled.value) {
+            <div class="col-lg-6 col-12">
+              <label>Publish Date and Time</label>
+              <ejs-datetimepicker formControlName="scheduled_at"
+                placeholder="Select date and time"></ejs-datetimepicker>
+            </div>
+            }
+          </div>
+          <div class="crm-outreach-actions">
+            <button ejs-button type="button" class="btn custom-btn lightBtn platform-action-stop" (click)="resetSocialForm()" iconCss="bi bi-x-lg">Cancel</button>
+            <button ejs-button type="submit" class="btn custom-btn crm-purple-btn platform-action-forward" [disabled]="socialBusy()" iconCss="bi bi-save">Save
+              Draft</button>
+            <button ejs-button type="button" class="btn custom-btn addstoreBtn platform-action-forward" [disabled]="socialBusy()"
+              (click)="publishSocialForm()" iconCss="bi bi-rocket-takeoff">{{ socialForm.controls.scheduled.value ? 'Schedule Post' : 'Publish Now'
+              }}</button>
+          </div>
+        </form>
+        }
+        @if (socialTab() === 2) {
+        <div class="crm-outreach-content">
+          <div class="crm-section-heading">
+            <div>
+              <h2>Posts & Deliveries</h2>
+              <p>Review drafts, scheduled posts, and publication status.</p>
+            </div>
+            <button ejs-button class="btn custom-btn greenBtn platform-action-secondary" type="button" (click)="loadSocial()" iconCss="bi bi-arrow-clockwise">
+              Refresh
+            </button>
+          </div>
+          <ejs-grid #platformDateGrid1
+            [sortSettings]="{columns: [{ field: 'scheduled_date_utc', direction: 'Descending' }],}" #socialGrid
+            class="campaign-sync-grid" [dataSource]="socialPosts()" [allowPaging]="true" [allowSorting]="true"
+            [pageSettings]="pageSettings">
+            <e-columns>
+              <e-column field="content" headerText="Content" width="260" clipMode="EllipsisWithTooltip" textAlign="Left"
+                headerTextAlign="Left"></e-column>
+              <e-column field="platforms" headerText="Platforms" width="140" textAlign="Left"
+                headerTextAlign="Left"></e-column>
+              <e-column field="status" headerText="Status" width="110" textAlign="Left"
+                headerTextAlign="Left"></e-column>
+              <e-column [sortComparer]="compareGridDates(platformDateGrid1, 'scheduled_date_utc')"
+                field="scheduled_date_utc" headerText="Scheduled" width="150" type="dateTime"
+                format="MM/dd/yyyy hh:mm a" textAlign="Left" headerTextAlign="Left"></e-column>
+              <e-column headerText="Action" width="380" textAlign="Center" headerTextAlign="Center">
+                <ng-template #template let-data>
+                  <div class="crm-grid-actions">
+                    <button ejs-button type="button" [disabled]="socialBusy()" (click)="editSocialPost(data)"
+                      class="platform-grid-icon-action platform-edit-action platform-action-secondary" aria-label="Edit" title="Edit"><i class="bi bi-pencil-square"
+                        aria-hidden="true"></i></button>
+                    <button ejs-button type="button" (click)="publishExisting(data)" iconCss="bi bi-rocket-takeoff" class="platform-action-forward">Publish</button>
+                    <button ejs-button type="button" (click)="cancelSocialPost(data)" class="platform-action-stop" iconCss="bi bi-x-lg">Cancel</button>
+                    <button ejs-button type="button" (click)="viewPostDetails(data)" iconCss="bi bi-info-circle" class="platform-action-secondary">Status</button>
+                    <button ejs-button type="button" (click)="viewPostDetails(data, true)" iconCss="bi bi-bar-chart-line" class="platform-action-secondary">Analytics</button>
+                  </div>
+                </ng-template>
+              </e-column>
+            </e-columns>
+          </ejs-grid>
+        </div>
+        }
+      </div>
+    </section>
+    }
+
+    @if (channel() === 'sms') {
+      <div class="platform-page-actions"><button ejs-button class="ga-back-button btn custom-btn lightBtn platform-action-back" (click)="smsCampaigns.back()" iconCss="bi bi-arrow-left">Go Back</button></div>
+      <section class="crm-sms-workspace">
+        <aside
+          class="crm-sms-sidebar crm-sidebar web-campaign-submenu"
+          aria-label="SMS donor engagement sections"
+        >
+          <h2 class="web-menu-section-heading">SMS</h2>
+          <a
+            ejs-button
+            [routerLink]="crmPath('/crm/sms')"
+            class="web-campaign-menu-item platform-action-secondary"
+            [class.active]="smsView() !== 'templates'"
+            [attr.aria-current]="smsView() !== 'templates' ? 'page' : null"
+          >
+            <span class="crm-sms-sidebar-icon"
+              ><i class="bi bi-chat-dots-fill" aria-hidden="true"></i></span
+            ><span>SMS Campaigns</span>
+          </a>
+          @if (!support) { <a
+            ejs-button
+            [routerLink]="crmPath('/crm/sms')"
+            [queryParams]="{ tab: 'templates' }"
+            class="web-campaign-menu-item platform-action-secondary"
+            [class.active]="smsView() === 'templates'"
+            [attr.aria-current]="smsView() === 'templates' ? 'page' : null"
+          >
+            <img src="/assets/images/new-ui-image/email-template.png" alt="" aria-hidden="true" />
+            <span>SMS Templates</span>
+          </a> }
+          <h2 class="web-menu-section-heading">Contacts</h2>
+          <a ejs-button [routerLink]="crmPath('/crm/contact-groups')" class="web-campaign-menu-item platform-action-secondary">
+            <img [src]="navigationIcons.contactGroups" alt="" aria-hidden="true" />
+            <span>Contact Groups</span>
+          </a>
+          <a ejs-button [routerLink]="crmPath('/crm/contacts')" class="web-campaign-menu-item platform-action-secondary">
+            <img [src]="navigationIcons.contacts" alt="" aria-hidden="true" />
+            <span>Contacts</span>
+          </a>
+        </aside>
+        <div class="crm-sms-main">
+          <app-tab-section-heading title="SMS CAMPAIGNS" />
+          <ejs-tab
+            cssClass="crm-channel-tabs"
+            [selectedItem]="1"
+            (selected)="selectChannel($event)"
+          >
+            <e-tabitems>
+              <e-tabitem [header]="{ text: 'Email', iconCss: 'bi bi-envelope-fill' }"></e-tabitem>
+              <e-tabitem [header]="{ text: 'SMS', iconCss: 'bi bi-chat-dots-fill' }"></e-tabitem>
+              @if (!support) { <e-tabitem
+                [header]="{ text: 'Social Media', iconCss: 'bi bi-share-fill' }"
+              ></e-tabitem> }
+            </e-tabitems>
+          </ejs-tab>
+          <app-sms-campaigns #smsCampaigns />
+        </div>
+      </section>
+    }
+  </section>
+  @if (details()) {
+  <ejs-dialog [header]="detailsTitle()" [visible]="true" [isModal]="true" [showCloseIcon]="true" width="850px"
+    (close)="details.set(null)">
+    <ng-template #content>
+      <p>{{ details()?.['content'] }}</p>
+      <p>Status: {{ details()?.['status'] || details()?.['post_status'] }}</p>
+      @if (details()?.['error_message']) {
+      <p role="alert">{{ details()?.['error_message'] }}</p>
+      }
+      @if (detailsTitle() === 'Post Analytics') {
+      @if (engagementMetrics(); as engagement) {
+      <p>
+        Clicks: {{ engagement['clicks'] }} · Unique visitors:
+        {{ engagement['unique_visitors'] }} · Donations: {{ engagement['donations'] }} ·
+        Donors: {{ engagement['donors'] }} · Amount raised: {{ engagementAmounts() }} ·
+        Click-to-donation conversion: {{ engagement['conversion_rate'] }}%
+      </p>
+      }
+      @if (!engagementMetrics()) {
+      <p>
+        Impressions: {{ details()?.['total_impressions'] ?? 0 }} · Clicks:
+        {{ details()?.['total_clicks'] ?? 0 }} · Likes:
+        {{ details()?.['total_likes'] ?? 0 }} · Shares:
+        {{ details()?.['total_shares'] ?? 0 }} · Comments:
+        {{ details()?.['total_comments'] ?? 0 }}
+      </p>
+      <ejs-grid [dataSource]="detailRows('platform_metrics')">
+        <e-columns>
+          <e-column field="platform" width="130" textAlign="Left" headerTextAlign="Left" />
+          <e-column field="impressions" width="110" textAlign="Left" headerTextAlign="Left" />
+          <e-column field="clicks" width="100" textAlign="Left" headerTextAlign="Left" />
+          <e-column field="likes" width="100" textAlign="Left" headerTextAlign="Left" />
+          <e-column field="shares" width="100" textAlign="Left" headerTextAlign="Left" />
+          <e-column field="comments" width="110" textAlign="Left" headerTextAlign="Left" />
+        </e-columns>
+      </ejs-grid>
+      }
+      }
+      <ejs-grid [dataSource]="detailRows('deliveries')">
+        <e-columns>
+          <e-column field="platform" width="130" textAlign="Left" headerTextAlign="Left" />
+          <e-column field="status" width="120" textAlign="Left" headerTextAlign="Left" />
+          <e-column field="external_post_url" headerText="Published Post" width="240" textAlign="Left"
+            headerTextAlign="Left" />
+          <e-column field="error_message" headerText="Error" width="240" textAlign="Left" headerTextAlign="Left" />
+        </e-columns>
+      </ejs-grid>
+    </ng-template>
+  </ejs-dialog>
+  }
+</main>

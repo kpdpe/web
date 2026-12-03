@@ -1,0 +1,9 @@
+<img [src]="displayedImage" [alt]="(channel === 'workshop' ? 'Class' : channel) + ' image'" (load)="onImageLoaded($event)" (error)="fallback()" />
+@if (showPublishNotice && (!imageReady || useDefaultImage())) {
+  <div class="campaign-image-publish-notice" role="status" aria-live="polite">
+    <i [class]="useDefaultImage() ? 'bi bi-info-circle' : 'bi bi-hourglass-split'" aria-hidden="true"></i>
+    <div><strong>{{ useDefaultImage() ? 'Default image selected' : 'Preparing your requested image' }}</strong>
+      <p>{{ useDefaultImage() ? imageProblem() : 'You can continue editing or save. Publish will be available when the image is displayed. If generation fails or times out, the default image will be used.' }}</p>
+    </div>
+  </div>
+}

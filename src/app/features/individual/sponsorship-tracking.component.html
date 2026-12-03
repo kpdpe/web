@@ -1,0 +1,244 @@
+@if (error()) {
+  <p role="alert">{{ error() }}</p>
+}
+@if (message()) {
+  <p role="status">{{ message() }}</p>
+}
+@if (busy()) {
+  <p role="status">Please wait…</p>
+}
+@if (teamSponsor(); as sponsor) {
+  <h2>Team Fundraising</h2>
+  <button ejs-button type="button" (click)="teamSponsor.set(null)" class="platform-action-back" iconCss="bi bi-arrow-left">
+    {{ selected() ? 'Back to Sponsor Edit' : 'Back to Sponsorships' }}
+  </button>
+  @if (teamCampaignId(sponsor)) {
+    <app-sponsor-team-fundraising [campaignId]="teamCampaignId(sponsor)" />
+  }
+} @else if (selected()) {
+  <ejs-tab
+    ><e-tabitems>
+      <e-tabitem [header]="{ text: 'Information', iconCss: 'bi bi-info-circle' }"
+        ><ng-template #content>
+          <form class="individual-form-panel" [formGroup]="form" (ngSubmit)="save()">
+            <h2>Edit Sponsorship</h2>
+            @if (selected(); as sponsor) {
+              @if (teamCampaignId(sponsor)) {
+                <button
+                  ejs-button
+                  type="button"
+                  [disabled]="busy()"
+                  (click)="teamSponsor.set(sponsor)"
+                 iconCss="bi bi-plus-lg" class="platform-action-forward">
+                  Add Team
+                </button>
+              }
+            }
+            <h3>
+              {{
+                selected()?.['organization'] ||
+                  selected()?.['campaign_name'] ||
+                  'Sponsored Campaign'
+              }}
+            </h3>
+            <label>Support Tagline<ejs-textbox formControlName="tagline" /></label>
+            <label
+              >Why Choose To Sponsor<ejs-textbox formControlName="reason" [multiline]="true"
+            /></label>
+            @if (form.controls.reason.invalid && form.controls.reason.touched) {
+              <small class="e-error">Motivation text is required</small>
+            }
+            <div class="store-logo-box">
+              <label>Image</label>
+              @if (form.controls.campaign_image_url.value) {
+                <img
+                  [src]="form.controls.campaign_image_url.value"
+                  alt="Campaign Image"
+                  class="img-fluid uploadFileImgStoreLogo"
+                />
+                <button
+                  (keydown)="$event.stopPropagation()"
+                  ejs-button
+                  type="button"
+                  title="Remove Image"
+                  aria-label="Remove Image"
+                  [disabled]="busy()"
+                  (click)="$event.stopPropagation(); removeImage()"
+                  class="btn deleteBtnList btn-trash-action-image p-0 platform-image-delete"
+                >
+                  <i class="bi bi-trash2" aria-hidden="true"></i>
+                </button>
+              }
+              <ejs-uploader
+                [autoUpload]="false"
+                [multiple]="false"
+                [enabled]="!busy()"
+                allowedExtensions=".jpg,.jpeg,.bmp,.gif,.png"
+                (selected)="selectImage($event)"
+              />
+              @if (!form.controls.campaign_image_url.value) {
+                <small class="e-error">Please select Motivation Image</small>
+              }
+            </div>
+            <label>Video Link<ejs-textbox formControlName="campaign_video_url" /></label>
+            <div class="individual-actions">
+              <button
+                ejs-button
+                type="submit"
+                [disabled]="busy() || form.invalid"
+                class="btn custom-btn greenBtn platform-action-forward"
+               iconCss="bi bi-save">
+                Save
+              </button>
+              <button ejs-button type="button" [disabled]="busy()" (click)="selected.set(null)" class="platform-action-stop" iconCss="bi bi-x-lg">
+                Cancel
+              </button>
+            </div>
+          </form>
+        </ng-template></e-tabitem
+      >
+      <e-tabitem [header]="{ text: 'Downloads', iconCss: 'bi bi-download' }"
+        ><ng-template #content>
+          @if (selected(); as sponsor) {
+            <app-sponsor-downloads [campaignId]="teamCampaignId(sponsor)" />
+          }</ng-template
+      ></e-tabitem> </e-tabitems
+  ></ejs-tab>
+} @else {
+  @if (pendingDelete(); as row) {
+    <ejs-dialog
+      header="Delete Sponsored Campaign"
+      [visible]="true"
+      [isModal]="true"
+      [width]="420"
+      [showCloseIcon]="!busy()"
+      [closeOnEscape]="!busy()"
+      (close)="pendingDelete.set(null)"
+    >
+      <p>Delete this sponsored campaign?</p>
+      <button ejs-button type="button" [disabled]="busy()" (click)="confirmDelete()" iconCss="bi bi-trash2" class="platform-action-stop">Delete</button>
+      <button ejs-button type="button" [disabled]="busy()" (click)="pendingDelete.set(null)" class="platform-action-stop" iconCss="bi bi-x-lg">
+        Cancel
+      </button>
+    </ejs-dialog>
+  }
+  <div class="table-top-btns d-flex justify-content-start flex-wrap">
+    <label class="campaign-search web-search-box">
+      <span class="sr-only">Search sponsors</span>
+      <ejs-textbox
+        placeholder="Search..."
+        aria-label="Search sponsors"
+        [showClearButton]="true"
+        (input)="searchSponsors($event.value)"
+        (change)="searchSponsors($event.value)"
+      />
+      <span aria-hidden="true"></span>
+    </label>
+    <a ejs-button routerLink="/sponsornonprofit" class="btn custom-btn addstoreBtn py-2 platform-action-forward"
+       iconCss="bi bi-plus-lg">Add Sponsor</a>
+  </div>
+  <div class="table-responsive table-shield-box individual-table-wrap">
+    <ejs-grid
+      #platformDateGrid1
+      class="campaign-sync-grid"
+      [dataSource]="rows()"
+      [allowPaging]="true"
+      [allowSorting]="true"
+      [allowSelection]="false"
+      [enableHover]="false"
+      [sortSettings]="{
+        columns: [{ field: 'create_date', direction: 'Descending' }],
+      }"
+      [pageSettings]="{ pageSize: 10 }"
+    >
+      <e-columns>
+        <e-column
+          [sortComparer]="compareGridDates(platformDateGrid1, 'create_date')"
+          field="create_date"
+          headerText="Date"
+          width="120"
+          type="dateTime"
+          format="MM/dd/yyyy"
+          textAlign="Left"
+          headerTextAlign="Left"
+        />
+        <e-column
+          field="organization"
+          headerText="Organization"
+          width="220"
+          textAlign="Left"
+          headerTextAlign="Left"
+        />
+        <e-column
+          field="campaign_name"
+          headerText="Campaign"
+          width="220"
+          textAlign="Left"
+          headerTextAlign="Left"
+        />
+        <e-column
+          field="sponsored_amount"
+          headerText="Amount Raised"
+          width="150"
+          format="C2"
+          textAlign="Right"
+          headerTextAlign="Right"
+        />
+        <e-column
+          headerText="Actions"
+          width="300"
+          [allowSorting]="false"
+          textAlign="Center"
+          headerTextAlign="Center"
+        >
+          <ng-template #template let-row>
+            <button
+              ejs-button
+              type="button"
+              [disabled]="busy() || !teamCampaignId(row)"
+              (click)="teamSponsor.set(row)"
+              class="btn-apply platform-action-primary"
+              title="Manage Teams"
+              aria-label="Manage Teams"
+            >
+              <i class="bi bi-people" aria-hidden="true"></i>
+            </button>
+            @if (sponsorUrl(row); as url) {
+              <a
+                [href]="url"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-apply globalbtn p-0 platform-action-secondary"
+                title="View Sponsor"
+                aria-label="View Sponsor"
+                ><i class="bi bi-globe" aria-hidden="true"></i
+              ></a>
+            }
+            <button
+              ejs-button
+              type="button"
+              class="platform-grid-icon-action btn-apply editbtn platform-action-secondary"
+              title="Edit Sponsorship"
+              aria-label="Edit Sponsorship"
+              [disabled]="busy() || !sponsorId(row)"
+              (click)="edit(row)"
+            >
+              <i class="bi bi-pencil-square" aria-hidden="true"></i>
+            </button>
+            <button
+              ejs-button
+              type="button"
+              class="platform-grid-icon-action btn-apply deleteBtnList btn-trash-action p-0 platform-action-stop"
+              title="Delete Sponsorship"
+              aria-label="Delete Sponsorship"
+              [disabled]="busy() || !sponsorId(row)"
+              (click)="pendingDelete.set(row)"
+            >
+              <i class="bi bi-trash2" aria-hidden="true"></i>
+            </button>
+          </ng-template>
+        </e-column>
+      </e-columns>
+    </ejs-grid>
+  </div>
+}

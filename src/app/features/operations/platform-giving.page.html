@@ -1,0 +1,478 @@
+<app-account-workspace-header />
+<main class="inside-body-content platform-page campaign-admin giving-dashboard-page">
+  <app-management-banner icon="bi bi-heart management-module-icon"
+    heading="Donations &amp;"
+    suffix="Pledges"
+    sectionLabel="Operations"
+    image="/assets/management-console/near-real.webp"
+    subtitle="Review recorded gifts, track commitments, and coordinate follow-up across organizations."
+    [showGuide]="false"
+  />
+  <section class="terms-sections-list"><article class="container-new">
+  <div class="platform-page-actions">
+    <a routerLink="/dashboard" class="ga-back-button btn custom-btn lightBtn platform-action-back"><i class="bi bi-arrow-left" aria-hidden="true"></i> Go Back</a>
+  </div>
+  @if (!state.allowed()) {
+    <p role="alert">Platform Operations access is required.</p>
+  } @else {
+    <ejs-tab [selectedItem]="state.view()" (selected)="selectView($event.selectedIndex)"
+      ><e-tabitems>
+        @for (tab of tabs; track tab.text) {
+          <e-tabitem [header]="tab" />
+        }</e-tabitems
+    ></ejs-tab>
+    @if (state.view() > 0 && state.view() < 4) {
+      <app-operations-filter-bar
+        [search]="state.search()"
+        (searchChange)="state.search.set($event)"
+      (searchSubmitted)="apply()"
+        (resetFilters)="reset()"
+        label="Donation and pledge filters"
+      >
+        <div>
+          <app-campaign-organization-lookup
+            [compact]="true"
+            [organizationId]="organization()"
+            (selected)="selectOrganization($event)"
+          />
+        </div>
+        <div>
+          <label for="giving-status">Status / balance</label
+          ><ejs-dropdownlist
+            id="giving-status"
+            [dataSource]="statuses()"
+            [fields]="fields"
+            [value]="state.status()"
+            (change)="state.status.set($event.value || '')"
+          />
+        </div>
+        <div>
+          <label for="giving-dates">Recorded date range</label
+          ><ejs-daterangepicker
+            id="giving-dates"
+            placeholder="All time"
+            [value]="state.dateRange()"
+            (change)="state.dateRange.set($event.value || null)"
+          />
+        </div>
+      </app-operations-filter-bar>
+      @if (state.view() === 3) {
+        <ejs-dropdownlist
+          [dataSource]="[
+            { label: 'Pledge exceptions', value: 'pledge' },
+            { label: 'Donation exceptions', value: 'donation' },
+          ]"
+          [fields]="fields"
+          [value]="attentionKind()"
+          (change)="attentionKind.set($event.value); apply()"
+        />
+      }
+      <label for="giving-order">Recorded date order</label
+      ><ejs-dropdownlist
+        id="giving-order"
+        [dataSource]="[
+          { label: 'Newest first', value: 'descending' },
+          { label: 'Oldest first', value: 'ascending' },
+        ]"
+        [fields]="fields"
+        [value]="direction()"
+        (change)="direction.set($event.value); apply()"
+      />
+      <button ejs-button type="button" (click)="apply()" [disabled]="state.loading()" iconCss="bi bi-funnel" class="platform-action-forward">
+        Apply Filters
+      </button>
+    }
+
+    <p class="platform-channel-note">
+      Campaign and general-fund donation records, plus CRM pledges. Dates use each organization's
+      time zone, with UTC when no time zone is recorded; list date filters use UTC. Recorded values do not prove capture or
+      settlement. Pledge amounts use the organization's configured currency.
+    </p>
+    @if (state.loading() && state.view() !== 0) {
+      <p role="status">Loading donation and pledge pages before showing counts…</p>
+    }
+    @if (state.error() && state.view() !== 0) {
+      <p class="alert alert-danger" role="alert">{{ state.error() }}</p>
+      <button ejs-button (click)="state.load()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">Retry list</button>
+    }
+
+    @if (state.view() === 0) {
+      <div class="platform-channel-filters">
+        <div>
+          <app-campaign-organization-lookup
+            [compact]="true"
+            [organizationId]="organization()"
+            (selected)="selectOrganization($event)"
+          />
+        </div>
+        <div><label for="giving-overview-dates">Recorded dates (UTC)</label>
+          <ejs-daterangepicker id="giving-overview-dates" placeholder="All time" [value]="state.dateRange()" (change)="state.dateRange.set($event.value || null)" />
+        </div>
+        <button ejs-button type="button" class="btn custom-btn lightBtn platform-action-secondary" (click)="refreshOverview()" [disabled]="donationLoading() || pledgeLoading()" iconCss="bi bi-arrow-clockwise">Refresh Overview</button>
+      </div>
+      <app-giving-overview
+        [donations]="donationOverview()"
+        [pledges]="pledgeOverview()"
+        [donationLoading]="donationLoading()"
+        [pledgeLoading]="pledgeLoading()"
+        [donationError]="donationError()"
+        [pledgeError]="pledgeError()"
+        (retry)="loadOverview($event)"
+        (browse)="browse($event)"
+        (openRecord)="open($event)"
+      />
+    }
+    @if (state.view() !== 0 && (state.ready() || state.view() === 4)) {
+      @if (state.view() !== 4) {
+        <section class="platform-panel">
+          <h2 class="platform-section-title-bar">
+            {{
+              state.view() === 1
+                ? 'Donations'
+                : state.view() === 2
+                  ? 'Pledges'
+                  : state.view() === 3
+                    ? 'Needs Attention'
+                    : 'Recent Giving Records'
+            }}
+          </h2>
+          <div class="platform-channel-grid-actions">
+            <span>{{ total() }} matching records · page {{ page() }}</span
+            ><button
+              ejs-button
+              type="button"
+              iconCss="bi bi-download"
+              [disabled]="!gridRows().length"
+              (click)="export()"
+             class="platform-action-secondary">
+              Export Current Page
+            </button>
+          </div>
+          <ejs-grid
+            #givingGrid
+            [dataSource]="gridRows()"
+            [allowPaging]="false"
+            [pageSettings]="pageSettings"
+            [allowSorting]="true"
+            (actionBegin)="onSort($event)"
+            [sortSettings]="sorting"
+            [allowExcelExport]="true"
+            width="100%"
+          >
+            <e-columns>
+              <e-column
+                field="record_id"
+                headerText="Record"
+                width="230"
+                textAlign="Left"
+                headerTextAlign="Left"
+                ><ng-template #template let-row
+                  ><button ejs-button type="button" cssClass="e-flat platform-action-secondary" (click)="open(row)" iconCss="bi bi-eye">
+                    {{ row.donor_name || row.donor_email || 'View record' }}</button><small>{{ row.record_id }}</small></ng-template
+                ></e-column
+              >
+              <e-column
+                field="kind"
+                headerText="Type"
+                width="110"
+                textAlign="Left"
+                headerTextAlign="Left"
+              />
+              <e-column
+                field="organization_name"
+                headerText="Organization"
+                width="200"
+                textAlign="Left"
+                headerTextAlign="Left"
+              />
+              <e-column
+                field="campaign"
+                headerText="Campaign / Fund"
+                width="200"
+                textAlign="Left"
+                headerTextAlign="Left"
+              />
+              <e-column
+                field="amount"
+                headerText="Recorded Amount"
+                width="170"
+                textAlign="Right"
+                headerTextAlign="Right"
+                ><ng-template #template let-row>
+                  @if (row.amount == null) { 0 } @else { {{ row.amount | number: '1.2-2' }} }
+                </ng-template
+              ></e-column>
+              <e-column
+                field="currency"
+                headerText="Currency"
+                width="100"
+                textAlign="Left"
+                headerTextAlign="Left"
+              />
+              <e-column
+                field="balance_amount"
+                headerText="Pledge Balance"
+                width="170"
+                textAlign="Right"
+                headerTextAlign="Right"
+                ><ng-template #template let-row
+                  ><ng-container
+                    *ngTemplateOutlet="
+                      money;
+                      context: { amount: row.balance_amount, currency: row.currency }
+                    " /></ng-template
+              ></e-column>
+              <e-column
+                headerText="Status / Balance"
+                width="170"
+                textAlign="Left"
+                headerTextAlign="Left"
+                ><ng-template #template let-row>{{
+                  status(row) | titlecase
+                }}</ng-template></e-column
+              >
+              <e-column
+                field="create_date"
+                headerText="Recorded"
+                width="160"
+                textAlign="Left"
+                headerTextAlign="Left"
+                
+                ><ng-template #template let-row>{{
+                  date(row.create_date, row.time_zone)
+                }}</ng-template></e-column
+              >
+              <e-column
+                field="due_date"
+                headerText="Pledge Due"
+                width="160"
+                textAlign="Left"
+                headerTextAlign="Left"
+                
+                ><ng-template #template let-row>{{
+                  pledgeDue(row.due_date, row.time_zone)
+                }}</ng-template></e-column
+              >
+              <e-column headerText="Attention" width="260" textAlign="Left" headerTextAlign="Left"
+                ><ng-template #template let-row>{{
+                  issues(row).join(' · ') || 'No flags'
+                }}</ng-template></e-column
+              >
+            </e-columns>
+          </ejs-grid>
+          <div class="platform-channel-grid-actions">
+            <button ejs-button [disabled]="page() === 1 || state.loading()" (click)="nextPage(-1)" iconCss="bi bi-arrow-left" class="platform-action-back">
+              Previous</button><button
+              ejs-button
+              [disabled]="page() * 20 >= total() || state.loading()"
+              (click)="nextPage(1)"
+             iconCss="bi bi-arrow-right" class="platform-action-forward">
+              Next
+            </button>
+          </div>
+        </section>
+      } @else {
+        <section class="platform-panel">
+          <h2 class="platform-section-title-bar">Giving Details</h2>
+          @if (state.selected() || state.detailError()) {
+            <ng-container *ngTemplateOutlet="details" />
+          } @else {
+            <div class="platform-channel-section-body">
+              <p>Select a donation or pledge to review its details.</p>
+              <button ejs-button type="button" (click)="selectView(1)" iconCss="bi bi-heart" class="platform-action-primary">Browse Donations</button><button ejs-button type="button" (click)="selectView(2)" iconCss="bi bi-heart" class="platform-action-primary">Browse Pledges</button>
+            </div>
+          }
+        </section>
+      }
+    }
+    @if (state.drawer()) {
+      <ejs-dialog
+        header="Giving Quick View"
+        [visible]="true"
+        [isModal]="true"
+        [showCloseIcon]="true"
+        width="560px"
+        [position]="{ X: 'right', Y: 'top' }"
+        [closeOnEscape]="true"
+        (close)="closeDrawer()"
+        cssClass="platform-channel-detail-dialog"
+      >
+        <ng-template #content
+          ><ng-container *ngTemplateOutlet="details" />
+          @if (state.selected()) {
+            <button
+              ejs-button
+              type="button"
+              class="platform-filter-reset platform-action-primary"
+              (click)="state.selectView(4)"
+             iconCss="bi bi-eye">
+              Open Full Details
+            </button>
+          }
+        </ng-template>
+      </ejs-dialog>
+    }
+  }
+  </article></section>
+</main>
+<ng-template #money let-amount="amount" let-currency="currency">
+  @if (amount != null) {
+    @if (currency) {
+      {{ amount | currency: currency : 'code' }}
+    } @else {
+      {{ amount }} · currency not recorded
+    }
+  } @else {
+    0
+  }
+</ng-template>
+<ng-template #details>
+  @if (state.detailLoading()) {
+    <p role="status">Loading full record…</p>
+  }
+  @if (state.detailError()) {
+    <p role="alert">{{ state.detailError() }}</p>
+  }
+  @if (state.selected(); as row) {
+    <div class="platform-channel-section-body">
+      <h3>{{ row.kind | titlecase }} · {{ row.donor_name || row.donor_email || row.record_id }}</h3>
+      <div class="platform-channel-context">
+        <strong>Operating Context</strong>
+        <p>
+          {{ row.organization_name || row.organization_id }} ·
+          {{ row.time_zone || 'Time zone missing' }}
+        </p>
+        <p>Platform oversight · {{ row.record_id }}</p>
+      </div>
+      <dl class="platform-channel-facts">
+        <dt>Organization</dt>
+        <dd>{{ row.organization_name || row.organization_id }}</dd>
+        <dt>Donor email</dt>
+        <dd>{{ row.donor_email || 'Not recorded' }}</dd>
+        <dt>Campaign / fund</dt>
+        <dd>{{ row.campaign || row.campaign_id || 'Not recorded' }}</dd>
+        <dt>{{ row.kind === 'pledge' ? 'Commitment' : 'Recorded donation' }}</dt>
+        <dd>
+          <ng-container
+            *ngTemplateOutlet="money; context: { amount: row.amount, currency: row.currency }"
+          />
+        </dd>
+        <dt>Status / balance</dt>
+        <dd>{{ status(row) | titlecase }}</dd>
+        <dt>Recorded</dt>
+        <dd>{{ date(row.create_date, row.time_zone) }}</dd>
+        <dt>Last updated</dt>
+        <dd>{{ date(row.updated_at, row.time_zone) }}</dd>
+        @if (row.kind === 'pledge') {
+          <dt>Paid toward pledge</dt>
+          <dd>
+            <ng-container
+              *ngTemplateOutlet="
+                money;
+                context: { amount: row.paid_amount, currency: row.currency }
+              "
+            />
+          </dd>
+          <dt>Remaining balance</dt>
+          <dd>
+            <ng-container
+              *ngTemplateOutlet="
+                money;
+                context: { amount: row.balance_amount, currency: row.currency }
+              "
+            />
+          </dd>
+          <dt>Due date</dt>
+          <dd>{{ pledgeDue(row.due_date, row.time_zone) }}</dd>
+        }
+      </dl>
+      @for (issue of issues(row); track issue) {
+        <p>{{ issue }}</p>
+      }
+      @if (row.kind === 'pledge' && !state.detailLoading() && !state.drawer()) {
+        <h4>Payment History</h4>
+        <ejs-grid
+          #paymentsGrid
+          [dataSource]="row.payments || []"
+          [allowPaging]="true"
+          [pageSettings]="pageSettings"
+          [allowSorting]="true"
+          [sortSettings]="sorting"
+          width="100%"
+          ><e-columns>
+            <e-column
+              field="create_date"
+              headerText="Recorded"
+              width="160"
+              textAlign="Left"
+              headerTextAlign="Left"
+              [sortComparer]="compareGridDates(paymentsGrid, 'create_date')"
+              ><ng-template #template let-payment>{{
+                date(payment.create_date, row.time_zone)
+              }}</ng-template></e-column
+            >
+            <e-column
+              field="amount"
+              headerText="Amount"
+              width="150"
+              textAlign="Right"
+              headerTextAlign="Right"
+              ><ng-template #template let-payment
+                ><ng-container
+                  *ngTemplateOutlet="
+                    money;
+                    context: { amount: payment.amount, currency: row.currency }
+                  " /></ng-template
+            ></e-column>
+            <e-column headerText="Entry" width="140" textAlign="Left" headerTextAlign="Left"
+              ><ng-template #template let-payment>{{
+                payment.accepted_manually ? 'Manual entry' : 'Platform payment'
+              }}</ng-template></e-column
+            >
+            <e-column
+              field="transaction_id"
+              headerText="Transaction"
+              width="230"
+              textAlign="Left"
+              headerTextAlign="Left"
+            /> </e-columns
+        ></ejs-grid>
+      }
+      <h4>Actions</h4>
+      @if (canManagePledge()) {
+        <p>
+          <a [routerLink]="['/crm/contacts', row.contact_id, 'contact-pledge/edit', row.record_id]"
+            >Edit Pledge in CRM</a
+          >
+        </p>
+        <p>
+          <a
+            [routerLink]="[
+              '/crm/contacts',
+              row.contact_id,
+              'contact-pledge/donate',
+              row.record_id,
+              'pledge-donation/add',
+            ]"
+            >Record Pledge Payment in CRM</a
+          >
+        </p>
+      } @else if (row.kind === 'pledge') {
+        <p>Pledge editing and payment entry require access to this organization's CRM workspace.</p>
+      }
+      <p>
+        <a
+          routerLink="/operations/support-center"
+          [queryParams]="{ q: row.record_id, organization: row.organization_id, view: 'all' }"
+          >Open Support &amp; Follow-up</a
+        >
+      </p>
+      @if (row.kind === 'donation') {
+        <p>
+          Receipt delivery, refunds, and processor reconciliation remain in their existing
+          authorized workflows.
+        </p>
+      }
+    </div>
+  }
+</ng-template>

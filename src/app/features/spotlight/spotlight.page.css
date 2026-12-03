@@ -1,0 +1,17 @@
+.verified-stories {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.verified-stories blockquote {
+  color: var(--color-muted);
+  line-height: 1.6;
+  margin: 1rem 0;
+}
+.verified-stories .spotlight-card {
+  background: #fffdf8;
+  border-top: 4px solid var(--color-green);
+}
+@media (max-width: 900px) {
+  .verified-stories {
+    grid-template-columns: 1fr;
+  }
+}

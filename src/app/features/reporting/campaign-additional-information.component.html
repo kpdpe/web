@@ -1,0 +1,305 @@
+<section
+  class="platform-panel additional-information-report"
+  aria-labelledby="additional-information-title"
+  [attr.aria-busy]="busy()"
+>
+  <header class="additional-report-header">
+    <i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i>
+    <div>
+      <h2 id="additional-information-title">Additional Donation Information</h2>
+      <p>Export donor responses and custom field answers.</p>
+    </div>
+  </header>
+
+  @if (eligibleCampaigns().length) {
+    <div class="additional-report-campaign">
+      <label for="additional-report-campaign">Campaign for this report</label>
+      <ejs-dropdownlist
+        id="additional-report-campaign"
+        [dataSource]="eligibleCampaigns()"
+        [fields]="campaignFields"
+        [value]="selectedCampaignId()"
+        [allowFiltering]="true"
+        placeholder="Select a campaign"
+        (change)="selectCampaign($event)"
+      ></ejs-dropdownlist>
+    </div>
+  }
+
+  @if (!eligibleCampaigns().length) {
+    <p class="additional-report-help">No campaigns have additional information configured.</p>
+  }
+  <div class="additional-report-status" role="status" aria-live="polite" aria-atomic="true">
+    <strong>{{ statusLabel() }}</strong>
+    @if (phase() === 'empty') {
+      <p>No additional donation information is available for this campaign.</p>
+    } @else if (phase() === 'ready' || phase() === 'exported') {
+      <p>All donation records have been loaded successfully.</p>
+      <p>
+        {{ rows().length }} donation records loaded · {{ answerRows().length }} with saved answers
+      </p>
+      @if (phase() === 'exported') {
+        <p>Your CSV download has started.</p>
+      }
+    } @else if (phase() === 'loading' || loaded()) {
+      <p>{{ rows().length }} donation records loaded · {{ pagesLoaded() }} batches completed</p>
+      @if (phase() === 'loading') {
+        <p>Loading the remaining records. The total count is not provided by this report.</p>
+      }
+    } @else {
+      <p>Load all donation records to prepare a complete CSV report.</p>
+    }
+  </div>
+
+  @if (busy()) {
+    <div
+      class="additional-report-progress"
+      role="progressbar"
+      [attr.aria-label]="
+        phase() === 'exporting'
+          ? 'Preparing CSV download'
+          : 'Loading donation records; total unknown'
+      "
+    >
+      <span></span>
+    </div>
+  }
+
+  @if (error()) {
+    <div class="additional-report-error" role="alert">
+      <p>{{ error() }}</p>
+      @if (loaded() && errorKind() === 'load') {
+        <p>Unable to load the remaining donations. Your previously loaded records are preserved.</p>
+      }
+    </div>
+  }
+
+  @if (eligibleCampaigns().length && phase() !== 'empty') {
+    <div class="additional-report-actions">
+      @if (!loaded() || cursor()) {
+        <button
+          ejs-button
+          type="button"
+          class="btn custom-btn crm-purple-btn additional-report-primary platform-action-secondary"
+          iconCss="bi bi-arrow-repeat"
+          (click)="load()"
+          [disabled]="busy() || !selectedCampaignId()"
+        >
+          {{
+            phase() === 'loading'
+              ? 'Loading Donations…'
+              : error()
+                ? 'Retry Loading'
+                : 'Load Remaining Donations'
+          }}
+        </button>
+      }
+      <button
+        ejs-button
+        type="button"
+        class="btn custom-btn platform-action-secondary"
+        [class.additional-report-primary]="canExport() || phase() === 'exporting'"
+        iconCss="bi bi-download"
+        (click)="export()"
+        [disabled]="!canExport()"
+        [attr.aria-describedby]="!canExport() ? 'additional-export-help' : null"
+      >
+        {{
+          phase() === 'exporting'
+            ? 'Exporting…'
+            : loaded() && !cursor()
+              ? 'Export Additional Information CSV'
+              : 'Export CSV'
+        }}
+      </button>
+    </div>
+    @if (!canExport() && phase() !== 'exporting') {
+      <p id="additional-export-help" class="additional-report-help">
+        Export is available after all donation records are loaded.
+      </p>
+    }
+  }
+
+  <footer class="additional-report-footer">
+    <i class="bi bi-info-circle" aria-hidden="true"></i>
+    <p>
+      This report includes saved additional answers across all dates for the selected campaign.
+      Existing donation exports are unchanged.
+    </p>
+  </footer>
+
+  @if (answerRows().length) {
+    <div class="input-search-box additional-report-search">
+      <i class="bi bi-search platform-search-icon" aria-hidden="true"></i>
+      <ejs-textbox
+        placeholder="Search donor name, email, or transaction ID"
+        [showClearButton]="true"
+        [value]="searchTerm()"
+        (input)="searchTerm.set($event.value || '')"
+        [htmlAttributes]="{ 'aria-label': 'Search donation responses' }"
+      ></ejs-textbox>
+    </div>
+    <p class="additional-report-help">
+      {{ filteredRows().length }} matching donations{{
+        cursor() ? ' in records loaded so far' : ''
+      }}
+    </p>
+    <div class="table-responsive table-shield-box">
+      <ejs-grid
+        #donationsGrid
+        [allowSorting]="true"
+        [sortSettings]="sortSettings"
+        [dataSource]="filteredRows()"
+        [allowPaging]="true"
+        [pageSettings]="{ pageSize: 20 }"
+        width="100%"
+      >
+        <e-columns>
+          <e-column headerText="Donor" width="250" textAlign="Left" headerTextAlign="Left">
+            <ng-template #template let-row>
+              <div class="additional-report-donor">
+                @if (donorIdentity(row).primary === donorIdentity(row).email) {
+                  <a
+                    class="additional-report-primary-email"
+                    [href]="'mailto:' + donorIdentity(row).email"
+                    [title]="donorIdentity(row).email"
+                    >{{ donorIdentity(row).email }}</a>
+                } @else {
+                  <strong [title]="donorIdentity(row).primary">{{
+                    donorIdentity(row).primary
+                  }}</strong>
+                }
+                @if (
+                  donorIdentity(row).email &&
+                  donorIdentity(row).primary !== donorIdentity(row).email
+                ) {
+                  <a
+                    [href]="'mailto:' + donorIdentity(row).email"
+                    [title]="donorIdentity(row).email"
+                    >{{ donorIdentity(row).email }}</a>
+                }
+                <div class="additional-report-mobile-actions">
+                  <span class="additional-report-badge">{{ paymentStatus(row.status) }}</span>
+                  <button ejs-button type="button" (click)="openAnswers(row)" iconCss="bi bi-eye" class="platform-action-secondary">View Answers</button>
+                </div>
+              </div>
+            </ng-template>
+          </e-column>
+          <e-column
+            headerText="Transaction"
+            width="130"
+            hideAtMedia="(min-width: 601px)"
+            textAlign="Left"
+            headerTextAlign="Left"
+          >
+            <ng-template #template let-row
+              ><span [title]="row.transaction_id"
+                >{{ row.transaction_id.slice(0, 8) }}…</span
+              ></ng-template
+            >
+          </e-column>
+          <e-column
+            headerText="Amount"
+            width="120"
+            hideAtMedia="(min-width: 601px)"
+            textAlign="Right"
+            headerTextAlign="Right"
+          >
+            <ng-template #template let-row>{{ formatAmount(row) }}</ng-template>
+          </e-column>
+          <e-column
+            field="donation_date"
+            headerText="Date"
+            [sortComparer]="dateComparer"
+            width="130"
+            hideAtMedia="(min-width: 601px)"
+            textAlign="Left"
+            headerTextAlign="Left"
+          >
+            <ng-template #template let-row>{{ formatDate(row) }}</ng-template>
+          </e-column>
+          <e-column
+            headerText="Payment Status"
+            width="145"
+            hideAtMedia="(min-width: 601px)"
+            textAlign="Left"
+            headerTextAlign="Left"
+          >
+            <ng-template #template let-row
+              ><span class="additional-report-badge">{{
+                paymentStatus(row.status)
+              }}</span></ng-template
+            >
+          </e-column>
+          <e-column
+            headerText="Details"
+            width="145"
+            hideAtMedia="(min-width: 601px)"
+            textAlign="Center"
+            headerTextAlign="Center"
+          >
+            <ng-template #template let-row
+              ><button
+                ejs-button
+                type="button"
+                (click)="openAnswers(row)"
+                [attr.aria-label]="'View answers for ' + donorIdentity(row).primary"
+               iconCss="bi bi-eye" class="platform-action-secondary">
+                View Answers
+              </button></ng-template
+            >
+          </e-column>
+        </e-columns>
+      </ejs-grid>
+    </div>
+  }
+</section>
+@if (selected(); as donation) {
+  <ejs-dialog
+    [visible]="true"
+    [isModal]="true"
+    [showCloseIcon]="true"
+    width="640px"
+    header="Donation Responses"
+    (close)="selected.set(null)"
+  >
+    <ng-template #content>
+      <div class="additional-report-context">
+        <p>
+          Donor: <strong>{{ donorIdentity(donation).primary }}</strong>
+        </p>
+        @if (donorIdentity(donation).email) {
+          <p>
+            Email:
+            <a [href]="'mailto:' + donorIdentity(donation).email">{{
+              donorIdentity(donation).email
+            }}</a>
+          </p>
+        }
+        <p>
+          Transaction: <code>{{ donation.transaction_id }}</code>
+        </p>
+        <button
+          ejs-button
+          type="button"
+          (click)="copyTransaction(donation.transaction_id)"
+          aria-label="Copy full transaction ID"
+         iconCss="bi bi-files" class="platform-action-secondary">
+          Copy Transaction ID
+        </button>
+        <span role="status">{{ copyStatus() }}</span>
+        <p>
+          Payment Status:
+          <span class="additional-report-badge">{{ paymentStatus(donation.status) }}</span>
+        </p>
+      </div>
+      <dl>
+        @for (answer of donation.additional_info; track answer.datafield_id) {
+          <dt>{{ answer.label }}</dt>
+          <dd>{{ displayAnswer(answer) }}</dd>
+        }
+      </dl>
+    </ng-template>
+  </ejs-dialog>
+}
+

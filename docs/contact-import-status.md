@@ -1,0 +1,9 @@
+# Contact import status cues
+
+The Contacts screen now distinguishes upload acknowledgement from completion. It stores the pending import reference and filename per API environment, signed-in account and organization in browser local storage. Opening Contacts resumes ten-second account-message checks; a matched terminal result refreshes the list. The result includes created, merged, unchanged and failed counts plus a correction-file link when available. An interrupted or unconfirmed request stays uncertain, rather than falsely reporting failure; retry requires explicitly checking its result.
+
+The importer appends a human-readable Import file reference to its existing completion account message. Matching requires that exact reference and a recognized terminal subject; older uncorrelated notifications cannot complete a different upload. This extends the existing upload/inbox contracts; no new API or infrastructure is introduced. Upload responses without a reference direct users to account messages. There is no fabricated percentage or count-based completion inference.
+
+Deploy the updated CRMAPIImportContact worker before the frontend. These changes have not been deployed. Existing imports without the new reference are still reported in the account inbox. Pending tracking survives refresh in the same browser; it is not a server-wide import lock and cannot prevent another device from importing. Browser storage restrictions and polling errors are surfaced. Account-message delivery failures or a crashed worker require checking the inbox/logs; the UI does not claim success on timeout.
+
+This is a justified extension of the Web import workflow, which immediately displayed its upload response and refreshed contacts. Existing CSV validation, export, account context and API paths remain in use.

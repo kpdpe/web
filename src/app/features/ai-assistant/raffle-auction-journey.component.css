@@ -1,0 +1,8 @@
+/* Uses shared global platform and assistant styles. */
+/* Keep raffle entry options directly below event admission. */
+.raffle-ticket-layout > [data-collection="ticket_types"] { grid-column: 1; grid-row: 1; }
+.raffle-ticket-layout > [data-collection="ticket_levels"] { grid-column: 1; grid-row: 2; }
+.raffle-ticket-layout > [data-collection="sponsorships"] { grid-column: 2; grid-row: 1 / span 2; }
+@media (max-width: 700px) {
+  .raffle-ticket-layout > [data-collection] { grid-column: 1; grid-row: auto; }
+}

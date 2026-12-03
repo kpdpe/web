@@ -1,0 +1,54 @@
+<section class="campaign-giving-section" [formGroup]="form">
+  <header class="campaign-giving-header">
+    <h3>How supporters give</h3>
+    @if (recommendedModel) { <span class="campaign-giving-badge">AI recommends: {{ recommendedModel }}</span> }
+  </header>
+  <div class="campaign-giving-models" role="group" aria-label="Giving model">
+    @for (option of models; track option.value) {
+      <button ejs-button type="button" [class.is-selected]="model === option.value"
+        [attr.aria-pressed]="model === option.value" [disabled]="busy" (click)="modelChange.emit(option.value)" class="platform-action-secondary">
+        @if (model === option.value) { <i class="bi bi-check-circle-fill" aria-hidden="true"></i> }
+        {{ option.label }}
+      </button>
+    }
+  </div>
+  <div class="campaign-giving-columns">
+    <div>
+      @for (frequency of ['onetime', 'monthly']; track frequency) {
+        @if ((frequency === 'onetime' && model !== 'recurring') || (frequency === 'monthly' && model !== 'one_time')) {
+          <h4>Suggested {{ frequency === 'onetime' ? 'one-time' : 'monthly' }} amounts</h4>
+          <div class="campaign-giving-amounts">
+            @for (row of rows(frequency); track row.index) {
+              <ejs-numerictextbox [value]="row.amount" format="c0" [min]="1" [decimals]="0" [step]="1"
+                [validateDecimalOnType]="true" [enabled]="!busy" [showSpinButton]="false"
+                [htmlAttributes]="{ 'aria-label': 'Suggested ' + frequency + ' amount ' + (row.index + 1) }"
+                (change)="amountChange.emit({ index: row.index, amount: $event.value ?? null })" />
+            } @empty { <p>No suggested amounts. Supporters can enter their own amount.</p> }
+          </div>
+        }
+      }
+      <p class="campaign-giving-note">Edit the suggested amounts before publishing.</p>
+    </div>
+    <div>
+      <aside class="campaign-giving-preview" aria-live="polite">
+        <h4>Donor button preview</h4><p class="campaign-giving-note">Buttons shown on your campaign</p>
+        <div class="campaign-giving-preview-buttons">
+          @if (enabled('give_now')) { <span>Give Now</span> }
+          @if (enabled('recurring_donation')) { <span>Recurring Donation</span> }
+          @if (enabled('sponsor')) { <span>Sponsor</span> }
+          @if (showPledge && enabled('pledge_future_donation')) { <span>Pledge</span> }
+          @if (!enabled('give_now') && !enabled('recurring_donation') && !enabled('sponsor') && !(showPledge && enabled('pledge_future_donation'))) { <p>QR code only</p> }
+        </div>
+      </aside>
+      <div class="campaign-giving-options">
+        <label>Allow sponsorship <ejs-switch formControlName="sponsor" [disabled]="busy" ariaLabel="Allow sponsorship" /></label>
+        @if (showPledge) { <label>Allow Pledge Future Donation <ejs-switch formControlName="pledge_future_donation" [disabled]="busy" ariaLabel="Allow Pledge Future Donation" /></label> }
+        <details><summary>Button visibility</summary>
+          <label>Give Now <ejs-switch formControlName="give_now" [disabled]="busy || model === 'recurring'" ariaLabel="Show Give Now" /></label>
+          <label>Recurring Donation <ejs-switch formControlName="recurring_donation" [disabled]="busy || model === 'one_time'" ariaLabel="Show Recurring Donation" /></label>
+          <p class="campaign-giving-note">Turn off all buttons to use the QR code only.</p>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>

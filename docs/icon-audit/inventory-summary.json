@@ -1,0 +1,454 @@
+{
+  "files": 167,
+  "occurrences": 1013,
+  "sourceMappings": [
+    {
+      "label": "Events",
+      "asset": "/assets/images/new-ui-image/event-sideimage.png"
+    },
+    {
+      "label": "Ticket Attributes",
+      "asset": "/assets/images/new-ui-image/ticket-attr-image.png"
+    },
+    {
+      "label": "Price Category",
+      "asset": "/assets/images/new-ui-image/price-cat-image.png"
+    },
+    {
+      "label": "Promo Codes",
+      "asset": "/assets/images/new-ui-image/coupon.png"
+    },
+    {
+      "label": "Orders",
+      "asset": "/assets/images/new-ui-image/new-order.png"
+    },
+    {
+      "label": "General Information",
+      "asset": "/assets/images/new-ui-image/general-information.png"
+    },
+    {
+      "label": "Manage Ticket Types",
+      "asset": "/assets/images/new-ui-image/ticket-types.png"
+    },
+    {
+      "label": "Manage Sponsorship Packages",
+      "asset": "/assets/images/new-ui-image/sponsorship.png"
+    },
+    {
+      "label": "Downloads",
+      "asset": "/assets/images/new-ui-image/downloads-buttons.png"
+    },
+    {
+      "label": "Stores",
+      "asset": "/assets/images/new-ui-image/store-and-orders.png"
+    },
+    {
+      "label": "Item Attributes",
+      "asset": "/assets/images/new-ui-image/item-attribute.png"
+    },
+    {
+      "label": "Promo Codes",
+      "asset": "/assets/images/new-ui-image/coupon.png"
+    },
+    {
+      "label": "Orders",
+      "asset": "/assets/images/new-ui-image/new-order.png"
+    },
+    {
+      "label": "General Information",
+      "asset": "/assets/images/new-ui-image/general-information.png"
+    },
+    {
+      "label": "{{storeItemId ? 'Edit' : 'Add'}} Store Items",
+      "asset": "/assets/images/new-ui-image/item-attribute.png"
+    },
+    {
+      "label": "Import Store Items",
+      "asset": "/assets/images/new-ui-image/import-item.png"
+    },
+    {
+      "label": "Inventory",
+      "asset": "/assets/images/new-ui-image/product-inventory.png"
+    },
+    {
+      "label": "Downloads",
+      "asset": "/assets/images/new-ui-image/downloads-buttons.png"
+    },
+    {
+      "label": "Dashboard",
+      "asset": "/assets/images/new-ui-image/dashboard.png"
+    },
+    {
+      "label": "Campaign Summary",
+      "asset": "/assets/images/new-ui-image/camp-summary.png"
+    },
+    {
+      "label": "Donor Summary",
+      "asset": "/assets/images/new-ui-image/organization-img.png"
+    },
+    {
+      "label": "New Donor List",
+      "asset": "/assets/images/new-ui-image/add-donor-summary.png"
+    },
+    {
+      "label": "Donor Activity",
+      "asset": "/assets/images/new-ui-image/icons-crm-op/donor-activity.png"
+    },
+    {
+      "label": "Channel Activity",
+      "asset": "/assets/images/new-ui-image/icons-crm-op/channel-activity.png"
+    },
+    {
+      "label": "Segmentation",
+      "asset": "/assets/images/new-ui-image/icons-crm-op/segmentation.png"
+    },
+    {
+      "label": "Platform Fees",
+      "asset": "/assets/images/new-ui-image/icons-crm-op/payment.png"
+    },
+    {
+      "label": "Promo Codes",
+      "asset": "/assets/images/new-ui-image/coupon.png"
+    },
+    {
+      "label": "Email Overview",
+      "asset": "/assets/images/new-ui-image/icons-crm-op/email-review.png"
+    },
+    {
+      "label": "Donor Engagement",
+      "asset": "/assets/images/new-ui-image/email-marketing-img.png"
+    },
+    {
+      "label": "Email Template",
+      "asset": "/assets/images/new-ui-image/email-template.png"
+    },
+    {
+      "label": "Contact Groups",
+      "asset": "/assets/images/new-ui-image/organization-img.png"
+    },
+    {
+      "label": "Contacts",
+      "asset": "/assets/images/new-ui-image/contacts-details.png"
+    },
+    {
+      "label": "Platforms",
+      "asset": "/assets/images/new-ui-image/connect-account-1.png"
+    },
+    {
+      "label": "Create Post",
+      "asset": "/assets/images/new-ui-image/new-post.png"
+    },
+    {
+      "label": "Posts & Deliveries",
+      "asset": "/assets/images/new-ui-image/letters.png"
+    },
+    {
+      "label": "Update Contact",
+      "asset": "/assets/images/new-ui-image/profile-editing.png"
+    },
+    {
+      "label": "Manage Notes",
+      "asset": "/assets/images/new-ui-image/event-sideimage.png"
+    },
+    {
+      "label": "Manage Pledges",
+      "asset": "/assets/images/new-ui-image/pledges.png"
+    },
+    {
+      "label": "Manage Documents",
+      "asset": "/assets/images/new-ui-image/camp-summary.png"
+    },
+    {
+      "label": "Raffles & Drawing",
+      "asset": "/assets/images/new-ui-image/features/inner-sder/sideImg-raffle.png"
+    },
+    {
+      "label": "Promo Codes",
+      "asset": "/assets/images/new-ui-image/coupon.png"
+    },
+    {
+      "label": "Organization",
+      "asset": "/assets/images/new-ui-image/organization-img.png"
+    },
+    {
+      "label": "Contact Details",
+      "asset": "/assets/images/new-ui-image/profile-editing.png"
+    },
+    {
+      "label": "Profile",
+      "asset": "/assets/images/new-ui-image/profile-editing.png"
+    },
+    {
+      "label": "Messages",
+      "asset": "/assets/images/new-ui-image/showmsg.png"
+    },
+    {
+      "label": "Payment Activities",
+      "asset": "/assets/images/new-ui-image/payments-activity.png"
+    },
+    {
+      "label": "Subscription",
+      "asset": "/assets/images/new-ui-image/subscribe-sidebar-image.png"
+    },
+    {
+      "label": "Referral",
+      "asset": "/assets/images/new-ui-image/referral-program.png"
+    },
+    {
+      "label": "Security Settings",
+      "asset": "/assets/images/new-ui-image/lock.png"
+    },
+    {
+      "label": "Referrals",
+      "asset": "/assets/images/new-ui-image/referral-program.png"
+    },
+    {
+      "label": "Rewards",
+      "asset": "/assets/images/new-ui-image/services-slider/services-inner-images/self-checkout.png"
+    },
+    {
+      "label": "Organization Information",
+      "asset": "/assets/images/new-ui-image/dashboard.png"
+    },
+    {
+      "label": "Manage Organization Updates",
+      "asset": "/assets/images/new-ui-image/event-sideimage.png"
+    },
+    {
+      "label": "Donation Intake",
+      "asset": "/assets/images/new-ui-image/web-intake.png"
+    },
+    {
+      "label": "Add Outside Contributions",
+      "asset": "/assets/images/new-ui-image/add-outsider-contributor.png"
+    },
+    {
+      "label": "Teams Fundraising",
+      "asset": "/assets/images/new-ui-image/services-slider/services-inner-images/team-funding.png"
+    },
+    {
+      "label": "Join Community",
+      "asset": "/assets/images/new-ui-image/services-slider/services-inner-images/audience.png"
+    },
+    {
+      "label": "Bulletin Videos",
+      "asset": "/assets/images/new-ui-image/videos-media.png"
+    },
+    {
+      "label": "Bulletin Images",
+      "asset": "/assets/images/new-ui-image/images.png"
+    },
+    {
+      "label": "Downloads",
+      "asset": "/assets/images/new-ui-image/downloads-buttons.png"
+    },
+    {
+      "label": "Campaigns",
+      "asset": "/assets/images/new-ui-image/campaign.png"
+    },
+    {
+      "label": "Auctions",
+      "asset": "/assets/images/new-ui-image/services-slider/auction.webp"
+    },
+    {
+      "label": "General Information",
+      "asset": "/assets/images/new-ui-image/general-information.png"
+    },
+    {
+      "label": "Manage Auction Items",
+      "asset": "/assets/images/new-ui-image/items.png"
+    },
+    {
+      "label": "Winners",
+      "asset": "/assets/images/new-ui-image/winners.png"
+    },
+    {
+      "label": "Downloads",
+      "asset": "/assets/images/new-ui-image/downloads-buttons.png"
+    },
+    {
+      "label": "General Information",
+      "asset": "/assets/images/new-ui-image/general-information.png"
+    },
+    {
+      "label": "Manage Campaign Updates",
+      "asset": "/assets/images/new-ui-image/event-sideimage.png"
+    },
+    {
+      "label": "Donation Intake",
+      "asset": "/assets/images/new-ui-image/web-intake.png"
+    },
+    {
+      "label": "Add Outside Contributions",
+      "asset": "/assets/images/new-ui-image/add-outsider-contributor.png"
+    },
+    {
+      "label": "Teams Fundraising",
+      "asset": "/assets/images/new-ui-image/services-slider/services-inner-images/team-funding.png"
+    },
+    {
+      "label": "Downloads",
+      "asset": "/assets/images/new-ui-image/downloads-buttons.png"
+    },
+    {
+      "label": "General Information",
+      "asset": "/assets/images/new-ui-image/general-information.png"
+    },
+    {
+      "label": "Prizes",
+      "asset": "/assets/images/new-ui-image/trophy.png"
+    },
+    {
+      "label": "Drawing",
+      "asset": "/assets/images/new-ui-image/drawing.png"
+    },
+    {
+      "label": "Winners",
+      "asset": "/assets/images/new-ui-image/winners.png"
+    },
+    {
+      "label": "Downloads",
+      "asset": "/assets/images/new-ui-image/downloads-buttons.png"
+    },
+    {
+      "label": "Classes",
+      "asset": "/assets/images/new-ui-image/time-management.png"
+    },
+    {
+      "label": "Promo Codes",
+      "asset": "/assets/images/new-ui-image/coupon.png"
+    },
+    {
+      "label": "Orders",
+      "asset": "/assets/images/new-ui-image/new-order.png"
+    },
+    {
+      "label": "Enrollment",
+      "asset": "/assets/images/new-ui-image/enrol.png"
+    },
+    {
+      "label": "Transportation Service",
+      "asset": "/assets/images/new-ui-image/tranf-service.png"
+    },
+    {
+      "label": "Service Providers",
+      "asset": "/assets/images/new-ui-image/tranf-service-2.png"
+    },
+    {
+      "label": "Scheduled Pickups",
+      "asset": "/assets/images/new-ui-image/product-inventory.png"
+    },
+    {
+      "label": "General Information",
+      "asset": "/assets/images/new-ui-image/general-information.png"
+    },
+    {
+      "label": "Manage Ticket Types",
+      "asset": "/assets/images/new-ui-image/ticket-types.png"
+    },
+    {
+      "label": "Downloads",
+      "asset": "/assets/images/new-ui-image/downloads-buttons.png"
+    },
+    {
+      "label": "General Information",
+      "asset": "/assets/images/new-ui-image/general-information.png"
+    },
+    {
+      "label": "Members",
+      "asset": "/assets/images/new-ui-image/add-donor-summary.png"
+    },
+    {
+      "label": "Bulletin Videos",
+      "asset": "/assets/images/new-ui-image/videos-media.png"
+    },
+    {
+      "label": "Bulletin Images",
+      "asset": "/assets/images/new-ui-image/images.png"
+    },
+    {
+      "label": "Campaign Spotlight",
+      "asset": "/assets/images/new-ui-image/campaign.png"
+    },
+    {
+      "label": "Join Community",
+      "asset": "/assets/images/new-ui-image/services-slider/services-inner-images/audience.png"
+    },
+    {
+      "label": "General Information",
+      "asset": "/assets/images/new-ui-image/general-information.png"
+    },
+    {
+      "label": "Manage Members",
+      "asset": "/assets/images/new-ui-image/add-donor-summary.png"
+    },
+    {
+      "label": "General Information",
+      "asset": "/assets/images/new-ui-image/general-information.png"
+    },
+    {
+      "label": "Scheduled Pickups",
+      "asset": "/assets/images/new-ui-image/product-inventory.png"
+    },
+    {
+      "label": "Scheduled Pickups",
+      "asset": "/assets/images/new-ui-image/product-inventory.png"
+    },
+    {
+      "label": "Branding",
+      "asset": "/assets/images/new-ui-image/default-page-theme.png"
+    },
+    {
+      "label": "Page Header/Footer",
+      "asset": "/assets/images/new-ui-image/custom-hosted-pages.png"
+    },
+    {
+      "label": "Content Blocks Style",
+      "asset": "/assets/images/new-ui-image/content-blocks.png"
+    },
+    {
+      "label": "Downloads",
+      "asset": "/assets/images/new-ui-image/downloads-buttons.png"
+    },
+    {
+      "label": "Notification",
+      "asset": "/assets/images/new-ui-image/notification.png"
+    },
+    {
+      "label": "My Motivation",
+      "asset": "/assets/images/new-ui-image/general-information.png"
+    },
+    {
+      "label": "Campaigns",
+      "asset": "/assets/images/new-ui-image/help.png"
+    },
+    {
+      "label": "Add Sponsor",
+      "asset": "/assets/images/new-ui-image/help.png"
+    },
+    {
+      "label": "About Motivation",
+      "asset": "/assets/images/new-ui-image/general-information.png"
+    },
+    {
+      "label": "Team Fundraising",
+      "asset": "/assets/images/new-ui-image/services-slider/services-inner-images/team-funding.png"
+    },
+    {
+      "label": "Downloads",
+      "asset": "/assets/images/new-ui-image/downloads-buttons.png"
+    },
+    {
+      "label": "General Information",
+      "asset": "/assets/images/new-ui-image/general-information.png"
+    },
+    {
+      "label": "General Information",
+      "asset": "/assets/images/new-ui-image/general-information.png"
+    },
+    {
+      "label": "Manage Members",
+      "asset": "/assets/images/new-ui-image/add-donor-summary.png"
+    }
+  ]
+}

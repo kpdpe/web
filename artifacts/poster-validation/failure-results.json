@@ -1,0 +1,12 @@
+{
+  "passed": [
+    "expired-image-uses-default",
+    "missing-logo",
+    "missing-optional-fields",
+    "all-images-fail-text-only-with-warning",
+    "grayscale-and-ink-saver-reversible",
+    "text-does-not-execute-html",
+    "empty-headline-actionable-error"
+  ],
+  "errors": []
+}

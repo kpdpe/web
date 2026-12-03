@@ -1,0 +1,220 @@
+<section class="ai-prizes-panel">
+  <header class="ai-prizes-header">
+    <span class="ai-prizes-icon">
+      <i [class]="auction ? 'bi bi-hammer' : 'bi bi-gift'" aria-hidden="true"></i>
+    </span>
+    <div>
+      <h4>{{ heading }}</h4>
+      <p>
+        @if (prizes.length) {
+          {{ prizes.length }} {{ store || auction ? "items" : "prizes" }}
+          @if (!store) {
+            &middot; Total estimated value: {{ totalValue | currency:'USD':'symbol':'1.0-0' }}
+          }
+        } @else {
+          Add and manage the {{ store ? "products available in this Store" : auction ? "items available for this auction" : "prizes available for this raffle" }}.
+        }
+      </p>
+    </div>
+
+    @if (prizes.length) {
+      <button ejs-button type="button" class="ai-event-edit-main ai-card-add platform-action-secondary" [disabled]="busy" [attr.aria-label]="'Add ' + itemLabel" [attr.title]="'Add ' + itemLabel" (click)="open()">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+      </button>
+    }
+  </header>
+
+  @if (!prizes.length) {
+    <div class="ai-prizes-empty">
+      <i [class]="auction ? 'bi bi-hammer' : 'bi bi-gift'" aria-hidden="true"></i>
+      <h5>No {{ store ? "Store items" : auction ? "auction items" : "raffle prizes" }} yet</h5>
+      <p>Add {{ store ? "products supporters can purchase" : auction ? "items participants can bid on" : "prizes participants can win" }}. Include a value, description, quantity, and image when available.</p>
+      <button ejs-button type="button" class="ai-prize-primary ai-journey-forward platform-action-forward" [disabled]="busy" (click)="open()" iconCss="bi bi-plus-lg">Add First {{ itemLabel }}</button></div>
+  } @else {
+    <ejs-grid [dataSource]="prizes" [allowRowDragAndDrop]="!busy" [allowSelection]="true" (rowDrop)="drop($event)" width="100%">
+      <e-columns>
+        <e-column headerText="#" width="65" textAlign="Right" headerTextAlign="Right"><ng-template #template let-p>{{ indexOfPrize(p) + 1 }}</ng-template></e-column>
+        <e-column headerText="Image" width="100"><ng-template #template let-p>@if (image(p)) { <img class="ai-prize-thumbnail" [src]="image(p)" [alt]="p.name" (error)="itemImageFailed($event)" /> } @else { <i class="bi bi-gift ai-prize-placeholder" aria-hidden="true"></i> }</ng-template></e-column>
+        <e-column field="name" [isPrimaryKey]="true" textAlign="Left" headerTextAlign="Left" [headerText]="itemLabel" width="290"><ng-template #template let-p><strong>{{ p.name }}</strong><p class="ai-prize-description">{{ p.description }}</p>@if (store && p.image_generation_status === "pending") { <small role="status">Preparing product image... You can continue.</small> } @else if (store && p.image_generation_status === "failed") { <small>Image unavailable. You can upload a product photo.</small> } @else if (store && p.image_ai_generated) { <small>AI-generated product illustration</small> }</ng-template></e-column>
+        <e-column [field]="priceField" [headerText]="store ? 'Price' : 'Value'" width="125" textAlign="Right" headerTextAlign="Right" [format]="store ? 'C2' : 'C0'" />
+
+        @if (auction) {
+          <e-column field="starting_bid" headerText="Starting Bid" width="125" textAlign="Right" headerTextAlign="Right" format="C0" />
+          <e-column field="bid_increment" headerText="Bid Increment" width="130" textAlign="Right" headerTextAlign="Right" format="C0" />
+        }
+        <e-column [field]="quantityField" [headerText]="store ? 'Inventory' : 'Quantity'" width="95" textAlign="Right" headerTextAlign="Right" />
+        @if (!store) {
+          <e-column [field]="donorField" textAlign="Left" headerTextAlign="Left" headerText="Sponsor / Donor" width="170" />
+        } @else {
+          <e-column headerText="Options" width="120">
+            <ng-template #template let-p>{{ p.storefront_item_attributes?.length || 0 }} groups</ng-template>
+          </e-column>
+        }
+        <e-column headerText="Actions" width="205" textAlign="Center" headerTextAlign="Center">
+          <ng-template #template let-p>
+            <button ejs-button type="button" class="ai-prize-edit platform-action-secondary" [disabled]="busy" (click)="open(indexOfPrize(p))" [attr.aria-label]="'Edit ' + p.name">
+              <i class="bi bi-pencil-square" aria-hidden="true"></i> Edit
+            </button>
+            <button ejs-button type="button" class="ai-prize-delete platform-action-stop" [disabled]="busy" (click)="askDelete(indexOfPrize(p))" [attr.aria-label]="'Delete ' + p.name">
+              <i class="bi bi-trash2" aria-hidden="true"></i> Delete
+            </button>
+            <div>
+              <button ejs-button type="button" [disabled]="busy || indexOfPrize(p) === 0" (click)="move(indexOfPrize(p), indexOfPrize(p)-1)" [attr.aria-label]="'Move ' + p.name + ' up'" class="platform-action-secondary" iconCss="bi bi-arrow-up"></button>
+              <button ejs-button type="button" [disabled]="busy || indexOfPrize(p) === prizes.length-1" (click)="move(indexOfPrize(p), indexOfPrize(p)+1)" [attr.aria-label]="'Move ' + p.name + ' down'" class="platform-action-secondary" iconCss="bi bi-arrow-down"></button>
+            </div>
+          </ng-template>
+        </e-column>
+      </e-columns>
+    </ejs-grid>
+
+    <p class="ai-prizes-note">
+      <i class="bi bi-info-circle" aria-hidden="true"></i> Drag rows or use the arrow buttons to reorder {{ store || auction ? "items" : "prizes" }}.
+    </p>
+  }
+</section>
+
+@if (draft; as prize) {
+  <ejs-dialog [visible]="true" [isModal]="true" [showCloseIcon]="!busy" [closeOnEscape]="!busy" width="920px" [header]="(editIndex === null ? 'Add ' : 'Edit ') + itemLabel" cssClass="ai-prize-dialog" (close)="cancel()">
+    <ng-template #content>
+      @if (error) {
+        <p role="alert" class="home-config-status error">{{ error }}</p>
+      }
+      <div class="ai-prize-editor">
+        <div class="ai-prize-fields">
+          @if (store) { <h4>Product details</h4> }
+          <label>{{ itemLabel }} Name *<ejs-textbox [(ngModel)]="prize['name']" [placeholder]="store ? 'e.g., Logo T-Shirt' : 'e.g., Weekend Getaway'" [enabled]="!busy" /></label>
+          <label>Description<ejs-textbox [(ngModel)]="prize['description']" [multiline]="true" placeholder="Describe what is included." [enabled]="!busy" /></label>
+          <div class="ai-prize-numbers">
+            <label>{{ store ? 'Price' : 'Estimated Value' }} *<ejs-numerictextbox [(ngModel)]="prize[priceField]" [format]="store ? 'c2' : 'c0'" [min]="store ? 0.01 : 0" [decimals]="store ? 2 : 0" [step]="1" [validateDecimalOnType]="true" [enabled]="!busy" /></label>
+            @if (!store) {
+              <label>{{ store ? 'Inventory on hand' : 'Quantity' }} *<ejs-numerictextbox [(ngModel)]="prize[quantityField]" format="n0" [min]="store ? 0 : 1" [decimals]="0" [step]="1" [validateDecimalOnType]="true" [enabled]="!busy" /></label>
+            }
+          </div>
+          @if (!auction && !store) {
+            <div>
+              <label>Prize Level Ticketing<ejs-switch [(ngModel)]="prizeLevelTicketing" [disabled]="busy" ariaLabel="Prize Level Ticketing" /></label>
+              <p>This applies to the entire raffle. When on, participants purchase tickets for individual prizes. When off, tickets enter one shared event pool.</p>
+            </div>
+          }
+          @if (auction) {
+            <label>Category (optional)<ejs-dropdownlist [(ngModel)]="prize['category']" [dataSource]="categoryOptions" [allowFiltering]="true" [showClearButton]="true" placeholder="Select a category" [enabled]="!busy" /></label>
+            <div class="ai-prize-numbers">
+              <label>Starting Bid *<ejs-numerictextbox [(ngModel)]="prize['starting_bid']" format="c0" [min]="0" [decimals]="0" [validateDecimalOnType]="true" [enabled]="!busy" /></label>
+              <label>Reserve Price<ejs-numerictextbox [(ngModel)]="prize['reserve_price']" format="c0" [min]="0" [decimals]="0" [validateDecimalOnType]="true" [enabled]="!busy" /></label>
+              <label>Bid Increment *<ejs-numerictextbox [(ngModel)]="prize['bid_increment']" format="c0" [min]="1" [decimals]="0" [validateDecimalOnType]="true" [enabled]="!busy" /></label>
+            </div>
+          }
+          @if (!store) {
+            <label>Sponsor / Donor (optional)<ejs-textbox [(ngModel)]="prize[donorField]" placeholder="e.g., Ocean Resort" [enabled]="!busy" /></label>
+          }
+          @if (store) {
+            <label>Shipping Address Required<ejs-switch [(ngModel)]="prize['require_shipping_address']" [disabled]="busy" ariaLabel="Shipping Address Required" /></label>
+            <section class="ai-store-options">
+              <h4>Product options</h4>
+              <p>Choose up to two attributes for this item.</p>
+              <label class="ai-store-option-toggle">Has Attributes<ejs-switch [(ngModel)]="prize['has_attributes']" [disabled]="busy" ariaLabel="Has Attributes" /></label>
+              @if (prize['has_attributes']) {
+                @if (attributeEditors.length < 2) {
+                  <label>Select Attribute<ejs-dropdownlist [dataSource]="availableAttributes" [fields]="attributeFields" [allowFiltering]="true" placeholder="Select Attribute" [enabled]="!busy && !attributesLoading" (change)="selectAttribute($event.value)" /></label>
+                }
+                @if (attributesLoading) { <p role="status">Loading attributes...</p> }
+                @if (attributeError) {
+                  <p role="alert">{{ attributeError }}</p>
+                  <button ejs-button type="button" (click)="retryAttributes.emit()" class="platform-action-secondary" iconCss="bi bi-arrow-clockwise">Retry attributes</button>
+                }
+                @for (attribute of attributeEditors; track $index; let index = $index) {
+                  <section class="ai-store-option-card">
+                    <header>
+                      <h5>{{ attribute.name || 'New attribute' }}</h5>
+                      <div>
+                        <button ejs-button type="button" class="ai-event-edit-main platform-action-secondary" [disabled]="busy" [attr.aria-label]="'Edit ' + attribute.name" (click)="attribute.editing = !attribute.editing">
+                          <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                        </button>
+                        <button ejs-button type="button" class="ai-prize-delete platform-action-secondary" [disabled]="busy" [attr.aria-label]="'Remove ' + attribute.name" (click)="removeAttribute(index)">
+                          <i class="bi bi-trash2" aria-hidden="true"></i>
+                        </button>
+                      </div>
+                    </header>
+                    @if (attribute.editing) {
+                      <label>Attribute name<ejs-textbox [(ngModel)]="attribute.name" [enabled]="!busy" /></label>
+                      <label>Options, separated by commas<ejs-textbox [(ngModel)]="attribute.options" [enabled]="!busy" /></label>
+                      <button ejs-button type="button" [disabled]="busy" (click)="prepareInventory(); attribute.editing = !!error" class="platform-action-forward" iconCss="bi bi-check2-circle">Done</button>
+                    }
+                    <p>Select available options.</p>
+                    <div class="ai-store-option-chips">
+                      @for (option of optionLabels(attribute); track option) {
+                        <button ejs-button type="button" class="ai-store-option-chip platform-action-secondary" [class.selected]="!attribute.excluded?.includes(option)" [attr.aria-pressed]="!attribute.excluded?.includes(option)" [disabled]="busy" (click)="toggleOption(index, option)">{{ option }}
+                          @if (!attribute.excluded?.includes(option)) {
+                            <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                          }
+                        </button>
+                      }
+                    </div>
+                  </section>
+                }
+                <p>{{ attributeEditors.length }} of 2 attributes selected</p>
+                @if (attributeEditors.length < 2) {
+                  <button ejs-button type="button" [disabled]="busy" (click)="addAttribute()" class="platform-action-forward" iconCss="bi bi-plus-lg">Custom attribute</button>
+                }
+              }
+              <label class="ai-store-option-toggle">Manage Inventory<ejs-switch [(ngModel)]="prize['manage_inventory']" [disabled]="busy" ariaLabel="Manage Inventory" (change)="prize['has_attributes'] && prepareInventory()" /></label>
+              @if (prize['manage_inventory']) {
+                @if (!prize['has_attributes']) {
+                  <label>Inventory on hand<ejs-numerictextbox [(ngModel)]="prize['number_on_hand']" format="n0" [min]="0" [decimals]="0" [enabled]="!busy" /></label>
+                } @else if (attributeEditors.length) {
+                  <p>Set available stock for each selected combination.</p>
+                  <ejs-grid [dataSource]="inventoryRows" width="100%">
+                    <e-columns>
+                      <e-column headerText="Combination" width="180">
+                        <ng-template #template let-row>{{ variantLabel(row) }}</ng-template>
+                      </e-column>
+                      <e-column headerText="Available quantity" width="180" textAlign="Right" headerTextAlign="Right">
+                        <ng-template #template let-row>
+                          <ejs-numerictextbox [(ngModel)]="row.number_on_hand" format="n0" [min]="0" [decimals]="0" [enabled]="!busy" [attr.aria-label]="'Quantity for ' + variantLabel(row)" />
+                        </ng-template>
+                      </e-column>
+                    </e-columns>
+                  </ejs-grid>
+                  @if ((prize['inventory_field_items'] || []).length > 4) {
+                    <button ejs-button type="button" (click)="showAllInventory = !showAllInventory" class="platform-action-secondary" iconCss="bi bi-list-ul">{{ showAllInventory ? 'Show less' : 'Show all combinations' }}</button>
+                  }
+                }
+              }
+            </section>
+          }
+        </div>
+        <div>
+          @if (store) {
+            <h4>Product image</h4>
+          }
+          <app-image-field [label]="itemLabel + ' Image (optional)'" [imageAlt]="itemLabel + ' preview'" [previewUrl]="image(prize)" [allowDrop]="true" [buttonPicker]="true" (selected)="selectImage($event)" (removed)="removeImage()" />
+          <p>JPG or PNG up to 5 MB. Images are optimized for upload.</p>
+          @if (imageLoading) {
+            <div class="platform-image-progress" role="status" aria-live="polite" aria-atomic="true">
+              <span class="platform-image-progress-spinner" aria-hidden="true"></span>
+              <div>
+                <strong>Preparing your image...</strong>
+                <span>Please wait. The preview will appear here when ready.</span>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+      <div class="ai-prize-footer">
+        <button ejs-button type="button" [disabled]="busy" (click)="cancel()" class="platform-action-stop" iconCss="bi bi-x-lg">Cancel</button>
+        <button ejs-button type="button" class="ai-prize-primary ai-journey-forward platform-action-forward" [disabled]="busy || imageLoading" (click)="save()" iconCss="bi bi-save">{{ store ? 'Save Item' : (editIndex === null ? 'Add ' : 'Update ') + itemLabel }}</button>
+      </div>
+    </ng-template>
+  </ejs-dialog>
+}
+@if (deleteIndex !== null) {
+  <ejs-dialog [visible]="true" [isModal]="true" [showCloseIcon]="!busy" width="420px" [header]="'Delete ' + itemLabel.toLowerCase() + '?'" (close)="cancelDelete()">
+    <ng-template #content>
+      <p>Remove {{ prizes[deleteIndex]?.['name'] }} from this {{ channel }}?</p>
+      <div class="ai-prize-footer">
+        <button ejs-button type="button" (click)="cancelDelete()" class="platform-action-stop" iconCss="bi bi-x-lg">Cancel</button>
+        <button ejs-button type="button" class="ai-prize-delete platform-action-stop" [disabled]="busy" (click)="confirmDelete()" iconCss="bi bi-trash2">Delete {{ itemLabel }}</button>
+      </div>
+    </ng-template>
+  </ejs-dialog>
+}

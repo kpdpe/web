@@ -1,0 +1,60 @@
+<link rel="stylesheet" href="/assets/web-source/css/public-pages.css" />
+<section class="platform-onboarding-banner">
+  <div class="container-new">
+    <h1>Thank You For Choosing <span class="light-text">GiveAnywhere</span></h1>
+  </div>
+</section>
+<section class="py-5 px-1 onboarding-panel">
+  <div class="container-new p-3 m-auto">
+    <div class="inner-boxes-thankyou">
+      @if (isLoading()) {
+        <p role="status">Checking onboarding status…</p>
+      }
+      @if (isSubmitting()) {
+        <p role="status">Please wait…</p>
+      }
+      @if (errorMessage()) {
+        <p role="alert" class="e-error">{{ errorMessage() }}</p>
+        <button
+          ejs-button
+          type="button"
+          (click)="retry()"
+          [disabled]="isLoading() || isSubmitting()"
+         iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">
+          Retry
+        </button>
+      }
+      @if (isOnboardingComplete() === false) {
+        <p class="para mb-3">Sign up in two simple steps</p>
+        <ol class="flowsteps-process d-flex flex-wrap align-items-center">
+          <li class="iconcircleone text-center">
+            <i class="bi bi-shield" aria-hidden="true"></i
+            ><span class="introtitleText">1. Identity Verification</span>
+          </li>
+          <li><span class="line-divider-setup"></span></li>
+          <li class="iconcircleone text-center">
+            <i class="bi bi-bank" aria-hidden="true"></i
+            ><span class="introtitleText">2. Banking Setup</span>
+          </li>
+        </ol>
+      }
+      @if (isOnboardingComplete() === true) {
+        <p class="para mb-3">Your onboarding is complete! You can now access your dashboard.</p>
+      }
+      @if (isOnboardingComplete() !== null) {
+        <h5 class="min-titles">
+          {{ isOnboardingComplete() ? "You're All Set!" : "Let's Get Started" }}
+        </h5>
+        <button
+          ejs-button
+          type="button"
+          class="btn custom-btn mx-auto mt-2 mb-2 px-3 py-2 platform-action-secondary"
+          (click)="continue()"
+          [disabled]="isLoading() || isSubmitting()"
+         iconCss="bi bi-check2-circle">
+          {{ isOnboardingComplete() ? 'Go to Dashboard' : 'Complete Onboarding' }}
+        </button>
+      }
+    </div>
+  </div>
+</section>

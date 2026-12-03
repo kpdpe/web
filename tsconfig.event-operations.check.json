@@ -1,0 +1,1 @@
+{"extends":"./tsconfig.app.json","files":["src/app/features/operations/event-management.page.ts","src/app/features/operations/campaign-support-editor.page.ts"],"include":["src/**/*.d.ts"]}

@@ -1,0 +1,55 @@
+<section class="platform-operator-dashboard" aria-labelledby="platform-dashboard-title" [attr.aria-busy]="loading()">
+  <header class="summary-header">
+    <div><h2 id="platform-dashboard-title">Activity Summary</h2><p>Platform-wide activity across all organizations{{ data() ? ' · ' + data()!.environment.toUpperCase() : '' }}</p></div>
+    <div class="period"><ejs-dropdownlist id="platform-reporting-period" [dataSource]="periods" [fields]="periodFields" [value]="days()" (change)="changePeriod($event)" [htmlAttributes]="periodAttributes" width="160px" /></div>
+  </header>
+  <div class="operator-content">
+  @if (loading()) { <p role="status">Loading platform metrics…</p> }
+  @if (error()) { <div role="alert">{{ error() }} <button ejs-button (click)="retry()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">Retry</button></div> }
+  <div class="operator-kpis">
+    @for (card of cards(); track card.key) {
+      <article class="operator-kpi" [attr.aria-label]="card.label">
+        <span [class]="'operator-icon ' + card.color"><i [class]="'bi ' + card.icon" aria-hidden="true"></i></span>
+        <div><h2>{{ card.label }}</h2>
+          <strong>{{ card.metric?.value == null ? '—' : card.money ? (card.metric!.value | currency:'USD':'symbol':'1.0-2') : (card.metric!.value | number:'1.0-0') }}</strong>
+          @if (card.key === 'newOrganizations' && card.metric?.value != null) { <span class="operator-muted">This month (UTC)</span> }
+          @else if (card.metric?.change != null) { <span class="operator-change" [class.negative]="card.metric!.change! < 0" title="Compared with the preceding period">{{ changeLabel(card.metric!.change!) }}</span> }
+          @else { <span class="operator-muted">{{ loading() ? 'Loading…' : card.metric?.value == null ? (card.metric?.note || 'No metric returned. Retry loading the dashboard.') : 'No prior comparison' }}</span> }
+        </div>
+      </article>
+    }
+  </div>
+  <div class="operator-charts">
+    <article class="operator-chart"><h2>Donation Volume</h2>
+      @if (data(); as dashboard) {
+        @if (dashboard.metrics['donations'].value === 0) { <p>No donations in this period.</p> }
+        <ejs-chart [primaryXAxis]="xAxis" [primaryYAxis]="yAxis" [tooltip]="tooltip" [legendSettings]="legend" height="270px" width="100%">
+          <e-series-collection>
+            <e-series [dataSource]="dashboard.volume" type="StackingColumn" xName="date" yName="oneTime" name="One-time" fill="#2189ff" />
+            <e-series [dataSource]="dashboard.volume" type="StackingColumn" xName="date" yName="recurring" name="Recurring" fill="#9671ff" />
+            <e-series [dataSource]="dashboard.volume" type="StackingColumn" xName="date" yName="pledges" name="Pledges" fill="#23cbbb" />
+            @if (hasUnknown()) { <e-series [dataSource]="dashboard.volume" type="StackingColumn" xName="date" yName="unknown" name="Unclassified" fill="#a4afc5" /> }
+          </e-series-collection>
+        </ejs-chart>
+      } @else { <p>Donation volume could not be loaded. Retry loading the dashboard.</p> }
+    </article>
+    <article class="operator-chart"><h2>Platform Revenue</h2>
+      @if (data()?.revenue; as revenue) {
+        <ejs-chart [primaryXAxis]="xAxis" [primaryYAxis]="yAxis" [tooltip]="tooltip" [legendSettings]="noLegend" height="270px" width="100%"><e-series-collection><e-series [dataSource]="revenue" type="Line" xName="date" yName="amount" name="Platform revenue" fill="#2189ff" [marker]="marker" /></e-series-collection></ejs-chart>
+      } @else { <p class="operator-unavailable">{{ data()?.metrics?.['revenue']?.note || 'No revenue trend was returned. Retry loading the dashboard; contact support if it remains missing.' }}</p> }
+    </article>
+    <article class="operator-chart"><h2>Donations by Channel</h2>
+      @if (data(); as dashboard) {
+        @if (dashboard.channels.length) {
+          <div class="operator-channel-layout"><div class="operator-donut">
+            <ejs-accumulationchart [legendSettings]="noLegend" [tooltip]="tooltip" height="230px" width="100%"><e-accumulation-series-collection><e-accumulation-series [dataSource]="dashboard.channels" xName="name" yName="amount" pointColorMapping="color" type="Pie" innerRadius="72%" radius="95%" /></e-accumulation-series-collection></ejs-accumulationchart>
+            <div class="operator-donut-total"><strong>{{ dashboard.metrics['donations'].value | currency:'USD':'symbol':'1.0-0' }}</strong><span>Total</span></div>
+          </div><ul class="operator-channel-legend">@for (channel of dashboard.channels; track channel.name) { <li><span class="operator-dot" [style.background-color]="channel.color"></span><span>{{ channel.name }}</span><strong>{{ channel.percentage | number:'1.0-1' }}%</strong></li> }</ul></div>
+        } @else { <p>No donations in this period.</p> }
+      } @else { <p>Channel totals could not be loaded. Retry loading the dashboard.</p> }
+    </article>
+  </div>
+  @if (data()) { <details class="operator-definitions"><summary>Metric definitions and availability</summary><p>Reporting periods use complete UTC days.</p><ul>@for (card of cards(); track card.key) { <li><strong>{{ card.label }}:</strong> {{ card.metric?.note }}</li> }</ul></details> }
+  </div>
+</section>
+

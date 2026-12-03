@@ -1,0 +1,119 @@
+@if (groupMode) {
+  <div class="platform-group-selection-summary">
+    <button #groupTrigger ejs-button type="button" class="platform-action-secondary platform-group-selection-field" iconCss="bi bi-chevron-down"
+      [disabled]="disabled || loading || !!loadError || control.disabled" (click)="begin()" aria-haspopup="dialog" [attr.aria-expanded]="open()">
+      <strong>{{ selectedCount ? selectedCount + ' groups selected' : 'Select contact groups…' }}</strong>
+      <span [title]="selectedGroupNames">{{ selectedGroupNames || 'Choose one or more groups to receive your communication.' }}</span>
+    </button>
+    @if (selectedCount) {
+      <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-pencil-square" [disabled]="disabled || loading || !!loadError || control.disabled" (click)="begin()">Edit groups</button>
+      <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-eraser" [disabled]="disabled || loading || !!loadError || control.disabled" (click)="clearCommittedGroups()">Clear selection</button>
+    }
+  </div>
+  @if (open()) {
+    <ejs-dialog cssClass="platform-contact-selection-dialog platform-group-selection-dialog" header="Select contact groups" width="740px" [isModal]="true" [visible]="true" [showCloseIcon]="true" [closeOnEscape]="true" (close)="close()">
+      <ng-template #content>
+        <div class="platform-group-selection-content">
+          <p>Choose the groups you want to reach. Membership counts are not eligible recipient totals.</p>
+          <ejs-textbox placeholder="Search contact groups…" [value]="query()" [showClearButton]="true" [htmlAttributes]="{ 'aria-label': 'Search contact groups' }" (input)="search($event.value || '')" />
+          <div class="platform-contact-selection-toolbar" role="group" aria-label="Group view">
+            <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-collection" [attr.aria-pressed]="!selectedOnly()" (click)="showGroups(false)">All groups ({{ rows().length }})</button>
+            <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-list-check" [attr.aria-pressed]="selectedOnly()" (click)="showGroups(true)">Selected ({{ selection().size }})</button>
+            <ejs-dropdownlist [dataSource]="sortOptions" [fields]="{ text: 'name', value: 'id' }" [value]="sort()" [htmlAttributes]="{ 'aria-label': 'Sort contact groups' }" (change)="sortGroups($event.value)" />
+          </div>
+          @if (!selectedOnly()) {
+            <ejs-checkbox [label]="'Select all ' + matches().length + (query().trim() ? ' matching groups' : ' groups')" [checked]="allMatchesSelected()" [indeterminate]="matchesPartial()" [disabled]="!matches().length" (change)="selectMatchingGroups(!!$event.checked)" />
+          }
+          @if (unavailableCount()) { <p role="status">{{ unavailableCount() }} selected groups are unavailable. Their selections are preserved. Clear selections to remove them.</p> }
+          <div class="platform-contact-table-scroll">
+            @for (row of pageRows(); track row.id) {
+              <div class="platform-group-selection-row" [class.is-selected]="selection().has(row.id)">
+                <ejs-checkbox [label]="row.name" [checked]="selection().has(row.id)" (change)="toggle([row.id], !!$event.checked)" />
+                <span class="platform-group-member-count" [attr.aria-label]="(groupMetadata().get(row.id)?.count ?? 'Unknown') + ' group members'">{{ groupMetadata().get(row.id)?.count == null ? '—' : (groupMetadata().get(row.id)?.count | number) }}</span>
+              </div>
+            } @empty {
+              <div class="platform-group-selection-empty">
+                <strong>{{ query() ? 'No contact groups found' : selectedOnly() ? 'No available groups selected' : 'No contact groups yet' }}</strong>
+                <p>{{ query() ? 'Try a different search term.' : selectedOnly() ? 'Choose contact groups from All groups.' : 'You can choose all contacts or individual contacts instead.' }}</p>
+                @if (query()) { <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-x-lg" (click)="search('')">Clear search</button> }
+                @if (selectedOnly()) { <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-collection" (click)="showGroups(false)">View all groups</button> }
+              </div>
+            }
+          </div>
+          <div class="platform-contact-pagination">
+            <span>{{ matches().length }} groups · Page {{ currentPage() + 1 }} of {{ pageCount() }}</span>
+            <button ejs-button type="button" class="platform-action-back" iconCss="bi bi-arrow-left" [disabled]="currentPage() === 0" (click)="page.set(currentPage() - 1)">Previous</button>
+            <button ejs-button type="button" class="platform-action-forward" iconCss="bi bi-arrow-right" [disabled]="currentPage() + 1 >= pageCount()" (click)="page.set(currentPage() + 1)">Next</button>
+          </div>
+        </div>
+      </ng-template>
+      <ng-template #footerTemplate>
+        <div class="platform-contact-selection-footer">
+          <span role="status" aria-live="polite">{{ selection().size }} groups selected</span>
+          <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-eraser" [disabled]="!selection().size" (click)="clear()">Clear all selections</button>
+          <button ejs-button type="button" class="platform-action-stop" iconCss="bi bi-x-lg" (click)="close()">Cancel</button>
+          <button ejs-button type="button" class="platform-action-forward" iconCss="bi bi-check2-circle" [disabled]="disabled || loading || !!loadError || control.disabled" (click)="apply()">Apply selection</button>
+        </div>
+      </ng-template>
+    </ejs-dialog>
+  }
+} @else {
+<div class="platform-bulk-contact-picker">
+  <button ejs-button type="button" class="custom-btn addstoreBtn platform-action-primary" [disabled]="disabled || loading || !!loadError || control.disabled" (click)="begin()" iconCss="bi bi-person-lines-fill">Manage Contacts</button>
+  @if (loadError) {
+    <p class="crm-feedback crm-feedback-error" role="alert">{{ loadError }}</p>
+  } @else if (loading) {
+    <p class="platform-selection-summary" role="status" aria-busy="true">Loading contacts and selection…</p>
+  } @else {
+    <p class="platform-selection-summary" role="status">{{ selectedCount }} contacts selected · {{ rows().length }} available contacts</p>
+    <p class="platform-selection-summary">{{ selectionHint }}</p>
+  }
+</div>
+@if (open()) {
+  <ejs-dialog cssClass="platform-contact-selection-dialog" header="Manage Contacts" width="900px" [isModal]="true" [visible]="true" [showCloseIcon]="true" [closeOnEscape]="true" (close)="close()">
+    <ng-template #content>
+      <div class="platform-contact-selection">
+        <p class="platform-contact-intro">Search, filter, and select contacts. Apply your selection when you are ready.</p>
+        <div class="platform-contact-search"><i class="bi bi-search" aria-hidden="true"></i><ejs-textbox placeholder="Search by name or email" [value]="query()" [showClearButton]="true" [htmlAttributes]="{ 'aria-label': 'Search contacts by name or email' }" (input)="search($any($event).value ?? '')" /></div>
+        <p class="platform-contact-filter-label">Filter by last name</p>
+        <div class="platform-contact-alphabet" role="group" aria-label="Filter by last name">
+          @for (item of letters; track item) {
+            <button ejs-button type="button" [class.selected]="letter() === item" [attr.aria-pressed]="letter() === item" [disabled]="!letterAvailable(item)" (click)="chooseLetter(item)" data-button-icon-exempt="letter-filter">{{ item }}</button>
+          }
+        </div>
+        <div class="platform-contact-letter-mobile">
+          <ejs-dropdownlist [dataSource]="mobileLetters()" [value]="letter()" [htmlAttributes]="{ 'aria-label': 'Filter by last name' }" (change)="chooseLetter($event.value ?? 'All')" />
+        </div>
+        <div class="platform-contact-selection-toolbar">
+          <span class="platform-contact-count" role="status" aria-live="polite">{{ selection().size | number }} selected</span>
+          <button ejs-button type="button" [attr.aria-pressed]="selectedOnly()" (click)="toggleSelected()" iconCss="bi bi-list-check" class="platform-action-secondary">{{ selectedOnly() ? 'Show all' : 'Show selected' }}</button>
+          <button ejs-button type="button" [disabled]="!selection().size" (click)="clear()" iconCss="bi bi-eraser" class="platform-action-secondary">Clear selection</button>
+          <button ejs-button type="button" [disabled]="!matches().length || allMatchesSelected()" (click)="selectMatches()" iconCss="bi bi-check2-circle" class="platform-action-secondary">Select all {{ matches().length | number }} matches</button>
+        </div>
+        @if (unavailableCount()) { <p role="status">{{ unavailableCount() }} previously selected contacts are unavailable in this list. Their selection is preserved unless you clear it.</p> }
+        <div class="platform-contact-table-scroll">
+          <table class="platform-contact-table">
+            <caption class="sr-only">Contacts sorted by last name, then first name</caption>
+            <thead><tr><th scope="col"><ejs-checkbox label="Select this page" [checked]="pageSelected()" [indeterminate]="pagePartial()" [disabled]="!pageRows().length" (change)="selectPage(!!$event.checked)" /></th><th scope="col">Name</th><th scope="col">Email</th></tr></thead>
+            <tbody>
+              @for (row of pageRows(); track row.id) {
+                <tr [class.is-selected]="selection().has(row.id)"><td><ejs-checkbox [label]="'Select ' + row.name" [checked]="selection().has(row.id)" (change)="toggle([row.id], !!$event.checked)" /></td><td>@if (row.name.includes('@')) { <span class="platform-contact-missing-name">Name not provided</span> } @else { <span class="platform-contact-name">{{ row.name }}</span> }</td><td>{{ row.email || '—' }}</td></tr>
+              } @empty { <tr><td colspan="3">No contacts match these filters.</td></tr> }
+            </tbody>
+          </table>
+        </div>
+        <div class="platform-contact-pagination">
+          <span>{{ matches().length | number }} contacts · Page {{ currentPage() + 1 }} of {{ pageCount() }}</span>
+          <button ejs-button type="button" [disabled]="currentPage() === 0" (click)="page.set(currentPage() - 1)" iconCss="bi bi-arrow-left" class="platform-action-back">Previous</button>
+          <button ejs-button type="button" [disabled]="currentPage() + 1 >= pageCount()" (click)="page.set(currentPage() + 1)" iconCss="bi bi-arrow-right" class="platform-action-forward">Next</button>
+        </div>
+        <div class="platform-contact-selection-footer">
+          <span>{{ selection().size | number }} contacts selected</span>
+          <button ejs-button type="button" (click)="close()" class="platform-action-stop" iconCss="bi bi-x-lg">Cancel</button>
+          <button ejs-button type="button" class="custom-btn addstoreBtn platform-action-forward" [disabled]="disabled || loading || !!loadError || control.disabled" (click)="apply()" iconCss="bi bi-check2-circle">Apply Selection ({{ selection().size }})</button>
+        </div>
+      </div>
+    </ng-template>
+  </ejs-dialog>
+}
+}

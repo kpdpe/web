@@ -1,0 +1,57 @@
+@if (supportContext?.value.record) {
+  <aside app-channel-support-navigation></aside>
+} @else if (!supportContext?.creationChannel) {
+  <nav class="store-sidebar web-campaign-submenu sub-menu-list" aria-label="Store navigation">
+    <div class="web-menu-section-heading">{{ editor() ? 'Store Setup' : 'Store' }}</div>
+    @if (editor()) {
+      <a ejs-button class="web-campaign-menu-item platform-action-secondary" [class.active]="active() === 'information'"
+        [routerLink]="storeId() ? ['/store/edit', storeId()] : ['/store/add']"><img
+        src="/assets/images/new-ui-image/general-information.png" alt="" />Information</a>
+      @if (storeId()) {
+        <div class="web-menu-section-heading">Store Items</div>
+        <a ejs-button class="web-campaign-menu-item platform-action-forward" [class.active]="active() === 'items'"
+          [routerLink]="['/store', storeId(), 'item', 'add']"><img src="/assets/images/new-ui-image/item-attribute.png"
+          alt="" />Add Store Items</a>
+        <a ejs-button class="web-campaign-menu-item platform-action-secondary" [routerLink]="['/store/edit', storeId()]"
+          [class.active]="active() === 'import'" [queryParams]="{ section: 'import' }"><img
+          src="/assets/images/new-ui-image/import-item.png" alt="" />Import Store Items</a>
+        <a ejs-button class="web-campaign-menu-item platform-action-secondary" [class.active]="active() === 'inventory'"
+          [routerLink]="['/store/inventory', storeId()]"><img src="/assets/images/new-ui-image/product-inventory.png"
+          alt="" />Inventory</a>
+        <div class="web-menu-section-heading">Resources</div>
+        <a ejs-button class="web-campaign-menu-item platform-action-secondary" [routerLink]="['/store/edit', storeId()]"
+          [class.active]="active() === 'downloads'" [queryParams]="{ section: 'downloads' }"><img
+          src="/assets/images/new-ui-image/downloads-buttons.png" alt="" />Downloads</a>
+      }
+    } @else {
+      <a ejs-button class="web-campaign-menu-item platform-action-secondary" [class.active]="active() === 'stores'" routerLink="/store">
+        <img src="/assets/images/new-ui-image/store-and-orders.png" alt="" aria-hidden="true" />
+        <span>Stores</span>
+      </a>
+
+      <div class="web-menu-section-heading">Merchandising</div>
+      <a ejs-button class="web-campaign-menu-item platform-action-secondary" [class.active]="active() === 'attributes'"
+        routerLink="/store/attributes">
+        <img src="/assets/images/new-ui-image/item-attribute.png" alt="" aria-hidden="true" />
+        <span>Item Attributes</span>
+      </a>
+      <a ejs-button class="web-campaign-menu-item platform-action-secondary" [class.active]="active() === 'promocodes'"
+        routerLink="/store/promocodes">
+        <img src="/assets/images/new-ui-image/coupon.png" alt="" aria-hidden="true" />
+        <span>Promo Codes</span>
+      </a>
+
+      <div class="web-menu-section-heading">Activity</div>
+      <a ejs-button class="web-campaign-menu-item platform-action-secondary" [class.active]="active() === 'orders'" routerLink="/store/orders">
+        <img src="/assets/images/new-ui-image/new-order.png" alt="" aria-hidden="true" />
+        <span>Orders</span>
+      </a>
+    }
+  <!-- } @else {
+    <a ejs-button class="web-campaign-menu-item platform-action-secondary" routerLink="/store" iconCss="bi bi-shop">Stores</a>
+    <a ejs-button class="web-campaign-menu-item platform-action-secondary" routerLink="/store/attributes" iconCss="bi bi-sliders">Item Attributes</a>
+    <a ejs-button class="web-campaign-menu-item platform-action-secondary" routerLink="/store/promocodes" iconCss="bi bi-tag">Promo Codes</a>
+    <a ejs-button class="web-campaign-menu-item platform-action-secondary" routerLink="/store/orders" iconCss="bi bi-shop">Orders</a>
+  } -->
+  </nav>
+}

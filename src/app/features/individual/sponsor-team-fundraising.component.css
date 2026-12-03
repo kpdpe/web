@@ -1,0 +1,23 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+.table-responsive {
+  max-width: 100%;
+  overflow-x: auto;
+}
+form {
+  display: grid;
+  gap: 12px;
+  max-width: 760px;
+  margin-bottom: 16px;
+}
+.team-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 16px 0;
+}
+form button {
+  justify-self: start;
+}

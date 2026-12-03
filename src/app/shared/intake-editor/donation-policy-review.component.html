@@ -1,0 +1,42 @@
+<section class="personalization-theme-fields" aria-label="Donation experiment policy review">
+  <h3>Experiment policy review</h3>
+  <p>Prepare a local draft from the current editor values. This does not save intake settings, approve an experiment, or change donor pages.</p>
+  @if (!serverAvailable) {
+    <p role="status">Server approval is unavailable. Optimization cannot be enabled from this panel.</p>
+  } @else {
+    <p>Review fresh saved settings, then explicitly publish the approved policy version. This panel does not enable optimization.</p>
+  }
+  @if (status) { <p role="status">{{ status }}</p> }
+  <div class="home-config-field">
+  <label for="donation-policy-mode">Proposed comparison</label>
+  <ejs-dropdownlist id="donation-policy-mode" [dataSource]="modes" [fields]="{ text: 'text', value: 'value' }" [formControl]="mode" />
+  </div>
+  @if (mode.value === 'RandomizedExperiment') {
+    <div class="home-config-field">
+  <label for="donation-policy-variant">Proposed amounts in USD, separated by commas</label>
+    <ejs-textbox id="donation-policy-variant" [formControl]="variant" placeholder="15, 30, 60" />
+  </div>
+  }
+  <div class="home-config-field">
+  <label for="donation-policy-holdout">Persistent holdout (%)</label>
+  <ejs-numerictextbox id="donation-policy-holdout" [formControl]="holdout" [min]="1" [max]="50" [decimals]="2" [step]="1" />
+  </div>
+  @if (error) { <p role="alert">{{ error }}</p> }
+  @if (draft; as review) {
+    <div aria-live="polite">
+      <p><strong>Policy proposal</strong></p>
+      @for (action of review.actions; track action.id) {
+        <p><strong>{{ action.holdout ? 'Baseline holdout' : 'Comparison' }}</strong>: {{ amounts(action.presets_minor) }} · {{ action.probability_basis_points / 100 }}%</p>
+      }
+      <p>Custom amounts remain available. The organization owner must review fresh server settings before any approval. Missing exposure or financial evidence does not qualify this draft for training.</p>
+    </div>
+  }
+  <div class="platform-intake-action-buttons">
+    <button ejs-button type="button" class="custom-btn platform-action-secondary" [disabled]="busy || saving || form.invalid || !organizationId || !campaignId" (click)="prepare()" iconCss="bi bi-file-earmark-text">Prepare local draft</button>
+    @if (serverAvailable) {
+      <button ejs-button type="button" class="custom-btn platform-action-secondary" [disabled]="busy || saving || !draft" (click)="reviewServer()" iconCss="bi bi-save">Review saved settings</button>
+      <button ejs-button type="button" class="custom-btn platform-action-forward" [disabled]="busy || saving || !reviewed" (click)="publish()" iconCss="bi bi-rocket-takeoff">Publish approved version</button>
+    }
+    <button ejs-button type="button" class="platform-action-stop" [disabled]="busy || (!draft && !error)" (click)="clear()" iconCss="bi bi-eraser">Clear draft</button>
+  </div>
+</section>

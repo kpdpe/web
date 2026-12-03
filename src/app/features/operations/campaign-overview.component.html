@@ -1,0 +1,69 @@
+<section class="platform-reporting-overview" aria-label="Campaign reporting" [attr.aria-busy]="loading()">
+  <h3>Reporting Filters</h3>
+  <div class="platform-campaign-toolbar">
+    <ng-content />
+    <div class="platform-campaign-filter"><label for="campaign-overview-period">Reporting period</label><ejs-dropdownlist id="campaign-overview-period" width="100%" [dataSource]="periods" [fields]="fields" [value]="months()" (change)="selectPeriod($event.value)" /></div>
+    <div class="platform-campaign-filter"><label for="campaign-overview-currency">Amount currency</label><ejs-dropdownlist id="campaign-overview-currency" width="100%" placeholder="No recorded currencies" [dataSource]="currencies()" [value]="currency()" [enabled]="!loading() && currencies().length > 0" (change)="selectCurrency($event.value)" /></div>
+    <button ejs-button cssClass="e-primary platform-action-secondary" type="button" [disabled]="loading()" (click)="retry()" iconCss="bi bi-arrow-clockwise">{{ loading() ? 'Refreshing…' : 'Refresh' }}</button>
+  </div>
+  @if (loading()) { <p role="status">Loading campaign reporting…</p> }
+  @if (error()) { <div class="platform-campaign-report-error" role="alert"><strong>Campaign reporting is unavailable</strong><p>{{ error() }}</p><button ejs-button type="button" (click)="retry()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">Retry reporting</button></div> }
+  @if (snapshot(); as data) {
+    <app-operations-summary [cards]="cards()" />
+    <p class="platform-reporting-scope">Period totals include Campaigns and General Funds. Currency applies to amounts; donation counts and current inventory include all currencies.</p>
+    @if (!data.calendar.length) { <p role="status">Period reporting is unavailable: no eligible organization has a usable reporting time zone. Current inventory is shown separately.</p> }
+    @if (currency() && !selectedTotal()) { <p role="status">No amount reporting is available for {{ currency() }} in this scope. Select an available currency.</p> }
+    @if (data.quality.organizations_using_utc || data.quality.organizations_without_timezone || data.quality.conflicting_transactions || data.quality.unattributed_transactions || data.quality.unknown_currency_donations) {
+      <div class="platform-campaign-report-error" role="status"><strong>Reporting coverage notice</strong>
+        <p>
+          @if (data.quality.organizations_using_utc) { <span>{{ data.quality.organizations_using_utc | number }} organizations use UTC fallback. </span> }
+          @if (data.quality.organizations_without_timezone) { <span>{{ data.quality.organizations_without_timezone | number }} organizations lack a usable reporting zone. </span> }
+          @if (data.quality.conflicting_transactions) { <span>{{ data.quality.conflicting_transactions | number }} conflicting transactions excluded. </span> }
+          @if (data.quality.unattributed_transactions) { <span>{{ data.quality.unattributed_transactions | number }} donations lack a matching Campaign or General Fund. </span> }
+          @if (data.quality.unknown_currency_donations) { <span>{{ data.quality.unknown_currency_donations | number }} donations have no recorded currency and contribute to counts only.</span> }
+        </p>
+      </div>
+    }
+    <div class="platform-dashboard-analytics">
+    @if (data.calendar.length) {
+      <section class="platform-panel platform-reporting-chart" aria-label="Monthly Donation Volume">
+        <div class="platform-campaign-toolbar">
+          <div class="platform-reporting-chart-heading"><h3>Monthly Donation Volume</h3><small>{{ data.calendar[0] }} – {{ data.calendar[data.calendar.length - 1] }} · Current period</small></div>
+          <div class="platform-campaign-filter"><label for="campaign-overview-measure">Measure</label><ejs-dropdownlist id="campaign-overview-measure" width="100%" [dataSource]="measures" [fields]="fields" [value]="metric()" (change)="metric.set($event.value)" /></div>
+        </div>
+        @if (metric() === 'amount' && (!currency() || selectedTotal()?.amount == null)) { <p>Chart unavailable for the selected currency.</p> } @else {
+          @if (!hasDonations()) { <p role="status">No {{ metric() === 'amount' ? 'recorded amounts' : 'donations' }} in the selected period.</p> }
+          <ejs-chart width="100%" height="280px" [primaryXAxis]="axis" [primaryYAxis]="valueAxis()" [tooltip]="{ enable: true, shared: true }" [legendSettings]="{ visible: true }">
+            <e-series-collection>
+              <e-series [dataSource]="trend()" type="Line" xName="month" yName="campaign" name="Campaigns" fill="#542488" />
+              <e-series [dataSource]="trend()" type="Line" xName="month" yName="generalFund" name="General Funds" fill="#009b69" />
+              <e-series [dataSource]="trend()" type="Line" xName="month" yName="combined" name="Combined total" fill="#1682f8" />
+            </e-series-collection>
+          </ejs-chart>
+        }
+        <small>Prior-period comparisons are available in the KPI cards. Monthly prior-period series are not supplied by reporting.</small>
+      </section>
+    }
+    <app-dashboard-breakdown heading="Campaign Creations by Source" [rows]="sourceBreakdown()" note="Creation counts for the selected reporting period." />
+    <app-dashboard-breakdown heading="Creation Source Counts" [rows]="sourceBreakdown()" [chart]="false" note="Counts describe creation methods, not donation attribution." />
+    </div>
+    <details class="platform-reporting-details"><summary>Operational health</summary><app-operations-health [organizationId]="organizationId()" channel="campaign" /></details>
+    <nav class="platform-channel-grid-actions" aria-label="Investigate campaign records">
+      <a ejs-button routerLink="/operations/campaigns/all" queryParamsHandling="preserve" iconCss="bi bi-flag" class="platform-action-primary">Browse Campaigns &amp; General Funds</a>
+      <a ejs-button routerLink="/operations/campaigns/support" queryParamsHandling="preserve" iconCss="bi bi-chat-dots" class="platform-action-primary">Open Admin Support</a>
+    </nav>
+    <details class="platform-reporting-details">
+      <summary>Reporting Details ⓘ</summary>
+      <p>Period metrics cover {{ months() }} completed calendar months in each organization’s time zone, or UTC where no usable zone is saved. Comparisons use the preceding {{ months() }} completed months; a missing or zero prior value has no percentage comparison.</p>
+      <p>UTC fallback: {{ data.quality.organizations_using_utc ?? 0 | number }} organizations. Current active counts use open states (Created, Active, Open, Running); expired Campaigns are excluded using the organization’s time zone, with UTC for missing zones. General Funds are excluded from Campaign counts. Inventory counts are not historical period counts and are not currency filtered.</p>
+      <p>Successful positive gifts exclude supporter fees, following the existing transaction report. Tracking rows are deduplicated. Refunds and adjustments absent from that report are not reflected. Amounts use recorded transaction currency; no conversion or account-currency assumption.</p>
+      <h4>General Fund Onboarding</h4>
+      <p>{{ data.general_funds_initialized | number }} current General Funds were initialized in the period. Stored lifecycle states are shown separately; Created is not inferred to mean Draft or Published.</p>
+      <ul>@for (state of data.general_fund_states; track state.status_state) { <li>{{ state.status_state }}: {{ state.count | number }}</li> } @empty { <li>No General Funds initialized in this period.</li> }</ul>
+      <p>Report read at {{ data.read_at }}.</p>
+    </details>
+  }
+</section>
+<details class="platform-reporting-details"><summary>Channel Creation and AI Adoption</summary>
+  <app-channel-creation-overview fixedChannel="campaign" [organizationId]="organizationId()" [months]="months()" [revision]="revision()" [embedded]="true" [amountCurrency]="currency()" />
+</details>

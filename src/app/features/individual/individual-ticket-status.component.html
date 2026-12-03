@@ -1,0 +1,54 @@
+<main class="inside-body-content individual-web-page">
+  <section class="individual-status-page">
+    <article class="individual-status-card">
+      <span class="individual-status-kicker">Ticket Information</span>
+      <h1>{{ ticketTitle() }}</h1>
+      <p class="individual-status-meta">
+        {{ stringValue(ticketInfo()?.['event_date']) | date: 'EEEE - MMMM d, y h:mm a' }}
+      </p>
+      <p class="individual-status-meta">{{ stringValue(ticketInfo()?.['location_name']) }}</p>
+
+      <dl class="individual-status-details">
+        <div class="individual-status-row">
+          <dt>Ticket Number</dt>
+          <dd class="individual-status-ticket-number">
+            {{ stringValue(ticketInfo()?.['ticket_number']) || '- - - - -' }}
+          </dd>
+        </div>
+        <div class="individual-status-row">
+          <dt>Admission</dt>
+          <dd>{{ stringValue(ticketInfo()?.['ticket_type']) || '-' }}</dd>
+        </div>
+        <div class="individual-status-row">
+          <dt>Price</dt>
+          <dd>{{ numberValue(ticketInfo()?.['price']) | currency }}</dd>
+        </div>
+      </dl>
+
+      @if (stringValue(ticketInfo()?.['ticket_status']) === 'used') {
+        <div class="individual-note-panel danger">Ticket is already used.</div>
+      } @else {
+        <div class="individual-note-panel success">Ticket is ready.</div>
+        @if (session()) {
+          <button
+            ejs-button
+            type="button"
+            class="btn custom-btn addstoreBtn py-2 individual-status-action platform-action-secondary"
+            (click)="admit()"
+           iconCss="bi bi-shield-check">
+            Admit
+          </button>
+        } @else {
+          <button
+            ejs-button
+            type="button"
+            class="btn custom-btn lightBtn py-2 individual-status-action platform-action-secondary"
+            (click)="directions()"
+           iconCss="bi bi-geo-alt">
+            Get Direction
+          </button>
+        }
+      }
+    </article>
+  </section>
+</main>

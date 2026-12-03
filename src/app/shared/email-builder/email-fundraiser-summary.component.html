@@ -1,0 +1,13 @@
+<article class="email-featured-summary">
+  <img [src]="resource().imageUrl && safeUrl(resource().imageUrl!) ? resource().imageUrl : fallback" alt="" (error)="$any($event.target).src = fallback" />
+  <div>
+    <strong>{{ resource().name }}</strong>
+    <p>Fundraising campaign @if (resource().status) { · {{ resource().status }} }</p>
+    @if (resource().description) { <p>{{ resource().description }}</p> }
+    @if (currency(); as code) {
+      @if (resource().raised !== undefined) { <p>{{ resource().raised | currency:code }} raised @if (resource().goal) { of {{ resource().goal | currency:code }} goal }</p> }
+      @if (progress() !== null) { <progress [value]="progress()" max="100" [attr.aria-label]="resource().name + ' fundraising progress'"></progress> <span>{{ progress() | number:'1.0-0' }}%</span> }
+    }
+    @if (resource().url && safeUrl(resource().url!)) { <a [href]="resource().url" target="_blank" rel="noopener noreferrer"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> View fundraiser <span class="visually-hidden">(opens in a new tab)</span></a> }
+  </div>
+</article>

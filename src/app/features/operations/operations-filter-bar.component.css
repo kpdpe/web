@@ -1,0 +1,31 @@
+:host { display: block; }
+.filter-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0 20px;
+}
+.filter-actions .filter-action {
+  min-height: 40px;
+  min-width: 132px;
+  padding: 10px 20px;
+  margin: 0;
+  border: 1px solid #54248a;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  text-transform: none;
+  box-shadow: none;
+}
+.filter-actions .filter-reset { background: #fff; color: #54248a; }
+.filter-actions .filter-reset:hover { background: #f3eef8; }
+.filter-actions .filter-apply { background: #54248a; color: #fff; }
+.filter-actions .filter-apply:hover { background: #40196e; }
+.filter-actions .filter-action:focus-visible { outline: 3px solid #ac8bce; outline-offset: 3px; }
+@media (max-width: 480px) {
+  .filter-actions .filter-action { flex: 1 1 132px; }
+}

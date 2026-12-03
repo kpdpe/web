@@ -1,0 +1,756 @@
+{
+  "summary": {
+    "sourceFiles": 351,
+    "substantiveRoutines": 1046,
+    "exactDuplicateGroups": 11,
+    "exactImplementationGroups": 0,
+    "sharedAdapterPairs": 176,
+    "reviewedNearPairs": 10,
+    "unreviewedNearPairs": 0
+  },
+  "moduleCoverage": {
+    "features/about": 1,
+    "features/ai-assistant": 6,
+    "features/auction": 5,
+    "features/auth": 14,
+    "features/campaign": 4,
+    "features/class": 9,
+    "features/community": 4,
+    "features/contact": 1,
+    "features/crm": 23,
+    "features/email-redirect": 1,
+    "features/event": 13,
+    "features/feature": 25,
+    "features/feature-pages": 1,
+    "features/home": 1,
+    "features/home-page-configuration": 2,
+    "features/incentives": 1,
+    "features/individual": 43,
+    "features/legal": 1,
+    "features/management": 5,
+    "features/my-account": 6,
+    "features/operations": 15,
+    "features/partners": 5,
+    "features/personalization": 3,
+    "features/platform": 1,
+    "features/platform-growth": 4,
+    "features/post-login-module": 1,
+    "features/pricing": 2,
+    "features/raffle": 7,
+    "features/reporting": 6,
+    "features/resources": 4,
+    "features/solutions": 17,
+    "features/sponsor": 2,
+    "features/spotlight": 1,
+    "features/staff-member": 4,
+    "features/store": 11,
+    "shared/campaign-selector": 1,
+    "shared/campaign-updates": 2,
+    "shared/class-navigation": 2,
+    "shared/downloads": 12,
+    "shared/forms": 4,
+    "shared/image-field": 3,
+    "shared/intake-editor": 3,
+    "shared/layout": 5,
+    "shared/location-fields": 1,
+    "shared/outside-contribution": 1,
+    "shared/pipes": 1,
+    "shared/promo-code-grid": 1,
+    "shared/promo-codes": 6,
+    "shared/registration-additional-info": 2,
+    "shared/search": 2,
+    "shared/security": 1,
+    "shared/sponsorship": 7,
+    "shared/teams": 8,
+    "shared/ui": 19,
+    "core/api": 4,
+    "core/auth": 8,
+    "core/config": 2,
+    "core/query-params": 2,
+    "core/resource-center": 3,
+    "core/seo": 1,
+    "core/tracking": 1
+  },
+  "exactDuplicates": [
+    [
+      {
+        "file": "src/app/features/auction/auction-edit.page.ts",
+        "name": "clickUpload",
+        "line": 107,
+        "characters": 163,
+        "classification": "shared-adapter",
+        "owner": "../../shared/image-field/read-image-file",
+        "sharedFunction": "readImageFile"
+      },
+      {
+        "file": "src/app/features/auction/auction-item-edit.page.ts",
+        "name": "clickUpload",
+        "line": 101,
+        "characters": 163,
+        "classification": "shared-adapter",
+        "owner": "../../shared/image-field/read-image-file",
+        "sharedFunction": "readImageFile"
+      }
+    ],
+    [
+      {
+        "file": "src/app/features/auction/auction-edit.page.ts",
+        "name": "organizationId",
+        "line": 224,
+        "characters": 102,
+        "classification": "shared-adapter",
+        "owner": "../../shared/forms/value-conversion",
+        "sharedFunction": "stringValue"
+      },
+      {
+        "file": "src/app/features/auction/auction-item-edit.page.ts",
+        "name": "organizationId",
+        "line": 285,
+        "characters": 102,
+        "classification": "shared-adapter",
+        "owner": "../../shared/forms/value-conversion",
+        "sharedFunction": "stringValue"
+      },
+      {
+        "file": "src/app/features/auction/auction-management.page.ts",
+        "name": "organizationId",
+        "line": 352,
+        "characters": 102,
+        "classification": "shared-adapter",
+        "owner": "../../shared/forms/value-conversion",
+        "sharedFunction": "stringValue"
+      },
+      {
+        "file": "src/app/features/class/class-edit.page.ts",
+        "name": "organizationId",
+        "line": 315,
+        "characters": 102,
+        "classification": "shared-adapter",
+        "owner": "../../shared/forms/value-conversion",
+        "sharedFunction": "stringValue"
+      },
+      {
+        "file": "src/app/features/class/class-order-edit.page.ts",
+        "name": "organizationId",
+        "line": 136,
+        "characters": 102,
+        "classification": "shared-adapter",
+        "owner": "../../shared/forms/value-conversion",
+        "sharedFunction": "stringValue"
+      },
+      {
+        "file": "src/app/features/class/class-promo-code-edit.page.ts",
+        "name": "organizationId",
+        "line": 87,
+        "characters": 102,
+        "classification": "shared-adapter",
+        "owner": "../../shared/forms/value-conversion",
+        "sharedFunction": "stringValue"
+      },
+      {
+        "file": "src/app/features/class/class-service-provider-edit.page.ts",
+        "name": "organizationId",
+        "line": 124,
+        "characters": 102,
+        "classification": "shared-adapter",
+        "owner": "../../shared/forms/value-conversion",
+        "sharedFunction": "stringValue"
+      },
+      {
+        "file": "src/app/features/community/community.page.ts",
+        "name": "organizationId",
+        "line": 807,
+        "characters": 102,
+        "classification": "shared-adapter",
+        "owner": "../../shared/forms/value-conversion",
+        "sharedFunction": "stringValue"
+      },
+      {
+        "file": "src/app/features/crm/crm-contact-activity.page.ts",
+        "name": "organizationId",
+        "line": 361,
+        "characters": 102,
+        "classification": "shared-adapter",
+        "owner": "../../shared/forms/value-conversion",
+        "sharedFunction": "stringValue"
+      },
+      {
+        "file": "src/app/features/crm/crm-edit.page.ts",
+        "name": "organizationId",
+        "line": 1547,
+        "characters": 102,
+        "classification": "shared-adapter",
+        "owner": "../../shared/forms/value-conversion",
+        "sharedFunction": "stringValue"
+      },
+      {
+        "file": "src/app/features/crm/crm-management.page.ts",
+        "name": "organizationId",
+        "line": 557,
+        "characters": 102,
+        "classification": "shared-adapter",
+        "owner": "../../shared/forms/value-conversion",
+        "sharedFunction": "stringValue"
+      },
+      {
+        "file": "src/app/features/event/event-auxiliary-edit.page.ts",
+        "name": "organizationId",
+        "line": 189,
+        "characters": 102,
+        "classification": "shared-adapter",
+        "owner": "../../shared/forms/value-conversion",
+        "sharedFunction": "stringValue"
+      },
+      {
+        "file": "src/app/features/event/event-management.page.ts",
+        "name": "organizationId",
+        "line": 489,
+        "characters": 102,
+        "classification": "shared-adapter",
+        "owner": "../../shared/forms/value-conversion",
+        "sharedFunction": "stringValue"
+      },
+      {
+        "file": "src/app/features/event/event-promo-code-edit.page.ts",
+        "name": "organizationId",
+        "line": 95,
+        "characters": 102,
+        "classification": "shared-adapter",
+        "owner": "../../shared/forms/value-conversion",
+        "sharedFunction": "stringValue"
+      },
+      {
+        "file": "src/app/features/event/event-ticket-type-edit.page.ts",
+        "name": "organizationId",
+        "line": 270,
+        "characters": 102,
+        "classification": "shared-adapter",
+        "owner": "../../shared/forms/value-conversion",
+        "sharedFunction": "stringValue"
+      },
+      {
+        "file": "src/app/features/raffle/raffle-management.page.ts",
+        "name": "organizationId",
+        "line": 491,
+        "characters": 102,
+        "classification": "shared-adapter",
+        "owner": "../../shared/forms/value-conversion",
+        "sharedFunction": "stringValue"
+      },
+      {
+        "file": "src/app/features/raffle/raffle-prize-edit.page.ts",
+        "name": "organizationId",
+        "line": 200,
+        "characters": 102,
+        "classification": "shared-adapter",
+        "owner": "../../shared/forms/value-conversion",
+        "sharedFunction": "stringValue"
+      },
+      {
+        "file": "src/app/features/raffle/raffle-promo-code-edit.page.ts",
+        "name": "organizationId",
+        "line": 91,
+        "characters": 102,
+        "classification": "shared-adapter",
+        "owner": "../../shared/forms/value-conversion",
+        "sharedFunction": "stringValue"
+      },
+      {
+        "file": "src/app/features/raffle/raffle-winner-detail.page.ts",
+        "name": "organizationId",
+        "line": 157,
+        "characters": 102,
+        "classification": "shared-adapter",
+        "owner": "../../shared/forms/value-conversion",
+        "sharedFunction": "stringValue"
+      },
+      {
+        "file": "src/app/features/reporting/reporting.page.ts",
+        "name": "organizationId",
+        "line": 1327,
+        "characters": 102,
+        "classification": "shared-adapter",
+        "owner": "../../shared/forms/value-conversion",
+        "sharedFunction": "stringValue"
+      },
+      {
+        "file": "src/app/features/staff-member/staff-member-edit.page.ts",
+        "name": "organizationId",
+        "line": 333,
+        "characters": 102,
+        "classification": "shared-adapter",
+        "owner": "../../shared/forms/value-conversion",
+        "sharedFunction": "stringValue"
+      },
+      {
+        "file": "src/app/features/staff-member/staff-member-management.page.ts",
+        "name": "organizationId",
+        "line": 138,
+        "characters": 102,
+        "classification": "shared-adapter",
+        "owner": "../../shared/forms/value-conversion",
+        "sharedFunction": "stringValue"
+      },
+      {
+        "file": "src/app/features/store/store-attribute-edit.page.ts",
+        "name": "organizationId",
+        "line": 233,
+        "characters": 102,
+        "classification": "shared-adapter",
+        "owner": "../../shared/forms/value-conversion",
+        "sharedFunction": "stringValue"
+      },
+      {
+        "file": "src/app/features/store/store-item-edit.page.ts",
+        "name": "organizationId",
+        "line": 334,
+        "characters": 102,
+        "classification": "shared-adapter",
+        "owner": "../../shared/forms/value-conversion",
+        "sharedFunction": "stringValue"
+      },
+      {
+        "file": "src/app/features/store/store-management.page.ts",
+        "name": "organizationId",
+        "line": 524,
+        "characters": 102,
+        "classification": "shared-adapter",
+        "owner": "../../shared/forms/value-conversion",
+        "sharedFunction": "stringValue"
+      },
+      {
+        "file": "src/app/features/store/store-promo-code-edit.page.ts",
+        "name": "organizationId",
+        "line": 268,
+        "characters": 102,
+        "classification": "shared-adapter",
+        "owner": "../../shared/forms/value-conversion",
+        "sharedFunction": "stringValue"
+      }
+    ],
+    [
+      {
+        "file": "src/app/features/auction/auction.service.ts",
+        "name": "saveRegistrationField",
+        "line": 102,
+        "characters": 152,
+        "classification": "single-call-adapter",
+        "owner": "this.changeRegistrationFields"
+      },
+      {
+        "file": "src/app/features/raffle/raffle.service.ts",
+        "name": "saveRegistrationField",
+        "line": 129,
+        "characters": 152,
+        "classification": "single-call-adapter",
+        "owner": "this.changeRegistrationFields"
+      },
+      {
+        "file": "src/app/features/store/store.service.ts",
+        "name": "saveRegistrationField",
+        "line": 155,
+        "characters": 152,
+        "classification": "single-call-adapter",
+        "owner": "this.changeRegistrationFields"
+      }
+    ],
+    [
+      {
+        "file": "src/app/features/auction/auction.service.ts",
+        "name": "updateRegistrationFields",
+        "line": 114,
+        "characters": 153,
+        "classification": "single-call-adapter",
+        "owner": "this.changeRegistrationFields"
+      },
+      {
+        "file": "src/app/features/raffle/raffle.service.ts",
+        "name": "updateRegistrationFields",
+        "line": 141,
+        "characters": 153,
+        "classification": "single-call-adapter",
+        "owner": "this.changeRegistrationFields"
+      },
+      {
+        "file": "src/app/features/store/store.service.ts",
+        "name": "updateRegistrationFields",
+        "line": 167,
+        "characters": 153,
+        "classification": "single-call-adapter",
+        "owner": "this.changeRegistrationFields"
+      }
+    ],
+    [
+      {
+        "file": "src/app/features/auction/auction.service.ts",
+        "name": "deleteRegistrationField",
+        "line": 126,
+        "characters": 142,
+        "classification": "single-call-adapter",
+        "owner": "this.changeRegistrationFields"
+      },
+      {
+        "file": "src/app/features/raffle/raffle.service.ts",
+        "name": "deleteRegistrationField",
+        "line": 153,
+        "characters": 142,
+        "classification": "single-call-adapter",
+        "owner": "this.changeRegistrationFields"
+      },
+      {
+        "file": "src/app/features/store/store.service.ts",
+        "name": "deleteRegistrationField",
+        "line": 179,
+        "characters": 142,
+        "classification": "single-call-adapter",
+        "owner": "this.changeRegistrationFields"
+      }
+    ],
+    [
+      {
+        "file": "src/app/features/class/class-management.page.ts",
+        "name": "organizationId",
+        "line": 338,
+        "characters": 101,
+        "classification": "shared-adapter",
+        "owner": "../../core/auth/auth-session.service",
+        "sharedFunction": "organizationIdForExternalPage"
+      },
+      {
+        "file": "src/app/features/class/class-pickup-detail.page.ts",
+        "name": "organizationId",
+        "line": 126,
+        "characters": 101,
+        "classification": "shared-adapter",
+        "owner": "../../core/auth/auth-session.service",
+        "sharedFunction": "organizationIdForExternalPage"
+      }
+    ],
+    [
+      {
+        "file": "src/app/features/class/class.service.ts",
+        "name": "getOrganizationPromoCodeDetails",
+        "line": 284,
+        "characters": 101,
+        "classification": "single-call-adapter",
+        "owner": "promoCodeApi.getOrganizationPromoCodeDetails"
+      },
+      {
+        "file": "src/app/features/event/event.service.ts",
+        "name": "getOrganizationPromoCodeDetails",
+        "line": 375,
+        "characters": 101,
+        "classification": "single-call-adapter",
+        "owner": "promoCodeApi.getOrganizationPromoCodeDetails"
+      },
+      {
+        "file": "src/app/features/raffle/raffle.service.ts",
+        "name": "getOrganizationPromoCodeDetails",
+        "line": 313,
+        "characters": 101,
+        "classification": "single-call-adapter",
+        "owner": "promoCodeApi.getOrganizationPromoCodeDetails"
+      }
+    ],
+    [
+      {
+        "file": "src/app/features/class/class.service.ts",
+        "name": "updateOrganizationPromoCode",
+        "line": 295,
+        "characters": 106,
+        "classification": "single-call-adapter",
+        "owner": "promoCodeApi.updateOrganizationPromoCode"
+      },
+      {
+        "file": "src/app/features/event/event.service.ts",
+        "name": "updateOrganizationPromoCode",
+        "line": 386,
+        "characters": 106,
+        "classification": "single-call-adapter",
+        "owner": "promoCodeApi.updateOrganizationPromoCode"
+      },
+      {
+        "file": "src/app/features/raffle/raffle.service.ts",
+        "name": "updateOrganizationPromoCode",
+        "line": 324,
+        "characters": 106,
+        "classification": "single-call-adapter",
+        "owner": "promoCodeApi.updateOrganizationPromoCode"
+      }
+    ],
+    [
+      {
+        "file": "src/app/features/event/event-edit.page.ts",
+        "name": "clickUpload",
+        "line": 138,
+        "characters": 165,
+        "classification": "shared-adapter",
+        "owner": "../../shared/image-field/read-image-file",
+        "sharedFunction": "readImageFile"
+      },
+      {
+        "file": "src/app/features/raffle/raffle-edit.page.ts",
+        "name": "clickUpload",
+        "line": 121,
+        "characters": 165,
+        "classification": "shared-adapter",
+        "owner": "../../shared/image-field/read-image-file",
+        "sharedFunction": "readImageFile"
+      },
+      {
+        "file": "src/app/features/raffle/raffle-prize-edit.page.ts",
+        "name": "clickUpload",
+        "line": 78,
+        "characters": 165,
+        "classification": "shared-adapter",
+        "owner": "../../shared/image-field/read-image-file",
+        "sharedFunction": "readImageFile"
+      }
+    ],
+    [
+      {
+        "file": "src/app/features/store/store-edit.page.ts",
+        "name": "clickUpload",
+        "line": 171,
+        "characters": 323,
+        "classification": "shared-adapter",
+        "owner": "../../shared/image-field/read-image-file",
+        "sharedFunction": "readImageFile"
+      },
+      {
+        "file": "src/app/features/store/store-item-edit.page.ts",
+        "name": "clickUpload",
+        "line": 150,
+        "characters": 323,
+        "classification": "shared-adapter",
+        "owner": "../../shared/image-field/read-image-file",
+        "sharedFunction": "readImageFile"
+      }
+    ],
+    [
+      {
+        "file": "src/app/features/store/store-edit.page.ts",
+        "name": "removeImage",
+        "line": 186,
+        "characters": 330,
+        "classification": "shared-adapter",
+        "owner": "../../shared/image-field/read-image-file",
+        "sharedFunction": "clearImageField"
+      },
+      {
+        "file": "src/app/features/store/store-item-edit.page.ts",
+        "name": "removeImage",
+        "line": 165,
+        "characters": 330,
+        "classification": "shared-adapter",
+        "owner": "../../shared/image-field/read-image-file",
+        "sharedFunction": "clearImageField"
+      }
+    ]
+  ],
+  "nearDuplicates": [
+    {
+      "literalSimilarity": 100,
+      "structuralSimilarity": 100,
+      "a": {
+        "file": "src/app/features/class/class.service.ts",
+        "name": "updateScheduledPickupDetails",
+        "line": 375,
+        "characters": 219,
+        "classification": "single-call-adapter",
+        "owner": "this.api\n      .put<unknown, object>(\n        `/organization/${organizationId}/classes/${classId}/sessions/${sessionId}/pickups/${pickupId}`,\n        request,\n      )\n      .pipe"
+      },
+      "b": {
+        "file": "src/app/features/raffle/raffle.service.ts",
+        "name": "updateOrganizationRaffleWinner",
+        "line": 294,
+        "characters": 217,
+        "classification": "single-call-adapter",
+        "owner": "this.api\n      .put<unknown, object>(\n        `/organization/${organizationId}/raffles/${raffleId}/prizes/${prizeId}/drawing/${drawingId}`,\n        request,\n      )\n      .pipe"
+      },
+      "review": "Shared/configuration adapters; owners and permitted module differences are recorded on each routine."
+    },
+    {
+      "literalSimilarity": 95,
+      "structuralSimilarity": 95,
+      "a": {
+        "file": "src/app/features/class/class.service.ts",
+        "name": "updateScheduledPickupDetails",
+        "line": 375,
+        "characters": 219,
+        "classification": "single-call-adapter",
+        "owner": "this.api\n      .put<unknown, object>(\n        `/organization/${organizationId}/classes/${classId}/sessions/${sessionId}/pickups/${pickupId}`,\n        request,\n      )\n      .pipe"
+      },
+      "b": {
+        "file": "src/app/features/raffle/raffle.service.ts",
+        "name": "drawRafflePrize",
+        "line": 258,
+        "characters": 205,
+        "classification": "single-call-adapter",
+        "owner": "this.api\n      .post<unknown, object>(\n        `/organization/${organizationId}/raffles/${raffleId}/prizes/${prizeId}/drawing`,\n        request,\n      )\n      .pipe"
+      },
+      "review": "Shared/configuration adapters; owners and permitted module differences are recorded on each routine."
+    },
+    {
+      "literalSimilarity": 83,
+      "structuralSimilarity": 83,
+      "a": {
+        "file": "src/app/features/crm/crm-outreach.service.ts",
+        "name": "completeSocialCallback",
+        "line": 21,
+        "characters": 200,
+        "classification": "single-call-adapter",
+        "owner": "this.api.post"
+      },
+      "b": {
+        "file": "src/app/features/crm/crm.service.ts",
+        "name": "updatePublicEmailPreference",
+        "line": 181,
+        "characters": 215,
+        "classification": "single-call-adapter",
+        "owner": "this.api.post"
+      },
+      "review": "Shared/configuration adapters; owners and permitted module differences are recorded on each routine."
+    },
+    {
+      "literalSimilarity": 70,
+      "structuralSimilarity": 83,
+      "a": {
+        "file": "src/app/features/reporting/reporting-crm-queries.ts",
+        "name": "emailConversionSummaryQuery",
+        "line": 85,
+        "characters": 2862,
+        "classification": "implementation"
+      },
+      "b": {
+        "file": "src/app/features/reporting/reporting-operational-queries.ts",
+        "name": "promoSummaryQuery",
+        "line": 183,
+        "characters": 1779,
+        "classification": "implementation"
+      },
+      "review": "Reviewed SQL metric definitions: email attribution/conversion/averages and promo/forecast metrics have different joins, aggregation and grouping. Calendar-date formatting is shared; their SQL remains domain-owned."
+    },
+    {
+      "literalSimilarity": 70,
+      "structuralSimilarity": 83,
+      "a": {
+        "file": "src/app/features/reporting/reporting-crm-queries.ts",
+        "name": "averageEmailDonationQuery",
+        "line": 40,
+        "characters": 2527,
+        "classification": "implementation"
+      },
+      "b": {
+        "file": "src/app/features/reporting/reporting-operational-queries.ts",
+        "name": "promoSummaryQuery",
+        "line": 183,
+        "characters": 1779,
+        "classification": "implementation"
+      },
+      "review": "Reviewed SQL metric definitions: email attribution/conversion/averages and promo/forecast metrics have different joins, aggregation and grouping. Calendar-date formatting is shared; their SQL remains domain-owned."
+    },
+    {
+      "literalSimilarity": 69,
+      "structuralSimilarity": 82,
+      "a": {
+        "file": "src/app/features/reporting/reporting-crm-queries.ts",
+        "name": "emailFundRaisedQuery",
+        "line": 25,
+        "characters": 846,
+        "classification": "implementation"
+      },
+      "b": {
+        "file": "src/app/features/reporting/reporting-operational-queries.ts",
+        "name": "donationForecastQuery",
+        "line": 125,
+        "characters": 903,
+        "classification": "implementation"
+      },
+      "review": "Reviewed SQL metric definitions: email attribution/conversion/averages and promo/forecast metrics have different joins, aggregation and grouping. Calendar-date formatting is shared; their SQL remains domain-owned."
+    },
+    {
+      "literalSimilarity": 67,
+      "structuralSimilarity": 80,
+      "a": {
+        "file": "src/app/features/store/store-attribute-edit.page.ts",
+        "name": "ngOnInit",
+        "line": 67,
+        "characters": 218,
+        "classification": "implementation"
+      },
+      "b": {
+        "file": "src/app/features/store/store-item-edit.page.ts",
+        "name": "ngOnInit",
+        "line": 95,
+        "characters": 286,
+        "classification": "implementation"
+      },
+      "review": "Reviewed route initialization: attribute editor loads an attribute; item editor loads its item and attribute choices. Different identifiers and domain loads."
+    },
+    {
+      "literalSimilarity": 20,
+      "structuralSimilarity": 100,
+      "a": {
+        "file": "src/app/features/crm/crm-contact-activity.page.ts",
+        "name": "title",
+        "line": 97,
+        "characters": 223,
+        "classification": "declarative-labels",
+        "review": "Module labels and keys differ; this is page configuration, not a repeated workflow."
+      },
+      "b": {
+        "file": "src/app/features/crm/crm-management.page.ts",
+        "name": "addLabel",
+        "line": 255,
+        "characters": 241,
+        "classification": "declarative-labels",
+        "review": "Module labels and keys differ; this is page configuration, not a repeated workflow."
+      },
+      "review": "Shared/configuration adapters; owners and permitted module differences are recorded on each routine."
+    },
+    {
+      "literalSimilarity": 17,
+      "structuralSimilarity": 100,
+      "a": {
+        "file": "src/app/features/crm/crm-contact-activity.page.ts",
+        "name": "title",
+        "line": 97,
+        "characters": 223,
+        "classification": "declarative-labels",
+        "review": "Module labels and keys differ; this is page configuration, not a repeated workflow."
+      },
+      "b": {
+        "file": "src/app/features/crm/crm-edit.page.ts",
+        "name": "title",
+        "line": 423,
+        "characters": 315,
+        "classification": "declarative-labels",
+        "review": "Module labels and keys differ; this is page configuration, not a repeated workflow."
+      },
+      "review": "Shared/configuration adapters; owners and permitted module differences are recorded on each routine."
+    },
+    {
+      "literalSimilarity": 16,
+      "structuralSimilarity": 100,
+      "a": {
+        "file": "src/app/features/crm/crm-edit.page.ts",
+        "name": "title",
+        "line": 423,
+        "characters": 315,
+        "classification": "declarative-labels",
+        "review": "Module labels and keys differ; this is page configuration, not a repeated workflow."
+      },
+      "b": {
+        "file": "src/app/features/crm/crm-management.page.ts",
+        "name": "addLabel",
+        "line": 255,
+        "characters": 241,
+        "classification": "declarative-labels",
+        "review": "Module labels and keys differ; this is page configuration, not a repeated workflow."
+      },
+      "review": "Shared/configuration adapters; owners and permitted module differences are recorded on each routine."
+    }
+  ],
+  "scope": "All non-test TypeScript in features/shared/core, including public siblings so authenticated pages/directives are not omitted. Exact bodies >=100 characters; identifier-normalized and structural 6-token-shingle similarity >=80% for bodies >=200 characters. Thin adapters are reported separately, not evidence that every behavior is equivalent. Semantic review and UI audit remain required."
+}

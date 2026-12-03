@@ -1,0 +1,118 @@
+<app-account-workspace-header />
+<main
+  class="inside-body-content campaign-admin web-campaign-page web-campaign-edit-page class-admin-page"
+>
+  <section class="features-hero-section purple-block-background">
+    <article class="container-new topheader-feature-relative">
+      <h1 class="banner-title mb-4 text-white">
+        {{ serviceId ? 'Edit' : 'Add' }} <span class="light-text">Service Provider</span>
+      </h1>
+      <ol class="breadcrumb breadcrumb-header">
+        <li class="breadcrumb-item"><a routerLink="/dashboard">Management Console</a></li>
+        <li class="breadcrumb-item"><a [routerLink]="supportRoute('/class')">Class Management</a></li>
+        <li class="breadcrumb-item">
+          <a [routerLink]="supportRoute('/class/transportation-service')">Transportation Service</a>
+        </li>
+      </ol>
+    </article>
+  </section>
+  <section class="terms-sections-list pt-4">
+    <article class="container-new">
+      @if (supportContext) { <app-campaign-support-banner /> }
+      <div class="table-top-btns d-flex justify-content-end flex-wrap">
+        <a
+          ejs-button
+          [routerLink]="supportRoute('/class/transportation-service')"
+          class="ga-back-button btn custom-btn lightBtn py-2 mb-3 platform-action-back"
+           iconCss="bi bi-arrow-left">Go Back</a>
+      </div>
+      @if (statusMessage()) {
+        <p class="home-config-status" [ngClass]="statusType()">
+          {{ statusMessage() }}
+        </p>
+      }
+      <div
+        class="d-flex align-items-start flex-lg-nowrap flex-md-nowrap flex-sm-wrap flex-wrap w-100 accounts-tabs"
+      >
+        <app-class-navigation active="transportation" />
+        <section class="tab-content flex-auto profileSetting-list-Content">
+          <h2 class="platform-section-title-bar">Service Provider</h2>
+          <div class="tabel-data table-preview-box class-form-card" [formGroup]="form">
+            <form class="edit-store-form-update">
+              <div class="form-row row w-100 m-0">
+                <div class="form-group mb-2 col-lg-6 col-md-10 col-sm-12">
+                  <label class="form-lable-update">Company Name</label>
+                  <ejs-textbox formControlName="company" placeholder="Company Name"></ejs-textbox>
+                </div>
+                <div class="form-group mb-2 col-lg-6 col-md-10 col-sm-12">
+                  <label class="form-lable-update">Company Email</label>
+                  <ejs-textbox formControlName="email" placeholder="Email"></ejs-textbox>
+                </div>
+                <div class="form-group mb-2 col-lg-6 col-md-10 col-sm-12">
+                  <label class="form-lable-update">Company Phone</label>
+                  <ejs-maskedtextbox
+                    mask="000-000-0000"
+                    formControlName="phone"
+                    placeholder="Company Phone"
+                  ></ejs-maskedtextbox>
+                </div>
+                <div class="form-group mb-2 col-lg-6 col-md-10 col-sm-12">
+                  <label class="form-lable-update">Address Line 1</label>
+                  <ejs-textbox
+                    formControlName="street_1"
+                    placeholder="Address Line 1"
+                  ></ejs-textbox>
+                </div>
+                <div class="form-group mb-2 col-lg-6 col-md-10 col-sm-12">
+                  <label class="form-lable-update">Address Line 2</label>
+                  <ejs-textbox
+                    formControlName="street_2"
+                    placeholder="Address Line 2"
+                  ></ejs-textbox>
+                </div>
+                <div class="form-group mb-2 col-lg-4 col-md-4 col-sm-12 address-locality-field">
+                  <label class="form-lable-update">State</label>
+                  <ejs-combobox formControlName="state" placeholder="State" [dataSource]="states" [fields]="stateFields" [allowCustom]="true" [allowFiltering]="true" popupHeight="280px" />
+                </div>
+                <div
+                  class="form-group mb-2 col-lg-4 col-md-4 col-sm-12 address-locality-field address-locality-field--city"
+                >
+                  <label class="form-lable-update">City</label>
+                  <ejs-textbox formControlName="city" placeholder="City"></ejs-textbox>
+                </div>
+                <div class="form-group mb-2 col-lg-4 col-md-4 col-sm-12 address-locality-field">
+                  <label class="form-lable-update">Zip Code</label>
+                  <ejs-textbox formControlName="postal_code" placeholder="Zip Code" (input)="onPostalInput($event)" ></ejs-textbox>
+              @if (form.controls.postal_code.touched && form.controls.postal_code.invalid) {
+                <small class="e-error" role="alert">{{ postalError }}</small>
+              }
+                </div>
+                <div
+                  class="table-top-btns d-flex justify-content-end flex-lg-nowrap flex-wrap mt-4 col-sm-12"
+                >
+                  <button
+                    ejs-button
+                    type="button"
+                    class="btn custom-btn greenBtn py-2 me-2 platform-action-forward"
+                    [disabled]="saving()"
+                    (click)="save()"
+                   iconCss="bi bi-save">
+                    Save
+                  </button>
+                  <button
+                    ejs-button
+                    type="button"
+                    class="btn custom-btn pinkBtn py-2 platform-action-stop"
+                    [routerLink]="supportRoute('/class/transportation-service')"
+                   iconCss="bi bi-x-lg">
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </section>
+      </div>
+    </article>
+  </section>
+</main>

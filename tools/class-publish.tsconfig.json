@@ -1,0 +1,9 @@
+{
+  "extends": "../tsconfig.spec.json",
+  "include": [
+    "../src/**/*.d.ts",
+    "../src/app/features/ai-assistant/event-poster-download.spec.ts",
+    "../src/app/features/ai-assistant/campaign-published.component.spec.ts",
+    "../src/app/features/campaign/campaign-image-readiness.spec.ts"
+  ]
+}

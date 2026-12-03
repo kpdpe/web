@@ -1,0 +1,110 @@
+<main class="sponsor-page" [attr.aria-busy]="busy() || loading()">
+  <h1>
+    {{ ownerName() || 'Sponsor' }}
+    @if (value('campaign')) {
+      <span> - {{ value('campaign') }}</span>
+    }
+  </h1>
+  @if (busy() || loading()) {
+    <p role="status">Loading…</p>
+  }
+  @if (error()) {
+    <p role="alert">{{ error() }}</p>
+  }
+  <div class="sponsor-layout">
+    <section class="sponsor-card">
+      @if (campaign()) {
+        @if (value('image_url')) {
+          <img class="campaign-image" [src]="value('image_url')" alt="Campaign" />
+        }
+        <h2>{{ value('tagline') }}</h2>
+        <p>
+          <app-read-more [content]="value('description')" [limit]="120" [completeWords]="true" />
+        </p>
+      } @else if (!loading()) {
+        <p>Open a campaign sponsorship link to download its poster or QR code.</p>
+      }
+    </section>
+    <section class="sponsor-card">
+      <h2>Sponsorship is a great way to engage your community</h2>
+      <p>
+        Sponsorship expands the fundraising reach and increases awareness about causes that you
+        support.
+      </p>
+      <app-channel-download-notice channel="campaign" activity="donations" />
+      <div class="download-options">
+        <app-download-card
+          image="/assets/home-page-configuration/download-poster-ftr.png"
+          title="Poster Download"
+          description="Download a ready-to-print Scan To Donate poster to share in your community."
+          buttonLabel="Download Poster"
+          [busy]="busy()"
+          [available]="!!campaign()"
+          (downloadRequested)="requestDownload('poster')"
+        />
+        <app-download-card
+          image="/assets/home-page-configuration/download-qr-code.png"
+          title="QR Code Download"
+          description="Let supporters scan to open this campaign."
+          buttonLabel="Download QR Code"
+          [busy]="busy()"
+          [available]="!!campaign()"
+          (downloadRequested)="requestDownload('qrcode')"
+        />
+      </div>
+      <div class="learn-more">
+        <strong>Learn More:</strong>
+        <a routerLink="/feature/donationandpromotion/donorposter">Take a Tour</a>
+      </div>
+    </section>
+  </div>
+</main>
+@if (guestDialog()) {
+  <ejs-dialog
+    header="Track Sponsorship Support?"
+    width="700px"
+    [isModal]="true"
+    [visible]="true"
+    [showCloseIcon]="true"
+    (close)="guestDialog.set(false)"
+  >
+    <p>To Track Your Support Effort, Sign Up or Sign In</p>
+    <p>Banking Information Is Not Required To Sponsor</p>
+    <p>Sign Up / Sign In Before Download To Track My Support</p>
+    <div class="dialog-actions">
+      <button ejs-button (click)="authenticate('signin')" iconCss="bi bi-box-arrow-in-right" class="platform-action-forward">Sign In</button>
+      <button ejs-button (click)="authenticate('signup')" iconCss="bi bi-box-arrow-in-right" class="platform-action-forward">Sign Up</button>
+    </div>
+    <p>Continue Download Without Tracking My Support</p>
+    <button ejs-button [disabled]="busy()" (click)="continueDownload()" iconCss="bi bi-arrow-right" class="platform-action-forward">Continue Download</button>
+    @if (error()) {
+      <p role="alert">{{ error() }}</p>
+    }
+  </ejs-dialog>
+}
+@if (noteDialog()) {
+  <ejs-dialog
+    header="Add Personal Note To Poster"
+    width="500px"
+    [isModal]="true"
+    [visible]="true"
+    [showCloseIcon]="true"
+    (close)="noteDialog.set(false)"
+  >
+    <form [formGroup]="note" (ngSubmit)="downloadPersonalized()">
+      <label for="sponsor-note">Message (Optional)</label>
+      <ejs-textbox
+        id="sponsor-note"
+        formControlName="message"
+        [multiline]="true"
+        placeholder="Enter personal note to display on poster ( Max 40 Characters)"
+      ></ejs-textbox>
+      <button ejs-button type="submit" [disabled]="busy()" iconCss="bi bi-arrow-right" class="platform-action-forward">Continue</button>
+    </form>
+    @if (error()) {
+      <p role="alert">{{ error() }}</p>
+    }
+  </ejs-dialog>
+}
+
+<app-download-fallback [url]="downloadFallbackUrl()" />

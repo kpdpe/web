@@ -1,0 +1,8 @@
+<div class="platform-channel-kpis">
+  @for (card of cards; track card.label) {
+    <article class="platform-panel">
+      <i [class]="card.icon" aria-hidden="true"></i>
+      <div><span>{{ card.label }}</span><strong [attr.title]="card.detail" [attr.aria-label]="card.detail">{{ card.value }}</strong>@if (card.context) { <small>{{ card.context }}</small> }</div>
+    </article>
+  }
+</div>

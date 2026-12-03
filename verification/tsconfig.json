@@ -1,0 +1,1 @@
+{"extends":"../tsconfig.app.json","files":["./interval-main.ts"],"include":["../src/**/*.d.ts"]}

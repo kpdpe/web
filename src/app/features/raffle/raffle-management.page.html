@@ -1,0 +1,638 @@
+<app-account-workspace-header />
+
+<main class="inside-body-content campaign-admin web-campaign-page raffle-admin-page">
+  <section class="features-hero-section purple-block-background">
+    <article class="container-new topheader-feature-relative">
+      <div class="row">
+        <div class="col-lg-6 col-md-6 col-sm-6 col-12 align-self-center">
+          <div class="features-content position-relative">
+            <h1 class="banner-title mb-4 text-white">
+              Raffle <span class="light-text">Management</span>
+            </h1>
+            <nav aria-label="breadcrumb">
+              <ol class="breadcrumb breadcrumb-header">
+                <li class="breadcrumb-item">
+                  <a routerLink="/dashboard">Management Console</a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">Raffle Management</li>
+              </ol>
+            </nav>
+          </div>
+        </div>
+        <div class="col-lg-6 col-md-6 col-sm-6 col-12 align-self-center">
+          <div
+            class="fetaures-side-hero-image text-end position-relative d-flex justify-content-end"
+          >
+            <div class="button-video-icon-box d-flex flex-wrap flex-column align-items-center">
+              <img
+                src="/assets/web-source/images/new-ui-image/features/inner-sder/sideImg-raffle.png"
+                alt=""
+                aria-hidden="true"
+                class="img-fluid topFeatures-icon-images w-100 campaign-guide-image raffle-guide-image"
+              />
+              @if (!supportContext) { <app-module-guide module="raffle" /> }
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="terms-sections-list web-campaign-list-section">
+    <article class="container-new">
+      @if (supportContext) { <app-campaign-support-banner /> }
+      <div class="data-entries-store-lists">
+        <div class="action-buttons-top-table">
+          <div class="table-top-btns d-flex justify-content-end flex-wrap">
+            <a
+              ejs-button
+              routerLink="/dashboard"
+              class="ga-back-button btn custom-btn lightBtn py-2 me-lg-3 me-md-3 me-sm-3 me-0 mb-3 platform-action-back"
+               iconCss="bi bi-arrow-left">Go Back</a>
+            @if (showRafflePageLink()) {
+              <a
+                ejs-button
+                [href]="organizationRaffleUrl()"
+                target="_blank"
+                rel="noopener"
+                class="btn custom-btn addstoreBtn py-2 mb-3 platform-action-primary"
+                 iconCss="bi bi-ticket-perforated">Go To Raffle Page</a>
+            }
+          </div>
+        </div>
+      </div>
+
+      @if (successMessage()) {
+        <p class="home-config-status success" role="status" aria-live="polite">
+          {{ successMessage() }}
+        </p>
+      }
+
+      @if (statusMessage()) {
+        <p class="home-config-status" [ngClass]="statusType()" role="status" aria-live="polite">
+          {{ statusMessage() }}
+        </p>
+      }
+
+      <div
+        class="d-flex align-items-start flex-lg-nowrap flex-md-nowrap flex-sm-wrap flex-wrap w-100 accounts-tabs"
+      >
+        @if (supportContext) { <aside app-channel-support-navigation></aside> } @else {<aside
+          class="nav flex-lg-column flex-md-column flex-sm-row flex-row nav-pills me-0 w-auto sub-menu-list p-0 web-campaign-submenu raffle-sidebar"
+          aria-label="Raffle sections"
+        >
+          @for (section of visibleMenuSections(); track section) {
+            <div class="web-menu-section-heading">{{ section.label }}</div>
+            @for (item of raffleItemsForSection(section.id); track item) {
+              <button
+                ejs-button
+                type="button"
+                class="web-campaign-menu-item platform-action-secondary"
+                [ngClass]="{ active: activeTab() === item.id }"
+                (click)="goToTab(item)"
+              >
+                @if (item.id === 'packages') {
+                  <i class="bi bi-heart-fill event-packages-tab-icon" aria-hidden="true"></i>
+                } @else {
+                  <img [src]="item.icon" alt="" aria-hidden="true" />
+                }
+                <span>{{ item.label }}</span>
+              </button>
+            }
+          }
+        </aside>}
+
+        <section class="tab-content flex-auto profileSetting-list-Content">
+          <div class="tab-pane fade show active">
+            <div class="profile-settings">
+              <app-tab-section-heading [title]="activeLabel()" />
+              @if (activeTab() === 'packages') {
+                <ng-template #raffleEventSelector>
+                  <div class="package-event-selector">
+                    <label for="raffle-package-event">Raffle</label>
+                    <ejs-dropdownlist
+                      id="raffle-package-event"
+                      [dataSource]="packageEvents()"
+                      [fields]="{ text: 'name', value: 'event_id' }"
+                      [enabled]="!rafflePackages.busy()"
+                      [value]="selectedRaffleId()"
+                      (change)="selectedRaffleId.set($event.value || '')"
+                      placeholder="Select a raffle"
+                      popupHeight="300px"
+                      [zIndex]="1100"
+                      [allowFiltering]="true"
+                    />
+                  </div>
+                </ng-template>
+                <app-sponsorship-packages
+                  [showHeading]="false"
+                  #rafflePackages
+                  [eventId]="selectedRaffleId()"
+                  eventType="raffle"
+                  [eventSelector]="raffleEventSelector"
+                />
+              }
+              @if (activeTab() === 'packageorders') {
+                <app-sponsorship-orders [moduleData]="raffles()" moduleType="raffle" />
+              }
+              @if (activeTab() !== 'packages' && activeTab() !== 'packageorders') {
+                <div class="crm-data-imp-box bg-light p-3 border-solid">
+                  <div class="tabel-data table-preview-box">
+                    <div
+                      class="table-top-btns d-flex justify-content-start flex-wrap event-list-toolbar"
+                    >
+                      <label class="campaign-search web-search-box">
+                        <span class="sr-only">Search {{ activeLabel() }}</span>
+                        <ejs-textbox
+                          class="searchtext"
+                          type="text"
+                          [placeholder]="'Search ' + activeLabel() + '…'"
+                          (input)="search($any($event.event))"
+                          [showClearButton]="true"
+                        ></ejs-textbox>
+                        <span aria-hidden="true"></span>
+                      </label>
+                      @if (activeTab() === 'raffles') {
+                        <a
+                          ejs-button
+                          [routerLink]="supportRoute('/raffle/add')"
+                          class="btn custom-btn addstoreBtn py-2 ms-lg-3 ms-md-3 ms-sm-3 ms-0 mb-3 platform-action-forward"
+                           iconCss="bi bi-plus-lg">Add Raffle</a>
+                      }
+                      @if (activeTab() === 'prizes') {
+                        <a
+                          ejs-button
+                          [routerLink]="supportRoute(['/raffle', selectedRaffleId(), 'prizes', 'add'])"
+                          class="btn custom-btn addstoreBtn py-2 ms-lg-3 ms-md-3 ms-sm-3 ms-0 mb-3 platform-action-forward"
+                           iconCss="bi bi-plus-lg">Add Raffle Prize</a>
+                      }
+                      @if (activeTab() === 'promocodes') {
+                        <a
+                          ejs-button
+                          [routerLink]="supportRoute('/raffle/promocodes/add')"
+                          class="btn custom-btn addstoreBtn py-2 ms-lg-3 ms-md-3 ms-sm-3 ms-0 mb-3 platform-action-forward"
+                           iconCss="bi bi-plus-lg">Add Raffle Promo Code</a>
+                      }
+                    </div>
+                    @if (activeTab() === 'raffles') {
+                      <div class="table-responsive table-shield-box">
+                        <ejs-grid
+                          #platformDateGrid1
+                          [sortSettings]="{
+                            columns: [{ field: 'event_datetime', direction: 'Descending' }],
+                          }"
+                          #grid
+                          class="campaign-sync-grid table table-striped table-bordered"
+                          [dataSource]="raffles()"
+                          [allowSorting]="true"
+                          [allowPaging]="true"
+                          [pageSettings]="pageSettings"
+                          [allowSelection]="false"
+                          [enableHover]="false"
+                        >
+                          <e-columns>
+                            <e-column
+                              field="name"
+                              headerText="Name"
+                              width="220"
+                              clipMode="EllipsisWithTooltip"
+                              textAlign="Left"
+                              headerTextAlign="Left"
+                            ></e-column>
+                            <e-column
+                              field="campaign_name"
+                              headerText="Campaign Association"
+                              width="230"
+                              clipMode="EllipsisWithTooltip"
+                              textAlign="Left"
+                              headerTextAlign="Left"
+                            ></e-column>
+                            <e-column
+                              [sortComparer]="
+                                compareGridDates(platformDateGrid1, 'event_datetime')
+                              "
+                              field="event_datetime"
+                              headerText="Start Date / Time"
+                              width="190"
+                              type="dateTime"
+                              clipMode="EllipsisWithTooltip"
+                              textAlign="Left"
+                              headerTextAlign="Left"
+                            >
+                              <ng-template #template let-data>
+                                {{ data.event_datetime_str }}
+                              </ng-template>
+                            </e-column>
+                            <e-column
+                              [sortComparer]="
+                                compareGridDates(platformDateGrid1, 'drawing_datetime')
+                              "
+                              field="drawing_datetime"
+                              headerText="End Date / Time"
+                              width="190"
+                              type="dateTime"
+                              clipMode="EllipsisWithTooltip"
+                              textAlign="Left"
+                              headerTextAlign="Left"
+                            >
+                              <ng-template #template let-data>
+                                {{ data.drawing_datetime_str }}
+                              </ng-template>
+                            </e-column>
+                            <e-column headerText="Action" width="160" textAlign="Center" headerTextAlign="Center">
+                              <ng-template #template let-data>
+                                <div class="campaign-row-actions web-grid-actions">
+                                  <a
+                                    title="Edit Raffle"
+                                    aria-label="Edit Raffle"
+                                    [routerLink]="supportRoute(['/raffle/edit', raffleId(data)])"
+                                     class="platform-grid-icon-action"><i class="bi bi-pencil-square" aria-hidden="true"></i
+                                  ></a>
+                                  <a
+                                    title="Prizes"
+                                    aria-label="Raffle Prizes"
+                                    [routerLink]="supportRoute(['/raffle', raffleId(data), 'prizes'])"
+                                    ><img
+                                      class="canonical-action-image"
+                                      src="/assets/images/new-ui-image/trophy.png"
+                                      alt=""
+                                      aria-hidden="true"
+                                  /></a>
+                                  <button
+                                    ejs-button
+                                    type="button"
+                                    title="Delete Raffle"
+                                    aria-label="Delete Raffle"
+                                    (click)="deleteRaffle(data)"
+                                   class="platform-grid-icon-action platform-action-stop">
+                                    <i class="bi bi-trash2" aria-hidden="true"></i>
+                                  </button>
+                                </div>
+                              </ng-template>
+                            </e-column>
+                          </e-columns>
+                        </ejs-grid>
+                      </div>
+                    }
+                    @if (activeTab() === 'prizes') {
+                      <div class="table-responsive table-shield-box">
+                        <ejs-grid
+                          #grid
+                          class="campaign-sync-grid table table-striped table-bordered"
+                          [dataSource]="prizes()"
+                          [allowSorting]="true"
+                          [allowPaging]="true"
+                          [pageSettings]="pageSettings"
+                          [allowSelection]="false"
+                          [enableHover]="false"
+                        >
+                          <e-columns>
+                            <e-column
+                              field="name"
+                              headerText="Name"
+                              width="210"
+                              clipMode="EllipsisWithTooltip"
+                              textAlign="Left"
+                              headerTextAlign="Left"
+                            ></e-column>
+                            <e-column
+                              field="description"
+                              headerText="Description"
+                              width="250"
+                              clipMode="EllipsisWithTooltip"
+                              textAlign="Left"
+                              headerTextAlign="Left"
+                            ></e-column>
+                            <e-column
+                              field="prize_value"
+                              headerText="Value"
+                              width="110"
+                              format="C2"
+                              type="number"
+                              textAlign="Right"
+                              headerTextAlign="Right"
+                            ></e-column>
+                            <e-column
+                              field="quantity"
+                              headerText="Quantity"
+                              width="110"
+                              textAlign="Right"
+                              headerTextAlign="Right"
+                            ></e-column>
+                            <e-column
+                              headerText="Image"
+                              width="110"
+                              textAlign="Left"
+                              headerTextAlign="Left"
+                            >
+                              <ng-template #template let-data>
+                                @if (imageUrl(data)) {
+                                  <img [src]="imageUrl(data)" alt="" class="raffle-grid-image" />
+                                }
+                              </ng-template>
+                            </e-column>
+                            <e-column
+                              headerText="Action"
+                              width="150"
+                              textAlign="Center"
+                              headerTextAlign="Center"
+                            >
+                              <ng-template #template let-data>
+                                <div class="campaign-row-actions web-grid-actions">
+                                  <a
+                                    title="Edit Raffle Prize"
+                                    aria-label="Edit Raffle Prize"
+                                    [routerLink]="supportRoute([
+                                      '/raffle',
+                                      selectedRaffleId(),
+                                      'prizes',
+                                      'edit',
+                                      prizeId(data),
+                                    ])"
+                                     class="platform-grid-icon-action"><i class="bi bi-pencil-square" aria-hidden="true"></i
+                                  ></a>
+                                  <button
+                                    ejs-button
+                                    type="button"
+                                    title="Delete Raffle Prize"
+                                    aria-label="Delete Raffle Prize"
+                                    (click)="deletePrize(data)"
+                                   class="platform-grid-icon-action platform-action-stop">
+                                    <i class="bi bi-trash2" aria-hidden="true"></i>
+                                  </button>
+                                </div>
+                              </ng-template>
+                            </e-column>
+                          </e-columns>
+                        </ejs-grid>
+                      </div>
+                    }
+                    @if (activeTab() === 'drawing') {
+                      <div class="row raffle-drawing-panel">
+                        <div class="col-lg-4 col-md-5 col-sm-12 col-12">
+                          <div class="raffle-wheel-box">
+                            <img
+                              src="/assets/management-console/raffel.webp"
+                              [class.raffle-wheel-spinning]="wheelSpinning()"
+                              alt=""
+                              aria-hidden="true"
+                            />
+                            <button
+                              ejs-button
+                              type="button"
+                              class="btn custom-btn greenBtn py-2"
+                              [disabled]="drawing()"
+                              (click)="wheelSpinning() ? drawPrize() : startWheel()"
+                             [iconCss]="wheelSpinning() ? 'bi bi-stop-circle' : 'bi bi-play-circle'" [class.platform-action-stop]="wheelSpinning()" [class.platform-action-forward]="!wheelSpinning()">
+                              {{
+                                drawing()
+                                  ? 'Drawing…'
+                                  : wheelSpinning()
+                                    ? 'Stop Wheel'
+                                    : 'Start Wheel'
+                              }}
+                            </button>
+                          </div>
+                        </div>
+                        <div class="col-lg-8 col-md-7 col-sm-12 col-12">
+                          @if (lastWinner(); as winner) {
+                            <div class="platform-panel" role="status">
+                              <h3>Drawing Result</h3>
+                              <p>Winning ticket: {{ winner.ticket_number }}</p>
+                              <p>
+                                {{ winner.winner_contact_info?.first_name }}
+                                {{ winner.winner_contact_info?.last_name }}
+                              </p>
+                              <a
+                                ejs-button
+                                [routerLink]="supportRoute([
+                                  '/raffle/winners',
+                                  selectedRaffleId(),
+                                  'detail',
+                                  winner.raffle_drawing_id,
+                                ])"
+                                 iconCss="bi bi-eye" class="platform-action-secondary">Winner Details</a>
+                            </div>
+                          }
+                          <div class="table-responsive table-shield-box">
+                            <ejs-grid
+                              #grid
+                              class="campaign-sync-grid table table-striped table-bordered"
+                              [dataSource]="prizes()"
+                              [allowSorting]="true"
+                              [allowPaging]="true"
+                              [pageSettings]="pageSettings"
+                              [allowSelection]="false"
+                              [enableHover]="false"
+                            >
+                              <e-columns>
+                                <e-column
+                                  headerText="Select"
+                                  width="90"
+                                  textAlign="Center"
+                                  headerTextAlign="Center"
+                                >
+                                  <ng-template #template let-data>
+                                    <ejs-radiobutton
+                                      name="rafflePrize"
+                                      [value]="prizeId(data)"
+                                      [checked]="selectedPrizeId() === prizeId(data)"
+                                      [disabled]="
+                                        wheelSpinning() ||
+                                        drawing() ||
+                                        !(data.available_quantity > 0)
+                                      "
+                                      (change)="selectPrize(data)"
+                                    ></ejs-radiobutton>
+                                  </ng-template>
+                                </e-column>
+                                <e-column
+                                  field="available_quantity"
+                                  headerText="Available"
+                                  width="100"
+                                  textAlign="Right"
+                                  headerTextAlign="Right"
+                                ></e-column>
+                                <e-column
+                                  field="name"
+                                  headerText="Name"
+                                  width="210"
+                                  clipMode="EllipsisWithTooltip"
+                                  textAlign="Left"
+                                  headerTextAlign="Left"
+                                ></e-column>
+                                <e-column
+                                  field="prize_value"
+                                  headerText="Value"
+                                  width="120"
+                                  format="C2"
+                                  type="number"
+                                  textAlign="Right"
+                                  headerTextAlign="Right"
+                                ></e-column>
+                              </e-columns>
+                            </ejs-grid>
+                          </div>
+                        </div>
+                      </div>
+                    }
+                    @if (activeTab() === 'winners') {
+                      <div class="table-responsive table-shield-box">
+                        <ejs-grid
+                          #grid
+                          class="campaign-sync-grid table table-striped table-bordered"
+                          [dataSource]="winners()"
+                          [allowSorting]="true"
+                          [allowPaging]="true"
+                          [pageSettings]="pageSettings"
+                          [allowSelection]="false"
+                          [enableHover]="false"
+                        >
+                          <e-columns>
+                            <e-column
+                              field="prize_name"
+                              headerText="Name"
+                              width="190"
+                              clipMode="EllipsisWithTooltip"
+                              textAlign="Left"
+                              headerTextAlign="Left"
+                            ></e-column>
+                            <e-column
+                              field="ticket_number"
+                              headerText="Ticket"
+                              width="150"
+                              clipMode="EllipsisWithTooltip"
+                              textAlign="Left"
+                              headerTextAlign="Left"
+                            ></e-column>
+                            <e-column
+                              field="winnerName"
+                              headerText="Winner"
+                              width="190"
+                              clipMode="EllipsisWithTooltip"
+                              textAlign="Left"
+                              headerTextAlign="Left"
+                            ></e-column>
+                            <e-column
+                              field="email"
+                              headerText="Email"
+                              width="220"
+                              clipMode="EllipsisWithTooltip"
+                              textAlign="Left"
+                              headerTextAlign="Left"
+                            ></e-column>
+                            <e-column
+                              field="status_state"
+                              headerText="Status"
+                              width="120"
+                              textAlign="Left"
+                              headerTextAlign="Left"
+                            ></e-column>
+                            <e-column
+                              headerText="Action"
+                              width="110"
+                              textAlign="Center"
+                              headerTextAlign="Center"
+                            >
+                              <ng-template #template let-data>
+                                <a
+                                  title="Edit Winner Details"
+                                  aria-label="Edit Winner Details"
+                                  [routerLink]="supportRoute([
+                                    '/raffle/winners',
+                                    selectedRaffleId(),
+                                    'detail',
+                                    winnerId(data),
+                                  ])"
+                                   class="platform-grid-icon-action"><i class="bi bi-pencil-square" aria-hidden="true"></i
+                                ></a>
+                              </ng-template>
+                            </e-column>
+                          </e-columns>
+                        </ejs-grid>
+                      </div>
+                    }
+                    @if (activeTab() === 'promocodes') {
+                      <div class="table-responsive table-shield-box">
+                        <app-promo-code-grid
+                          [rows]="promoCodes()"
+                          category="raffle"
+                          [pageSettings]="pageSettings"
+                          (deleteRequested)="deletePromoCode($event)"
+                        />
+                      </div>
+                    }
+                    @if (activeTab() === 'orders') {
+                      <div class="table-responsive table-shield-box">
+                        <ejs-grid
+                          #platformDateGrid2
+                          [sortSettings]="{
+                            columns: [{ field: 'date', direction: 'Descending' }],
+                          }"
+                          #grid
+                          class="campaign-sync-grid table table-striped table-bordered"
+                          [dataSource]="orders()"
+                          [allowSorting]="true"
+                          [allowPaging]="true"
+                          [pageSettings]="pageSettings"
+                          [allowSelection]="false"
+                          [enableHover]="false"
+                        >
+                          <e-columns>
+                            <e-column
+                              field="order_number"
+                              headerText="Order Number"
+                              width="140"
+                              clipMode="EllipsisWithTooltip"
+                              textAlign="Left"
+                              headerTextAlign="Left"
+                            ></e-column>
+                            <e-column
+                              [sortComparer]="compareGridDates(platformDateGrid2, 'date')"
+                              field="date"
+                              headerText="Date"
+                              width="150"
+                              type="dateTime"
+                              clipMode="EllipsisWithTooltip"
+                              textAlign="Left"
+                              headerTextAlign="Left"
+                            ></e-column>
+                            <e-column
+                              field="status_state"
+                              headerText="Status"
+                              width="120"
+                              clipMode="EllipsisWithTooltip"
+                              textAlign="Left"
+                              headerTextAlign="Left"
+                            ></e-column>
+                            <e-column
+                              field="contact_info.email"
+                              headerText="Email"
+                              width="220"
+                              clipMode="EllipsisWithTooltip"
+                              textAlign="Left"
+                              headerTextAlign="Left"
+                            ></e-column>
+                            <e-column
+                              field="total_amount"
+                              headerText="Amount"
+                              width="120"
+                              format="C2"
+                              type="number"
+                              textAlign="Right"
+                              headerTextAlign="Right"
+                            ></e-column>
+                          </e-columns>
+                        </ejs-grid>
+                      </div>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        </section>
+      </div>
+    </article>
+  </section>
+</main>

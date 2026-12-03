@@ -1,0 +1,153 @@
+<app-account-workspace-header />
+<main
+  class="inside-body-content campaign-admin web-campaign-page web-campaign-edit-page class-admin-page"
+>
+  <section class="features-hero-section purple-block-background">
+    <article class="container-new topheader-feature-relative">
+      <h1 class="banner-title mb-4 text-white">Edit <span class="light-text">Class Order</span></h1>
+      <ol class="breadcrumb breadcrumb-header">
+        <li class="breadcrumb-item">
+          <a routerLink="/dashboard">Management Console</a>
+        </li>
+        <li class="breadcrumb-item">
+          <a [routerLink]="supportRoute('/class')">Class Management</a>
+        </li>
+        <li class="breadcrumb-item">
+          <a [routerLink]="supportRoute('/class/orders')">All Orders</a>
+        </li>
+      </ol>
+    </article>
+  </section>
+  <section class="terms-sections-list pt-4">
+    <article class="container-new">
+      @if (supportContext) { <app-campaign-support-banner /> }
+      <div class="platform-page-actions">
+        <a
+          ejs-button
+          [routerLink]="supportRoute('/class/orders')"
+          class="ga-back-button btn custom-btn lightBtn py-2 platform-action-back"
+          iconCss="bi bi-arrow-left">Go Back</a>
+      </div>
+      @if (statusMessage()) {
+        <p class="home-config-status error">
+          {{ statusMessage() }}
+        </p>
+      }
+      <div
+        class="d-flex align-items-start flex-lg-nowrap flex-md-nowrap flex-sm-wrap flex-wrap w-100 accounts-tabs"
+      >
+        <app-class-navigation active="orders" />
+        <section class="tab-content flex-auto profileSetting-list-Content">
+          <h2 class="platform-section-title-bar">Order Details</h2>
+          <div class="row">
+            <div class="col-lg-4 col-md-12 col-sm-12 col-12">
+              <div class="tabel-data table-preview-box class-form-card" [formGroup]="form">
+                <form class="edit-store-form-update">
+                  @if (orderNumber()) {
+                    <div class="form-group mb-2">
+                      <div class="class-order-inline-row d-flex align-items-center flex-wrap">
+                        <label class="form-lable-update me-2">Order Number:</label>
+                        <span class="class-order-value">{{ orderNumber() }}</span>
+                      </div>
+                    </div>
+                  }
+
+                  @if (statusState()) {
+                    <div class="form-group mb-2">
+                      <div class="class-order-inline-row d-flex align-items-center flex-wrap">
+                        <label class="form-lable-update me-2">Status:</label>
+                        <span
+                          class="platform-channel-status"
+                          [class.class-order-status-paid]="statusState().toLowerCase() === 'paid'"
+                        >
+                          {{ statusState() }}
+                        </span>
+                      </div>
+                    </div>
+                  }
+                  <div class="form-group mb-2">
+                    <label class="form-lable-update">Notes</label>
+                    <ejs-textbox formControlName="notes" placeholder="Enter notes"></ejs-textbox>
+                  </div>
+                  <div class="form-group mb-2">
+                    <label class="form-lable-update">Email</label>
+                    <ejs-textbox formControlName="email" placeholder="Email"></ejs-textbox>
+                  </div>
+                  <div class="table-top-btns d-flex justify-content-end flex-wrap mt-4">
+                    <button ejs-button type="button"
+                      class="btn custom-btn greenBtn py-2 me-2 platform-action-forward"
+                      [disabled]="saving()" (click)="save()" iconCss="bi bi-pencil-square">
+                        Update
+                    </button>
+                    <button ejs-button type="button"
+                      class="btn custom-btn pinkBtn py-2 platform-action-stop"
+                      [routerLink]="supportRoute('/class/orders')" iconCss="bi bi-x-lg">
+                        Cancel
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+            <div class="col-lg-8 col-md-12 col-sm-12 col-12">
+              <div class="tabel-data table-preview-box class-form-card">
+                <label class="form-lable-update">Items Details</label>
+                <div class="table-responsive table-shield-box">
+                  <ejs-grid
+                    #platformDateGrid1
+                    [allowSorting]="true"
+                    [sortSettings]="{
+                      columns: [{ field: 'active_class_date', direction: 'Descending' }],
+                    }"
+                    [dataSource]="signupGridRows()"
+                    ><e-columns
+                      ><e-column
+                        field="rowNumber"
+                        headerText="#"
+                        width="60"
+                        textAlign="Right"
+                        headerTextAlign="Right"
+                      /><e-column
+                        [sortComparer]="compareGridDates(platformDateGrid1, 'active_class_date')"
+                        field="active_class_date"
+                        headerText="Class Date"
+                        textAlign="Left"
+                        headerTextAlign="Left"
+                      /><e-column
+                        field="class.class_start_time"
+                        headerText="Start Time"
+                        textAlign="Left"
+                        headerTextAlign="Left"
+                      /><e-column
+                        field="class.name"
+                        headerText="Class Name"
+                        textAlign="Left"
+                        headerTextAlign="Left"
+                      /><e-column
+                        field="quantity"
+                        headerText="# Attendees"
+                        textAlign="Right"
+                        headerTextAlign="Right"
+                      /><e-column headerText="Price" textAlign="Right" headerTextAlign="Right"
+                        ><ng-template #template let-item>{{
+                          numberValue(item['class']?.['price']) | currency: 'USD'
+                        }}</ng-template></e-column
+                      ><e-column headerText="Total" textAlign="Right" headerTextAlign="Right"
+                        ><ng-template #template let-item>{{
+                          numberValue(item['class']?.['price']) * numberValue(item['quantity'])
+                            | currency: 'USD'
+                        }}</ng-template></e-column
+                      ></e-columns
+                    ></ejs-grid
+                  >
+                  <p class="text-end">
+                    Amount Due: <b>{{ totalAmount() | currency: 'USD' }}</b>
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </article>
+  </section>
+</main>

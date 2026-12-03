@@ -1,0 +1,23 @@
+/* Source SearchComponent form-search-grid/filter-top-grid layout, using shared Web styles. */
+:host {
+  display: block;
+  min-width: 0;
+}
+.form-search-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.input-search-box,
+.campaign-filter {
+  display: block;
+  min-width: 12rem;
+  max-width: 100%;
+}
+.excel-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}

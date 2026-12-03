@@ -1,0 +1,105 @@
+<link rel="stylesheet" href="/assets/web-source/css/public-pages.css" />
+@if (isLoading()) {
+  <section class="onboarding-verification-state" role="status" aria-live="polite">
+    <div class="platform-panel onboarding-verification-message">
+      <span class="onboarding-verification-spinner" aria-hidden="true"></span>
+      <h1>Verifying onboarding…</h1>
+      <p>Please wait while we confirm your account setup.</p>
+    </div>
+  </section>
+}
+@if (errorMessage()) {
+  <div class="onboarding-verification-state">
+    <div class="platform-panel onboarding-verification-message">
+      <p role="alert" class="e-error">{{ errorMessage() }}</p>
+      <button ejs-button type="button" (click)="retry()" [disabled]="isLoading()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">Retry</button>
+    </div>
+  </div>
+}
+@if (isReady()) {
+  <section class="onboarding-complete" aria-labelledby="onboarding-complete-title">
+    <header class="onboarding-complete-header">
+      <img src="/assets/web-source/onboarding/congrts.png" alt="" width="96" height="72" />
+      <h1 id="onboarding-complete-title">You're ready to get started</h1>
+      <p>Manage your fundraising and share more ways to give.</p>
+    </header>
+    <div class="onboarding-complete-cards">
+      <article class="onboarding-complete-card">
+        <img src="/assets/web-source/onboarding/QR Code Every where.png" alt="" loading="lazy" />
+        <h2>QR code giving</h2>
+        <p>Help supporters reach your donation page with a quick scan.</p>
+      </article>
+      <article class="onboarding-complete-card">
+        <img src="/assets/web-source/onboarding/Web DonationPages.png" alt="" loading="lazy" />
+        <h2>Online donation pages</h2>
+        <p>Share your donation pages with supporters wherever they are.</p>
+      </article>
+      <article class="onboarding-complete-card">
+        <img
+          src="/assets/web-source/onboarding/Go_Give_anywhere_Solutions.png"
+          alt=""
+          loading="lazy"
+        />
+        <h2>More ways to fundraise</h2>
+        <p>Bring your community together with stores, events, auctions, and raffles.</p>
+      </article>
+    </div>
+    <section class="onboarding-complete-actions" aria-labelledby="onboarding-next-title">
+      <div class="onboarding-complete-navigation">
+        <h2 id="onboarding-next-title">Your next step</h2>
+        <p>Manage your account or view your home page.</p>
+        <div class="onboarding-complete-buttons">
+          <button
+            ejs-button
+            type="button"
+            class="onboarding-action onboarding-action-primary platform-action-secondary"
+            (click)="goToManagementConsole()"
+          >
+            <i class="bi bi-columns-gap" aria-hidden="true"></i>Management Console
+          </button>
+          <button ejs-button type="button" class="onboarding-action platform-action-secondary" (click)="goToHomePage()">
+            <i class="bi bi-house" aria-hidden="true"></i>Home Page
+          </button>
+        </div>
+      </div>
+      <div class="onboarding-complete-downloads" [attr.aria-busy]="downloading()">
+        <h2>Share your fundraiser</h2>
+        <p>Download materials to help supporters find you.</p>
+        <div class="onboarding-complete-buttons">
+          <button
+            ejs-button
+            type="button"
+            class="onboarding-action platform-action-secondary"
+            (click)="downloadPoster()"
+            [disabled]="!posterUrl() || downloading()"
+            aria-describedby="onboarding-download-status"
+          >
+            <i class="bi bi-file-arrow-down" aria-hidden="true"></i>Download Poster
+          </button>
+          <button
+            ejs-button
+            type="button"
+            class="onboarding-action platform-action-secondary"
+            (click)="downloadQrCode()"
+            [disabled]="!qrCodeUrl() || downloading()"
+            aria-describedby="onboarding-download-status"
+          >
+            <i class="bi bi-qr-code" aria-hidden="true"></i>Download QR Code
+          </button>
+        </div>
+        <div id="onboarding-download-status" role="status">
+          @if (downloading()) {
+            <p>Preparing your download&hellip;</p>
+          }
+          @if (!posterUrl()) {
+            <p>The poster is not available yet.</p>
+          }
+          @if (!qrCodeUrl()) {
+            <p>The QR code is not available yet.</p>
+          }
+        </div>
+        <app-download-fallback [url]="downloadFallbackUrl()" />
+      </div>
+    </section>
+  </section>
+}

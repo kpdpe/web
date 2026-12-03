@@ -1,0 +1,346 @@
+<app-account-workspace-header />
+
+<main
+  class="inside-body-content campaign-admin web-campaign-page web-campaign-edit-page auction-admin-page auction-information-page"
+>
+  <section class="features-hero-section purple-block-background">
+    <article class="container-new topheader-feature-relative">
+      <div class="row">
+        <div class="col-lg-6 col-md-6 col-sm-6 col-12 align-self-center">
+          <div class="features-content position-relative">
+            <h1 class="banner-title mb-4 text-white">
+              {{ auctionId ? 'Edit' : 'Add' }} <span class="light-text">Auction</span>
+            </h1>
+            <nav aria-label="breadcrumb">
+              <ol class="breadcrumb breadcrumb-header">
+                <li class="breadcrumb-item"><a routerLink="/dashboard">Management Console</a></li>
+                <li class="breadcrumb-item"><a [routerLink]="supportRoute('/auction')">Auction Management</a></li>
+                <li class="breadcrumb-item active" aria-current="page">
+                  {{ auctionId ? 'Edit Auction' : 'Add Auction' }}
+                </li>
+              </ol>
+            </nav>
+          </div>
+        </div>
+        <div class="col-lg-6 col-md-6 col-sm-6 col-12 align-self-center">
+          <div
+            class="fetaures-side-hero-image text-end position-relative d-flex justify-content-end"
+          >
+            <div class="button-video-icon-box d-flex flex-wrap flex-column align-items-center">
+              <img
+                src="/assets/web-source/images/new-ui-image/features/inner-sder/sideImg-auction.png"
+                alt=""
+                aria-hidden="true"
+                class="img-fluid topFeatures-icon-images w-100 campaign-guide-image auction-guide-image"
+              />
+              @if (!supportContext) { <app-module-guide module="auction" /> }
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="terms-sections-list pb-0 pt-4">
+    <article class="container-new">
+      @if (supportContext) { <app-campaign-support-banner /> }
+      <div class="data-entries-store-lists">
+        <div class="action-buttons-top-table">
+          <div class="table-top-btns d-flex justify-content-end flex-wrap">
+            <a
+              ejs-button
+              [routerLink]="supportRoute('/auction')"
+              class="ga-back-button btn custom-btn lightBtn py-2 me-lg-3 me-md-3 me-sm-3 me-0 mb-3 align-self-center platform-action-back"
+               iconCss="bi bi-arrow-left">Go Back</a>
+            @if (auctionId) {
+            <a
+              ejs-button
+              [routerLink]="supportRoute(['/auction', auctionId, 'auctionitem'])"
+              class="btn custom-btn addstoreBtn py-2 mb-3 align-self-center platform-action-secondary"
+               iconCss="bi bi-hammer">Auction Items</a>
+            }
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="terms-sections-list pt-3">
+    <article class="container-new">
+      @if (statusMessage()) {
+      <p class="home-config-status" [ngClass]="statusType()">{{ statusMessage() }}</p>
+      }
+      <div
+        class="d-flex align-items-start flex-lg-nowrap flex-md-nowrap flex-sm-wrap flex-wrap w-100 accounts-tabs"
+      >
+        @if (supportContext?.value.record) { <aside app-channel-support-navigation></aside> } @else if (!supportContext?.creationChannel) {<aside
+          class="nav flex-lg-column flex-md-column flex-sm-row flex-row nav-pills me-0 w-auto sub-menu-list p-0 web-campaign-submenu auction-sidebar"
+        >
+          <div class="web-menu-section-heading">Auction</div>
+          <button
+            ejs-button
+            type="button"
+            class="web-campaign-menu-item active platform-action-secondary"
+            [class.active]="!showPackages()"
+            (click)="showPackages.set(false)"
+          >
+            <img
+              src="/assets/images/new-ui-image/general-information.png"
+              alt=""
+              aria-hidden="true"
+            /><span>Information</span>
+          </button>
+          @if (auctionId) {
+          <button
+            ejs-button
+            type="button"
+            class="web-campaign-menu-item platform-action-secondary"
+            [class.active]="showPackages()"
+            title="Manage sponsorships"
+            (click)="showPackages.set(true)"
+          >
+            <i class="bi bi-heart-fill event-packages-tab-icon" aria-hidden="true"></i
+            ><span>Sponsorships</span>
+          </button>
+          } @if (auctionId) {
+          <div class="web-menu-section-heading">Catalog</div>
+          } @if (auctionId) {
+          <button
+            ejs-button
+            type="button"
+            class="web-campaign-menu-item platform-action-secondary"
+            [routerLink]="supportRoute(['/auction', auctionId, 'auctionitem'])"
+          >
+            <img src="/assets/images/new-ui-image/items.png" alt="" aria-hidden="true" /><span
+              >Auction Items</span
+            >
+          </button>
+          } @if (auctionId) {
+          <div class="web-menu-section-heading">Orders</div>
+          }
+          <a
+            ejs-button
+            class="web-campaign-menu-item platform-action-secondary"
+            [routerLink]="supportRoute('/auction/packageorders')"
+            [queryParams]="auctionId ? { auctionid: auctionId } : {}"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            title="Sponsorship Package Orders"
+          >
+            <img src="/assets/images/new-ui-image/sponsorship.png" alt="" aria-hidden="true" /><span
+              >Sponsorship Package</span
+            >
+          </a>
+          @if (auctionId) {
+          <button
+            ejs-button
+            type="button"
+            class="web-campaign-menu-item platform-action-secondary"
+            [routerLink]="supportRoute(['/auction/winners', auctionId])"
+          >
+            <img src="/assets/images/new-ui-image/winners.png" alt="" aria-hidden="true" /><span
+              >Auction Winners</span
+            >
+          </button>
+          } @if (auctionId) {
+          <div class="web-menu-section-heading">Resources</div>
+          } @if (auctionId) {
+          <button
+            ejs-button
+            type="button"
+            class="web-campaign-menu-item platform-action-secondary"
+            [routerLink]="supportRoute(['/auction', auctionId, 'downloads'])"
+          >
+            <img
+              src="/assets/images/new-ui-image/downloads-buttons.png"
+              alt=""
+              aria-hidden="true"
+            /><span>Downloads</span>
+          </button>
+          }
+        </aside>}
+
+        <section class="tab-content flex-auto profileSetting-list-Content">
+          <div class="profile-settings">
+            @if (!showPackages()) {
+            @if (!auctionId && !supportContext?.creationChannel) {
+                <app-channel-guided-creation channel="auction" (expertChange)="guidedExpert.set($event)" />
+              }
+              @if (auctionId || guidedExpert()) {
+              @if (auctionId) { <h2 class="platform-section-title-bar">Information</h2> }
+              <div class="tabel-data table-preview-box auction-form-card" [formGroup]="auctionForm">
+              <form class="edit-store-form-update">
+                <div class="form-row row w-100 m-0">
+                  <div class="platform-information-grid">
+                    <section
+                      class="platform-information-section platform-information-details"
+                      aria-labelledby="auction-details-title"
+                    >
+                      <h2 id="auction-details-title">Auction Details</h2>
+                      <div class="row">
+                        
+                        <div class="form-group mb-2 col-sm-12">
+                          <app-campaign-selector [control]="auctionForm.controls.campaign_id"
+                              [organizationId]="organizationId()" [chooseDefault]="!auctionId" />
+                        </div>
+<div class="form-group mb-2 col-sm-12">
+                          <label class="form-lable-update">Name</label>
+                          <ejs-textbox
+                            formControlName="name"
+                            placeholder="Name"
+                            [ngClass]="{ 'is-invalid': showFieldError('name') }"
+                          ></ejs-textbox>
+                          @if (showFieldError('name')) {
+                          <small class="e-error">Name is required</small>
+                          }
+                        </div>
+
+                        <div class="form-group mb-2 col-sm-6">
+                          <label class="form-lable-update">Date Time</label>
+                          <ejs-datetimepicker
+                            formControlName="event_datetime"
+                            [strictMode]="true"
+                            [step]="15"
+                            placeholder="Select Date Time"
+                            [ngClass]="{ 'is-invalid': showFieldError('event_datetime') }"
+                          ></ejs-datetimepicker>
+                          @if (showFieldError('event_datetime')) {
+                          <small class="e-error">Date Time is required</small>
+                          }
+                        </div>
+                        <div class="form-group mb-2 col-sm-6">
+                          <label class="form-lable-update">Draw Date Time</label>
+                          <ejs-datetimepicker
+                            formControlName="drawing_datetime"
+                            [strictMode]="true"
+                            [step]="15"
+                            placeholder="Select Draw Date Time"
+                            [ngClass]="{ 'is-invalid': showFieldError('drawing_datetime') }"
+                          ></ejs-datetimepicker>
+                          @if (showFieldError('drawing_datetime')) {
+                          <small class="e-error">Draw Date Time is required</small>
+                          }
+                        </div>
+                      </div>
+                      <div class="form-group mb-2 auction-description-field">
+                        <label class="form-lable-update">Description</label>
+                        <ejs-textbox
+                          [multiline]="true"
+                          formControlName="description"
+                          placeholder="About your auction"
+                          [ngClass]="{ 'is-invalid': showFieldError('description') }"
+                        ></ejs-textbox>
+                        @if (showFieldError('description')) {
+                        <small class="e-error">Description is required</small>
+                        }
+                      </div>
+                    </section>
+                    <div class="platform-information-column">
+                      <section
+                        class="platform-information-section"
+                        aria-labelledby="auction-media-title"
+                      >
+                        <h2 id="auction-media-title">Media &amp; Visibility</h2>
+                        <div class="row">
+                          <app-image-field
+                            #selectFile
+                            wrapperClass="form-group mb-2 col-sm-12"
+                            label="Image"
+                            imageAlt="Image"
+                            [buttonPicker]="true"
+                            [previewUrl]="previewUrl()"
+                            (selected)="clickUpload($event)"
+                            (removed)="removeImage($event)"
+                          />
+                          <div class="form-group mb-2 col-sm-12">
+                            <label class="form-lable-update">Video Link</label>
+                            <ejs-textbox
+                              formControlName="video_url"
+                              placeholder="Paste Your Youtube Video Link"
+                            ></ejs-textbox>
+                          </div>
+                        </div>
+                        <div class="auction-option-fields">
+                          <div class="row">
+                            @if (auctionId) {
+                            <div
+                              class="form-group mb-2 col-sm-12 d-flex align-items-center justify-content-between"
+                            >
+                              <label class="form-lable-update mb-0"
+                                >Make available on Web Page</label
+                              >
+                              <ejs-switch
+                                formControlName="open"
+                                aria-label="Make available on Web Page"
+                              ></ejs-switch>
+                            </div>
+                            }
+                            <div
+                              class="form-group mb-2 col-sm-12 d-flex align-items-center justify-content-between"
+                            >
+                              <label class="form-lable-update mb-0">Has Location</label>
+                              <ejs-switch
+                                formControlName="requires_location"
+                                aria-label="Has Location"
+                              ></ejs-switch>
+                            </div>
+                            <div
+                              class="form-group mb-2 col-sm-12 d-flex align-items-center justify-content-between"
+                            >
+                              <label for="auction-additional-info" class="form-lable-update mb-0"
+                                >Additional Information Required</label
+                              >
+                              <ejs-switch
+                                id="auction-additional-info"
+                                formControlName="required_additional_info"
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      </section>
+                      @if (auctionForm.controls.requires_location.value) {
+                      <app-location-fields [form]="auctionForm" [cityFirst]="true" />
+                      }
+                    </div>
+                  </div>
+
+                  <app-registration-additional-info
+                    [hidden]="!auctionForm.controls.required_additional_info.value"
+                    [enabled]="auctionForm.controls.required_additional_info.value"
+                    source="auction"
+                    [moduleId]="auctionId"
+                  />
+                  <div
+                    class="table-top-btns d-flex justify-content-end flex-lg-nowrap flex-wrap mt-4 col-sm-12"
+                  >
+                    <button
+                      ejs-button
+                      type="button"
+                      class="btn custom-btn pinkBtn py-2 me-2 platform-action-stop"
+                      [routerLink]="supportRoute('/auction')"
+                     iconCss="bi bi-x-lg">
+                      Cancel
+                    </button>
+                    <button
+                      ejs-button
+                      type="button"
+                      class="btn custom-btn greenBtn py-2 platform-action-forward"
+                      [disabled]="saving()"
+                      (click)="saveAuction()"
+                     iconCss="bi bi-save">
+                      Save Auction
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+              }
+            } @else {
+            <app-sponsorship-packages [eventId]="auctionId" [eventType]="eventType" />
+            }
+          </div>
+        </section>
+      </div>
+    </article>
+  </section>
+</main>

@@ -1,0 +1,209 @@
+@if (!support) { <app-account-workspace-header /> }
+
+<main class="inside-body-content campaign-admin web-campaign-page crm-admin-page">
+  @if (!support) {
+    <section class="features-hero-section purple-block-background">
+      <article class="container-new topheader-feature-relative">
+        <div class="row">
+          <div class="col-lg-8 col-md-8 col-sm-8 col-12 align-self-center">
+            <div class="features-content position-relative">
+              <h1 class="banner-title mb-4 text-white">
+                CRM <span class="light-text">{{ title() }}</span>
+              </h1>
+              <nav aria-label="breadcrumb">
+                <ol class="breadcrumb breadcrumb-header">
+                  <li class="breadcrumb-item">
+                    <a routerLink="/dashboard">Management Console</a>
+                  </li>
+                  <li class="breadcrumb-item">
+                    <a [routerLink]="crmPath('/crm/contacts')">CRM Management</a>
+                  </li>
+                  <li class="breadcrumb-item active" aria-current="page">
+                    {{ title() }}
+                  </li>
+                </ol>
+              </nav>
+            </div>
+          </div>
+          <div class="col-lg-4 col-md-4 col-sm-4 col-12 align-self-center">
+            <div
+              class="fetaures-side-hero-image text-end position-relative d-flex justify-content-end"
+            >
+              <div class="button-video-icon-box d-flex flex-wrap flex-column align-items-center">
+                <img
+                  src="/assets/management-console/crm.webp"
+                  alt=""
+                  class="img-fluid topFeatures-icon-images w-100 crm-guide-image"
+                />
+                <app-crm-guide [topic]="activityType()" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+  }
+
+  <section class="terms-sections-list web-campaign-list-section">
+    <article class="container-new">
+      <div class="data-entries-store-lists">
+        <div class="action-buttons-top-table">
+          <div class="table-top-btns d-flex justify-content-end flex-wrap">
+            <a
+              ejs-button
+              [routerLink]="crmPath('/crm/contacts')"
+              class="ga-back-button btn custom-btn lightBtn py-2 me-lg-3 me-md-3 me-sm-3 me-0 mb-3 platform-action-back"
+               iconCss="bi bi-arrow-left">Go Back</a>
+            <a ejs-button [href]="organizationHomeUrl()" target="_blank" rel="noopener" class="btn custom-btn addstoreBtn py-2 mb-3 platform-action-primary"
+               iconCss="bi bi-house">Go To Home Page</a>
+          </div>
+        </div>
+      </div>
+
+      <div
+        class="d-flex align-items-start flex-lg-nowrap flex-md-nowrap flex-sm-wrap flex-wrap w-100 accounts-tabs"
+      >
+        <aside
+          class="nav flex-lg-column flex-md-column flex-sm-row flex-row nav-pills me-0 w-auto sub-menu-list p-0 web-campaign-submenu crm-sidebar"
+          aria-label="Contact sections"
+        >
+          <div class="web-menu-section-heading">Contact Activity</div>
+          @for (item of menu; track item) {
+            <button
+              ejs-button
+              type="button"
+              class="web-campaign-menu-item platform-action-secondary"
+              [class.active]="activityType() === item.id"
+              (click)="go(item.id)"
+            >
+              <img [src]="item.icon" alt="" aria-hidden="true" />
+              <span>{{ item.label }}</span>
+            </button>
+          }
+          <a
+            ejs-button
+            class="web-campaign-menu-item platform-action-secondary"
+            [routerLink]="[crmPath('/crm/contacts'), contactId(), 'text-messages']"
+          >
+            <i class="bi bi-chat-dots-fill" aria-hidden="true"></i><span>Text Messages</span>
+          </a>
+        </aside>
+        <div class="tab-content flex-auto profileSetting-list-Content">
+          <div class="profile-settings">
+            <h2 class="platform-section-title-bar">Contact Activity</h2>
+            <div class="crm-data-imp-box bg-light p-3 border-solid">
+              <div class="tabel-data table-preview-box">
+                <div class="table-top-btns d-flex justify-content-start flex-wrap">
+                  <label class="campaign-search web-search-box">
+                    <span class="sr-only">Search {{ title() }}</span>
+                    <ejs-textbox
+                      class="searchtext"
+                      type="text"
+                      placeholder="Search..."
+                      (input)="search($any($event.event))"
+                      [showClearButton]="true"
+                    ></ejs-textbox>
+                    <span aria-hidden="true"></span>
+                  </label>
+                  @if (canAdd()) {
+                    <button
+                      ejs-button
+                      type="button"
+                      class="btn custom-btn addstoreBtn py-2 ms-lg-3 ms-md-3 ms-sm-3 ms-0 mb-3 platform-action-forward"
+                      (click)="addRecord()"
+                     iconCss="bi bi-plus-lg">
+                      {{ addLabel() }}
+                    </button>
+                  }
+                </div>
+                @if (statusMessage()) {
+                  <app-crm-feedback [message]="statusMessage()" [tone]="statusType()" [busy]="loadingRecords() || deletingRecord()" />
+                }
+                <div class="table-responsive table-shield-box">
+                  <ejs-grid
+                    [sortSettings]="defaultDateSort()"
+                    #grid
+                    class="campaign-sync-grid table table-striped table-bordered"
+                    [dataSource]="rows()"
+                    [allowSorting]="true"
+                    [allowPaging]="true"
+                    [pageSettings]="pageSettings"
+                    [allowSelection]="false"
+                    [enableHover]="false"
+                  >
+                    <e-columns>
+                      @for (column of columns(); track column) {
+                        <e-column
+                          [field]="column.field"
+                          [headerText]="column.header"
+                          [width]="column.width"
+                          [textAlign]="column.type === 'number' ? 'Right' : 'Left'"
+                          [headerTextAlign]="column.type === 'number' ? 'Right' : 'Left'"
+                          [sortComparer]="
+                            column.type === 'dateTime'
+                              ? compareGridDates(grid, column.field)
+                              : undefined
+                          "
+                          clipMode="EllipsisWithTooltip"
+                          [type]="column.type"
+                          [format]="column.format"
+                        ></e-column>
+                      }
+                      <e-column
+                        headerText="Action"
+                        width="150"
+                        textAlign="Center"
+                        headerTextAlign="Center"
+                      >
+                        <ng-template #template let-data>
+                          <div class="campaign-row-actions web-grid-actions">
+                            @if (canEdit()) {
+                              <button
+                                ejs-button
+                                type="button"
+                                title="Edit"
+                                aria-label="Edit"
+                                (click)="editRecord(data)"
+                               class="platform-grid-icon-action platform-action-secondary">
+                                <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                              </button>
+                            }
+                            @if (activityType() === 'pledges') {
+                              <button
+                                ejs-button
+                                type="button"
+                                title="Donation History"
+                                aria-label="Donation History"
+                                (click)="openPayments(data)"
+                               class="platform-action-secondary">
+                                <span
+                                  class="web-action-icon crm-action-note"
+                                  aria-hidden="true"
+                                ></span>
+                              </button>
+                            }
+                            @if (canEdit()) {
+                              <button
+                                ejs-button
+                                type="button"
+                                title="Delete"
+                                aria-label="Delete"
+                                (click)="deleteRecord(data)"
+                               class="platform-grid-icon-action platform-action-stop">
+                                <i class="bi bi-trash2" aria-hidden="true"></i>
+                              </button>
+                            }
+                          </div>
+                        </ng-template>
+                      </e-column>
+                    </e-columns>
+                  </ejs-grid>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+</main>

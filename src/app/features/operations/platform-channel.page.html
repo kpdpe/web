@@ -1,0 +1,556 @@
+<app-account-workspace-header />
+<main class="inside-body-content platform-page platform-channel-operations">
+  <div class="platform-page-actions">
+    <a routerLink="/dashboard" class="ga-back-button platform-action-back"><i class="bi bi-arrow-left" aria-hidden="true"></i> Go Back</a>
+  </div>
+  <header class="platform-channel-heading">
+    <img
+      [src]="
+        '/assets/management-console/' +
+        (channel === 'raffle' ? 'raffel' : channel === 'class' ? 'painting' : channel) +
+        '.webp'
+      "
+      alt=""
+      width="64"
+      height="64"
+    />
+    <div>
+      <nav aria-label="Breadcrumb">
+        <a routerLink="/dashboard">Platform Operations</a> / {{ config.singular }} Management
+      </nav>
+      <h1>{{ config.singular }} Management</h1>
+      <p>{{ config.intent }}</p>
+    </div>
+    <button
+      ejs-button
+      type="button"
+      iconCss="bi bi-arrow-clockwise"
+      [disabled]="loading() || !allowed()"
+      (click)="load()"
+     class="platform-action-secondary">
+      Refresh
+    </button>
+  </header>
+  @if (!allowed()) {
+    <p role="alert">Platform Account access is required.</p>
+  } @else {
+    <app-operations-filter-bar
+      [search]="search()"
+      (searchChange)="search.set($event)"
+      (resetFilters)="reset()"
+      [label]="config.singular + ' filters'"
+    >
+      <div>
+        <label for="campaign-organization">Organization</label
+        ><ejs-dropdownlist
+          id="campaign-organization"
+          [dataSource]="organizations()"
+          [fields]="fields"
+          [allowFiltering]="true"
+          [value]="organization()"
+          (change)="organization.set($event.value || ''); closeDetails()"
+        />
+      </div>
+      <div>
+        <label for="campaign-status">Status</label
+        ><ejs-dropdownlist
+          id="campaign-status"
+          [dataSource]="statuses()"
+          [fields]="fields"
+          [value]="status()"
+          (change)="status.set($event.value || '')"
+        />
+      </div>
+      <div>
+        <label for="campaign-dates">Created date range</label
+        ><ejs-daterangepicker
+          id="campaign-dates"
+          placeholder="All time"
+          [value]="dateRange()"
+          (change)="dateRange.set($event.value || null)"
+        />
+      </div>
+    </app-operations-filter-bar>
+    <p class="platform-channel-note">
+      Dates use each organization’s time zone. Date filters apply to record creation. Campaign
+      amounts are lifetime totals, shown separately by currency.
+    </p>
+    @if (loading()) {
+      <p role="status">Loading all channel pages before showing totals…</p>
+    }
+    @if (error()) {
+      <p class="alert alert-danger" role="alert">{{ error() }}</p>
+    }
+    <ejs-tab [selectedItem]="view()" (selected)="selectView($event.selectedIndex)">
+      <e-tabitems>
+        @for (tab of tabs; track tab.text) {
+          <e-tabitem [header]="tab" />
+        }
+      </e-tabitems>
+    </ejs-tab>
+    @if (ready()) {
+      @if (view() === 0) {
+        <app-operations-summary [cards]="cards()" />
+        <div class="platform-channel-overview">
+          <section class="platform-panel">
+            <h2 class="platform-section-title-bar">
+              {{ isCampaign ? 'Amount Raised' : 'Operational Focus' }}
+            </h2>
+            <div class="platform-channel-section-body">
+              @if (isCampaign) {
+                @for (total of amounts(); track total.currency) {
+                  <p>
+                    <strong class="platform-channel-total">{{
+                      total.amount | currency: total.currency
+                    }}</strong>
+                    {{ total.currency }}
+                  </p>
+                }
+                <p>
+                  Across {{ filtered().length }} matching records. Uses existing campaign reporting
+                  totals.
+                </p>
+              } @else {
+                <p>{{ config.focus }}</p>
+                <p>
+                  This overview shows saved setup and lifecycle information. Transaction, inventory,
+                  and attendance reporting remains in the organization's authorized channel
+                  workspace.
+                </p>
+              }
+            </div>
+          </section>
+          <section class="platform-panel">
+            <h2 class="platform-section-title-bar">{{ config.singular }} Status Distribution</h2>
+            @if (filtered().length) {
+              <ejs-accumulationchart
+                height="260px"
+                [legendSettings]="{ visible: true, position: 'Bottom' }"
+                [tooltip]="{ enable: true }"
+              >
+                <e-accumulation-series-collection
+                  ><e-accumulation-series
+                    [dataSource]="distribution()"
+                    xName="status"
+                    yName="count"
+                    type="Pie"
+                    innerRadius="65%"
+                /></e-accumulation-series-collection>
+              </ejs-accumulationchart>
+            } @else {
+              <p>No matching records.</p>
+            }
+          </section>
+          <section class="platform-panel">
+            <h2 class="platform-section-title-bar">Upcoming Deadlines</h2>
+            <div class="platform-channel-section-body">
+              @for (row of deadlines(); track row.record_id) {
+                <button
+                  ejs-button
+                  type="button"
+                  class="platform-channel-record-link platform-action-secondary"
+                  (click)="open(row)"
+                 iconCss="bi bi-person-lines-fill">
+                  <strong>{{ row.name }}</strong
+                  ><span>{{ row.organization_name }}</span
+                  ><span>{{ formatDate(row.end_date, row.time_zone) }}</span>
+                </button>
+              } @empty {
+                <p>No upcoming deadlines in this selection.</p>
+              }
+            </div>
+          </section>
+          <section class="platform-panel">
+            <h2 class="platform-section-title-bar">Recently Updated {{ config.plural }}</h2>
+            <div class="platform-channel-section-body">
+              @for (row of recent(); track row.record_id) {
+                <button
+                  ejs-button
+                  type="button"
+                  class="platform-channel-record-link platform-action-secondary"
+                  (click)="open(row)"
+                 iconCss="bi bi-pencil-square">
+                  <strong>{{ row.name }}</strong
+                  ><span
+                    >{{ row.organization_name }} ·
+                    {{ formatDate(row.updated_at, row.time_zone) }}</span
+                  >
+                </button>
+              } @empty {
+                <p>No recently updated records.</p>
+              }
+            </div>
+          </section>
+          <section class="platform-panel">
+            <h2 class="platform-section-title-bar">{{ config.plural }} Needing Attention</h2>
+            <div class="platform-channel-section-body">
+              <p>{{ attention().length }} records have setup or launch checks to review.</p>
+              @for (row of attention().slice(0, 3); track row.record_id) {
+                <button
+                  ejs-button
+                  type="button"
+                  class="platform-channel-record-link platform-action-secondary"
+                  (click)="open(row)"
+                 iconCss="bi bi-person-lines-fill">
+                  <strong>{{ row.name || row.record_id }}</strong
+                  ><span>{{ issues(row).join(' · ') }}</span>
+                </button>
+              }
+              <button ejs-button type="button" (click)="view.set(2)" iconCss="bi bi-eye" class="platform-action-secondary">
+                View all attention items
+              </button>
+            </div>
+          </section>
+        </div>
+      }
+      @if (view() !== 3) {
+        <section class="platform-panel">
+          <h2 class="platform-section-title-bar">
+            {{ view() === 2 ? 'Needs Attention' : 'All ' + config.plural }}
+          </h2>
+          <div class="platform-channel-grid-actions">
+            <span>{{ gridRows().length }} matching records</span
+            ><button
+              ejs-button
+              type="button"
+              iconCss="bi bi-download"
+              [disabled]="!gridRows().length"
+              (click)="export()"
+             class="platform-action-secondary">
+              Export Excel
+            </button>
+          </div>
+          <ejs-grid
+            #campaignGrid
+            [dataSource]="gridRows()"
+            [allowPaging]="true"
+            [pageSettings]="pageSettings"
+            [allowSorting]="true"
+            [sortSettings]="sorting"
+            [allowExcelExport]="true"
+            width="100%"
+          >
+            <e-columns>
+              <e-column
+                textAlign="Left"
+                headerTextAlign="Left"
+                field="name"
+                [headerText]="config.singular"
+                width="220"
+                ><ng-template #template let-row
+                  ><button ejs-button type="button" cssClass="e-flat platform-action-secondary" (click)="open(row)" iconCss="bi bi-person-lines-fill">
+                    {{ row.name || row.record_id }}</button><small>{{ row.record_id }}</small></ng-template
+                ></e-column
+              >
+              <e-column
+                textAlign="Left"
+                headerTextAlign="Left"
+                field="organization_name"
+                headerText="Organization"
+                width="190"
+              />
+              <e-column
+                textAlign="Left"
+                headerTextAlign="Left"
+                field="status_state"
+                headerText="Status"
+                width="120"
+                ><ng-template #template let-row
+                  ><span class="platform-channel-status">{{
+                    row.status_state || 'Unknown' | titlecase
+                  }}</span></ng-template
+                ></e-column
+              >
+              @if (isCampaign) {
+                <e-column
+                  field="goal_amount"
+                  headerText="Goal"
+                  width="140"
+                  textAlign="Right"
+                  headerTextAlign="Right"
+                  ><ng-template #template let-row>{{
+                    row.has_target_goal ? (row.goal_amount | currency: row.currency) : 'No target'
+                  }}</ng-template></e-column
+                >
+                <e-column
+                  field="received_amount"
+                  headerText="Amount Raised"
+                  width="155"
+                  textAlign="Right"
+                  headerTextAlign="Right"
+                  ><ng-template #template let-row>{{
+                    row.received_amount | currency: row.currency
+                  }}</ng-template></e-column
+                >
+                <e-column
+                  field="percent_goal"
+                  headerText="Progress %"
+                  width="120"
+                  textAlign="Right"
+                  headerTextAlign="Right"
+                  ><ng-template #template let-row>{{
+                    row.has_target_goal ? row.percent_goal + '%' : '—'
+                  }}</ng-template></e-column
+                >
+                <e-column
+                  field="gifts"
+                  headerText="Gifts"
+                  width="95"
+                  textAlign="Right"
+                  headerTextAlign="Right"
+                />
+              }
+              <e-column
+                textAlign="Left"
+                headerTextAlign="Left"
+                field="create_date"
+                headerText="Created"
+                width="170"
+                [sortComparer]="compareGridDates(campaignGrid, 'create_date')"
+                ><ng-template #template let-row>{{
+                  formatDate(row.create_date, row.time_zone)
+                }}</ng-template></e-column
+              >
+              <e-column
+                textAlign="Left"
+                headerTextAlign="Left"
+                field="end_date"
+                [headerText]="config.deadline"
+                width="170"
+                [sortComparer]="compareGridDates(campaignGrid, 'end_date')"
+                ><ng-template #template let-row>{{
+                  row.end_date ? formatDate(row.end_date, row.time_zone) : 'No deadline'
+                }}</ng-template></e-column
+              >
+              @if (view() === 2) {
+                <e-column headerText="Attention" width="300"
+                  ><ng-template #template let-row>{{
+                    issues(row).join(' · ')
+                  }}</ng-template></e-column
+                >
+              }
+            </e-columns>
+          </ejs-grid>
+        </section>
+      } @else {
+        <section class="platform-panel">
+          <h2 class="platform-section-title-bar">{{ config.singular }} Details</h2>
+          @if (selected() || detailError()) {
+            <ng-container *ngTemplateOutlet="details" />
+          } @else {
+            <div class="platform-channel-section-body">
+              <p>Select a record from All {{ config.plural }} to review details.</p>
+              <button ejs-button (click)="view.set(1)" iconCss="bi bi-list-ul" class="platform-action-primary">Browse {{ config.plural }}</button>
+            </div>
+          }
+        </section>
+      }
+    }
+    @if (drawer()) {
+      <ejs-dialog
+        [header]="config.singular + ' Details'"
+        [visible]="true"
+        [isModal]="true"
+        [showCloseIcon]="true"
+        width="520px"
+        [position]="{ X: 'right', Y: 'top' }"
+        [closeOnEscape]="true"
+        (close)="drawer.set(false)"
+        cssClass="platform-channel-detail-dialog"
+      >
+        <ng-template #content><ng-container *ngTemplateOutlet="details" /></ng-template>
+      </ejs-dialog>
+    }
+  }
+</main>
+
+<ng-template #details>
+  @if (detailLoading()) {
+    <p role="status">Loading record details…</p>
+  }
+  @if (detailError()) {
+    <p role="alert">{{ detailError() }}</p>
+  }
+  @if (selected(); as row) {
+    <div class="platform-channel-section-body">
+      <h3>{{ row.name }}</h3>
+      <p>{{ row.record_id }}</p>
+      <div class="platform-channel-context">
+        <strong>Operating Context</strong>
+        <p>{{ row.organization_name }} · {{ row.organization_id }}</p>
+        <p>Platform Account · {{ row.time_zone || 'Time zone not configured' }}</p>
+      </div>
+      @if (publicUrl()) {
+        <a [href]="publicUrl()" target="_blank" rel="noopener noreferrer"
+          >Open Public Page <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i
+        ></a>
+      }
+      <ejs-tab [selectedItem]="detailTab()" (selected)="detailTab.set($event.selectedIndex)"
+        ><e-tabitems>
+          @for (tab of detailTabs; track tab.text) {
+            <e-tabitem [header]="tab" />
+          }</e-tabitems
+      ></ejs-tab>
+      @switch (detailTabs[detailTab()].id) {
+        @case ('overview') {
+          @if (!isCampaign) {
+            <dl class="platform-channel-facts">
+              <dt>Status</dt>
+              <dd>{{ row.status_state || 'Unknown' | titlecase }}</dd>
+              @if (channel !== 'store') {
+                <dt>Start</dt>
+                <dd>{{ formatDate(row.start_date, row.time_zone) }}</dd>
+                <dt>{{ config.deadline }}</dt>
+                <dd>{{ formatDate(row.end_date, row.time_zone) }}</dd>
+              }
+              @if (row.location_name) {
+                <dt>Location</dt>
+                <dd>{{ row.location_name }}</dd>
+              }
+              @if (channel === 'class') {
+                <dt>Instructor</dt>
+                <dd>{{ row.instructor || 'Not configured' }}</dd>
+                <dt>Configured Capacity</dt>
+                <dd>{{ row.max_capacity ?? 'Not configured' }}</dd>
+              }
+              @if (
+                (channel === 'class' || channel === 'raffle') &&
+                row.price !== null &&
+                row.price !== undefined &&
+                row.currency
+              ) {
+                <dt>Configured Price</dt>
+                <dd>{{ row.price | currency: row.currency }}</dd>
+              }
+              @if (channel === 'raffle') {
+                <dt>Drawing Level</dt>
+                <dd>{{ row.drawing_level || 'Not configured' }}</dd>
+              }
+            </dl>
+            <p>{{ config.focus }}</p>
+            @for (issue of issues(row); track issue) {
+              <p>{{ issue }}</p>
+            }
+          } @else {
+            <dl class="platform-channel-facts">
+              <dt>Status</dt>
+              <dd>{{ row.status_state | titlecase }}</dd>
+              <dt>Goal</dt>
+              <dd>
+                {{ row.has_target_goal ? (row.goal_amount | currency: row.currency) : 'No target' }}
+              </dd>
+              <dt>Amount Raised</dt>
+              <dd>{{ row.received_amount | currency: row.currency }}</dd>
+              <dt>Gifts</dt>
+              <dd>{{ row.gifts }}</dd>
+              <dt>Start</dt>
+              <dd>{{ formatDate(row.start_date, row.time_zone) }}</dd>
+              <dt>End</dt>
+              <dd>{{ formatDate(row.end_date, row.time_zone) }}</dd>
+            </dl>
+            @if (row.has_target_goal) {
+              <label>Fundraising progress: {{ row.percent_goal }}%</label
+              ><progress [value]="row.percent_goal" max="100">{{ row.percent_goal }}%</progress>
+            }
+          }
+        }
+        @case ('setup') {
+          <h4>{{ config.singular }} Setup</h4>
+          <p>{{ row.description || 'No description provided.' }}</p>
+          <p>
+            {{
+              row.is_visible === true
+                ? 'Visible'
+                : row.is_visible === false
+                  ? 'Hidden'
+                  : 'Visibility unavailable'
+            }}
+          </p>
+          <p>
+            Editing requires authorized organization access. This view does not change your account
+            context.
+          </p>
+        }
+        @case ('donations') {
+          <h4>Donations</h4>
+          <p>
+            {{ row.received_amount | currency: row.currency }} received across
+            {{ row.gifts }} gifts.
+          </p>
+          <p>Transaction-level donor details are not available from this platform summary.</p>
+        }
+        @case ('recurring') {
+          <h4>Recurring Donations</h4>
+          <p>
+            A recurring donation breakdown is not available from the campaign summary. No recurring
+            amount has been inferred from total gifts.
+          </p>
+        }
+        @case ('teams') {
+          <h4>Fundraising Teams</h4>
+          @if (!detailLoading()) {
+            <ejs-grid
+              [dataSource]="row.teams || []"
+              [allowPaging]="true"
+              [pageSettings]="pageSettings"
+              width="100%"
+              ><e-columns
+                ><e-column
+                  textAlign="Left"
+                  headerTextAlign="Left"
+                  field="name"
+                  headerText="Team"
+                  width="180" /><e-column
+                  textAlign="Left"
+                  headerTextAlign="Left"
+                  field="captain_name"
+                  headerText="Captain"
+                  width="180" /><e-column
+                  field="goal_amount"
+                  headerText="Goal"
+                  width="140"
+                  textAlign="Right"
+                  headerTextAlign="Right" /></e-columns
+            ></ejs-grid>
+          }
+        }
+        @case ('activity') {
+          <h4>{{ config.singular }} Activity</h4>
+          <p>Created: {{ formatDate(row.create_date, row.time_zone) }}</p>
+          <p>Last updated: {{ formatDate(row.updated_at, row.time_zone) }}</p>
+          <p>A channel event timeline is not available from this record.</p>
+        }
+        @case ('notes') {
+          <h4>Support Notes</h4>
+          <p>
+            Internal notes are stored on support incidents. Open the relevant incident in Operations
+            Support to add or review a note.
+          </p>
+          <a routerLink="/operations/support-center" [queryParams]="{ q: row.record_id }"
+            >Open Operations Support</a
+          >
+        }
+        @case ('support') {
+          <h4>Support Actions</h4>
+          <p>
+            Use the existing incident workflow to assign staff, record notes, and track resolution.
+            Find the incident using this record or organization ID.
+          </p>
+          <a routerLink="/operations/support-center" [queryParams]="{ q: row.record_id }"
+            >Open Operations Support</a
+          >
+        }
+        @case ('audit') {
+          <h4>Audit Log</h4>
+          <p>
+            Support changes have an incident activity history. A channel-wide administrative audit
+            feed is not currently available.
+          </p>
+          <a routerLink="/operations/support-center" [queryParams]="{ q: row.record_id }"
+            >Review Support Activity</a
+          >
+        }
+      }
+    </div>
+  }
+</ng-template>

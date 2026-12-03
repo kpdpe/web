@@ -1,0 +1,91 @@
+<ejs-dialog
+  [visible]="true"
+  [header]="heading()"
+  width="850px"
+  height="780px"
+  [isModal]="true"
+  [showCloseIcon]="true"
+  [allowDragging]="false"
+  (close)="closed.emit()"
+  cssClass="platform-guide-dialog"
+>
+  <ng-template #content>
+    @if (topic(); as current) {
+      <div class="platform-guide-topic-picker">
+        <label [for]="id + '-topic'">Help topic</label>
+        <ejs-dropdownlist
+          [id]="id + '-topic'"
+          [dataSource]="titles()"
+          [value]="current.title"
+          (change)="selectTopic($event.value)"
+          [allowFiltering]="true"
+          popupHeight="260px"
+          [zIndex]="1100"
+        />
+      </div>
+      <section class="platform-guide-text" [attr.aria-labelledby]="id + '-title'">
+        <h2 [id]="id + '-title'">{{ current.title }}</h2>
+        @if (current.steps.length) {
+          <h3 class="platform-guide-section-heading">
+            <i class="bi bi-list-ol" aria-hidden="true"></i> Step-by-step instructions
+          </h3>
+          <p class="platform-guide-section-subline">
+            Follow these steps to complete this task at your own pace.
+          </p>
+          <div
+            class="platform-guide-preview"
+            [class.is-expanded]="expanded()"
+            [class.has-overflow]="overflowing() && !expanded()"
+            [id]="id + '-instructions'"
+            tabindex="0"
+            aria-label="Instructions; use More to show all steps"
+          >
+            <ol #instructions>
+              @for (step of current.steps; track $index) {
+                <li>{{ step }}</li>
+              }
+            </ol>
+          </div>
+          @if (overflowing()) {
+            <button
+              ejs-button
+              type="button"
+              class="platform-guide-more platform-action-secondary"
+              [attr.aria-expanded]="expanded()"
+              [attr.aria-controls]="id + '-instructions'"
+              (click)="expanded.set(!expanded())"
+             iconCss="bi bi-chevron-expand">
+              {{ expanded() ? 'Less' : '… More' }}
+            </button>
+          }
+        } @else {
+          <p class="platform-guide-video-only">Watch the walkthrough below for this topic.</p>
+        }
+      </section>
+      @if (current.video || embedUrl()) {
+        <section class="platform-guide-media" aria-label="Video walkthrough">
+          <h3><i class="bi bi-play-circle" aria-hidden="true"></i> Video walkthrough</h3>
+          <p>Follow along at your own pace. Pause or replay any step.</p>
+          @for (source of [current.video || current.embed]; track source) {
+            @if (current.video) {
+              <video
+                [src]="current.video"
+                controls
+                preload="metadata"
+                [attr.aria-label]="current.title + ' video walkthrough'"
+              ></video>
+            } @else if (embedUrl(); as embed) {
+              <iframe
+                [src]="embed"
+                [title]="current.title + ' video walkthrough'"
+                loading="lazy"
+                allowfullscreen
+                referrerpolicy="strict-origin-when-cross-origin"
+              ></iframe>
+            }
+          }
+        </section>
+      }
+    }
+  </ng-template>
+</ejs-dialog>

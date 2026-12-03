@@ -1,0 +1,41 @@
+/** DatePicker values represent calendar days in the organization's zone. */
+export function storeDateToUtc(date, zone) {
+    if (!date || !Number.isFinite(date.getTime()))
+        return null;
+    const target = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+    let instant = target;
+    const formatter = new Intl.DateTimeFormat('en-CA', {
+        timeZone: zone,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hourCycle: 'h23',
+    });
+    for (let attempt = 0; attempt < 4; attempt++) {
+        const parts = Object.fromEntries(formatter.formatToParts(new Date(instant)).map((part) => [part.type, part.value]));
+        const local = Date.UTC(+parts['year'], +parts['month'] - 1, +parts['day'], +parts['hour'], +parts['minute'], +parts['second']);
+        if (local === target)
+            return new Date(instant).toISOString();
+        instant += target - local;
+    }
+    throw new Error('This date has no midnight in the organization time zone. Choose another date.');
+}
+export function storeDateFromUtc(value, zone) {
+    if (!value)
+        return null;
+    const date = new Date(value);
+    if (!Number.isFinite(date.getTime()))
+        return null;
+    const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
+        timeZone: zone,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+    })
+        .formatToParts(date)
+        .map((part) => [part.type, part.value]));
+    return new Date(+parts['year'], +parts['month'] - 1, +parts['day']);
+}

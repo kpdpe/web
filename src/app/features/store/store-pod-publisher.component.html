@@ -1,0 +1,85 @@
+<section class="store-pod-publisher" aria-label="Create print-on-demand merchandise" [attr.aria-busy]="busy() || loading()">
+  <p>Choose a product, select its size and color, and add your artwork. GiveAnywhere handles the connection to fulfillment services. Create a separate item for each variant.</p>
+  @if (configured) {
+    <p>This item already has fulfillment configured. Create a new item to use different artwork or a different variant.</p>
+  } @else if (!locked()) {
+    <label for="pod-product">Product</label>
+    <ejs-dropdownlist id="pod-product" [dataSource]="products()" [fields]="productFields" [value]="templateId()"
+      [allowFiltering]="true" filterType="Contains" [enabled]="!busy() && !loading() && !contextChanged()" placeholder="Search supported products"
+      [htmlAttributes]="{'aria-label': 'Product'}" (select)="chooseProduct($event.itemData)" />
+    <p>{{ products().length }} products available for artwork uploads.</p>
+    @if (loading()) { <p role="status">Loading product information…</p> }
+    @if (!products().length && !loading()) {
+      <button ejs-button type="button" [disabled]="busy() || contextChanged()" (click)="loadCatalog()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">Retry Catalog</button>
+    }
+    @if (product(); as selected) {
+      @if (selected.image_url.startsWith('https://')) {
+        <img class="store-pod-artwork-preview" [src]="selected.image_url" [alt]="selected.name" />
+      }
+      @if (selected.availability === 'unsupported') {
+        <p role="status">{{ selected.unavailable_reason || 'This product cannot be published with the current artwork workflow.' }}</p>
+      } @else {
+        <label for="pod-product-variant">Size and color</label>
+        <ejs-dropdownlist id="pod-product-variant" [dataSource]="selected.variants" [fields]="variantFields"
+          [value]="variantId()" [allowFiltering]="true" filterType="Contains" placeholder="Choose a variant"
+          [enabled]="!busy() && !contextChanged()" [htmlAttributes]="{'aria-label': 'Size and color'}"
+          (select)="chooseVariant($event.itemData)" />
+        @if (variantId()) {
+          <section class="store-pod-pricing" aria-label="Merchandise pricing estimate" aria-live="polite">
+            <h4>Pricing estimate per item</h4>
+            @if (pricing(); as estimate) {
+              <dl>
+                <dt>Estimated production cost</dt><dd>{{ money(estimate.cost) }}</dd>
+                <dt>Your selling price</dt><dd>{{ estimate.price !== null ? money(estimate.price) : 'Enter a selling price above' }}</dd>
+                <dt>Estimated proceeds before other costs</dt><dd>{{ estimate.proceeds !== null ? money(estimate.proceeds) : '—' }}</dd>
+                <dt>Gross margin before other costs</dt><dd>{{ estimate.margin !== null ? estimate.margin.toFixed(1) + '%' : '—' }}</dd>
+              </dl>
+              <p>Includes the product and selected print placement. Excludes shipping, taxes, payment processing and platform fees. These costs are not yet calculated; this is not net profit. Final production charges may vary by fulfillment location and account discounts.</p>
+              @if (estimate.proceeds !== null && estimate.proceeds <= 0) {
+                <p class="e-error" role="status">{{ estimate.proceeds < 0 ? 'Your selling price is below the estimated production cost.' : 'Your selling price only covers the estimated production cost.' }} Increase the Price above to leave room for other costs and fundraising proceeds.</p>
+              }
+            } @else {
+              <p role="status">Production cost is unavailable in USD. Select the product again to retry before publishing. Missing costs are not treated as zero.</p>
+            }
+          </section>
+        }
+        @if (!selected.variants.length) { <p>No available variants. Choose another product.</p> }
+        <p>Print placement: {{ selected.placement }}. Minimum artwork: {{ selected.minimum_width }} × {{ selected.minimum_height }} pixels. PNG only, up to 3 MiB.</p>
+        <p>The item photo above is for your storefront. Upload the separate print-ready artwork below.</p>
+        <app-image-field [disabled]="busy() || locked() || contextChanged()" label="Print artwork" imageAlt="Selected print artwork" [allowDrop]="true"
+          [previewUrl]="artworkPreview()" (selected)="selectArtwork($event)" (removed)="removeArtwork($event)" />
+        @if (artworkDimensions()) { <p>{{ artworkDimensions() }}</p> }
+        @if (canUseOrganizationLogo && artworkPreview()) {
+          <button ejs-button type="button" class="btn custom-btn platform-action-forward" [disabled]="!canPublish()"
+            (click)="savePrintLogo()" iconCss="bi bi-save">Save as Organization Print Logo</button>
+          <p>Optional: keep this artwork for future merchandise. Your website logo stays unchanged.</p>
+        }
+      }
+    }
+  } @else if (artworkPreview()) {
+    <img class="store-pod-artwork-preview" [src]="artworkPreview()" alt="Artwork for this publication" />
+    <p>Product, variant, artwork, name and price are fixed for this publication.</p>
+  }
+  <div aria-live="polite">
+    @if (message()) { <p role="status">{{ message() }}</p> }
+    @if (error()) { <p class="e-error" role="alert">{{ error() }}</p> }
+    @if (busy()) { <p role="status">Working… Please keep this page open.</p> }
+  </div>
+  <div class="store-pod-publisher-actions">
+    @if (!configured && !locked()) {
+      @if (showPublishAction) { <button ejs-button type="button" class="btn custom-btn store-pod-publish platform-action-forward" [disabled]="!canPublish()" (click)="publish()" iconCss="bi bi-rocket-takeoff">Publish Merchandise</button> }
+      @if (canUseOrganizationLogo && product() && product()?.availability !== 'unsupported') {
+        <button ejs-button type="button" class="btn custom-btn store-pod-use-logo platform-action-secondary"
+          [disabled]="busy() || loading() || contextChanged() || !product()?.variants?.length"
+          aria-describedby="pod-logo-guidance" (click)="useOrganizationLogo()" iconCss="bi bi-image">Use Organization Logo</button>
+        <p id="pod-logo-guidance" class="store-pod-logo-guidance">Use your saved organization logo or upload artwork below. The logo must meet this product’s minimum dimensions.</p>
+      }
+    }
+    @if (locked() && status() !== 'published') {
+      <button ejs-button type="button" class="btn custom-btn platform-action-forward" [disabled]="busy() || contextChanged()" (click)="retry()" iconCss="bi bi-arrow-right">Continue Publishing</button>
+    }
+    @if (itemId || locked()) {
+      <button ejs-button type="button" [disabled]="busy() || contextChanged()" (click)="checkStatus()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">Check Publication Status</button>
+    }
+  </div>
+</section>

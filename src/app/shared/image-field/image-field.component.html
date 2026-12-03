@@ -1,0 +1,75 @@
+<label class="form-lable-update">{{ label }}</label>
+<div
+  class="store-logo-box store-upload-box platform-image-control position-relative text-center {{
+    uploadClass
+  }}"
+  [class.platform-image-preview-only]="pickerHidden"
+  [attr.role]="buttonPicker || pickerHidden ? null : 'button'"
+  [attr.tabindex]="buttonPicker || pickerHidden ? null : disabled ? -1 : 0"
+  [attr.aria-disabled]="disabled || pickerHidden"
+  [attr.aria-label]="buttonPicker ? null : 'Upload image'"
+  (click)="!buttonPicker && !pickerHidden && openPicker()"
+  (keydown.enter)="!buttonPicker && !pickerHidden && openPicker()"
+  (keydown.space)="!buttonPicker && !pickerHidden && $event.preventDefault(); !buttonPicker && !pickerHidden && openPicker()"
+  (dragover)="preventDrop($event)"
+  (drop)="drop($event)"
+>
+  @if (buttonPicker) {
+    @if (!pickerHidden) {
+      <button
+        ejs-button
+        [disabled]="disabled"
+        type="button"
+        class="platform-image-picker"
+        aria-label="Upload image"
+        (click)="openPicker()"
+       data-button-icon-exempt="image-preview">
+        <ng-container [ngTemplateOutlet]="imagePreview" />
+      </button>
+    } @else {
+      <ng-container [ngTemplateOutlet]="imagePreview" />
+    }
+  } @else {
+    <ng-container [ngTemplateOutlet]="imagePreview" />
+  }
+  @if (previewUrl) {
+    <button
+      (keydown)="$event.stopPropagation()"
+      aria-label="Delete image"
+      ejs-button
+      [disabled]="disabled"
+      type="button"
+      class="btn deleteBtnList btn-trash-action-image p-0 platform-image-delete"
+      title="Remove image"
+      (click)="$event.stopPropagation(); removed.emit($event)"
+    >
+      <i class="bi bi-trash2" aria-hidden="true"></i>
+    </button>
+  }
+</div>
+<ng-template #imagePreview>
+  @if (previewUrl) {
+    <img
+      [src]="previewUrl"
+      class="img-fluid uploadFileImgStoreLogo"
+      [alt]="imageAlt"
+      draggable="false"
+    />
+  } @else if (uploadText) {
+    <i class="bi bi-cloud-arrow-up" aria-hidden="true"></i>
+    <strong>{{ uploadText }}</strong><p>{{ helperText }}</p>
+  } @else {
+    <img
+      src="/assets/home-page-configuration/uploadfile-placeholder.png"
+      class="img-fluid uploadFileImgStoreLogo"
+      alt=""
+      aria-hidden="true"
+    />
+  }
+</ng-template>
+<app-file-picker
+  #selectFile
+  [accept]="accept"
+  hidden
+  (selected)="!disabled && !pickerHidden && selected.emit($event)"
+/>

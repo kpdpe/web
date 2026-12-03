@@ -1,0 +1,66 @@
+<link rel="stylesheet" href="/assets/web-source/css/public-pages.css" />
+<section class="platform-onboarding-banner">
+  <div class="container-new">
+    <h1>Upload IRS <span class="light-text">Determination Letter</span></h1>
+  </div>
+</section>
+<div class="container-new">
+  <div class="row">
+    <div class="left-section col-lg-8 offset-lg-2">
+      <div class="information">
+        <h5 class="letter-introduction">
+          <strong
+            >Please upload a copy of your IRS Determination Letter (Form 1023/1023-EZ
+            approval).</strong
+          >
+        </h5>
+        <p>
+          This document confirms your organization’s 501(c)(3) tax-exempt status and allows us to
+          verify your eligibility for fundraising and tax-deductible donations.
+        </p>
+        <p>You can upload a scan or a clear photo of your IRS Determination Letter.</p>
+      </div>
+      <form
+        class="tabel-data table-preview-box mt-4 edit-store-form-update"
+        (submit)="$event.preventDefault(); upload()"
+      >
+        <label class="form-lable-update">Upload IRS Determination Letter</label>
+        @if (preview()) {
+          <div class="store-logo-box position-relative text-center">
+            <img
+              [src]="preview()"
+              class="img-fluid letter-preview"
+              alt="Selected determination letter"
+            />
+            <p>{{ filename() }}</p>
+            <button ejs-button type="button" (click)="removeFile()" [disabled]="isUploading()" iconCss="bi bi-trash2" class="platform-action-stop">
+              Remove letter
+            </button>
+          </div>
+        }
+        @if (!isUploading()) {
+          <app-file-picker accept=".jpg,.jpeg,.png" (selected)="selectFile($event)" />
+        }
+        @if (isReading()) {
+          <p role="status">Reading letter image…</p>
+        }
+        @if (isUploading()) {
+          <p role="status">Uploading determination letter…</p>
+        }
+        @if (errorMessage()) {
+          <p role="alert" class="e-error">{{ errorMessage() }}</p>
+        }
+        <div class="d-flex justify-content-start flex-wrap mt-4">
+          <button
+            ejs-button
+            type="submit"
+            class="btn custom-btn greenBtn py-2 me-2 platform-action-secondary"
+            [disabled]="isReading() || isUploading() || !preview()"
+           iconCss="bi bi-upload">
+            Upload Letter
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

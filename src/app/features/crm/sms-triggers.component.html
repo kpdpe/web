@@ -1,0 +1,44 @@
+<section class="sms-trigger-settings">
+  @if (loading()) { <p role="status">Loading SMS triggers…</p> }
+  @if (error()) {
+    <div class="sms-trigger-load-error" role="alert">
+    <p>{{ error() }}</p>
+    @if (!loaded()) {
+      <button ejs-button type="button" class="btn custom-btn lightBtn platform-action-secondary" [disabled]="loading()" (click)="load()" iconCss="bi bi-arrow-clockwise">Retry</button>
+    }
+    </div>
+  }
+  @if (notice()) { <p role="status">{{ notice() }}</p> }
+  <label for="sms-trigger-types" class="form-lable-update">Triggers</label>
+  <ejs-multiselect id="sms-trigger-types" [dataSource]="options" [fields]="fields"
+    [(ngModel)]="selected" (ngModelChange)="updateSelection()" mode="Box"
+    [allowFiltering]="true" [showDropDownIcon]="true" [enabled]="loaded() && !saving()"
+    placeholder="Search and select SMS triggers" />
+  <p class="crm-email-audience-note">Each trigger sends to the contacts matched by that event, with SMS consent checked before delivery.</p>
+  @for (id of selected; track id) {
+    <div class="sms-trigger-rule">
+      <h3>{{ label(id) }}</h3>
+      <label [for]="'sms-trigger-template-' + id">SMS template</label>
+      <ejs-dropdownlist [id]="'sms-trigger-template-' + id" [dataSource]="templates"
+        [fields]="{ text: 'name', value: 'name' }" [value]="rules[id].template_name"
+        [enabled]="!saving()" placeholder="Choose an SMS template" (change)="chooseTemplate(id, $event.value)" />
+      <label [for]="'sms-trigger-body-' + id">Message</label>
+      <ejs-textbox [id]="'sms-trigger-body-' + id" [(ngModel)]="rules[id].body"
+        [multiline]="true" [enabled]="!saving()" [htmlAttributes]="{ maxlength: '1600', rows: '4' }" />
+    </div>
+  }
+  <p>Triggers require a CRM subscription. SMS credits are checked for each personalized message when the event occurs; future recipient counts and total usage are not fixed.</p>
+  @if (unavailable.length) {
+    <details>
+      <summary>Trigger types awaiting event support</summary>
+      @for (option of unavailable; track option.id) {
+        <p>{{ option.name }} — {{ option.unavailable_reason }}</p>
+      }
+    </details>
+  }
+  <div class="platform-composer-actions">
+    <button ejs-button type="button" class="btn custom-btn greenBtn platform-action-forward" [disabled]="!loaded() || saving()"
+      (click)="save()" iconCss="bi bi-save">{{ saving() ? 'Saving…' : 'Save Trigger' }}</button>
+    <button ejs-button type="button" class="btn custom-btn pinkBtn platform-action-stop" [disabled]="saving()" (click)="cancel()" iconCss="bi bi-x-lg">Cancel</button>
+  </div>
+</section>

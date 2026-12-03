@@ -1,0 +1,116 @@
+<app-account-workspace-header />
+<main
+  class="inside-body-content campaign-admin web-campaign-page web-campaign-edit-page class-admin-page"
+>
+  <section class="features-hero-section purple-block-background">
+    <article class="container-new topheader-feature-relative">
+      <h1 class="banner-title mb-4 text-white">
+        Scheduled <span class="light-text">Pickup Details</span>
+      </h1>
+      <ol class="breadcrumb breadcrumb-header">
+        <li class="breadcrumb-item"><a routerLink="/dashboard">Management Console</a></li>
+        <li class="breadcrumb-item"><a [routerLink]="supportRoute('/class')">Class Management</a></li>
+        <li class="breadcrumb-item">
+          <a [routerLink]="supportRoute('/class/scheduled-pickups')">Scheduled Pickups</a>
+        </li>
+      </ol>
+    </article>
+  </section>
+  <section class="terms-sections-list pt-4">
+    <article class="container-new">
+      @if (supportContext) { <app-campaign-support-banner /> }
+      <div class="table-top-btns d-flex justify-content-end flex-wrap">
+        <a
+          ejs-button
+          [routerLink]="supportRoute('/class/scheduled-pickups')"
+          class="ga-back-button btn custom-btn lightBtn py-2 mb-3 platform-action-back"
+           iconCss="bi bi-arrow-left">Go Back</a>
+      </div>
+      @if (statusMessage()) {
+        <p class="home-config-status" [ngClass]="statusType()">
+          {{ statusMessage() }}
+        </p>
+      }
+      <div
+        class="d-flex align-items-start flex-lg-nowrap flex-md-nowrap flex-sm-wrap flex-wrap w-100 accounts-tabs"
+      >
+        <app-class-navigation active="scheduledpickups" />
+        <section class="tab-content flex-auto profileSetting-list-Content">
+          <h2 class="platform-section-title-bar">Pickup Details</h2>
+          <div class="tabel-data table-preview-box class-form-card" [formGroup]="form">
+            <form class="edit-store-form-update">
+              <div class="class-detail-summary">
+                <div>
+                  <strong>Class</strong><span>{{ stringValue(details()['class_name']) }}</span>
+                </div>
+                <div>
+                  <strong>Class Date Time</strong
+                  ><span>{{ stringValue(details()['class_time']) }}</span>
+                </div>
+                <div>
+                  <strong>Contact Name</strong
+                  ><span>{{ stringValue(details()['contact_information']?.['name']) }}</span>
+                </div>
+                <div>
+                  <strong>Contact Email</strong
+                  ><span>{{ stringValue(details()['contact_information']?.['email']) }}</span>
+                </div>
+                <div>
+                  <strong>Contact Phone</strong
+                  ><span>{{ stringValue(details()['contact_information']?.['phone']) }}</span>
+                </div>
+                <div>
+                  <strong>Service Provider</strong
+                  ><span>{{
+                    stringValue(details()['transportation_contact_info']?.['name'])
+                  }}</span>
+                </div>
+              </div>
+              <div class="form-row row w-100 m-0">
+                <div class="form-group mb-2 col-lg-4 col-md-6 col-sm-12">
+                  <label class="form-lable-update">Pickup Address</label
+                  ><ejs-textbox
+                    formControlName="location"
+                    placeholder="Pickup Address"
+                  ></ejs-textbox>
+                </div>
+                <div class="form-group mb-2 col-lg-4 col-md-6 col-sm-12">
+                  <label class="form-lable-update">Time</label
+                  ><ejs-timepicker
+                    formControlName="time"
+                    placeholder="Select Time"
+                  ></ejs-timepicker>
+                </div>
+                <div class="form-group mb-2 col-lg-4 col-md-6 col-sm-12">
+                  <label class="form-lable-update">Pickup Status</label
+                  ><ejs-dropdownlist
+                    [fields]="statusFields"
+                    [dataSource]="pickupStatusList"
+                    formControlName="status_state"
+                    placeholder="Select Pickup Status"
+                    popupHeight="300px"
+                    [zIndex]="1100"
+                    [allowFiltering]="true"
+                  ></ejs-dropdownlist>
+                </div>
+                <div
+                  class="table-top-btns d-flex justify-content-end flex-lg-nowrap flex-wrap mt-4 col-sm-12"
+                >
+                  <button
+                    ejs-button
+                    type="button"
+                    class="btn custom-btn greenBtn py-2 platform-action-forward"
+                    [disabled]="saving()"
+                    (click)="save()"
+                   iconCss="bi bi-pencil-square">
+                    Update
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </section>
+      </div>
+    </article>
+  </section>
+</main>

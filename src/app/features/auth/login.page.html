@@ -1,0 +1,130 @@
+<section class="auth-hero">
+  <p class="eyebrow">Login</p>
+  <h1>Sign in to GiveAnywhere.</h1>
+  <p class="lede">
+    Access your fundraising workspace, supporter activity, campaigns, events, and account settings.
+  </p>
+</section>
+
+<section class="section-block auth-layout">
+  <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="signup-form auth-card">
+    @if (sessionTimedOut) {
+      <p class="form-error" role="alert">Your session has expired. Please log in again.</p>
+    }
+    @if (challengeMode !== 'mfa') {
+      <label>
+        Username
+        <ejs-textbox formControlName="username" autocomplete="username" placeholder="Username" [htmlAttributes]="{ 'aria-label': 'Username' }" />
+      </label>
+
+      <label>
+        Password
+        <app-password-field label="password">
+          <ejs-textbox
+            formControlName="password"
+            [htmlAttributes]="{ 'aria-label': 'Password' }"
+            type="password"
+            autocomplete="current-password"
+            placeholder="Password"
+          />
+        </app-password-field>
+
+      </label>
+    }
+    @if (challengeMode === 'mfa') {
+      <h2>Verify your identity</h2>
+      <p role="status">{{ mfaInstructions }}</p>
+      <label>
+        Verification code
+        <ejs-textbox
+          formControlName="otpCode"
+          [htmlAttributes]="{ 'aria-label': 'Verification code', inputmode: 'numeric', pattern: '[0-9]{6}', 'aria-describedby': 'mfa-code-help' }"
+          autocomplete="one-time-code"
+          maxlength="6"
+          placeholder="6-digit code"
+        />
+      </label>
+    }
+
+    @if (challengeMode === 'mfa') {
+      <small id="mfa-code-help">Enter all six digits, including any leading zeros.</small>
+      <button
+        ejs-button
+        class="button secondary platform-action-back"
+        type="button"
+        (click)="restartLogin()"
+        [disabled]="isSubmitting"
+       iconCss="bi bi-arrow-left">
+        Back to login
+      </button>
+    }
+
+    @if (challengeMode === 'new-password') {
+      <label>
+        New password
+        <app-password-field label="new password">
+          <ejs-textbox
+            formControlName="newPassword"
+            [htmlAttributes]="{ 'aria-describedby': 'login-new-password-rules', 'aria-label': 'New password' }"
+            type="password"
+            autocomplete="new-password"
+            placeholder="New password"
+          />
+        </app-password-field>
+        <app-password-requirements
+          requirementsId="login-new-password-rules"
+          [password]="loginForm.controls.newPassword.value"
+        />
+      </label>
+
+      <label>
+        Confirm new password
+        <app-password-field label="confirm new password">
+          <ejs-textbox
+            formControlName="confirmPassword"
+            [htmlAttributes]="{ 'aria-describedby': 'login-confirm-password-rules', 'aria-label': 'Confirm new password' }"
+            type="password"
+            autocomplete="new-password"
+            placeholder="Confirm new password"
+          />
+        </app-password-field>
+        <app-password-requirements
+          requirementsId="login-confirm-password-rules"
+          [password]="loginForm.controls.confirmPassword.value"
+        />
+      </label>
+    }
+
+    @if (submitted && loginForm.invalid) {
+      <p class="form-error">Enter your username and password to continue.</p>
+    }
+
+    @if (errorMessage) {
+      <p class="form-error" role="alert">{{ errorMessage }}</p>
+    }
+
+    @if (successMessage) {
+      <p class="form-success">{{ successMessage }}</p>
+    }
+
+    <button ejs-button class="button login-submit platform-action-forward" type="submit" [disabled]="isSubmitting" iconCss="bi bi-box-arrow-in-right">
+      {{ submitLabel }}
+    </button>
+
+    <div class="auth-secondary-links">
+      <a routerLink="/auth/forgotusername" [queryParams]="query.merge()">Forgot username?</a>
+      <a routerLink="/auth/forgotpassword" [queryParams]="query.merge()">Forgot password?</a>
+      <a routerLink="/register" [queryParams]="query.merge()">Create an account</a>
+    </div>
+  </form>
+
+  <aside class="auth-support-card">
+    <h2>Need help accessing your account?</h2>
+    <p>
+      GiveAnywhere supports nonprofit organization accounts and individual donor accounts. If you
+      are unsure which account type you need, contact support before creating a duplicate account.
+    </p>
+    <a class="button secondary platform-action-primary" routerLink="/contact" [queryParams]="query.merge()"
+      ><i class="bi bi-person-lines-fill" aria-hidden="true"></i> Contact Support</a>
+  </aside>
+</section>

@@ -1,0 +1,85 @@
+@import '../../shared/ui/dashboard-actions.css';
+
+@import './management-operations.css';
+
+.organization-account {
+  margin-left: auto;
+  position: relative;
+  min-width: 0;
+  color: #142369;
+}
+.organization-account summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  border: 1px solid #e5daef;
+  border-radius: 12px;
+  cursor: pointer;
+  list-style: none;
+}
+.organization-account summary::-webkit-details-marker {
+  display: none;
+}
+.organization-account img {
+  width: 36px;
+  height: 36px;
+}
+.organization-account strong,
+.organization-account small {
+  display: block;
+}
+.organization-account strong {
+  font-size: 13px;
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.organization-account small {
+  font-size: 11px;
+}
+.organization-menu {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: 10;
+  min-width: 200px;
+  padding: 8px;
+  background: white;
+  border: 1px solid #e5daef;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px #17375c20;
+}
+.organization-menu a,
+.organization-menu button {
+  display: block;
+  padding: 10px;
+  color: #542488;
+  background: white;
+  border: 0;
+  text-decoration: none;
+  font: inherit;
+  text-align: left;
+}
+.organization-account summary:focus-visible {
+  outline: 3px solid #a86de5;
+}
+@media (max-width: 650px) {
+  .management-shell-header nav {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+  .management-shell-header .management-nav-link {
+    font-size: 12px;
+    padding: 8px;
+  }
+  .management-shell-header .management-logo {
+    margin-right: 0;
+    padding-right: 8px;
+  }
+  .organization-account {
+    margin-left: 0;
+  }
+}

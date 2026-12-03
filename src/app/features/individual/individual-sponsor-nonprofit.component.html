@@ -1,0 +1,146 @@
+<app-individual-feature-shell
+  title="Sponsor"
+  titleLight="Nonprofit"
+  active="sponsortracking"
+  heroImage="/assets/individual-dashboard/donwload-QR.png"
+>
+  @if (error()) {
+    <p role="alert">{{ error() }}</p>
+  }
+  @if (busy() || loadingCampaigns()) {
+    <p role="status">Loading…</p>
+  }
+  @if (searched() && !organizationRows().length) {
+    <p role="status">No nonprofits found.</p>
+  }
+  @if (organizationRows().length > 100) {
+    <p>Please narrow down your search for better result.</p>
+  }
+  <div class="individual-donate-layout">
+    <section>
+      <h2 class="individual-section-title">Nonprofits Search</h2>
+      <div class="individual-web-card">
+        <form [formGroup]="form" class="individual-donate-search">
+          <div class="platform-organization-search">
+            <ejs-dropdownlist
+              popupHeight="280px"
+              [allowFiltering]="true"
+              formControlName="country"
+              [dataSource]="countries"
+              placeholder="Country"
+              cssClass="individual-sync-control"
+            ></ejs-dropdownlist>
+            <ejs-dropdownlist
+              popupHeight="280px"
+              [allowFiltering]="true"
+              formControlName="state"
+              [dataSource]="states"
+              placeholder="State"
+              cssClass="individual-sync-control"
+            ></ejs-dropdownlist>
+            <ejs-textbox
+              formControlName="keyword"
+              placeholder="Enter Nonprofit name or related keyword"
+              cssClass="individual-sync-control"
+            ></ejs-textbox>
+            <button
+              ejs-button
+              type="button"
+              class="btn custom-btn addstoreBtn py-2 platform-action-secondary"
+              (click)="searchOrganizations()"
+              [disabled]="busy()"
+             iconCss="bi bi-search">
+              Search
+            </button>
+          </div>
+        </form>
+        <div class="table-responsive table-shield-box individual-org-grid">
+          <ejs-grid
+            class="campaign-sync-grid"
+            height="260"
+            [dataSource]="organizationRows()"
+            [allowSorting]="true"
+            [enableStickyHeader]="true"
+            (rowSelected)="orgRowSelected($event)"
+            (rowDeselected)="orgRowDeselected()"
+          >
+            <e-columns>
+              <e-column
+                field="organizationName"
+                headerText="Organization Name"
+                clipMode="EllipsisWithTooltip"
+                width="300"
+                textAlign="Left"
+                headerTextAlign="Left"
+              ></e-column>
+              <e-column
+                field="city"
+                headerText="City"
+                clipMode="EllipsisWithTooltip"
+                width="150"
+                textAlign="Left"
+                headerTextAlign="Left"
+              ></e-column>
+              <e-column
+                field="state"
+                headerText="State"
+                clipMode="EllipsisWithTooltip"
+                width="100"
+                textAlign="Left"
+                headerTextAlign="Left"
+              ></e-column>
+            </e-columns>
+          </ejs-grid>
+        </div>
+      </div>
+    </section>
+    <aside class="individual-campaign-column">
+      @if (campaigns().length) {
+        @for (campaign of campaigns(); track campaign) {
+          <article class="individual-campaign-card">
+            <img
+              [src]="
+                stringValue(campaign['image_url']) || '/assets/management-console/campaign.webp'
+              "
+              alt=""
+              aria-hidden="true"
+            />
+            <h3>
+              {{ stringValue(campaign['campaign']) || stringValue(campaign['campaign_name']) }}
+            </h3>
+            <p>
+              <app-read-more
+                [content]="campaign['description']"
+                [limit]="120"
+                [completeWords]="true"
+              />
+            </p>
+            <button
+              ejs-button
+              type="button"
+              class="btn custom-btn addstoreBtn py-2 platform-action-secondary"
+              (click)="sponsor(campaign)"
+              [disabled]="busy() || loadingCampaigns()"
+             iconCss="bi bi-people">
+              Sponsor
+            </button>
+          </article>
+        }
+      } @else {
+        <div class="individual-empty-state">
+          <img src="/assets/individual-dashboard/find.png" alt="" />
+          <h2>
+            {{ selectedOrganization() ? 'No records to display' : 'Select a nonprofit' }}
+          </h2>
+          <p>
+            {{
+              selectedOrganization()
+                ? 'No open campaigns are available yet. If this nonprofit is being imported, please try again after some time.'
+                : 'Open campaigns for the selected organization will appear here.'
+            }}
+          </p>
+        </div>
+      }
+    </aside>
+  </div>
+</app-individual-feature-shell>

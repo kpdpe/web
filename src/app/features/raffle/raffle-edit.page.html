@@ -1,0 +1,446 @@
+<app-account-workspace-header />
+
+<main
+  class="inside-body-content campaign-admin web-campaign-page web-campaign-edit-page raffle-admin-page"
+>
+  <section class="features-hero-section purple-block-background">
+    <article class="container-new topheader-feature-relative">
+      <div class="row">
+        <div class="col-lg-6 col-md-6 col-sm-6 col-12 align-self-center">
+          <div class="features-content position-relative">
+            <h1 class="banner-title mb-4 text-white">
+              {{ raffleId ? 'Edit' : 'Add' }} <span class="light-text">Raffle</span>
+            </h1>
+            <nav aria-label="breadcrumb">
+              <ol class="breadcrumb breadcrumb-header">
+                <li class="breadcrumb-item"><a routerLink="/dashboard">Management Console</a></li>
+                <li class="breadcrumb-item"><a [routerLink]="supportRoute('/raffle')">Raffle Management</a></li>
+                <li class="breadcrumb-item active" aria-current="page">
+                  {{ raffleId ? 'Edit Raffle' : 'Add Raffle' }}
+                </li>
+              </ol>
+            </nav>
+          </div>
+        </div>
+        <div class="col-lg-6 col-md-6 col-sm-6 col-12 align-self-center">
+          <div
+            class="fetaures-side-hero-image text-end position-relative d-flex justify-content-end"
+          >
+            <div class="button-video-icon-box d-flex flex-wrap flex-column align-items-center">
+              <img
+                src="/assets/web-source/images/new-ui-image/features/inner-sder/sideImg-raffle.png"
+                alt=""
+                aria-hidden="true"
+                class="img-fluid topFeatures-icon-images w-100 campaign-guide-image raffle-guide-image"
+              />
+              @if (!supportContext) { <app-module-guide module="raffle" /> }
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="terms-sections-list pb-0 pt-4">
+    <article class="container-new">
+      @if (supportContext) { <app-campaign-support-banner /> }
+      <div class="data-entries-store-lists">
+        <div class="action-buttons-top-table">
+          <div class="table-top-btns d-flex justify-content-end flex-wrap">
+            <a
+              ejs-button
+              [routerLink]="supportRoute('/raffle')"
+              class="ga-back-button btn custom-btn lightBtn py-2 me-lg-3 me-md-3 me-sm-3 me-0 mb-3 align-self-center platform-action-back"
+               iconCss="bi bi-arrow-left">Go Back</a>
+            @if (raffleId) {
+            <a
+              ejs-button
+              [routerLink]="supportRoute(['/raffle', raffleId, 'prizes'])"
+              class="btn custom-btn addstoreBtn py-2 mb-3 align-self-center platform-action-secondary"
+               iconCss="bi bi-ticket-perforated">Raffle Prizes</a>
+            }
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="terms-sections-list pt-3">
+    <article class="container-new">
+      @if (statusMessage()) {
+      <p id="raffle-save-status" class="home-config-status" [ngClass]="statusType()">{{ statusMessage() }}</p>
+      }
+      <div
+        class="d-flex align-items-start flex-lg-nowrap flex-md-nowrap flex-sm-wrap flex-wrap w-100 accounts-tabs"
+      >
+        @if (supportContext?.value.record) { <aside app-channel-support-navigation></aside> } @else if (!supportContext?.creationChannel) {<aside
+          class="nav flex-lg-column flex-md-column flex-sm-row flex-row nav-pills me-0 w-auto sub-menu-list p-0 web-campaign-submenu raffle-sidebar"
+          aria-label="Raffle sections"
+        >
+          <div class="web-menu-section-heading">Raffle</div>
+          <button
+            ejs-button
+            type="button"
+            class="web-campaign-menu-item platform-action-secondary"
+            [class.active]="!showPackages() && !showDownloads() && !showBundles()"
+            (click)="showDownloads.set(false); showPackages.set(false); showBundles.set(false)"
+          >
+            <img
+              src="/assets/images/new-ui-image/general-information.png"
+              alt=""
+              aria-hidden="true"
+            /><span>Information</span>
+          </button>
+          <button ejs-button type="button" class="web-campaign-menu-item platform-action-secondary"
+            [class.active]="showBundles()" [attr.aria-current]="showBundles() ? 'page' : null"
+            (click)="showDownloads.set(false); showPackages.set(false); showBundles.set(true)">
+            <i class="bi bi-ticket-perforated" aria-hidden="true"></i><span>Ticket Bundles</span>
+          </button>
+          @if (raffleId) {
+          <button
+            ejs-button
+            type="button"
+            class="web-campaign-menu-item platform-action-secondary"
+            [class.active]="showPackages()"
+            title="Manage sponsorships"
+            (click)="showDownloads.set(false); showBundles.set(false); showPackages.set(true)"
+          >
+            <i class="bi bi-heart-fill event-packages-tab-icon" aria-hidden="true"></i
+            ><span>Sponsorships</span>
+          </button>
+          } @if (raffleId) {
+          <button
+            ejs-button
+            type="button"
+            class="web-campaign-menu-item platform-action-secondary"
+            [routerLink]="supportRoute(['/raffle', raffleId, 'prizes'])"
+          >
+            <img src="/assets/images/new-ui-image/trophy.png" alt="" aria-hidden="true" /><span
+              >Raffle Prizes</span
+            >
+          </button>
+          } @if (raffleId) {
+          <button
+            ejs-button
+            type="button"
+            class="web-campaign-menu-item platform-action-secondary"
+            [routerLink]="supportRoute(['/raffle/drawing', raffleId])"
+          >
+            <img src="/assets/images/new-ui-image/drawing.png" alt="" aria-hidden="true" /><span
+              >Raffle Drawing</span
+            >
+          </button>
+          } @if (raffleId) {
+          <div class="web-menu-section-heading">Activity</div>
+          } @if (raffleId) {
+          <button
+            ejs-button
+            type="button"
+            class="web-campaign-menu-item platform-action-secondary"
+            [routerLink]="supportRoute(['/raffle/winners', raffleId])"
+          >
+            <img src="/assets/images/new-ui-image/winners.png" alt="" aria-hidden="true" /><span
+              >Raffle Winners</span
+            >
+          </button>
+          }
+          <div class="web-menu-section-heading">Sales</div>
+          <button
+            ejs-button
+            type="button"
+            class="web-campaign-menu-item platform-action-secondary"
+            [routerLink]="supportRoute('/raffle/promocodes')"
+          >
+            <img src="/assets/images/new-ui-image/coupon.png" alt="" aria-hidden="true" /><span
+              >Promo Codes</span
+            >
+          </button>
+          @if (raffleId) {
+          <div class="web-menu-section-heading">Orders</div>
+          }
+          <a
+            ejs-button
+            class="web-campaign-menu-item platform-action-secondary"
+            [routerLink]="supportRoute('/raffle/packageorders')"
+            [queryParams]="raffleId ? { raffleid: raffleId } : {}"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            title="Sponsorship Package Orders"
+          >
+            <img src="/assets/images/new-ui-image/sponsorship.png" alt="" aria-hidden="true" /><span
+              >Sponsorship Package</span
+            >
+          </a>
+          @if (raffleId) {
+          <div class="web-menu-section-heading">Resources</div>
+          <button
+            ejs-button
+            type="button"
+            class="web-campaign-menu-item platform-action-secondary"
+            [class.active]="showDownloads()"
+            [attr.aria-current]="showDownloads() ? 'page' : null"
+            (click)="showPackages.set(false); showBundles.set(false); showDownloads.set(true)"
+          >
+            <img src="/assets/images/new-ui-image/downloads-buttons.png" alt="" /><span
+              >Downloads</span
+            >
+          </button>
+          }
+        </aside>}
+
+        <section
+          class="tab-content flex-auto w-lg-auto w-md-auto w-sm-100 w-100 profileSetting-list-Content"
+        >
+          <section class="tab-pane fade show active px-lg-3 px-md-3 px-sm-0 px-0">
+            <div class="profile-settings">
+              @if (showDownloads() && raffleId) {
+              <app-channel-downloads
+                channel="raffle"
+                [downloadId]="raffleId"
+                [assetUrl]="downloadAssetUrl()"
+                [open]="downloadOpen()"
+              />
+              } @if (!showPackages() && !showDownloads()) {
+              @if (!raffleId && !showBundles() && !supportContext?.creationChannel) {
+                <app-channel-guided-creation channel="raffle" (expertChange)="guidedExpert.set($event)" />
+              }
+              @if (raffleId || guidedExpert() || showBundles()) {
+              @if (supportContext) {
+                <div class="platform-page-actions">
+                  <button ejs-button type="button" class="btn custom-btn platform-action-secondary" (click)="showBundles.set(!showBundles())" iconCss="bi bi-ticket-perforated">{{ showBundles() ? 'Information' : 'Ticket Bundles' }}</button>
+                </div>
+              }
+              @if (raffleId || showBundles()) { <h2 class="platform-section-title-bar">{{ showBundles() ? 'Ticket Bundles' : 'Information' }}</h2> }
+              <div class="tabel-data table-preview-box raffle-form-card" [formGroup]="raffleForm">
+                <form class="edit-store-form-update">
+                  <div class="form-row row w-100 m-0 channel-information-form-row">
+                    @if (!showBundles()) { <div class="platform-information-grid channel-information-grid">
+                      <section
+                        class="platform-information-section platform-information-details"
+                        aria-label="Raffle Details"
+                      >
+                        <h2>Raffle Details</h2>
+                        <div class="row">
+                          
+                          <div id="raffle-campaign-field" class="form-group mb-2 col-sm-12">
+                            <app-campaign-selector
+                              [control]="raffleForm.controls.campaign_id"
+                              [organizationId]="campaignOrganizationId"
+                              [chooseDefault]="!raffleId"
+                            />
+                          </div>
+                          <div id="raffle-name-field" class="form-group mb-2 col-sm-12">
+                            <label class="form-lable-update">Name</label>
+                            <ejs-textbox
+                              formControlName="name"
+                              placeholder="Name"
+                              [ngClass]="{ 'is-invalid': showFieldError('name') }"
+                            ></ejs-textbox>
+                            @if (showFieldError('name')) {
+                            <small class="e-error">Name is required</small>
+                            }
+                          </div>
+
+                          <div id="raffle-event-date-field" class="form-group mb-2 col-sm-6">
+                            <label class="form-lable-update">Event Date Time</label>
+                            <ejs-datetimepicker
+                              formControlName="event_datetime"
+                              placeholder="Select Event Date Time"
+                              [step]="15"
+                              [ngClass]="{ 'is-invalid': showRaffleDateError('event_datetime') }"
+                              (change)="onRaffleDateChange('event_datetime')"
+                              (blur)="touchRaffleDate('event_datetime')"
+                            ></ejs-datetimepicker>
+                            @if (showRaffleDateError('event_datetime')) {
+                            <small class="e-error">{{ raffleForm.controls.event_datetime.hasError('past') ? 'Event Date Time cannot be in the past' : 'Event Date Time is required' }}</small>
+                            }
+                          </div>
+                          <div id="raffle-drawing-date-field" class="form-group mb-2 col-sm-6">
+                            <label class="form-lable-update">Draw Date Time</label>
+                            <ejs-datetimepicker
+                              formControlName="drawing_datetime"
+                              placeholder="Select Draw Date Time"
+                              [step]="15"
+                              [ngClass]="{ 'is-invalid': showRaffleDateError('drawing_datetime') }"
+                              (change)="onRaffleDateChange('drawing_datetime')"
+                              (blur)="touchRaffleDate('drawing_datetime')"
+                            ></ejs-datetimepicker>
+                            @if (showRaffleDateError('drawing_datetime')) {
+                              <small class="e-error">{{ raffleForm.controls.drawing_datetime.hasError('past') ? 'Draw Date Time cannot be in the past' : raffleForm.controls.drawing_datetime.hasError('beforeEvent') ? 'Draw Date Time should be greater then Event Date Time' : 'Draw Date Time is required' }}</small>
+                            }
+                          </div>
+                          <div id="raffle-price-field" class="form-group mb-2 col-sm-12">
+                            <label class="form-lable-update">Ticket Price</label>
+                            <ejs-numerictextbox
+                              format="c2"
+                              currency="USD"
+                              decimals="2"
+                              min="0"
+                              formControlName="price"
+                              placeholder="Ticket Price"
+                              [ngClass]="{ 'is-invalid': showFieldError('price') }"
+                            ></ejs-numerictextbox>
+                            @if (showFieldError('price')) {
+                            <small class="e-error">{{ raffleForm.controls.price.hasError('required') ? 'Ticket Price is required' : 'Ticket Price must be zero or greater' }}</small>
+                            }
+                          </div>
+                          <div class="form-group mb-2 col-sm-12 raffle-radio-row">
+                            <ejs-radiobutton
+                              label="Event Level Ticketing"
+                              name="drawing_level"
+                              value="event"
+                              formControlName="drawing_level"
+                            ></ejs-radiobutton>
+                            <ejs-radiobutton
+                              label="Prize Level Ticketing"
+                              name="drawing_level"
+                              value="prize"
+                              formControlName="drawing_level"
+                            ></ejs-radiobutton>
+                          </div>
+                        </div>
+                        <div id="raffle-description-field" class="form-group mb-2 col-sm-12 platform-information-description">
+                          <label class="form-lable-update">Description/Rules</label>
+                          <ejs-textbox
+                            [multiline]="true"
+                            formControlName="description"
+                            placeholder="Description/Rules"
+                            [ngClass]="{ 'is-invalid': showFieldError('description') }"
+                          ></ejs-textbox>
+                          @if (showFieldError('description')) {
+                          <small class="e-error">Description/Rules are required</small>
+                          }
+                        </div>
+                      </section>
+                      <div class="platform-information-column">
+                        <section
+                          class="platform-information-section"
+                          aria-label="Media &amp; Visibility"
+                        >
+                          <h2>Media &amp; Visibility</h2>
+                          <div class="row">
+                            <app-image-field
+                              [previewUrl]="previewUrl()"
+                              (selected)="clickUpload($event)"
+                              (removed)="removeImage($event)"
+                            />
+                            <div class="form-group mb-2 col-sm-12">
+                              <label class="form-lable-update">Video Link</label>
+                              <ejs-textbox
+                                formControlName="video_url"
+                                placeholder="Paste Your Youtube Video Link"
+                              ></ejs-textbox>
+                            </div>
+                            @if (raffleId) {
+                            <div
+                              class="form-group mb-2 col-sm-12 d-flex align-items-center justify-content-between"
+                            >
+                              <label class="form-lable-update mb-0"
+                                >Make available on Web Page</label
+                              >
+                              <ejs-switch formControlName="open"></ejs-switch>
+                            </div>
+                            }
+                            <div
+                              class="form-group mb-2 col-sm-12 d-flex align-items-center justify-content-between"
+                            >
+                              <label class="form-lable-update mb-0">Draw Physically</label>
+                              <ejs-switch formControlName="do_physically"></ejs-switch>
+                            </div>
+                            <div
+                              class="form-group mb-2 col-sm-12 d-flex align-items-center justify-content-between"
+                            >
+                              <label class="form-lable-update mb-0">Has Location</label>
+                              <ejs-switch formControlName="requires_location"></ejs-switch>
+                            </div>
+                            <div
+                              class="form-group mb-2 col-sm-12 d-flex align-items-center justify-content-between"
+                            >
+                              <label for="raffle-additional-info" class="form-lable-update mb-0"
+                                >Additional Information Required</label
+                              >
+                              <ejs-switch
+                                id="raffle-additional-info"
+                                formControlName="required_additional_info"
+                              />
+                            </div>
+                          </div>
+                        </section>
+                        @if (raffleForm.controls.requires_location.value) {
+                        <div id="raffle-location-field">
+                          <app-location-fields [form]="raffleForm" />
+                        </div>
+                        }
+                      </div>
+                    </div>
+
+                    } @if (showBundles()) { <section class="platform-information-section col-12" id="raffle-bundles" aria-label="Raffle Entry Bundles">
+                      <p class="raffle-bundle-intro">Offer ticket bundles at a fixed total price. Turn off On sale to pause an offer.</p>
+                      @for (bundle of raffleBundles.controls; track bundle; let i = $index) {
+                        <div class="raffle-bundle-fields" [formGroup]="bundle">
+                          <div class="raffle-bundle-name">
+                            <label [for]="'bundle-name-' + i">Bundle name</label>
+                            <ejs-textbox [id]="'bundle-name-' + i" formControlName="name" />
+                          </div>
+                          <div>
+                            <label [for]="'bundle-entries-' + i">Tickets per bundle</label>
+                            <ejs-numerictextbox [id]="'bundle-entries-' + i" formControlName="entries_per_bundle" [min]="1" [max]="10000" [decimals]="0" format="n0" />
+                          </div>
+                          <div>
+                            <label [for]="'bundle-price-' + i">Total price</label>
+                            <ejs-numerictextbox [id]="'bundle-price-' + i" formControlName="price" [min]="0.01" [decimals]="2" format="c2" />
+                            @if (bundlePricing(bundle.getRawValue()); as pricing) {
+                              <small class="raffle-bundle-pricing">{{ pricing.perTicket | currency:'USD' }} per ticket@if (pricing.savings > 0) { · <strong>Save {{ pricing.savings | number:'1.0-1' }}%</strong> }</small>
+                            }
+                          </div>
+                          <div class="raffle-bundle-sale">
+                            <label [for]="'bundle-available-' + i">On sale</label>
+                            <ejs-switch [id]="'bundle-available-' + i" formControlName="available" />
+                          </div>
+                          <button ejs-button type="button" cssClass="e-outline e-danger platform-action-stop" class="raffle-bundle-delete" [disabled]="saving()" (click)="removeBundle(i)" [attr.aria-label]="'Delete bundle ' + (bundle.controls.name.value || (i + 1))"><i class="bi bi-trash2 me-2" aria-hidden="true"></i>Delete</button>
+                        </div>
+                      }
+                      <button ejs-button type="button" class="btn custom-btn raffle-bundle-add platform-action-forward" [disabled]="saving()" (click)="addBundle()" iconCss="bi bi-plus-lg">Add bundle</button>
+                    </section>
+                    }
+                    <app-registration-additional-info
+                      [hidden]="showBundles() || !raffleForm.controls.required_additional_info.value"
+                      [enabled]="raffleForm.controls.required_additional_info.value"
+                      source="raffle"
+                      [moduleId]="raffleId"
+                    />
+                    <div
+                      class="table-top-btns d-flex justify-content-end flex-lg-nowrap flex-wrap mt-4 col-sm-12"
+                    >
+                      <button
+                        ejs-button
+                        type="button"
+                        class="btn custom-btn greenBtn py-2 me-2 platform-action-forward"
+                        [disabled]="saving()"
+                        (click)="saveRaffle()"
+                       iconCss="bi bi-save">
+                        Save Raffle
+                      </button>
+                      <button
+                        ejs-button
+                        type="button"
+                        class="btn custom-btn pinkBtn py-2 platform-action-stop"
+                        [routerLink]="supportRoute('/raffle')"
+                       iconCss="bi bi-x-lg">
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+              }
+              } @else if (showPackages()) {
+              <app-sponsorship-packages [eventId]="raffleId" [eventType]="eventType" />
+              }
+            </div>
+          </section>
+        </section>
+      </div>
+    </article>
+  </section>
+</main>

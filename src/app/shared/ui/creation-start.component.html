@@ -1,0 +1,78 @@
+<div class="campaign-expert-mode-row web-create-expert-row">
+  <div class="campaign-setting-row justify-content-between">
+    <div class="campaign-setting-icon campaign-expert-source-icon" aria-hidden="true">
+      <i class="bi bi-person-gear"></i>
+    </div>
+    <div class="campaign-setting-content">
+      <div class="campaign-setting-top">
+        <label [for]="channel + '-expert-mode'">Expert Mode</label>
+      </div>
+      <small class="text-muted">Turn on Expert Mode to create your {{ channel }} without AI.</small>
+    </div>
+    <ejs-switch [id]="channel + '-expert-mode'" [formControl]="expert" [disabled]="busy" />
+  </div>
+</div>
+@if (!expert.value && showPurpose) {
+  <section class="campaign-step campaign-step-1">
+    <div class="campaign-step-header">
+      <div class="campaign-step-number">1</div>
+      <div>
+        <span class="campaign-step-label">Purpose</span>
+        <h2 class="campaign-step-title">Tell us about your {{ channel }}.</h2>
+        <p class="campaign-step-description">Share a simple statement. Our AI will do the rest.</p>
+      </div>
+    </div>
+    <div class="campaign-cause-card">
+      <label [for]="channel + '-ai-purpose'" class="campaign-field-label">Purpose</label>
+      <div class="campaign-cause-input-wrapper">
+        <ejs-textbox
+          [id]="channel + '-ai-purpose'"
+          cssClass="campaign-cause-textarea platform-purpose-editor"
+          [multiline]="true"
+          [placeholder]="'Tell us about your ' + channel + '.'"
+          [htmlAttributes]="{ maxlength: '500' }"
+          [formControl]="purpose"
+          [enabled]="!busy"
+        />
+        <app-speech-to-text [control]="purpose" [maxLength]="500" [disabled]="busy" />
+      </div>
+      <div class="campaign-field-footer">
+        <small class="text-muted"
+          >{{ wordCount(purpose.value) }} / {{ minimumWords }} words minimum</small
+        >
+        @if (message) {
+          <small role="status">{{ message }}</small>
+        }
+      </div>
+    </div>
+    <ng-content select="[purpose-details]" />
+    <div class="campaign-step-actions justify-content-end">
+      <button
+        ejs-button
+        type="button"
+        class="btn custom-btn campaign-start-recommendation platform-action-forward"
+        [disabled]="busy"
+        [attr.aria-busy]="busy"
+        (click)="start.emit()"
+      >
+        @if (busy) {
+          <span class="onboarding-progress-spinner me-2" aria-hidden="true"></span>
+        } @else {
+          <i class="bi bi-stars me-2" aria-hidden="true"></i>
+        }
+        {{ busy ? 'Generating...' : 'Start Recommendation' }}
+      </button>
+      @if (canContinue) {
+        <button
+          ejs-button
+          type="button"
+          class="btn campaign-next-button platform-action-forward"
+          [disabled]="busy"
+          (click)="continue.emit()"
+         iconCss="bi bi-arrow-right">
+          Next
+        </button>
+      }
+    </div>
+  </section>
+}

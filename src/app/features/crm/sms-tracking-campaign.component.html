@@ -1,0 +1,13 @@
+<div class="platform-sms-tracking-campaign">
+  <label for="sms-tracking-campaign">Tracking destination</label>
+  <ejs-dropdownlist id="sms-tracking-campaign" [dataSource]="options()" [fields]="fields"
+    [value]="value" [enabled]="!disabled && !loading()" [allowFiltering]="true" [showClearButton]="true"
+    placeholder="Choose a campaign or General Fund (optional)" (change)="valueChange.emit($event.value || '')" />
+  @if (loading()) { <p role="status">Loading campaigns…</p> }
+  @if (error()) { <p role="alert">{{ error() }} <button ejs-button type="button" (click)="reload.set(reload() + 1)" [disabled]="disabled" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">Retry</button></p> }
+  @if (value) {
+    <p class="platform-sms-insights-note">Each recipient gets a unique donation link. Insert {{ '{{donation_link}}' }} once, or let the server append it. Preview includes the link's SMS credits.</p>
+  } @else {
+    <p class="platform-sms-insights-note">No tracking destination selected: delivery is recorded, but clicks and donations are not tracked.</p>
+  }
+</div>

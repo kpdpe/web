@@ -1,0 +1,71 @@
+<h2 class="platform-section-title-bar">Information</h2>
+<app-guided-creation-shell
+  [channel]="label"
+  [expert]="expert"
+  [purpose]="purpose"
+  [step]="step()"
+  [completed]="!!published()"
+  [generating]="busy() && step() === 1"
+  [publishing]="busy() && step() === 2 && !savedOnly()"
+  [saving]="busy() && step() === 2 && savedOnly()"
+  [savingOnly]="savedOnly()"
+  [locked]="locked()"
+  [editing]="editing"
+  [message]="message()"
+  [publishDisabled]="imagePublishPending"
+  (start)="recommend()"
+  (previous)="previous()"
+  (publish)="publish()"
+  (save)="publish(true)"
+  (undo)="undo()"
+>
+  <div guided-intake>
+    @if (requestedDetails(); as details) {
+      <app-guided-required-details [data]="details" [busy]="busy()" />
+    }
+    @if (channel === 'workshop') {
+      <label for="guided-class-frequency">How often will this class be offered?</label>
+      <ejs-dropdownlist
+        id="guided-class-frequency"
+        [formControl]="classFrequency"
+        [dataSource]="classFrequencies"
+        [fields]="{ text: 'label', value: 'value' }"
+        [enabled]="!busy() && !locked()"
+      />
+    }
+  </div>
+  <div guided-result class="ai-assistant-page">
+    @if (published(); as result) {
+      <app-campaign-published
+        [resourceType]="channel"
+        [savedDraft]="savedOnly()"
+        [guidedAvailable]="!savedOnly()"
+        [data]="result"
+      />
+    }
+  </div>
+  <div class="ai-assistant-page">
+    @if (recommendation(); as data) {
+      @if (channel === 'store') {
+        <app-store-journey
+          [data]="data"
+          type="store_recommendation"
+          [guided]="true"
+          (action)="publishValues()"
+          (validationError)="message.set($event)"
+          [busy]="busy() || locked()"
+        />
+      } @else {
+        <app-raffle-auction-journey
+          [data]="data"
+          [type]="channel + '_recommendation'"
+          [guided]="true"
+          (action)="publishValues()"
+          (validationError)="message.set($event)"
+          [organizationId]="organizationId"
+          [busy]="busy() || locked()"
+        />
+      }
+    }
+  </div>
+</app-guided-creation-shell>

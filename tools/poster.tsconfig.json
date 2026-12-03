@@ -1,0 +1,10 @@
+{
+  "extends": "../tsconfig.spec.json",
+  "include": [
+    "../src/**/*.d.ts",
+    "../src/app/shared/poster/*.spec.ts",
+    "../src/app/features/event/event-time-zone.spec.ts",
+    "../src/app/shared/downloads/download-response.spec.ts",
+    "../src/app/shared/downloads/asset-download.service.spec.ts"
+  ]
+}

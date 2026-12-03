@@ -1,0 +1,475 @@
+@if (!support) { <app-account-workspace-header /> }
+
+<main class="inside-body-content campaign-admin web-campaign-page crm-admin-page" [class.platform-embedded-workspace]="!!support" [class.crm-email-communications]="activeTab() === 'emailMarketing'">
+  @if (!support) { <app-management-banner heading="CRM" suffix="Management" image="/assets/management-console/crm.webp">
+    <app-crm-guide [topic]="activeTab()" />
+  </app-management-banner> }
+
+  <section class="terms-sections-list web-campaign-list-section">
+    <article class="container-new crm-workspace">
+      <div class="platform-page-actions"><button
+                  ejs-button
+                  type="button"
+                  (click)="goBack()"
+                  class="ga-back-button btn custom-btn lightBtn py-2 platform-action-back"
+                 iconCss="bi bi-arrow-left">
+                  Go Back
+                </button></div>
+      <div
+        class="d-flex align-items-start flex-lg-nowrap flex-md-nowrap flex-sm-wrap flex-wrap w-100 accounts-tabs crm-layout"
+      >
+        <aside
+          class="nav flex-lg-column flex-md-column flex-sm-row flex-row nav-pills me-0 w-auto sub-menu-list p-0 web-campaign-submenu crm-sidebar"
+          aria-label="CRM sections"
+        >
+          @for (section of sidebarSections; track section) {
+            <h2 class="web-menu-section-heading">
+              {{ sidebarSectionLabel(section) }}
+            </h2>
+            @for (item of sidebarItems(section); track item.id) {
+              <button
+                ejs-button
+                type="button"
+                class="web-campaign-menu-item platform-action-secondary"
+                [class.active]="activeTab() === item.id"
+                (click)="setTab(item.id)"
+              >
+                <img [src]="item.icon" alt="" aria-hidden="true" />
+                <span>{{ item.label }}</span>
+              </button>
+            }
+          }
+        </aside>
+        <div class="tab-content flex-auto profileSetting-list-Content">
+          <app-tab-section-heading [title]="activeTab() === 'emailMarketing' ? 'Email Communications' : activeLabel()" />
+
+          @if (showChannelTabs()) {
+            <ejs-tab
+              cssClass="crm-channel-tabs"
+              [selectedItem]="0"
+              (selected)="selectChannel($event)"
+            >
+              <e-tabitems>
+                <e-tabitem [header]="{ text: 'Email', iconCss: 'bi bi-envelope-fill' }"></e-tabitem>
+                <e-tabitem [header]="{ text: 'SMS', iconCss: 'bi bi-chat-dots-fill' }"></e-tabitem>
+                @if (!support) { <e-tabitem
+                  [header]="{ text: 'Social Media', iconCss: 'bi bi-share-fill' }"
+                ></e-tabitem> }
+              </e-tabitems>
+            </ejs-tab>
+          }
+          <div class="tab-pane fade show active" role="tabpanel">
+            <div class="profile-settings">
+              <div class="crm-workspace-intro">
+                @if (activeTab() === 'emailMarketing') { <p>Stay connected with your supporters.</p> }
+                <div class="crm-toolbar">
+
+                  @if (activeTab() === 'emailMarketing' && (!support || support.canSendEmail)) {
+                    <button
+                      ejs-button
+                      type="button"
+                      class="btn custom-btn addstoreBtn py-2 platform-action-forward"
+                      (click)="addRecord()"
+                     iconCss="bi bi-plus-lg">
+                      Create Email
+                    </button>
+                    <a ejs-button [routerLink]="crmPath('/crm/email/create')" [queryParams]="{ type: 'trigger' }" class="platform-action-secondary" iconCss="bi bi-arrow-repeat">Create automation</a>
+                  }
+                  @if (activeTab() === 'emailMarketing') {
+                    <a
+                      ejs-button
+                      [routerLink]="crmPath('/crm/email-marketing/from-emails')"
+                      class="btn custom-btn crm-purple-btn py-2 platform-action-secondary"
+                       iconCss="bi bi-envelope">Sender Addresses</a>
+                  }
+                  @if (activeTab() !== 'emailMarketing') {
+                    <button
+                      ejs-button
+                      type="button"
+                      class="btn custom-btn addstoreBtn py-2 platform-action-forward"
+                      (click)="addRecord()"
+                     iconCss="bi bi-plus-lg">
+                      {{ addLabel() }}
+                    </button>
+                  }
+                </div>
+
+              </div>
+
+              @if (visualTemplateLibrary()) {
+                @if (statusMessage()) { <app-crm-feedback [message]="statusMessage()" [tone]="statusType()" [busy]="loadingRecords()" /> }
+                @defer (on immediate) {
+                  <app-email-template-library [templates]="rows()" [loading]="loadingRecords()" [organizationId]="templateOrganizationId()"
+                    [creationOpen]="templateCreationOpen()" (creationClosed)="templateCreationOpen.set(false)" (creationSelected)="createEmailTemplate($event)" [path]="crmPath" [canManage]="!support || support.canCreateTemplates" [canCreateCommunication]="!support || support.canSendEmail" [canRemove]="!support || support.value.capabilities.sensitive"
+                    (changed)="reloadTemplateLibrary()" (create)="addRecord()"></app-email-template-library>
+                }
+              } @else {
+              <div class="crm-data-imp-box bg-light p-3 border-solid">
+                @if (activeTab() === 'contacts') {
+                  <app-file-picker
+                    #contactCsvPicker
+                    class="crm-contact-file-picker"
+                    accept=".csv"
+                    (selected)="importContacts($event)"
+                  />
+                  <div class="crm-contact-actions d-flex justify-content-end flex-wrap gap-3">
+                    <button
+                      ejs-button
+                      type="button"
+                      class="btn custom-btn greenBtn platform-action-secondary"
+                      [disabled]="importing() || importPending()"
+                      (click)="contactCsvPicker.click()"
+                    >
+                      <i class="bi bi-cloud-download-fill" aria-hidden="true"></i>
+                      {{ importing() ? 'Uploading…' : importPending() ? 'Import in progress' : 'Import Contact (CSV)' }}
+                    </button>
+                    @if (!support || support.value.capabilities.sensitive) { <button
+                      ejs-button
+                      type="button"
+                      class="btn custom-btn pinkBtn platform-action-secondary"
+                      (click)="exportContacts()"
+                      [disabled]="exportingContacts()"
+                    >
+                      <i class="bi bi-cloud-upload-fill" aria-hidden="true"></i>
+                      {{ exportingContacts() ? 'Exporting ' + exportedContacts() + ' contacts…' : 'Export Contact' }}
+                    </button> }
+                    @if (exportingContacts()) {
+                      <button ejs-button type="button" class="platform-action-stop" iconCss="bi bi-x-lg" (click)="cancelContactExport()">Cancel export</button>
+                    }
+                    <a
+                      ejs-button
+                      class="btn custom-btn platform-action-secondary"
+                      href="/assets/crm_contact_import_template.csv"
+                      download="CRM_Contact_Import_template.csv"
+                    >
+                      <i class="bi bi-file-arrow-down-fill" aria-hidden="true"></i>
+                      Download Import Template
+                    </a>
+                  </div>
+                }
+                @if (activeTab() === 'contacts' && importStatus(); as progress) {
+                  <section class="crm-import-status" role="status" aria-live="polite" [attr.data-phase]="progress.phase">
+                    <h3>{{ progress.phase === 'success' ? 'Import completed' : progress.phase === 'partial_success' ? 'Import completed with rejected rows' : progress.phase === 'failed' ? 'Import failed' : progress.phase === 'unknown' ? 'Import status needs checking' : 'Contact import in progress' }}</h3>
+                    <p><strong>{{ progress.filename }}</strong></p>
+                    <p>{{ progress.message }}</p>
+                    @if (importCheckError()) { <p>{{ importCheckError() }}</p> }
+                    @if (importPending()) {
+                      <button ejs-button type="button" class="btn custom-btn platform-action-secondary" (click)="checkImport()" iconCss="bi bi-arrow-clockwise">Check status</button>
+                    }
+                    @if (progress.phase === 'unknown') {
+                      <button ejs-button type="button" class="btn custom-btn platform-action-secondary" (click)="allowImportRetry()" iconCss="bi bi-arrow-clockwise">I checked the result — allow another import</button>
+                    }
+                    @if (progress.phase === 'failed') { <p>Select Import Contact (CSV) to retry with a corrected file.</p> }
+                    @if (progress.correctionUrl) {
+                      <a ejs-button class="btn custom-btn platform-action-secondary" [href]="progress.correctionUrl" target="_blank" rel="noopener noreferrer" download iconCss="bi bi-x-circle">Download rejected rows</a>
+                    }
+                  </section>
+                }
+                @if (activeTab() === 'emailMarketing' && catalogMode()) {
+                  <div class="crm-communication-summary" aria-label="Email communication totals">
+                    @for (metric of [{key: 'draft', label: 'Draft Emails'}, {key: 'scheduled', label: 'Scheduled Emails'}, {key: 'sent', label: 'Sent Emails'}]; track metric.key) {
+                      <div class="platform-panel crm-communication-metric">
+                        <p>{{ metric.label }}</p><strong>{{ communicationCountsComplete() ? (communicationCounts()[metric.key] || 0) : '—' }}</strong>
+                      </div>
+                    }
+                  </div>
+                }
+                @if (activeTab() === 'emailMarketing') {
+                  @if (emailMarketingView() === 'sent' && !support) {
+                    <app-email-health [organizationId]="templateOrganizationId()" />
+                  }
+                  <ejs-tab [selectedItem]="emailViewIndex()" (selected)="setEmailMarketingView(emailViews[$event.selectedIndex ?? 0])">
+                    <e-tabitems>
+                      <e-tabitem [header]="{ text: 'All Emails', iconCss: 'bi bi-envelope' }" [disabled]="(catalogCapabilityKnown() && !catalogEnabled()) || (!!support && !support.canSendEmail)" />
+                      <e-tabitem [header]="{ text: 'Drafts', iconCss: 'bi bi-pencil-square' }" [disabled]="!!support && !support.canSendEmail" />
+                      <e-tabitem [header]="{ text: 'Scheduled', iconCss: 'bi bi-calendar-event' }" />
+                      <e-tabitem [header]="{ text: 'Sent', iconCss: 'bi bi-envelope-check' }" />
+                      <e-tabitem [header]="{ text: 'Automatic Emails', iconCss: 'bi bi-arrow-repeat' }" />
+                    </e-tabitems>
+                  </ejs-tab>
+                  @if (emailMarketingView() === 'drafts' && !catalogMode()) {
+                    <p>Your saved drafts. Search and sorting apply to loaded drafts.</p>
+                    @if (draftNextCursor()) {
+                      <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-chevron-down" [disabled]="draftActionBusy()" (click)="moreEmailDrafts()">Load More Drafts</button>
+                    }
+                  }
+                }
+                @if (activeTab() === 'emailMarketing' && !catalogMode()) {
+                  <app-tab-section-heading
+                    [title]="
+                      emailMarketingView() === 'all' ? 'All Emails' : emailMarketingView() === 'drafts' ? 'Draft Emails' : emailMarketingView() === 'automatic' ? 'Automatic Emails' : emailMarketingView() === 'scheduled' ? 'Scheduled Emails' : 'Sent Emails'
+                    "
+                  />
+                }
+
+                <div class="tabel-data table-preview-box">
+                  <div
+                    class="table-top-btns d-flex justify-content-start flex-wrap align-items-start"
+                  >
+                    <label class="campaign-search web-search-box">
+                      <span class="sr-only">{{ activeTab() === 'emailMarketing' ? 'Search emails' : 'Search CRM' }}</span>
+                      <ejs-textbox
+                        class="searchtext"
+                        type="text"
+                        [placeholder]="activeTab() === 'emailMarketing' ? 'Search emails…' : 'Search ' + activeLabel() + '…'"
+                        (input)="search($any($event.event))"
+                        [showClearButton]="true"
+                      ></ejs-textbox>
+                      <span aria-hidden="true"></span>
+                    </label>
+                    @if (activeTab() === 'emailMarketing' && catalogMode()) {
+                      <button ejs-button type="button" class="platform-action-primary" iconCss="bi bi-funnel"
+                        [attr.aria-expanded]="communicationFiltersOpen()" aria-controls="communication-filters"
+                        (click)="communicationFiltersOpen.set(!communicationFiltersOpen())">Filters</button>
+                    }
+                    @if (activeTab() === 'contacts') {
+                      <div class="crm-contact-group-filter">
+                        <label for="crm-contact-groups">Group Filter :</label>
+                        <ejs-multiselect
+                          id="crm-contact-groups"
+                          [dataSource]="contactGroups()"
+                          [fields]="contactGroupFields"
+                          [value]="selectedGroups()"
+                          placeholder="Select Groups"
+                          mode="CheckBox"
+                          [showDropDownIcon]="true"
+                          [showSelectAll]="true"
+                          [allowFiltering]="true"
+                          filterBarPlaceholder="Search Group"
+                          unSelectAllText="Deselect All"
+                          (change)="filterContactGroups($any($event.value))"
+                        />
+                      </div>
+                      @if (!support || support.value.capabilities.sensitive) { <button
+                        ejs-button
+                        type="button"
+                        class="btn custom-btn pinkBtn platform-action-secondary"
+                        aria-label="Delete selected contacts"
+                        [disabled]="deletingContacts()"
+                        (click)="deleteSelectedContacts()"
+                      >
+                        <i class="bi bi-trash2" aria-hidden="true"></i> Selected
+                      </button> }
+                    }
+                  </div>
+
+                  @if (activeTab() === 'emailMarketing' && catalogMode()) {
+                    @if (communicationFiltersOpen()) {
+                    <div class="crm-communication-filters" id="communication-filters">
+                      <div class="crm-communication-filter"><label for="communication-status">Status</label>
+                        <ejs-dropdownlist id="communication-status" [dataSource]="communicationStatusOptions" [fields]="communicationStatusFields" [value]="communicationStatus"
+                          [enabled]="emailMarketingView() === 'all'" (change)="communicationStatus = $event.value; filterCommunications()" />
+                      </div>
+                      <div class="crm-communication-filter"><label for="communication-from">Delivery from</label>
+                        <ejs-datepicker id="communication-from" [value]="communicationFrom" (change)="communicationFrom = $event.value; filterCommunications()" />
+                      </div>
+                      <div class="crm-communication-filter"><label for="communication-to">Delivery through</label>
+                        <ejs-datepicker id="communication-to" [value]="communicationTo" (change)="communicationTo = $event.value; filterCommunications()" />
+                      </div>
+                    </div>
+                    }
+                    @if (!communicationCountsComplete()) {
+                      <app-crm-feedback tone="info" [busy]="communicationHistoryLoading()" message="Email history is being added to this list. Your emails and organization totals will refresh automatically when it is complete." />
+                      <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-arrow-clockwise" [disabled]="communicationHistoryLoading()" (click)="syncCommunicationHistory()">Load Older History</button>
+                    }
+                    @if (!loadingRecords() && statusType() !== 'error' && !rows().length && communicationCountsComplete()) {
+                      <div class="platform-panel crm-communication-empty">
+                        <h3>Stay connected with your supporters.</h3>
+                        <p>Create your first email to share updates, thank donors, or promote your next fundraiser. If you already have emails, clear the filters or load older history.</p>
+                        <button ejs-button type="button" class="platform-action-forward" iconCss="bi bi-plus-lg" (click)="addRecord()">Create My First Email</button>
+                      </div>
+                    }
+                  }
+
+                  @if (statusMessage()) {
+                    <app-crm-feedback [message]="statusMessage()" [tone]="statusType()" [busy]="loadingRecords() || deletingRecord()" />
+                  }
+
+                  <div class="table-responsive table-shield-box" [class.platform-grid-scroll-frame]="activeTab() === 'emailMarketing'" [hidden]="catalogMode() && !loadingRecords() && !rows().length">
+                    @for (
+                      gridContext of [activeTab() + ':' + emailMarketingView() + ':' + catalogMode() + ':' + catalogEnabled()];
+                      track gridContext
+                    ) {
+                      @if (activeTab() === 'emailMarketing' && catalogMode()) {
+                        @if (communicationDetailError()) { <p role="alert">{{ communicationDetailError() }}</p> }
+                        @if (visibleCommunicationDetail(); as detail) {
+                          <section class="platform-panel" aria-label="Communication delivery details">
+                            <h3>{{ detail['subject'] || 'Email delivery' }}</h3>
+                            <p role="status">{{ detail['explanation'] }}</p>
+                            <p>Status: {{ detail['status_state'] }}</p>
+                            <p>{{ detail['processed_count'] }} of {{ detail['recipient_count'] }} recipients processed.</p>
+                            <dl>
+                              <dt>Accepted by email provider</dt><dd>{{ detail['accepted_count'] }}</dd>
+                              <dt>Excluded from delivery</dt><dd>{{ detail['excluded_count'] }}</dd>
+                              <dt>Outcomes needing review</dt><dd>{{ detail['needs_review_count'] }}</dd>
+                            </dl>
+                            <p>{{ detail['acceptance_description'] }}</p>
+                            <details>
+                              <summary>Activity history</summary>
+                              <ul>
+                                @for (event of communicationHistory(); track $index) {
+                                  <li>{{ communicationAuditLabel(event) }} · {{ event['timestamp'] }} · {{ event['actor_id'] }}</li>
+                                } @empty {
+                                  <li>No activity has been recorded for this older communication.</li>
+                                }
+                              </ul>
+                              @if (communicationHistoryCursor()) {
+                                <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-clock-history" (click)="loadCommunicationHistory()">Load older activity</button>
+                              }
+                            </details>
+                            <button ejs-button type="button" class="platform-action-stop" iconCss="bi bi-x-lg" (click)="closeCommunicationDetail()">Close</button>
+                          </section>
+                        }
+                      }
+                      <ejs-grid
+                        [sortSettings]="defaultDateSort()"
+                        #grid
+                        class="campaign-sync-grid table table-striped table-bordered"
+                        [dataSource]="rows()"
+                        [height]="activeTab() === 'emailMarketing' ? 360 : 'auto'"
+                        [allowSorting]="true"
+                        [allowPaging]="(activeTab() !== 'contacts' || !!support) && !catalogMode()" (actionBegin)="communicationGridAction($event)"
+                        [pageSettings]="pageSettings"
+                        [allowSelection]="activeTab() === 'contacts'"
+                        [selectionSettings]="{ type: 'Multiple', checkboxOnly: true }"
+                        [allowExcelExport]="activeTab() === 'contacts'"
+                        (excelQueryCellInfo)="exportContactCell($event)"
+                        [enableHover]="false"
+                      >
+                        <ng-template #emptyRecordTemplate>
+                          <span role="status" aria-live="polite" [attr.aria-busy]="communicationHistoryLoading() || loadingRecords()">
+                            @if (communicationIndexIncomplete()) {
+                              Email history is not fully loaded yet. Your list will refresh when loading completes.
+                            } @else if (loadingRecords()) {
+                              Loading records…
+                            } @else if (statusType() === 'error') {
+                              Records could not be loaded. Please retry.
+                            } @else {
+                              No records to display
+                            }
+                          </span>
+                        </ng-template>
+                        <e-columns>
+                          @if (activeTab() === 'contacts') {
+                            <e-column
+                              type="checkbox"
+                              width="50"
+                              textAlign="Center"
+                              headerTextAlign="Center"
+                            />
+                          }
+                          @for (column of columns(); track column.field) {
+                            <e-column
+                              [field]="column.field"
+                              [headerText]="column.header"
+                              [width]="column.width"
+                              [textAlign]="column.type === 'number' ? 'Right' : 'Left'"
+                              [headerTextAlign]="column.type === 'number' ? 'Right' : 'Left'"
+                              [sortComparer]="
+                                column.type === 'dateTime'
+                                  ? compareGridDates(grid, column.field)
+                                  : undefined
+                              "
+                              clipMode="EllipsisWithTooltip"
+                              [type]="catalogMode() && column.type === 'dateTime' ? 'string' : column.type"
+                              [format]="column.format" [valueAccessor]="catalogMode() && column.type === 'dateTime' ? communicationDateValue : undefined"
+                            ></e-column>
+                          }
+                          @if (catalogMode() || activeTab() !== 'emailMarketing' || emailMarketingView() !== 'sent') {
+                          <e-column
+                            headerText="Action"
+                            [width]="activeTab() === 'emailMarketing' ? 210 : 150"
+                            textAlign="Center"
+                            headerTextAlign="Center"
+                          >
+                            <ng-template #template let-data>
+                              <div class="campaign-row-actions web-grid-actions">
+                                @if (activeTab() === 'contacts') {
+                                  <button
+                                    ejs-button
+                                    type="button"
+                                    title="Contact Notes"
+                                    aria-label="Contact Notes"
+                                    (click)="openChild(data, 'contact-notes')"
+                                   class="platform-action-secondary">
+                                    <span
+                                      class="web-action-icon crm-action-note"
+                                      aria-hidden="true"
+                                    ></span>
+                                  </button>
+                                }
+                                @if (catalogMode() && data.communication_id) {
+                                  <button title="View email details" aria-label="View email details" ejs-button type="button" class="platform-grid-icon-action platform-action-secondary" iconCss="bi bi-eye" (click)="viewCommunication(data)"></button>
+                                }
+                                @if (data.automatic_event && (!support || support.canSendEmail)) {
+                                  <button ejs-button type="button" [class]="data.status_state === 'active' ? 'platform-grid-icon-action platform-action-stop' : 'platform-grid-icon-action platform-action-forward'" [iconCss]="data.status_state === 'active' ? 'bi bi-pause-fill' : 'bi bi-play-fill'" [disabled]="scheduleActionBusy()" [title]="data.status_state === 'active' ? 'Pause automatic email' : 'Resume automatic email'" [attr.aria-label]="data.status_state === 'active' ? 'Pause automatic email' : 'Resume automatic email'" (click)="changeAutomatic(data)"></button>
+                                }
+                                @if (canEditRecord(data)) {
+                                <button
+                                  ejs-button
+                                  type="button"
+                                  title="Edit"
+                                  aria-label="Edit"
+                                  (click)="editRecord(data)"
+                                 class="platform-grid-icon-action platform-action-secondary">
+                                  <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                                </button>
+                                }
+                                @if (activeTab() === 'emailMarketing' && (emailMarketingView() === 'drafts' || (catalogMode() && data.status_state === 'draft')) && draftCapabilities().includes('duplicate-draft') && (!support || support.canSendEmail)) {
+                                  <button ejs-button type="button" class="platform-grid-icon-action platform-action-secondary" iconCss="bi bi-files" title="Duplicate draft" aria-label="Duplicate draft" [disabled]="draftActionBusy()" (click)="duplicateEmailDraft(data)"></button>
+                                }
+                                @if (scheduleActionAllowed(data, 'reuse')) {
+                                  <button title="Reuse email" aria-label="Reuse email" ejs-button type="button" class="platform-grid-icon-action platform-action-forward" iconCss="bi bi-files" [disabled]="draftActionBusy()" (click)="reuseCancelledEmail(data)"></button>
+                                }
+                                @if (scheduleActionAllowed(data, 'pause')) {
+                                  <button title="Pause email" aria-label="Pause email" ejs-button type="button" class="platform-grid-icon-action platform-action-stop" iconCss="bi bi-pause-fill" [disabled]="scheduleActionBusy()" (click)="changeSchedule(data, 'pause')"></button>
+                                }
+                                @if (scheduleActionAllowed(data, 'resume')) {
+                                  <button title="Resume email" aria-label="Resume email" ejs-button type="button" class="platform-grid-icon-action platform-action-forward" iconCss="bi bi-play-fill" [disabled]="scheduleActionBusy()" (click)="changeSchedule(data, 'resume')"></button>
+                                }
+                                @if (scheduleActionAllowed(data, 'send-now')) {
+                                  <button title="Send now" aria-label="Send now" ejs-button type="button" class="platform-grid-icon-action platform-action-forward" iconCss="bi bi-send-fill" [disabled]="scheduleActionBusy()" (click)="changeSchedule(data, 'send-now')"></button>
+                                }
+                                @if (canDeleteRecord(data) && (!support || support.value.capabilities.sensitive)) { <button
+                                  ejs-button
+                                  type="button"
+                                  [title]="data.email_type === 'schedule' ? 'Cancel email' : 'Delete'"
+                                  [attr.aria-label]="data.email_type === 'schedule' ? 'Cancel email' : 'Delete'"
+                                  (click)="deleteRecord(data)"
+                                 class="platform-grid-icon-action platform-action-stop">
+                                  <i class="bi bi-trash2" aria-hidden="true"></i>
+                                </button> }
+                              </div>
+                            </ng-template>
+                          </e-column>
+                          }
+                        </e-columns>
+                      </ejs-grid>
+                    }
+                  </div>
+                  @if (activeTab() === 'emailMarketing' && catalogMode() && (rows().length || communicationPreviousCursors().length || communicationNextCursor())) {
+                    <div class="d-flex gap-2 flex-wrap mt-3" aria-label="Communication pages">
+                      <button ejs-button type="button" class="platform-action-back" iconCss="bi bi-arrow-left" [disabled]="loadingRecords() || !communicationPreviousCursors().length" (click)="communicationPage(false)">Previous</button>
+                      <button ejs-button type="button" class="platform-action-forward" iconCss="bi bi-arrow-right" [disabled]="loadingRecords() || !communicationNextCursor()" (click)="communicationPage(true)">Next</button>
+                    </div>
+                  }
+                  @if (activeTab() === 'contacts' && !support) {
+                    <div class="d-flex gap-2 flex-wrap align-items-center mt-3" aria-label="Contact pages">
+                      <button ejs-button type="button" class="platform-action-back" iconCss="bi bi-arrow-left" [disabled]="loadingRecords() || !contactPreviousCursors().length" (click)="contactPage(false)">Previous</button>
+                      <span>Page {{ contactPreviousCursors().length + 1 }}</span>
+                      <button ejs-button type="button" class="platform-action-forward" iconCss="bi bi-arrow-right" [disabled]="loadingRecords() || !contactNextCursor()" (click)="contactPage(true)">Next</button>
+                      <label for="crm-contact-page-size">Contacts per page</label>
+                      <ejs-dropdownlist id="crm-contact-page-size" [dataSource]="contactPageSizes" [value]="contactPageSize()" [enabled]="!loadingRecords()" (change)="resetContactPage($event.value)" />
+                      <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-arrow-clockwise" (click)="resetContactPage()">Reload contacts</button>
+                    </div>
+                  }
+                </div>
+              </div>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+</main>

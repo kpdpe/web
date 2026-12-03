@@ -1,0 +1,37 @@
+<app-account-workspace-header />
+<main class="inside-body-content platform-page platform-dashboard campaign-admin web-campaign-page">
+  <app-management-banner [heading]="config.singular" [image]="bannerImage" [showGuide]="false" />
+  <section class="terms-sections-list"><article class="container-new">
+    <div class="platform-page-actions"><a routerLink="/dashboard" class="ga-back-button btn custom-btn lightBtn platform-action-back"><i class="bi bi-arrow-left" aria-hidden="true"></i> Go Back</a></div>
+    <ejs-tab [selectedItem]="selectedIndex()" (selected)="selectView($event.selectedIndex)"><e-tabitems>
+      @for(tab of tabs; track tab.path) { <e-tabitem [header]="tab" /> }
+    </e-tabitems></ejs-tab>
+    <section class="platform-panel"><h2 class="platform-section-title-bar">{{ tabs[selectedIndex()].text }}</h2>
+      <div class="platform-channel-section-body">
+        @if(view()==='overview') {
+          <app-channel-creation-overview [fixedChannel]="channel" [organizationId]="organization()">
+            <app-campaign-organization-lookup class="platform-campaign-filter" [compact]="true" [organizationId]="organization()" (selected)="selectOrganization($event)" />
+          </app-channel-creation-overview>
+          <section class="platform-dashboard-workspace" aria-label="Channel records">
+            <h3>{{ config.plural }} workspace</h3>
+            <app-campaign-inventory [channel]="channel" [organizationId]="organization()" (selectRecord)="supportInventory($event)" />
+          </section>
+        } @else {
+          <app-campaign-organization-lookup [organizationId]="organization()" (selected)="selectOrganization($event)" />
+          @if(view()==='support' && !organization()) { <p>Select an organization to support its {{ config.plural.toLowerCase() }}.</p> }
+          @if(context(); as verified) { <app-campaign-support-history [context]="verified" /> }
+          @if(state.selected(); as row) {
+            <aside class="platform-support-context" aria-label="Event support context"><strong>Supporting: {{ row.organization_name }} · {{ row.name }}</strong>
+              <div class="platform-channel-grid-actions"><a ejs-button class="btn custom-btn greenBtn platform-action-secondary" [routerLink]="[managementPath,row.organization_id,row.record_id,'edit']" iconCss="bi bi-pencil-square">Edit / Update {{ config.singular }}</a>
+              @if(url(row); as publicUrl) { <a [href]="publicUrl" target="_blank" rel="noopener noreferrer">View public page</a> }</div>
+            </aside>
+          }
+          @if(state.detailError()) { <p role="alert">{{ state.detailError() }}</p> }
+          @if(view() !== 'support' || organization()) {
+            <app-campaign-inventory [channel]="channel" [organizationId]="organization()" (selectRecord)="supportInventory($event)" />
+          }
+        }
+      </div>
+    </section>
+  </article></section>
+</main>

@@ -1,0 +1,12 @@
+<main class="container-new py-5">
+  <h1>Email Preferences</h1>
+  @if (message()) {
+    <p role="status">{{ message() }}</p>
+  }
+  @if (email()) {
+    <p>Do you want to stop receiving marketing communication at {{ email() }}?</p>
+    <button ejs-button [disabled]="busy()" (click)="update(true)" iconCss="bi bi-heart" class="platform-action-secondary">I'd rather stay</button>
+    <button ejs-button [disabled]="busy()" (click)="update(false)" iconCss="bi bi-x-circle" class="platform-action-stop">Unsubscribe me</button>
+  }
+  <a routerLink="/home">Return Home</a>
+</main>

@@ -1,0 +1,74 @@
+> Building...
+√ Building...
+Application bundle generation failed. [33.730 seconds] - 2026-10-13T16:24:01.998Z
+
+X [ERROR] TS2339: Property 'eventId' does not exist on type 'SponsorshipOrdersComponent'. [plugin angular-compiler]
+
+    src/app/shared/sponsorship/sponsorship-orders.component.spec.ts:32:9:
+      32 │     page.eventId.set('event');
+         ╵          ~~~~~~~
+
+
+X [ERROR] TS2339: Property 'events' does not exist on type 'SponsorshipOrdersComponent'. [plugin angular-compiler]
+
+    src/app/shared/sponsorship/sponsorship-orders.component.spec.ts:33:9:
+      33 │     page.events = [{ event_id: 'event', name: 'Selected event' }];
+         ╵          ~~~~~~
+
+
+X [ERROR] TS2339: Property 'eventType' does not exist on type 'SponsorshipOrdersComponent'. [plugin angular-compiler]
+
+    src/app/shared/sponsorship/sponsorship-orders.component.spec.ts:41:9:
+      41 │     page.eventType = 'raffle';
+         ╵          ~~~~~~~~~
+
+
+X [ERROR] TS2339: Property 'selectEvent' does not exist on type 'SponsorshipOrdersComponent'. [plugin angular-compiler]
+
+    src/app/shared/sponsorship/sponsorship-orders.component.spec.ts:42:9:
+      42 │     page.selectEvent('raffle');
+         ╵          ~~~~~~~~~~~
+
+
+X [ERROR] TS2339: Property 'selectEvent' does not exist on type 'SponsorshipOrdersComponent'. [plugin angular-compiler]
+
+    src/app/shared/sponsorship/sponsorship-orders.component.spec.ts:53:9:
+      53 │     page.selectEvent('first');
+         ╵          ~~~~~~~~~~~
+
+
+X [ERROR] TS2339: Property 'selectEvent' does not exist on type 'SponsorshipOrdersComponent'. [plugin angular-compiler]
+
+    src/app/shared/sponsorship/sponsorship-orders.component.spec.ts:55:9:
+      55 │     page.selectEvent('second');
+         ╵          ~~~~~~~~~~~
+
+
+X [ERROR] TS2339: Property 'eventId' does not exist on type 'SponsorshipOrdersComponent'. [plugin angular-compiler]
+
+    src/app/shared/sponsorship/sponsorship-orders.component.spec.ts:63:9:
+      63 │     page.eventId.set('event'); page.rows.set([order]); page.open(o...
+         ╵          ~~~~~~~
+
+
+X [ERROR] TS2339: Property 'eventId' does not exist on type 'SponsorshipOrdersComponent'. [plugin angular-compiler]
+
+    src/app/shared/sponsorship/sponsorship-orders.component.spec.ts:70:9:
+      70 │     page.eventId.set('event'); page.rows.set([order]); page.open(o...
+         ╵          ~~~~~~~
+
+
+X [ERROR] TS2339: Property 'eventId' does not exist on type 'SponsorshipOrdersComponent'. [plugin angular-compiler]
+
+    src/app/shared/sponsorship/sponsorship-orders.component.spec.ts:80:9:
+      80 │     page.eventId.set('event'); page.open(order); page.quantity.set...
+         ╵          ~~~~~~~
+
+
+X [ERROR] TS2339: Property 'eventId' does not exist on type 'SponsorshipOrdersComponent'. [plugin angular-compiler]
+
+    src/app/shared/sponsorship/sponsorship-orders.component.spec.ts:87:9:
+      87 │     page.eventId.set('event'); page.open(order); page.issue();
+         ╵          ~~~~~~~
+
+

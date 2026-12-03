@@ -1,0 +1,85 @@
+<section class="platform-reporting-overview" [attr.aria-busy]="loading()">
+@if (!embedded()) { <h3>Reporting Filters</h3> }
+<div class="platform-campaign-toolbar">
+  <ng-content />
+  @if (!embedded()) {
+    <div class="platform-campaign-filter"><label for="creation-period">Reporting period</label><ejs-dropdownlist id="creation-period" width="100%" [dataSource]="periods" [fields]="fields" [value]="selectedMonths()" (change)="selectPeriod($event.value)" /></div>
+    <div class="platform-campaign-filter"><label for="creation-currency">Transaction currency</label><ejs-dropdownlist id="creation-currency" width="100%" [dataSource]="currencyOptions()" [fields]="fields" [value]="currency()" (change)="selectCurrency($event.value)" /></div>
+  }
+
+  @if (!fixedChannel()) {
+  <div class="platform-campaign-filter"><label for="creation-channel">Channel</label><ejs-dropdownlist id="creation-channel" width="100%" [dataSource]="channels" [fields]="fields" [value]="channel()" (change)="channel.set($event.value)" /></div>
+  }
+
+  <button ejs-button type="button" cssClass="e-primary platform-action-secondary" [disabled]="loading()" (click)="retry()" iconCss="bi bi-arrow-clockwise">{{ loading() ? 'Refreshing…' : 'Refresh' }}</button>
+</div>
+@if (loading()) { <p role="status">Loading creation metrics…</p> }
+@if (error()) { <p role="alert">{{ error() }}</p> }
+@if (snapshot(); as data) {
+  @if ((includesClass() && !data.coverage.class_available) || (includesStore() && !data.coverage.store_provenance_available) || ((includesClass() || includesStore()) && !data.coverage.history_complete)) {
+    <div class="platform-campaign-report-error" role="status"><strong>Reporting coverage has not been verified</strong>
+      @if (includesClass() && !data.coverage.class_available) { <p>Class records are not synchronized to reporting and are excluded from totals.</p> }
+      @if (includesStore() && !data.coverage.store_provenance_available) { <p>Store records and creation sources are not synchronized. Store totals are incomplete until synchronization and the initial data load finish.</p> }
+      @if ((includesClass() || includesStore()) && !data.coverage.history_complete) { <p>The initial {{ historyChannelLabel() }} data load has not been verified complete. Totals cover only records currently available in reporting.</p> }
+    </div>
+  }
+  <app-operations-summary [cards]="cards()" />
+  <p>{{ comparison() }}</p>
+  <p class="platform-reporting-scope">{{ periodMonths() }} completed calendar months. Creation KPIs include all sources and currencies. Source filters the chart and detail grids; currency filters transaction rows only. Amounts in different currencies are never summed.</p>
+  <div class="platform-campaign-filter"><label for="creation-source">Creation source</label><ejs-dropdownlist id="creation-source" width="100%" [dataSource]="sourceOptions" [fields]="fields" [value]="source()" (change)="source.set($event.value)" /></div>
+
+  @if (!reportingUnavailable()) {
+
+  <div class="platform-dashboard-analytics">
+  <section class="platform-panel platform-reporting-chart"><h3>Monthly Creations by Source</h3>
+  <ejs-chart width="100%" height="280px" [primaryXAxis]="axis" [tooltip]="{ enable: true, shared: true }" [legendSettings]="{ visible: true }">
+    <e-series-collection>@for (item of sources; track item.key) { <e-series [dataSource]="trend()" type="StackingColumn" xName="month" [yName]="item.key" [name]="item.label" [fill]="item.color" /> }</e-series-collection>
+  </ejs-chart></section>
+  <app-dashboard-breakdown heading="Creations by Source" [rows]="sourceBreakdown()" note="Uses the selected reporting period and source filter." />
+  <app-dashboard-breakdown heading="Creation Source Counts" [rows]="sourceBreakdown()" [chart]="false" note="Historical records without a stored source default to Expert; tracking coverage is shown above." />
+  </div>
+  @if (!embedded()) { <details class="platform-reporting-details"><summary>Operational health</summary><app-operations-health [organizationId]="organizationId()" [channel]="selectedChannel()" /></details> }
+
+<details class="platform-reporting-details"><summary>Creation counts by source</summary>  <ejs-grid [dataSource]="counts()" width="100%">
+    <e-columns>
+      <e-column field="channel" headerText="Channel" width="110" textAlign="Left" headerTextAlign="Left" />
+      <e-column field="source_label" headerText="Creation Source" width="190" textAlign="Left" headerTextAlign="Left" />
+      <e-column field="count" headerText="Creations" width="120" textAlign="Right" headerTextAlign="Right" format="N0" />
+      <e-column field="previous_count" headerText="Previous Period" width="140" textAlign="Right" headerTextAlign="Right" format="N0" />
+      <e-column field="change" headerText="Change" width="110" textAlign="Right" headerTextAlign="Right" format="N0" />
+    </e-columns>
+  </ejs-grid></details>
+  <details class="platform-reporting-details"><summary>Transactions by Original Creation Source</summary>
+  @if (!fundraising().length) { <p role="status">No transaction rows available for these filters.</p> }
+  <p>Successful positive transaction amounts exclude supporter fees. Donations and sales are separate, and currencies are never combined. Unknown-currency transactions contribute to counts only. This measures transactions in the reporting period for records of any creation date; it does not imply AI caused the revenue.</p>
+  <ejs-grid [dataSource]="fundraising()" width="100%">
+    <e-columns>
+      <e-column field="channel" headerText="Channel" width="110" textAlign="Left" headerTextAlign="Left" />
+      <e-column field="source_label" headerText="Creation Source" width="190" textAlign="Left" headerTextAlign="Left" />
+      <e-column field="measure" headerText="Measure" width="110" textAlign="Left" headerTextAlign="Left" />
+      <e-column field="currency" headerText="Currency" width="150" textAlign="Left" headerTextAlign="Left"><ng-template #template let-row>{{ row.currency === 'unknown' ? 'Missing or invalid' : row.currency }}</ng-template></e-column>
+      <e-column field="count" headerText="Transactions" width="130" textAlign="Right" headerTextAlign="Right" format="N0" />
+      <e-column field="amount" headerText="Amount" width="210" textAlign="Right" headerTextAlign="Right"><ng-template #template let-row>@if (row.amount === null || row.amount === undefined) { <span class="report-missing-value">{{ row.currency === 'unknown' ? 'Unavailable — currency missing' : 'Unavailable' }}</span> } @else { {{ row.amount | number:'1.2-2' }} }</ng-template></e-column>
+      <e-column field="previous_amount" headerText="Previous Amount" width="210" textAlign="Right" headerTextAlign="Right"><ng-template #template let-row>@if (row.previous_amount === null || row.previous_amount === undefined) { <span class="report-missing-value">{{ row.currency === 'unknown' ? 'Unavailable — currency missing' : 'Unavailable' }}</span> } @else { {{ row.previous_amount | number:'1.2-2' }} }</ng-template></e-column>
+    </e-columns>
+  </ejs-grid>
+  <section class="report-data-quality" aria-label="Data quality and coverage">
+    <h3>Data quality and coverage</h3>
+    <p>Coverage counts below span both the current and comparison periods, before the creation-source and currency filters.</p>
+    <ul>
+      <li><strong>Currency:</strong> Rows marked “Missing or invalid” count transactions but exclude their monetary amounts. Amounts are never assumed to be zero or USD.</li>
+      <li><strong>Channel matching:</strong> {{ data.quality.unattributed_transactions | number }} transactions could not be matched to a channel record and are excluded from the table.</li>
+      <li><strong>Conflicting records:</strong> {{ data.quality.conflicting_transactions | number }} transactions have conflicting report rows and are excluded.</li>
+      <li><strong>Creation source:</strong> Expert includes records without stored creation-source metadata. It is not proof that every record was manually created. See tracking coverage above.</li>
+      <li><strong>Time zones:</strong> {{ data.quality.organizations_using_utc | number }} organizations have no reporting time zone and use UTC. This is an organization count, not a transaction count.</li>
+    </ul>
+  </section></details>
+  }
+}
+
+@if (!embedded() && snapshot() && reportingUnavailable()) { <app-operations-health [organizationId]="organizationId()" [channel]="selectedChannel()" /> }
+<details class="platform-reporting-details"><summary>Reporting Details ⓘ</summary>
+  <p>AI-assisted rate = (AI Guided + AI Assistant Journey) ÷ all classified creations, including the Expert default. Records without a stored creation source default to Expert. Tracking coverage counts only explicitly recorded sources; defaulted historical records are excluded from tracking coverage. Summary cards include all sources for the selected channel and organization; the source filter applies to the detail grids and chart. General Funds and child items are excluded.</p>
+<p>Reporting uses each organization's time zone, with UTC fallback when absent. Prior periods use the preceding equal number of completed months. Creation metrics are period-based, not current active inventory. General Funds and child items are excluded. Source provenance does not establish revenue causation.</p>
+</details>
+</section>

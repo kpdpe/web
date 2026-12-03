@@ -1,0 +1,82 @@
+.individual-status-card {
+  max-width: 640px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 2rem 2.25rem;
+}
+
+.individual-status-card h1 {
+  text-align: center;
+  font-size: 1.75rem;
+  line-height: 1.25;
+  text-wrap: balance;
+  margin: 0.75rem 0 1rem;
+}
+
+.individual-status-kicker {
+  display: block;
+  text-align: center;
+}
+
+.individual-status-meta {
+  text-align: center;
+  color: #566176;
+  margin: 0.35rem 0;
+}
+
+.individual-status-details {
+  margin: 1.5rem 0 1rem;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.individual-status-row {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9rem 1rem;
+  background: #fafafa;
+  border-radius: 6px;
+}
+
+.individual-status-row dt {
+  color: #566176;
+  font-weight: 500;
+  margin: 0;
+}
+
+.individual-status-row dd {
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
+  color: #101936;
+  min-width: 0;
+}
+
+.individual-status-ticket-number {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85rem;
+  word-break: break-all;
+  overflow-wrap: anywhere;
+}
+
+.individual-status-action {
+  width: 100%;
+  margin-top: 1rem;
+}
+
+@media (max-width: 560px) {
+  .individual-status-card {
+    padding: 1.5rem 1.1rem;
+  }
+
+  .individual-status-row {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+  }
+
+  .individual-status-row dd {
+    text-align: left;
+  }
+}

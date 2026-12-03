@@ -1,0 +1,145 @@
+<app-individual-feature-shell
+  title="Find"
+  [titleLight]="givingKind() ? '& ' + givingLabel : '& Give'"
+  [active]="givingKind() === 'pledge' ? 'pledgedonation' : 'individualdonor'"
+  heroImage="/assets/individual-dashboard/find.png"
+>
+  <div class="platform-page-actions"><a ejs-button [routerLink]="backRoute" class="ga-back-button btn custom-btn lightBtn py-2 platform-action-back"
+       iconCss="bi bi-arrow-left">Go Back</a></div>
+  <div class="quick-donate-toolbar">
+    <h2 class="individual-section-title">
+      {{ givingKind() ? 'Select a nonprofit and campaign' : 'Quick Donate' }}
+    </h2>
+    
+  </div>
+  @if (busy()) {
+    <p role="status">Please wait…</p>
+  }
+  @if (error()) {
+    <p role="alert">{{ error() }}</p>
+  }
+  @if (notice()) {
+    <p role="status">{{ notice() }}</p>
+  }
+  <div class="individual-donate-layout quick-donate-layout">
+    <section>
+      <div class="individual-web-card">
+        <strong class="individual-card-title">Non-profit Organizations</strong>
+        <form [formGroup]="form" class="individual-donate-search">
+          <div class="individual-radio-row">
+            <ejs-radiobutton
+              label="Causes I currently support"
+              name="causeSupport"
+              value="support"
+              formControlName="type"
+            ></ejs-radiobutton>
+            <ejs-radiobutton
+              label="Or, all others"
+              name="causeSupport"
+              value="other"
+              formControlName="type"
+            ></ejs-radiobutton>
+          </div>
+          @if (form.value.type === 'other') {
+            <div class="platform-organization-search">
+              <ejs-dropdownlist
+                popupHeight="280px"
+                [allowFiltering]="true"
+                formControlName="country"
+                [dataSource]="countries"
+                placeholder="Country"
+                cssClass="individual-sync-control"
+              ></ejs-dropdownlist>
+              <ejs-dropdownlist
+                popupHeight="280px"
+                [allowFiltering]="true"
+                formControlName="state"
+                [dataSource]="states"
+                placeholder="State"
+                cssClass="individual-sync-control"
+              ></ejs-dropdownlist>
+              <ejs-textbox
+                formControlName="keyword"
+                placeholder="Enter Non-profit's name or related keyword"
+                cssClass="individual-sync-control"
+              ></ejs-textbox>
+              <button
+                ejs-button
+                type="button"
+                class="btn custom-btn addstoreBtn py-2 platform-action-secondary"
+                (click)="searchOrganizations()"
+               iconCss="bi bi-search">
+                Search
+              </button>
+            </div>
+          }
+        </form>
+
+        <div class="table-responsive table-shield-box individual-org-grid">
+          <ejs-grid
+            class="campaign-sync-grid"
+            height="300"
+            [dataSource]="organizationRows()"
+            [allowSorting]="true"
+            [enableStickyHeader]="true"
+            (rowSelected)="selectOrganization($event)"
+          >
+            <e-columns>
+              <e-column
+                field="organizationName"
+                headerText="Organization Name"
+                clipMode="EllipsisWithTooltip"
+                width="300"
+                textAlign="Left"
+                headerTextAlign="Left"
+              ></e-column>
+              <e-column
+                field="city"
+                headerText="City"
+                clipMode="EllipsisWithTooltip"
+                width="150"
+                textAlign="Left"
+                headerTextAlign="Left"
+              ></e-column>
+              <e-column
+                field="state"
+                headerText="State"
+                clipMode="EllipsisWithTooltip"
+                width="100"
+                textAlign="Left"
+                headerTextAlign="Left"
+              ></e-column>
+            </e-columns>
+          </ejs-grid>
+        </div>
+      </div>
+    </section>
+
+    <aside class="individual-campaign-column">
+      @if (selectedOrganization()) {
+        @for (campaign of campaignCards(); track campaign) {
+          <article class="individual-campaign-card">
+            <img [src]="campaign['image_url']" alt="" aria-hidden="true" />
+            <h3>{{ campaign['campaign'] || campaign['name'] }}</h3>
+            <p>
+              <app-read-more
+                [content]="campaign['description']"
+                [limit]="120"
+                [completeWords]="true"
+              />
+            </p>
+            <button
+              ejs-button
+              type="button"
+              class="btn custom-btn addstoreBtn py-2 platform-action-secondary"
+              [disabled]="busy()"
+              (click)="givingKind() ? selectGivingCampaign(campaign) : donate(campaign)"
+             iconCss="bi bi-heart">
+              {{ givingKind() ? 'Set Up ' + givingLabel : 'Donate Now' }}
+            </button>
+          </article>
+        }
+      }
+    </aside>
+  </div>
+</app-individual-feature-shell>

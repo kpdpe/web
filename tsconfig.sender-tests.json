@@ -1,0 +1,8 @@
+{
+  "extends": "./tsconfig.spec.json",
+  "include": [
+    "src/app/features/crm/crm-template-editor.spec.ts",
+    "src/app/features/crm/crm.service.spec.ts",
+    "src/**/*.d.ts"
+  ]
+}

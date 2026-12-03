@@ -1,0 +1,300 @@
+<section class="auth-hero">
+  <p class="eyebrow">Create account</p>
+  <h1>Start free with GiveAnywhere.</h1>
+  <p class="lede">
+    Choose the account type that matches how you plan to use GiveAnywhere. Partner, referral,
+    campaign, and promotion details stay attached as you continue.
+  </p>
+</section>
+<section class="section-block signup-layout">
+  <aside class="account-type-panel" aria-label="Account type">
+    <a
+      routerLink="/signup/organizationsignup"
+      [queryParams]="query.merge({ accountType: 'organization' })"
+      [attr.aria-current]="!isIndividual ? 'page' : null"
+      [class.active]="!isIndividual"
+    >
+      <span>Nonprofit organization</span>
+      <strong>Create fundraising campaigns, events, giving pages, and supporter workflows.</strong>
+    </a>
+    <a
+      routerLink="/signup/individualsignup"
+      [queryParams]="query.merge({ accountType: 'individual' })"
+      [attr.aria-current]="isIndividual ? 'page' : null"
+      [class.active]="isIndividual"
+    >
+      <span>Individual donor</span>
+      <strong>Create an individual account for donor activity and supporter access.</strong>
+    </a>
+  </aside>
+  <div class="signup-form">
+    <div class="signup-card-heading">
+      <p class="eyebrow">
+        {{ isIndividual ? 'Individual account' : 'Nonprofit organization account' }}
+      </p>
+      <h2>
+        {{
+          isIndividual
+            ? 'Create your individual account.'
+            : 'Create your nonprofit organization account.'
+        }}
+      </h2>
+      <p>
+        {{
+          isIndividual
+            ? 'Start with your email, then choose a username and password.'
+            : 'An EIN is required to create a nonprofit organization account.'
+        }}
+      </p>
+    </div>
+    @if (!isIndividual) {
+      <div class="selected-plan-summary" aria-label="Selected pricing plan">
+        <p>
+          Selected Plan: <strong>{{ selectedSubscription }}</strong>
+        </p>
+        <p>
+          Plan Duration: <strong>{{ selectedBillingFrequency }}</strong>
+        </p>
+        <a routerLink="/pricing" [queryParams]="query.merge()" class="signup-change-plan">
+          Change Plan
+        </a>
+      </div>
+    }
+
+    <form
+      [formGroup]="signupForm"
+      (ngSubmit)="onSubmit()"
+      class="login-form"
+      [attr.aria-busy]="isSubmitting"
+    >
+      <div class="signup-field">
+        <label for="signup-email">Email</label>
+        <ejs-textbox
+          id="signup-email"
+          type="email"
+          formControlName="email"
+          placeholder="you@example.org"
+          autocomplete="email"
+          [htmlAttributes]="{ 'aria-label': 'Email', 'aria-describedby': 'email-error' }"
+        />
+        @if (signupForm.controls.email.touched && signupForm.controls.email.invalid) {
+          <small id="email-error" class="form-error">Enter a valid email address.</small>
+        }
+      </div>
+      <fieldset class="signup-credentials">
+        <legend>Choose your login details</legend>
+        <div class="signup-credentials-fields">
+          <div class="signup-field">
+            <label for="signup-username">Username</label>
+            <ejs-textbox
+              id="signup-username"
+              formControlName="username"
+              placeholder="Choose a username"
+              autocomplete="username"
+              [htmlAttributes]="{ 'aria-label': 'Username', 'aria-describedby': 'username-error' }"
+            />
+            @if (signupForm.controls.username.touched && signupForm.controls.username.invalid) {
+              <small id="username-error" class="form-error"
+                >Enter a username without spaces{{
+                  isIndividual ? '.' : ', up to 24 characters.'
+                }}</small
+              >
+            }
+          </div>
+          <div class="signup-field">
+            <label for="signup-password">Password</label>
+              <app-password-field label="password">
+                <ejs-textbox
+                  id="signup-password"
+                  type="password"
+                  formControlName="password"
+                  placeholder="At least 8 characters"
+                  autocomplete="new-password"
+                  [htmlAttributes]="{
+                    'aria-label': 'Password',
+                    'aria-describedby': 'password-rules',
+                  }"
+                />
+              </app-password-field>
+            <app-password-requirements requirementsId="password-rules" [password]="signupForm.controls.password.value"></app-password-requirements>
+          </div>
+        </div>
+      </fieldset>
+      @if (!isIndividual) {
+        <div class="signup-field">
+          <label for="signup-ein">Organization EIN</label>
+          <p id="ein-help" class="signup-ein-help">
+            An Employer Identification Number (EIN) is the nine-digit federal tax ID assigned to
+            your organization by the IRS. Enter your organization’s EIN, not your personal Social
+            Security number.
+          </p>
+          <details class="signup-ein-details">
+            <summary>Where can I find my EIN?</summary>
+            <p>
+              Check your IRS EIN confirmation letter or your organization’s tax documents. If you
+              need help locating it, contact your organization’s administrator.
+            </p>
+          </details>
+          <ejs-textbox
+            id="signup-ein"
+            formControlName="ein"
+            placeholder="Enter 9-digit EIN"
+            autocomplete="off"
+            [htmlAttributes]="{
+              'aria-label': 'Organization EIN',
+              'aria-describedby': 'ein-help ein-error',
+              maxlength: '9',
+              inputmode: 'numeric',
+              pattern: '[0-9]{9}',
+            }"
+          />
+          @if (signupForm.controls.ein.touched && signupForm.controls.ein.invalid) {
+            <small id="ein-error" class="form-error">Enter exactly 9 numeric digits.</small>
+          }
+        </div>
+      }
+
+      @if (submitted && signupForm.invalid) {
+        <p class="form-error" role="alert">
+          Please complete the required fields and password rules.
+        </p>
+      }
+      @if (errorMessage) {
+        <p class="form-error" role="alert">{{ errorMessage }}</p>
+      }
+      @if (successMessage) {
+        <p class="form-success" role="status">{{ successMessage }}</p>
+      }
+      <button ejs-button class="signup-submit platform-action-forward" type="submit" [disabled]="isSubmitting" iconCss="bi bi-plus-lg">
+        {{ isSubmitting ? 'Creating account...' : 'Create Account' }}
+      </button>
+
+      @if (!isIndividual) {
+        <div class="signup-codes">
+          <div>
+            @if (signupForm.controls.promoCode.value) {
+              <span
+                >Promo Code: <strong>{{ signupForm.controls.promoCode.value }}</strong></span
+              >
+              <button
+                ejs-button
+                type="button"
+                cssClass="e-flat platform-action-stop"
+                aria-label="Remove promo code"
+                (click)="signupForm.controls.promoCode.setValue('')"
+              >
+                <i class="bi bi-trash2" aria-hidden="true"></i>
+              </button>
+            } @else {
+              <button
+                ejs-button
+                type="button"
+                cssClass="e-flat platform-action-secondary"
+                (click)="openCodeDialog('promoCode')"
+               iconCss="bi bi-tag">
+                Use Promo Code
+              </button>
+            }
+          </div>
+          <div>
+            @if (signupForm.controls.referralCode.value) {
+              <span
+                >Referral Code: <strong>{{ signupForm.controls.referralCode.value }}</strong></span
+              >
+              <button
+                ejs-button
+                type="button"
+                cssClass="e-flat platform-action-stop"
+                aria-label="Remove referral code"
+                (click)="signupForm.controls.referralCode.setValue('')"
+              >
+                <i class="bi bi-trash2" aria-hidden="true"></i>
+              </button>
+            } @else {
+              <button
+                ejs-button
+                type="button"
+                cssClass="e-flat platform-action-secondary"
+                (click)="openCodeDialog('referralCode')"
+               iconCss="bi bi-tag">
+                Use Referral Code
+              </button>
+            }
+          </div>
+        </div>
+      } @else {
+        <div class="signup-codes">
+          @if (signupForm.controls.referralProgramCode.value) {
+            <span
+              >Referral Program Code:
+              <strong>{{ signupForm.controls.referralProgramCode.value }}</strong></span
+            >
+            <button
+              ejs-button
+              type="button"
+              cssClass="e-flat platform-action-stop"
+              aria-label="Remove referral program code"
+              (click)="signupForm.controls.referralProgramCode.setValue('')"
+            >
+              <i class="bi bi-trash2" aria-hidden="true"></i>
+            </button>
+          } @else {
+            <button
+              ejs-button
+              type="button"
+              cssClass="e-flat platform-action-secondary"
+              (click)="openCodeDialog('referralProgramCode')"
+             iconCss="bi bi-tag">
+              Use Referral Program Code
+            </button>
+          }
+        </div>
+      }
+
+      <a routerLink="/auth/login" [queryParams]="query.merge()" class="form-link"
+        >Already have account? <strong>Login</strong></a
+      >
+    </form>
+  </div>
+</section>
+
+@if (codeDialog) {
+  <ejs-dialog
+    cssClass="signup-code-popup"
+    [header]="codeDialogTitle"
+    [visible]="true"
+    [isModal]="true"
+    [showCloseIcon]="true"
+    width="440px"
+    (close)="closeCodeDialog()"
+  >
+    <ng-template #content>
+      <div class="signup-code-dialog" [formGroup]="codeForm">
+        <p id="signup-code-help" class="signup-code-help">Add your code to include it with your signup. You can remove it before creating your account.</p>
+        <label for="signup-code">{{ codeDialogTitle }}</label>
+        <ejs-textbox
+          id="signup-code"
+          formControlName="code"
+          [placeholder]="'Enter ' + codeDialogTitle"
+          [htmlAttributes]="{ 'aria-label': codeDialogTitle, 'aria-describedby': 'signup-code-help', autocomplete: 'off' }"
+          (keydown.enter)="applyCodeFromKeyboard($event)"
+        />
+        @if (codeApplyAttempted && codeForm.controls.code.invalid) {
+          <p class="form-error" role="alert">Enter a code up to 24 characters.</p>
+        }
+        <div class="code-dialog-actions">
+          <button
+            ejs-button
+            type="button"
+            [isPrimary]="true"
+            cssClass="platform-popup-apply platform-action-forward"
+            (click)="applyCode()"
+           iconCss="bi bi-check2-circle">
+            Apply
+          </button>
+          <button ejs-button type="button" (click)="cancelCodeDialog()" class="platform-action-stop" iconCss="bi bi-x-lg">Cancel</button>
+        </div>
+      </div>
+    </ng-template>
+  </ejs-dialog>
+}

@@ -1,0 +1,407 @@
+<section class="platform-panel p-3 mt-4" [class.campaign-request-workspace]="source === 'campaign'" [attr.aria-label]="heading">
+  @if (source !== 'campaign') {
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+      <h2 class="platform-section-title mb-0">Registration Fields</h2>
+      <button
+        ejs-button
+        type="button"
+        class="btn custom-btn platform-action-forward"
+        (click)="openEditor()"
+        [disabled]="!moduleId || loading() || busy() || !!error()"
+        aria-label="Add Registration Field"
+       iconCss="bi bi-plus-lg">
+        Add Registration Field
+      </button>
+    </div>
+  }
+  @if (!moduleId) {
+    <p role="status">
+      Save this {{ source }} first, then open Edit to add information to collect at checkout.
+    </p>
+  }
+  @if (loading()) {
+    <p role="status">{{source === 'campaign' ? 'Loading data requests…' : 'Loading registration fields…' }}</p>
+  }
+  @if (error()) {
+    <p role="alert" class="e-error">{{ error() }}</p>
+    <button
+      ejs-button
+      type="button"
+      class="btn custom-btn platform-action-secondary"
+      (click)="load()"
+      [disabled]="loading() || busy()"
+     iconCss="bi bi-arrow-clockwise">
+      Retry
+    </button>
+  }
+  @if (source === 'campaign') {
+    <div class="campaign-request-catalog-heading"><h3>What would you like to ask your donors?</h3><p>Choose a ready-made option or create your own. GiveAnywhere will collect the right information before payment.</p></div>
+    <div class="campaign-request-catalog" aria-label="Request catalog">
+      @for (preset of requestCatalog; track preset.id) {
+        <button ejs-button type="button" class="campaign-request-card platform-action-secondary" [disabled]="readOnly || !moduleId || busy() || (fields().length >= 20 && preset.type != null)" (click)="chooseRequest(preset)">
+          <span class="campaign-request-icon"><i [class]="'bi ' + preset.icon" aria-hidden="true"></i></span>
+          <span class="campaign-request-card-copy"><strong>{{ preset.title }}</strong><span>{{ preset.description }}</span></span>
+          <i class="bi bi-chevron-right" aria-hidden="true"></i>
+        </button>
+      }
+    </div>
+    <div class="campaign-request-list-heading"><h3>Your Donor Requests ({{ fields().length }})</h3><p>Drag to reorder. Edit a request to customize its label and options.</p></div>
+    @if (fieldError()) { <p role="alert" class="e-error">{{ fieldError() }}</p> }
+    <div class="campaign-question-list" aria-label="Your donor requests">
+      @for (field of fields(); track field.datafield_id; let index = $index) {
+        <div class="campaign-question-row" (dragover)="$event.preventDefault()" (drop)="dropRequest(field, $event)">
+          <button ejs-button type="button" class="campaign-request-drag platform-action-secondary" [draggable]="!readOnly && canEdit(field)" (dragstart)="beginReorder(field, $event)" [disabled]="readOnly || !canEdit(field)" [attr.aria-label]="'Drag to reorder ' + field.label"><i class="bi bi-grip-vertical" aria-hidden="true"></i></button>
+          <span class="campaign-request-icon"><i [class]="'bi ' + requestIcon(field)" aria-hidden="true"></i></span>
+          <div class="campaign-question-description"><strong>{{ field.label }}</strong><span>{{ field.required ? 'Required' : 'Optional' }} — {{ fieldTypeName(field.type) }} · {{ field['enabled'] === false ? 'Hidden from donors' : 'Asked of all donors' }}</span>
+            @if (field.type === 'Address') { <small>Street, unit, city, region, postal code, and country</small> }
+          </div>
+          <ejs-checkbox label="Required" [checked]="field.required" [disabled]="readOnly || !canEdit(field) || busy() || requiredLimitReached(field)" [htmlAttributes]="{ 'aria-label': 'Require ' + field.label }" (change)="updateFieldToggle(field, 'required', $event.checked)" />
+          <label class="campaign-question-toggle"><span>Show</span><ejs-switch [checked]="field['enabled'] !== false" [disabled]="readOnly || !canEdit(field) || busy()" [htmlAttributes]="{ 'aria-label': 'Show ' + field.label }" (change)="updateFieldToggle(field, 'enabled', $event.checked)" /></label>
+          <div class="campaign-question-actions">
+            <button ejs-button type="button" class="btn btn-apply editbtn btn-trash-action platform-action-secondary" [disabled]="readOnly || !canEdit(field) || busy()" (click)="openGridEditor(field.datafield_id)" [attr.aria-label]="'Edit ' + field.label"><i class="bi bi-pencil-square" aria-hidden="true"></i></button>
+            <button ejs-button type="button" class="btn btn-apply deleteBtnList btn-trash-action platform-action-secondary" [disabled]="readOnly || !canEdit(field) || busy()" (click)="deleteField(field)" [attr.aria-label]="'Delete ' + field.label"><i class="bi bi-trash2" aria-hidden="true"></i></button>
+          </div>
+        </div>
+      } @empty { <p class="campaign-question-empty">No requests yet. Choose a card above to get started.</p> }
+    </div>
+    <div class="campaign-request-footer">
+      <button ejs-button type="button" cssClass="campaign-request-add platform-action-forward" [disabled]="readOnly || !moduleId || fields().length >= 20" (click)="openEditor()"><i class="bi bi-plus-lg" aria-hidden="true"></i> Add Another Request</button>
+      <button ejs-button type="button" cssClass="campaign-request-preview platform-action-secondary" (click)="previewOpen.set(true)">Preview Donor Experience <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+    </div>
+  } @else {
+  <div class="table-responsive">
+    <ejs-grid
+      [dataSource]="fields()"
+      [allowPaging]="true"
+      [allowSorting]="true"
+      [allowSelection]="false"
+      [pageSettings]="pageSettings"
+      [sortSettings]="sortSettings"
+      class="table table-striped table-bordered"
+      width="100%"
+    >
+      <e-columns>
+        <e-column
+          field="label"
+          headerText="Field Label"
+          width="200"
+          textAlign="Left"
+          headerTextAlign="Left"
+        />
+        <e-column
+          field="type"
+          headerText="Field Type"
+          width="140"
+          textAlign="Left"
+          headerTextAlign="Left"
+        />
+        <e-column
+          field="required"
+          headerText="Required"
+          width="110"
+          textAlign="Left"
+          headerTextAlign="Left"
+        >
+          <ng-template #template let-field>{{ field.required ? 'Yes' : 'No' }}</ng-template>
+        </e-column>
+        <e-column
+          field="display_order"
+          headerText="Display Order"
+          width="145"
+          textAlign="Right"
+          headerTextAlign="Right"
+        >
+          <ng-template #template let-field>{{
+            field.display_order === 2147483647 ? '—' : field.display_order
+          }}</ng-template>
+        </e-column>
+        <e-column headerText="Action" width="130" textAlign="Center">
+          <ng-template #template let-field>
+            @if (canEdit(field)) {
+              <button
+                ejs-button
+                type="button"
+                class="platform-grid-icon-action btn btn-apply editbtn btn-trash-action platform-action-secondary"
+                [attr.aria-label]="'Edit ' + field.label"
+                title="Edit Field"
+                [disabled]="busy() || loading()"
+                (click)="openGridEditor(field.datafield_id)"
+              >
+                <i class="bi bi-pencil-square" aria-hidden="true"></i>
+              </button>
+              <button
+                ejs-button
+                type="button"
+                class="platform-grid-icon-action btn btn-apply deleteBtnList btn-trash-action platform-action-stop"
+                [attr.aria-label]="'Delete ' + field.label"
+                title="Delete Field"
+                [disabled]="busy() || loading()"
+                (click)="deleteField(field)"
+              >
+                <i class="bi bi-trash2" aria-hidden="true"></i>
+              </button>
+            }
+          </ng-template>
+        </e-column>
+      </e-columns>
+    </ejs-grid>
+  </div>
+  }
+</section>
+
+@if (editorOpen()) {
+  <ejs-dialog
+    [visible]="true"
+    [isModal]="true"
+    width="640px"
+    [showCloseIcon]="!busy()"
+    [closeOnEscape]="!busy()"
+    [header]="source === 'campaign' ? (isEditing ? 'Edit Data Request' : 'Add Data Request') : (isEditing ? 'Edit Registration Field' : 'Add Registration Field')"
+    (close)="closeEditor()"
+  >
+    <ng-template #content>
+      <div [formGroup]="form" class="data-request-form">
+        @if (fieldError()) {
+          <p class="e-error col-12" role="alert">{{ fieldError() }}</p>
+        }
+        <div class="col-12">
+          <label for="data-request-label" class="form-lable-update">Field Label</label>
+          <ejs-textbox id="data-request-label" formControlName="label" [enabled]="!busy()" />
+        </div>
+        <div class="col-12">
+          @if (source === 'campaign') {
+            @if (source === 'campaign') {
+              <ejs-checkbox label="Show only for eligible donations" formControlName="eligibility_enabled" />
+              @if (form.controls.eligibility_enabled.value) {
+                <label for="question-minimum">Minimum donation amount</label>
+                <ejs-numerictextbox id="question-minimum" formControlName="eligibility_minimum" [min]="0" format="n2" />
+                <ejs-checkbox label="Donation must be above this amount" formControlName="eligibility_exclusive" />
+                <label for="question-frequency">Eligible frequency</label>
+                <ejs-dropdownlist id="question-frequency" formControlName="eligibility_frequency" [dataSource]="[{ text: 'One-time and recurring', value: 'both' }, { text: 'One-time', value: 'onetime' }, { text: 'Any recurring', value: 'recurring' }, { text: 'Monthly', value: 'monthly' }]" [fields]="{ text: 'text', value: 'value' }" />
+              }
+            }
+            <label for="question-help">Help text</label><ejs-textbox id="question-help" formControlName="help_text" />
+            <label for="question-placeholder">Placeholder</label><ejs-textbox id="question-placeholder" formControlName="placeholder" />
+            <label for="question-enabled">Enabled</label><ejs-switch id="question-enabled" formControlName="enabled" />
+            @if (form.controls.type.value === 'Boolean') {
+              <label for="question-acknowledgment">Required acknowledgment must be checked (otherwise either Yes or No is accepted)</label>
+              <ejs-switch id="question-acknowledgment" formControlName="require_true" />
+            }
+          }
+        </div>
+        <div class="col-md-6">
+          <label for="data-request-type" class="form-lable-update">Field Type</label>
+          <ejs-dropdownlist
+            id="data-request-type"
+            formControlName="type"
+            [fields]="typeFields"
+            [dataSource]="source === 'campaign' ? campaignFieldTypes : source === 'class' ? classFieldTypes : fieldTypes"
+            [enabled]="!busy()"
+            (change)="$event.value === 'List' && loadPromoCodes()"
+          />
+        </div>
+        <div class="col-md-6">
+          <label for="data-request-order" class="form-lable-update">Display Order</label>
+          <ejs-numerictextbox
+            id="data-request-order"
+            formControlName="display_order"
+            format="n0"
+            [decimals]="0"
+            [min]="minimumOrder"
+            [max]="fields().length + (isEditing ? 0 : 1)"
+            [enabled]="!busy()"
+          />
+        </div>
+        <div class="col-12 data-request-switch">
+          <label for="data-request-required">Required</label>
+          <ejs-switch id="data-request-required" formControlName="required" />
+        </div>
+        @if (source === 'class' || source === 'campaign') {
+          @switch (['SingleChoice', 'MultipleChoice'].includes(form.controls.type.value) ? 'List' : form.controls.type.value === 'LongText' ? 'Text' : form.controls.type.value) {
+            @case ('Text') {
+              <div class="col-md-6">
+                <label for="data-min-length">Minimum Length</label>
+                <ejs-numerictextbox
+                  id="data-min-length"
+                  formControlName="min_len"
+                  [min]="0"
+                  [decimals]="0"
+                  format="n0"
+                />
+              </div>
+              <div class="col-md-6">
+                <label for="data-max-length">Maximum Length</label>
+                <ejs-numerictextbox
+                  id="data-max-length"
+                  formControlName="max_len"
+                  [min]="1"
+                  [decimals]="0"
+                  format="n0"
+                />
+              </div>
+              <div class="col-12">
+                <label for="data-default-text">Default Text</label>
+                <ejs-textbox id="data-default-text" formControlName="default_text" />
+              </div>
+            }
+            @case ('Numeric') {
+              <div class="col-md-4">
+                <label for="data-min-number">Minimum Number</label>
+                <ejs-numerictextbox id="data-min-number" formControlName="min_number" />
+              </div>
+              <div class="col-md-4">
+                <label for="data-max-number">Maximum Number</label>
+                <ejs-numerictextbox id="data-max-number" formControlName="max_number" />
+              </div>
+              <div class="col-md-4">
+                <label for="data-default-number">Default Number</label>
+                <ejs-numerictextbox id="data-default-number" formControlName="default_number" />
+              </div>
+            }
+            @case ('Date') {
+              <div class="col-md-4">
+                <label for="data-min-date">Minimum Date</label>
+                <ejs-datepicker
+                  id="data-min-date"
+                  formControlName="min_date"
+                  format="MM/dd/yyyy"
+                  [strictMode]="true"
+                  (input)="trackDateInput('min_date', $event)"
+                  (change)="datePickerValueChanged('min_date', $event)"
+                  (cleared)="clearDateInputError('min_date')"
+                />
+                @if (dateInputErrors().min_date) {
+                  <small class="e-error" role="alert">{{ dateInputErrors().min_date }}</small>
+                }
+              </div>
+              <div class="col-md-4">
+                <label for="data-max-date">Maximum Date</label>
+                <ejs-datepicker
+                  id="data-max-date"
+                  formControlName="max_date"
+                  format="MM/dd/yyyy"
+                  [strictMode]="true"
+                  (input)="trackDateInput('max_date', $event)"
+                  (change)="datePickerValueChanged('max_date', $event)"
+                  (cleared)="clearDateInputError('max_date')"
+                />
+                @if (dateInputErrors().max_date) {
+                  <small class="e-error" role="alert">{{ dateInputErrors().max_date }}</small>
+                }
+              </div>
+              <div class="col-md-4">
+                <label for="data-default-date">Default Date</label>
+                <ejs-datepicker
+                  id="data-default-date"
+                  formControlName="default_date"
+                  format="MM/dd/yyyy"
+                  [strictMode]="true"
+                  (input)="trackDateInput('default_date', $event)"
+                  (change)="datePickerValueChanged('default_date', $event)"
+                  (cleared)="clearDateInputError('default_date')"
+                />
+                @if (dateInputErrors().default_date) {
+                  <small class="e-error" role="alert">{{ dateInputErrors().default_date }}</small>
+                }
+              </div>
+            }
+            @case ('Time') {
+              <div class="col-md-4">
+                <label for="data-min-time">Minimum Time</label>
+                <ejs-timepicker id="data-min-time" formControlName="min_timeofday" />
+              </div>
+              <div class="col-md-4">
+                <label for="data-max-time">Maximum Time</label>
+                <ejs-timepicker id="data-max-time" formControlName="max_timeofday" />
+              </div>
+              <div class="col-md-4">
+                <label for="data-default-time">Default Time</label>
+                <ejs-timepicker id="data-default-time" formControlName="default_timeofday" />
+              </div>
+            }
+            @case ('List') {
+              <div class="col-12">
+                <label for="data-option-text">Option Text</label>
+                <ejs-textbox id="data-option-text" [formControl]="optionText" />
+                <button
+                  ejs-button
+                  type="button"
+                  class="btn custom-btn mt-2 platform-action-forward"
+                  (click)="addOption()"
+                  [disabled]="busy()"
+                 iconCss="bi bi-plus-lg">
+                  Add Option Value
+                </button>
+              </div>
+              @for (option of options(); track $index) {
+                <div class="col-12 d-flex align-items-center flex-wrap gap-2">
+                  <span>{{ option.list_item_text }}</span>
+                  @if (source !== 'campaign') {
+                    <ejs-dropdownlist
+                      [placeholder]="'Promo Code (optional)'"
+                      [dataSource]="promoCodes()"
+                      [showClearButton]="true"
+                      [enabled]="!busy() && !loadingPromoCodes()"
+                      [value]="option.data_ext || ''"
+                      [htmlAttributes]="{
+                        'aria-label': 'Promo code for ' + option.list_item_text,
+                      }"
+                      (change)="$event.isInteracted && setOptionPromo($index, $event.value || '')"
+                    />
+                  }
+                  <button ejs-button type="button" class="btn deleteBtnList btn-trash-action platform-action-secondary"
+                    [attr.aria-label]="'Delete option ' + option.list_item_text"
+                    (click)="removeOption($index)" [disabled]="busy()">
+                    <i class="bi bi-trash2" aria-hidden="true"></i>
+                  </button>
+                </div>
+              }
+            }
+          }
+          @if (fieldValidationError()) {
+            <p class="e-error mt-1 mb-0" role="alert">{{ fieldValidationError() }}</p>
+          }
+        }
+        <div class="col-12 platform-dialog-actions data-request-actions">
+          <button ejs-button type="button" class="btn custom-btn greenBtn platform-action-forward" [disabled]="busy()" (click)="saveField()" iconCss="bi bi-save">
+            {{ source === 'campaign' ? 'Save Data Request' : 'Save Field' }}
+          </button>
+          <button ejs-button type="button" class="btn custom-btn platform-action-stop" [disabled]="busy()" (click)="closeEditor()" iconCss="bi bi-x-lg">
+            Cancel
+          </button>
+        </div>
+      </div>
+    </ng-template>
+  </ejs-dialog>
+}
+
+@if (giftSetupOpen()) { <app-thank-you-gift-setup [organizationId]="organizationId" (closed)="giftSetupOpen.set(false)" (saved)="addGiftRequests($event)" /> }
+@if (previewOpen()) {
+  <ejs-dialog [visible]="true" [isModal]="true" width="620px" header="Donor Experience Preview" [showCloseIcon]="true" (close)="previewOpen.set(false)">
+    <ng-template #content>
+      <p class="campaign-request-notice">Preview only. Changes are not saved and no payment can be made here.</p>
+      <div class="campaign-donor-preview">
+        <div class="campaign-preview-brand">GiveAnywhere · Form preview</div>
+        @if (previewFields.length) {
+          <p class="campaign-preview-progress">Your Gift → <strong>Additional Information</strong> → Payment</p>
+          <h3>Your Information</h3>
+          @for (field of previewFields; track field.datafield_id) {
+            <fieldset class="campaign-preview-question">@if (field.intake_condition) { <p>Conditional question: shown only when donation eligibility and gift selection match.</p> }<legend>{{ field.label }}{{ field.required ? ' *' : '' }}</legend><p>{{ field['help_text'] }}</p>
+              @switch (field.type) {
+                @case ('Address') { @for (part of previewAddressLabels; track part; let index = $index) { <label [for]="'preview-' + field.datafield_id + '-' + index">{{ part }}</label><ejs-textbox [id]="'preview-' + field.datafield_id + '-' + index" /> } }
+                @case ('LongText') { <ejs-textbox [multiline]="true" [placeholder]="field.label" [htmlAttributes]="{ 'aria-label': field.label }" /> }
+                @case ('List') { <ejs-dropdownlist [dataSource]="field.list_items ?? []" [fields]="{ text: 'list_item_text', value: 'list_item_text' }" [placeholder]="field.label" [htmlAttributes]="{ 'aria-label': field.label }" /> }
+                @case ('MultipleChoice') { @for (option of field.list_items; track option.list_item_text) { <ejs-checkbox [label]="option.list_item_text" /> } }
+                @case ('SingleChoice') { @for (option of field.list_items; track option.list_item_text) { <ejs-radiobutton [name]="'preview-' + field.datafield_id" [label]="option.list_item_text" [value]="option.list_item_text" /> } }
+                @case ('Boolean') { @if (field['require_true']) { <ejs-checkbox label="I acknowledge" /> } @else { <ejs-radiobutton [name]="'preview-' + field.datafield_id" label="Yes" value="yes" /><ejs-radiobutton [name]="'preview-' + field.datafield_id" label="No" value="no" /> } }
+                @case ('Numeric') { <ejs-numerictextbox [placeholder]="field.label" [htmlAttributes]="{ 'aria-label': field.label }" /> }
+                @default { <ejs-textbox [placeholder]="field.label" [htmlAttributes]="{ 'aria-label': field.label }" /> }
+              }
+            </fieldset>
+          }
+        } @else { <h3>Standard donation experience</h3><p>Contact information and amount → Payment details. No additional information step is needed.</p> }
+      </div>
+    </ng-template>
+    <ng-template #footerTemplate><button ejs-button type="button" cssClass="platform-action-stop" (click)="previewOpen.set(false)" iconCss="bi bi-x-lg">Close preview</button></ng-template>
+  </ejs-dialog>
+}

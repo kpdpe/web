@@ -1,0 +1,9 @@
+:host ::ng-deep .auction-admin-page .campaign-sync-grid.e-grid {
+  min-width: 0;
+  width: 100%;
+}
+
+:host ::ng-deep .auction-admin-page .campaign-sync-grid.e-grid .e-content {
+  /* Keep wide item/action columns reachable inside the grid. */
+  overflow-x: auto !important;
+}

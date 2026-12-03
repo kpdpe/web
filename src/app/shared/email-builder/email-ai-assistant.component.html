@@ -1,0 +1,813 @@
+<ng-template #assistantContent>
+  <aside
+    class="email-ai-panel email-creation-workspace"
+    [class.is-generating]="busy"
+    aria-label="AI Email Assistant"
+    [attr.aria-busy]="busy"
+  >
+    @if (!guidedCreation) {
+      <header class="email-ai-header">
+        <h2><i class="bi bi-stars" aria-hidden="true"></i> Create with AI</h2>
+        <button
+          ejs-button
+          type="button"
+          aria-label="Close AI Assistant"
+          cssClass="platform-action-stop"
+          iconCss="bi bi-x-lg"
+          [disabled]="busy"
+          (click)="requestClose()"
+        >
+          Close
+        </button>
+      </header>
+    }
+    <p>
+      Tell us what you want to accomplish, and we'll help create the perfect
+      email for your supporters.
+    </p>
+    @if (mode === "Create") {
+      <ol class="email-ai-steps" aria-label="Creation progress">
+        @for (item of steps; track item; let index = $index) {
+          <li [attr.aria-current]="step === item ? 'step' : null">
+            <button
+              ejs-button
+              type="button"
+              [disabled]="
+                busy ||
+                !!revision ||
+                (item === 'details' && !completedGoal) ||
+                (item === 'review' && !proposal)
+              "
+              (click)="navigate(item)"
+             class="platform-action-secondary">
+              <span class="email-ai-step-number">{{
+                (index === 0 && completedGoal) || (index === 1 && proposal)
+                  ? "✓"
+                  : index + 1
+              }}</span
+              >{{ stepLabels[index] }}
+            </button>
+          </li>
+        }
+      </ol>
+    }
+    <div
+      class="email-ai-tabs email-ai-modes"
+      role="group"
+      aria-label="Assistant mode"
+    >
+      @for (item of ["Create", "Improve"]; track item) {
+        <button
+          ejs-button
+          type="button"
+          [attr.aria-pressed]="mode === item"
+          [disabled]="busy || !!proposal || !!revision"
+          (click)="setMode(item)"
+         [iconCss]="item === 'Create' ? 'bi bi-stars' : 'bi bi-pencil-square'" class="platform-action-secondary">
+          {{
+            item === "Create" ? "Create New Email" : "Improve Existing Email"
+          }}
+        </button>
+      }
+    </div>
+    @if (busy) {
+      <p role="status" aria-live="polite">
+        <strong>Creating your email...</strong><br />
+        Our AI assistant is preparing your personalized message. This may take a moment.
+      </p>
+      <button ejs-button type="button" cssClass="platform-action-stop allow-cancel" iconCss="bi bi-x-lg" (click)="cancelGeneration()">
+        Stop waiting
+      </button>
+      <small>Stopping the wait does not cancel backend processing. Its result will not change your email.</small>
+    }
+    @if (error) {
+      <section class="email-ai-error" role="alert">
+        @if (mode !== "Create" || step !== "details") { <button
+          ejs-button
+          type="button"
+          [disabled]="busy || !canRetry"
+          (click)="retry()"
+         iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">
+          Try Again</button> }
+        <strong>We couldn't create your email.</strong>
+        <p>{{ error }}</p>
+        <button
+          ejs-button
+          type="button"
+          [disabled]="busy"
+          (click)="error = ''; step = proposal ? 'review' : 'details'"
+         iconCss="bi bi-pencil-square" class="platform-action-secondary">
+          Edit details
+        </button>
+        <button ejs-button type="button" (click)="requestClose()" iconCss="bi bi-arrow-right" cssClass="platform-action-secondary">
+          Continue without AI
+        </button>
+      </section>
+    }
+    @if (step !== "review" && mode === "Create") {
+      @if (step === "goal") {
+        <h3>What would you like to accomplish?</h3>
+        <p>Describe your email goal, or choose one of the suggestions below.</p>
+        <label
+          >Your email goal<ejs-textbox
+            [(ngModel)]="objective"
+            [ngModelOptions]="{ standalone: true }"
+            [multiline]="true"
+            [enabled]="!busy"
+            [htmlAttributes]="{ maxlength: '500' }"
+            placeholder="Example: Help me write a warm email asking supporters to donate to our winter shelter campaign."
+          ></ejs-textbox
+        ></label>
+        <div class="email-ai-goals">
+          @for (item of goals; track item.id) {
+            <button
+              ejs-button
+              type="button"
+              [disabled]="busy"
+              [attr.aria-pressed]="goal === item.id"
+              (click)="chooseGoal(item.id)"
+             class="platform-action-secondary">
+              <i [class]="'bi bi-' + item.icon" aria-hidden="true"></i
+              ><strong>{{ item.title }}</strong
+              ><span>{{ item.description }}</span>
+              @if (suggestions[item.id]) {
+                <span class="email-ai-suggestion">{{
+                  suggestions[item.id]
+                }}</span>
+              }
+              @if (goal === item.id) {
+                <span class="email-ai-goal-check" aria-label="Selected">✓</span>
+              }
+            </button>
+          }
+        </div>
+        @if (goal === "other" && !objective.trim()) {
+          <label
+            >What would you like your email to accomplish?<ejs-textbox
+                [enabled]="!busy"
+              [(ngModel)]="topic"
+              [ngModelOptions]="{ standalone: true }"
+              [multiline]="true"
+              [htmlAttributes]="{ maxlength: '500' }"
+            ></ejs-textbox
+          ></label>
+        }
+      } @else {
+        <h3>Personalize your email</h3>
+        <p>{{ objective || purpose || topic }}</p>
+
+        <div class="email-ai-fields">
+          @if (goal !== "welcome" && goal !== "event") {
+            <label
+              >{{
+                goal === "donate"
+                  ? "Campaign or General Fund"
+                  : "Related campaign or initiative (optional)"
+              }}<ejs-dropdownlist
+                [dataSource]="availableChannels"
+                [fields]="{ text: 'name', value: 'id' }"
+                [value]="resourceKind"
+                [enabled]="!busy"
+                (change)="chooseChannel($event.value)"
+              ></ejs-dropdownlist
+            ></label>
+          }
+          @if (resourceKind && resourceKind !== "general-fund") {
+            <label
+              >Select
+              {{ resourceKind === "class" ? "class or workshop" : resourceKind
+              }}<ejs-dropdownlist
+                [dataSource]="resources"
+                [fields]="{ text: 'name', value: 'id' }"
+                [ngModel]="resourceId"
+                (ngModelChange)="selectResource($event)"
+                [ngModelOptions]="{ standalone: true }"
+                [enabled]="!busy && !loadingResources"
+                [allowFiltering]="true"
+                placeholder="Choose a record (optional)"
+                [showClearButton]="true"
+              ></ejs-dropdownlist
+            ></label>
+            @if (loadingResources) {
+              <p role="status">Loading your organization's records…</p>
+            }
+            @if (resourceError) {
+              <p role="alert">{{ resourceError }}</p>
+              <button
+                ejs-button
+                type="button"
+                (click)="chooseChannel(resourceKind)"
+               iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">
+                Try loading again
+              </button>
+            }
+            @if (!loadingResources && !resourceError && !resources.length) {
+              <p>No records are available in this channel.</p>
+            }
+          }
+          @if (goal === "other" && !objective.trim()) {
+            <label
+              >{{
+                goal === "other"
+                  ? "What would you like to accomplish?"
+                  : "What would you like supporters to know? (optional)"
+              }}<ejs-textbox
+                [multiline]="true"
+                [(ngModel)]="topic"
+                [ngModelOptions]="{ standalone: true }"
+                [enabled]="!busy"
+                [htmlAttributes]="{ maxlength: '500' }"
+              ></ejs-textbox
+            ></label>
+          }
+          @if (!contentFields.length) {
+          <label
+            >{{ detailLabel }} (optional)<ejs-textbox
+              [multiline]="true"
+              [(ngModel)]="detail"
+              [ngModelOptions]="{ standalone: true }"
+              [enabled]="!busy"
+              [htmlAttributes]="{ maxlength: '1500' }"
+            ></ejs-textbox
+          ></label>
+          @if (goal !== "other") {
+            <label
+              >{{
+                goal === "thanks"
+                  ? "Next engagement opportunity (optional)"
+                  : "Primary call to action (optional)"
+              }}<ejs-textbox
+                [(ngModel)]="ctaPreference"
+                [ngModelOptions]="{ standalone: true }"
+                [enabled]="!busy"
+                [htmlAttributes]="{ maxlength: '100' }"
+              ></ejs-textbox
+            ></label>
+          }
+          }
+          <label
+            >Audience (optional)<ejs-dropdownlist
+              [dataSource]="audiences"
+              [fields]="{ text: 'name', value: 'id' }"
+              [(ngModel)]="audienceId"
+              [ngModelOptions]="{ standalone: true }"
+              [enabled]="!busy"
+            ></ejs-dropdownlist
+          ></label>
+          @if (audienceError) {
+            <p role="status">{{ audienceError }}</p>
+          }
+          <p class="email-ai-note">
+            Audience helps tailor the wording. This does not select recipients
+            or schedule an email.
+          </p>
+          @if (!contentFields.length) {
+          <div role="group" aria-label="Writing style">
+            <strong>Writing style</strong>
+            <div class="email-ai-style">
+              @for (style of styles; track style) {
+                <button
+                  ejs-button
+                  type="button"
+                  [disabled]="busy"
+                  [attr.aria-pressed]="tone === style"
+                  [iconCss]="style === 'Warm & Personal' ? 'bi bi-heart' : style === 'Professional' ? 'bi bi-briefcase' : style === 'Inspiring' ? 'bi bi-lightbulb' : style === 'Urgent' ? 'bi bi-lightning-charge' : 'bi bi-chat-dots'"
+                  (click)="tone = style"
+                 class="platform-action-secondary">
+                  {{ style }}
+                </button>
+              }
+            </div>
+          </div>
+          }
+        </div>
+        @if (contentDictionaryLoading) { <p role="status">Loading personalization fields…</p> }
+        @if (contentDictionaryError) { <p role="alert">{{ contentDictionaryError }}</p> }
+        <ng-container [ngTemplateOutlet]="personalizeFields" [ngTemplateOutletContext]="{ advanced: false }" />
+        <section class="email-ai-context" aria-label="Information we'll use">
+          <h3>Information we'll use</h3>
+          @for (fact of contextSummary; track fact.label) {
+            <p>
+              <strong>{{ fact.label }}:</strong> {{ fact.value }}
+            </p>
+          }
+          @if (loadingContext) {
+            <p role="status">Loading selected details…</p>
+          }
+          @if (resourceContextError) {
+            <p role="status">{{ resourceContextError }}</p>
+          }
+          @if (contextError) {
+            <p role="status">{{ contextError }}</p>
+          }
+          <p class="email-ai-note">
+            Saved organization and selected campaign or event details are loaded
+            automatically. Change the selection above or add corrections in your
+            instructions. Missing facts will not be invented.
+          </p>
+        </section>
+        <button
+          ejs-button
+          type="button"
+          [attr.aria-expanded]="moreOptions"
+          [disabled]="busy"
+          (click)="moreOptions = !moreOptions"
+         [iconCss]="moreOptions ? 'bi bi-chevron-up' : 'bi bi-chevron-down'" class="platform-action-secondary">
+          More options (optional)
+        </button>
+        @if (moreOptions && contentFields.length) {
+          <ng-container [ngTemplateOutlet]="personalizeFields" [ngTemplateOutletContext]="{ advanced: true }" />
+        }
+        @if (moreOptions && !contentFields.length) {
+          <div class="email-ai-fields">
+            <label
+              >Additional instructions<ejs-textbox
+                [(ngModel)]="instruction"
+                [ngModelOptions]="{ standalone: true }"
+                [multiline]="true"
+                [enabled]="!busy"
+                [htmlAttributes]="{ maxlength: '200' }"
+              ></ejs-textbox
+            ></label>
+            <label
+              >Email length<ejs-dropdownlist
+                [dataSource]="lengths"
+                [(ngModel)]="emailLength"
+                [ngModelOptions]="{ standalone: true }"
+                [enabled]="!busy"
+              ></ejs-dropdownlist
+            ></label>
+            <label
+              >Points to emphasize<ejs-textbox
+                [(ngModel)]="emphasis"
+                [ngModelOptions]="{ standalone: true }"
+                [enabled]="!busy"
+                [htmlAttributes]="{ maxlength: '150' }"
+              ></ejs-textbox
+            ></label>
+          </div>
+        }
+      }
+    }
+    @if (step === "review" && proposal; as draft) {
+      <h3>Your email draft is ready</h3>
+      <div class="email-ai-tabs" role="group" aria-label="Review email">
+        @for (tab of reviewTabs; track tab) {
+          <button
+            ejs-button
+            type="button"
+            [attr.aria-pressed]="reviewTab === tab"
+            [disabled]="busy"
+            (click)="tab === 'Preview' ? preview() : (reviewTab = tab)"
+           [iconCss]="tab === 'Subject' ? 'bi bi-envelope' : tab === 'Preview' ? 'bi bi-eye' : 'bi bi-file-text'" class="platform-action-secondary">
+            {{ tab }}
+          </button>
+        }
+      </div>
+      @if (reviewTab === "Subject") {
+        @if (
+          draft.mode === "generate" ||
+          draft.mode === "subject" ||
+          draft.mode === "refine"
+        ) {
+          <label
+            >Subject<ejs-textbox
+              [(ngModel)]="draft.subject"
+              [ngModelOptions]="{ standalone: true }"
+              [enabled]="!busy && !revision"
+              [htmlAttributes]="{ maxlength: '500' }"
+            ></ejs-textbox
+          ></label>
+        } @else {
+          <p>{{ subject || "This revision keeps your current subject." }}</p>
+        }
+        @if (draft.mode === "generate" || draft.mode === "refine") {
+          <label
+            >Preview Text<ejs-textbox
+              [(ngModel)]="draft.document.previewText"
+              [ngModelOptions]="{ standalone: true }"
+              [enabled]="!busy && !revision"
+              [htmlAttributes]="{ maxlength: '200' }"
+              (ngModelChange)="invalidatePreview()"
+            ></ejs-textbox
+          ></label>
+        }
+      }
+      @if (reviewTab === "Email Content") {
+        <div class="email-ai-fields">
+          @for (block of reviewBlocks; track block.id) {
+            <label
+              [class.email-ai-body-editor]="block.type === 'text'"
+              >{{
+                block.type === "heading"
+                  ? "Headline"
+                  : block.type === "button"
+                    ? "Button label"
+                    : "Email body"
+              }}<ejs-textbox
+                [multiline]="block.type === 'text'"
+                [value]="block.text"
+                [enabled]="!busy && !revision"
+                [htmlAttributes]="{
+                  maxlength: block.type === 'button' ? '500' : '10000',
+                }"
+                (input)="editBlock(block.id, $event.value || '')"
+              ></ejs-textbox
+            ></label>
+          }
+        </div>
+      }
+      @if (reviewTab === "Preview") {
+        <div class="email-ai-tabs" role="group" aria-label="Preview width">
+          <button
+            ejs-button
+            type="button"
+            [attr.aria-pressed]="!mobilePreview"
+            (click)="mobilePreview = false"
+           iconCss="bi bi-display" class="platform-action-secondary">
+            Desktop</button><button
+            ejs-button
+            type="button"
+            [attr.aria-pressed]="mobilePreview"
+            (click)="mobilePreview = true"
+           iconCss="bi bi-phone" class="platform-action-secondary">
+            Mobile
+          </button>
+        </div>
+        @if (previewBusy) {
+          <p role="status">Loading your branded email preview…</p>
+        }
+        @if (previewError) {
+          <p role="alert">{{ previewError }}</p>
+          <button ejs-button type="button" (click)="preview()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">
+            Retry preview
+          </button>
+        }
+        @if (previewHtml) {
+          <iframe
+            title="Proposed email preview"
+            sandbox=""
+            referrerpolicy="no-referrer"
+            [srcdoc]="previewHtml | emailPreview"
+            class="email-ai-preview"
+            [class.email-ai-preview-mobile]="mobilePreview"
+          ></iframe>
+        }
+      }
+    }
+    @if (mode === "Improve" || (step === "review" && proposal)) {
+      <h3>{{ proposal ? "Refine with AI" : "Improve your current email" }}</h3>
+      @if (!hasContentToImprove) {
+        <section class="email-ai-context" role="status">
+          <strong>There’s no email content to improve yet.</strong>
+          <p>Add text in the editor or choose a template first. You can also create a new email with AI.</p>
+          <button ejs-button type="button" cssClass="platform-action-forward" iconCss="bi bi-stars"
+            [disabled]="busy || !!proposal || !!revision" (click)="setMode('Create')">
+            Create New Email
+          </button>
+        </section>
+      }
+      @if (!proposal) {
+        <p>
+          <strong>Current subject:</strong> {{ subject || "No subject yet" }}
+        </p>
+        <p>
+          <strong>Preview text:</strong>
+          {{ document.previewText || "No preview text yet" }}
+        </p>
+        <section class="email-ai-context" aria-label="Current email content">
+          @for (block of document.blocks; track block.id) {
+            @if (block.text) {
+              <p>{{ block.text }}</p>
+            }
+          }
+        </section>
+      }
+      <p class="email-ai-note">
+        Changes are proposed for review. Your email structure, links and
+        branding stay in place.
+      </p>
+      <label
+        >Change scope<ejs-dropdownlist
+          [dataSource]="refinementScopes"
+          [fields]="{ text: 'name', value: 'id' }"
+          [(ngModel)]="refinementScope"
+          [ngModelOptions]="{ standalone: true }"
+          [enabled]="hasContentToImprove && !busy && !revision"
+        ></ejs-dropdownlist
+      ></label>
+      <p>Make a quick improvement or describe what you'd like to change.</p>
+      @if (
+        refinementScope === "selection" &&
+        (proposal?.mode === "generate" || proposal?.mode === "refine")
+      ) {
+        <label
+          >Part to improve<ejs-dropdownlist
+            [dataSource]="reviewBlocks"
+            [fields]="{ text: 'type', value: 'id' }"
+            [(ngModel)]="selectedReviewBlock"
+            [ngModelOptions]="{ standalone: true }"
+            [enabled]="hasContentToImprove && !busy && !revision"
+          ></ejs-dropdownlist
+        ></label>
+      } @else if (refinementScope === "selection") {
+        <p>
+          Selected content:
+          {{ selectedText || "Select a text or button block in the editor." }}
+        </p>
+      }
+      <label
+        >Tone<ejs-dropdownlist
+          [dataSource]="styles"
+          [(ngModel)]="tone"
+          [ngModelOptions]="{ standalone: true }"
+          [enabled]="hasContentToImprove && !busy && !revision"
+        ></ejs-dropdownlist
+      ></label>
+      <div class="email-ai-quick-actions">
+        <button
+          ejs-button
+          type="button"
+          [disabled]="!hasContentToImprove || busy || !!revision"
+          (click)="
+            refine('Shorten this text while preserving facts.', 'shorten')
+          "
+         iconCss="bi bi-text-paragraph" class="platform-action-secondary">
+          Make Shorter
+        </button>
+        <button
+          ejs-button
+          type="button"
+          [disabled]="!hasContentToImprove || busy || !!revision"
+          (click)="refine('Make this text more engaging.')"
+         iconCss="bi bi-stars" class="platform-action-secondary">
+          Make More Engaging
+        </button>
+        <button
+          ejs-button
+          type="button"
+          [disabled]="!hasContentToImprove || busy || !!revision"
+          (click)="
+            refine('Strengthen the call to action without inventing claims.')
+          "
+         iconCss="bi bi-bullseye" class="platform-action-secondary">
+          Strengthen Call to Action
+        </button>
+        <button
+          ejs-button
+          type="button"
+          [disabled]="!hasContentToImprove || busy || !!revision"
+          (click)="
+            refine(
+              'Make the email more personal without inventing donor information.'
+            )
+          "
+         iconCss="bi bi-person-heart" class="platform-action-secondary">
+          Make More Personal
+        </button>
+        <button
+          ejs-button
+          type="button"
+          [disabled]="!hasContentToImprove || busy || !!revision"
+          (click)="refine('Suggest a stronger subject line.', 'subject')"
+         iconCss="bi bi-envelope" class="platform-action-secondary">
+          Improve Subject Line
+        </button>
+        @if (resourceKind === "event") {
+          <button
+            ejs-button
+            type="button"
+            [disabled]="!hasContentToImprove || busy || !!revision"
+            (click)="
+              refine(
+                'Add relevant highlights using only the selected event facts.'
+              )
+            "
+           iconCss="bi bi-calendar-event" class="platform-action-forward">
+            Add Event Highlights
+          </button>
+        }
+        <button
+          ejs-button
+          type="button"
+          [disabled]="!hasContentToImprove || busy || !!revision"
+          (click)="regenerate()"
+         iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">
+          Regenerate
+        </button>
+        <button
+          ejs-button
+          type="button"
+          [disabled]="!hasContentToImprove || busy || !!revision"
+          (click)="
+            refine(
+              'Improve clarity, grammar and formatting, preserving facts and meaning.'
+            )
+          "
+         iconCss="bi bi-lightbulb" class="platform-action-secondary">
+          Improve Clarity
+        </button>
+        <button
+          ejs-button
+          type="button"
+          [disabled]="!hasContentToImprove || busy || !!revision"
+          (click)="refine('Use this tone: ' + tone, 'tone')"
+         iconCss="bi bi-sliders" class="platform-action-secondary">
+          Change Tone
+        </button>
+      </div>
+      <label
+        >What would you like to change?<ejs-textbox
+          [multiline]="true"
+          [(ngModel)]="instruction"
+          [ngModelOptions]="{ standalone: true }"
+          [enabled]="hasContentToImprove && !busy && !revision"
+          placeholder="Make the introduction warmer."
+          [htmlAttributes]="{ maxlength: '500' }"
+        ></ejs-textbox
+      ></label>
+      <button
+        ejs-button
+        type="button"
+        [disabled]="!hasContentToImprove || busy || !!revision || !instruction.trim()"
+        (click)="refine()"
+       iconCss="bi bi-stars" cssClass="platform-action-forward">
+        Generate Changes
+      </button>
+      @if (revision; as suggestion) {
+        <section
+          class="email-ai-comparison"
+          aria-label="Review proposed revision"
+        >
+          <h4>Current version</h4>
+          <p>{{ currentRevisionText }}</p>
+          <h4>Suggested revision</h4>
+          @if (suggestion.mode === "refine") {
+            @for (block of suggestion.document.blocks; track block.id) {
+              <p>{{ block.text }}</p>
+            }
+          } @else {
+            <p>{{ suggestion.text }}</p>
+          }
+          @if (suggestion.alternatives?.length) {
+            <div role="group" aria-label="Alternative wording">
+              @for (alternative of suggestion.alternatives; track $index) {
+                <button
+                  ejs-button
+                  type="button"
+                  [attr.aria-pressed]="suggestion.text === alternative"
+                  (click)="suggestion.text = alternative"
+                 iconCss="bi bi-chat-quote" class="platform-action-secondary">
+                  {{ alternative }}
+                </button>
+              }
+            </div>
+          }
+          <button ejs-button type="button" (click)="acceptRevision()" iconCss="bi bi-check2" cssClass="platform-action-forward">
+            Accept revision</button><button ejs-button type="button" (click)="revision = null" iconCss="bi bi-shield-check" class="platform-action-secondary">
+            Keep current version
+          </button>
+        </section>
+      }
+      @if (canUndoRevision) {
+        <button
+          ejs-button
+          type="button"
+          [disabled]="!hasContentToImprove || busy || !!revision"
+          (click)="undoRevision()"
+         iconCss="bi bi-arrow-counterclockwise" class="platform-action-secondary">
+          Undo last revision
+        </button>
+      }
+    }
+    @if (step === "review" && proposal) {
+      <p class="email-ai-note">
+        {{
+          proposal.mode === "generate"
+            ? "Apply replaces the email content and subject with this draft."
+            : proposal.mode === "refine"
+              ? "Apply updates the requested email copy and preserves its layout and links."
+              : proposal.mode === "subject"
+                ? "Apply changes only the subject."
+                : "Apply changes only the selected block."
+        }}
+        Your saved template changes only when you save. Undo remains available.
+      </p>
+    }
+    <footer class="email-ai-footer">
+      <button ejs-button type="button" cssClass="platform-action-stop" iconCss="bi bi-x-lg" [disabled]="busy" (click)="requestClose()">Cancel</button>
+      @if (mode === "Create" && step !== "goal") {
+        <button
+          ejs-button
+          type="button"
+          [disabled]="busy || !!revision"
+          cssClass="platform-action-back"
+          iconCss="bi bi-arrow-left"
+          (click)="navigate(step === 'review' ? 'details' : 'goal')"
+        >
+          Back
+        </button>
+      }
+      @if (mode === "Create" && step === "goal") {
+        <button
+          ejs-button
+          type="button"
+          cssClass="e-primary email-ai-primary platform-action-forward"
+          [disabled]="busy || !canContinue"
+          iconCss="bi bi-arrow-right"
+          iconPosition="Right"
+          (click)="nextStep()"
+        >
+          Continue
+        </button>
+      }
+      @if (mode === "Create" && step === "details") {
+        <button
+          ejs-button
+          type="button"
+          cssClass="e-primary email-ai-primary platform-action-forward"
+          [disabled]="busy"
+          [iconCss]="busy ? 'onboarding-progress-spinner' : error ? 'bi bi-arrow-clockwise' : 'bi bi-stars'"
+          (click)="generate()"
+        >
+          {{ busy ? 'Creating email...' : error ? 'Try again' : 'Generate Email' }}
+        </button>
+      }
+      @if (step === "review" && proposal) {
+        <button
+          ejs-button
+          type="button"
+          cssClass="e-primary email-ai-primary platform-action-forward"
+          [disabled]="busy || !!revision"
+          iconCss="bi bi-check2"
+          (click)="apply()"
+        >
+          Use This Email
+        </button>
+      }
+    </footer>
+  </aside>
+</ng-template>
+@if (guidedCreation) {
+  <ejs-dialog
+    header="Create with AI"
+    cssClass="email-ai-guided-dialog"
+    [visible]="true"
+    [isModal]="true"
+    [showCloseIcon]="!busy"
+    [closeOnEscape]="!busy"
+    width="1080px"
+    (beforeClose)="beforeClose($event)"
+    ><ng-template #content
+      ><ng-container
+        [ngTemplateOutlet]="assistantContent"
+      ></ng-container></ng-template
+  ></ejs-dialog>
+} @else {
+  <ng-container [ngTemplateOutlet]="assistantContent"></ng-container>
+}
+
+@if (discardRequested) {
+  <ejs-dialog
+    header="Discard this AI draft?"
+    [visible]="true"
+    [isModal]="true"
+    [showCloseIcon]="false"
+    [closeOnEscape]="false"
+    width="420px"
+  >
+    <ng-template #content
+      ><p>
+        Your changes in this assistant will be discarded. Your email in the
+        editor will stay unchanged.
+      </p></ng-template
+    >
+    <ng-template #footerTemplate
+      ><button ejs-button type="button" (click)="discardRequested = false" iconCss="bi bi-pencil-square" class="platform-action-secondary">
+        Keep working</button><button ejs-button type="button" cssClass="platform-action-stop" iconCss="bi bi-trash2" (click)="close()">
+        Discard draft
+      </button></ng-template
+    >
+  </ejs-dialog>
+}
+
+<ng-template #personalizeFields let-advanced="advanced">
+        <div class="email-ai-fields">
+          @for (field of activeContentFields; track field.token) {
+            @if (field.advanced === advanced) {
+              <label [attr.for]="'email-content-' + $index">
+                {{ field.goalLabels[goal] || field.label }}{{ field.required ? ' *' : ' (optional)' }}
+                @if (field.inputType === 'select') {
+                  <ejs-dropdownlist [id]="'email-content-' + $index" [dataSource]="field.options"
+                    [(ngModel)]="contentValues[field.token]" [ngModelOptions]="{ standalone: true }" [enabled]="!busy" />
+                } @else {
+                  <ejs-textbox [id]="'email-content-' + $index" [multiline]="field.inputType === 'multiline'"
+                    [(ngModel)]="contentValues[field.token]" [ngModelOptions]="{ standalone: true }" [enabled]="!busy"
+                    [htmlAttributes]="{ maxlength: '' + field.maxLength, 'aria-required': '' + field.required }" />
+                }
+                @if (field.helpText) { <small>{{ field.helpText }}</small> }
+              </label>
+            }
+          }
+        </div>
+</ng-template>

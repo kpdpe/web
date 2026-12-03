@@ -1,0 +1,239 @@
+{
+  "controls": 58,
+  "templates": 54,
+  "violations": [],
+  "locations": [
+    {
+      "file": "src/app/features/auction/auction-edit.page.html",
+      "line": 49
+    },
+    {
+      "file": "src/app/features/auction/auction-item-edit.page.html",
+      "line": 33
+    },
+    {
+      "file": "src/app/features/auction/auction-management.page.html",
+      "line": 47
+    },
+    {
+      "file": "src/app/features/campaign/campaign-edit.page.html",
+      "line": 52
+    },
+    {
+      "file": "src/app/features/campaign/campaign-list.page.html",
+      "line": 52
+    },
+    {
+      "file": "src/app/features/class/class-edit.page.html",
+      "line": 54
+    },
+    {
+      "file": "src/app/features/class/class-management.page.html",
+      "line": 46
+    },
+    {
+      "file": "src/app/features/class/class-order-edit.page.html",
+      "line": 24
+    },
+    {
+      "file": "src/app/features/class/class-pickup-detail.page.html",
+      "line": 22
+    },
+    {
+      "file": "src/app/features/class/class-promo-code-edit.page.html",
+      "line": 31
+    },
+    {
+      "file": "src/app/features/class/class-service-provider-edit.page.html",
+      "line": 22
+    },
+    {
+      "file": "src/app/features/community/community.page.html",
+      "line": 35
+    },
+    {
+      "file": "src/app/features/crm/crm-contact-activity.page.html",
+      "line": 50
+    },
+    {
+      "file": "src/app/features/crm/crm-contact-text-messages.component.html",
+      "line": 43
+    },
+    {
+      "file": "src/app/features/crm/crm-edit.page.html",
+      "line": 56
+    },
+    {
+      "file": "src/app/features/crm/crm-edit.page.html",
+      "line": 66
+    },
+    {
+      "file": "src/app/features/crm/crm-management.page.html",
+      "line": 45
+    },
+    {
+      "file": "src/app/features/crm/crm-outreach.page.html",
+      "line": 55
+    },
+    {
+      "file": "src/app/features/crm/crm-outreach.page.html",
+      "line": 448
+    },
+    {
+      "file": "src/app/features/event/event-auxiliary-edit.page.html",
+      "line": 49
+    },
+    {
+      "file": "src/app/features/event/event-edit.page.html",
+      "line": 22
+    },
+    {
+      "file": "src/app/features/event/event-edit.page.html",
+      "line": 34
+    },
+    {
+      "file": "src/app/features/event/event-management.page.html",
+      "line": 11
+    },
+    {
+      "file": "src/app/features/event/event-promo-code-edit.page.html",
+      "line": 59
+    },
+    {
+      "file": "src/app/features/event/event-ticket-type-edit.page.html",
+      "line": 52
+    },
+    {
+      "file": "src/app/features/home-page-configuration/home-page-configuration.page.html",
+      "line": 56
+    },
+    {
+      "file": "src/app/features/individual/donate.component.html",
+      "line": 7
+    },
+    {
+      "file": "src/app/features/individual/individual-giving-setup.component.html",
+      "line": 7
+    },
+    {
+      "file": "src/app/features/individual/individual-pledge-give-setup.component.html",
+      "line": 3
+    },
+    {
+      "file": "src/app/features/individual/individual-pledge-history.component.html",
+      "line": 7
+    },
+    {
+      "file": "src/app/features/individual/individual-team-captain.component.html",
+      "line": 10
+    },
+    {
+      "file": "src/app/features/individual/individual-team-invite.component.html",
+      "line": 7
+    },
+    {
+      "file": "src/app/features/individual/newui-individual-pledge-donation.component.html",
+      "line": 7
+    },
+    {
+      "file": "src/app/features/individual/newui-individual-recurring-donations.component.html",
+      "line": 7
+    },
+    {
+      "file": "src/app/features/individual/newui-individual-sponsor-tracking.component.html",
+      "line": 7
+    },
+    {
+      "file": "src/app/features/individual/newui-individual-track-donation.component.html",
+      "line": 7
+    },
+    {
+      "file": "src/app/features/individual/reward-eligibility.component.html",
+      "line": 7
+    },
+    {
+      "file": "src/app/features/my-account/my-account.page.html",
+      "line": 52
+    },
+    {
+      "file": "src/app/features/operations/referral-edit.page.html",
+      "line": 51
+    },
+    {
+      "file": "src/app/features/operations/spotlight-edit.page.html",
+      "line": 51
+    },
+    {
+      "file": "src/app/features/personalization/personalization.page.html",
+      "line": 46
+    },
+    {
+      "file": "src/app/features/post-login-module/post-login-module.page.html",
+      "line": 51
+    },
+    {
+      "file": "src/app/features/raffle/raffle-edit.page.html",
+      "line": 49
+    },
+    {
+      "file": "src/app/features/raffle/raffle-management.page.html",
+      "line": 46
+    },
+    {
+      "file": "src/app/features/raffle/raffle-prize-edit.page.html",
+      "line": 30
+    },
+    {
+      "file": "src/app/features/raffle/raffle-promo-code-edit.page.html",
+      "line": 40
+    },
+    {
+      "file": "src/app/features/raffle/raffle-winner-detail.page.html",
+      "line": 28
+    },
+    {
+      "file": "src/app/features/reporting/reporting.page.html",
+      "line": 67
+    },
+    {
+      "file": "src/app/features/staff-member/staff-member-edit.page.html",
+      "line": 50
+    },
+    {
+      "file": "src/app/features/staff-member/staff-member-management.page.html",
+      "line": 47
+    },
+    {
+      "file": "src/app/features/store/store-edit.page.html",
+      "line": 59
+    },
+    {
+      "file": "src/app/features/store/store-item-edit.page.html",
+      "line": 54
+    },
+    {
+      "file": "src/app/features/store/store-management.page.html",
+      "line": 58
+    },
+    {
+      "file": "src/app/features/store/store-order-edit.page.html",
+      "line": 47
+    },
+    {
+      "file": "src/app/features/store/store-promo-code-edit.page.html",
+      "line": 59
+    },
+    {
+      "file": "src/app/shared/promo-codes/class-promo-code-usage.component.html",
+      "line": 1
+    },
+    {
+      "file": "src/app/shared/sponsorship/sponsorship-packages-page/sponsorship-packages.page.html",
+      "line": 14
+    },
+    {
+      "file": "src/app/shared/sponsorship/sponsorship-packages-page/sponsorship-packages.page.html",
+      "line": 19
+    }
+  ]
+}

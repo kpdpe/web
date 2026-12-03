@@ -1,0 +1,17 @@
+import { sanitizeTemplateBody } from './crm-template-body';
+/** API template fields only: linked newsletters never copy HTML into DynamoDB. */
+export function marketingTemplatePayload(value) {
+    const emailType = String(value['email_type'] || 'schedule').toLowerCase();
+    const resourceId = emailType === 'marketing' ? String(value['resource_id'] || '').trim() : '';
+    return {
+        name: value['name'],
+        subject: value['subject'],
+        description: value['description'],
+        email_type: emailType,
+        template_type: String(value['template_type'] || 'custom').toLowerCase(),
+        resource_id: resourceId,
+        message: resourceId ? '' : sanitizeTemplateBody(value['body']),
+        template_type_id: resourceId ? '' : value['template_type_id'] || '',
+        tokens: value['tokens'] || '',
+    };
+}

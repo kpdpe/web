@@ -1,0 +1,184 @@
+<app-account-workspace-header />
+<main class="inside-body-content platform-page platform-dashboard campaign-admin web-campaign-page crm-platform">
+  <app-management-banner heading="CRM" suffix="" sectionLabel="Operations" image="/assets/management-console/crm.webp" subtitle="Manage donor relationships across all organizations on the platform." [showGuide]="false" />
+  <section class="terms-sections-list"><article class="container-new">
+    <div class="platform-page-actions platform-action-toolbar">
+      <a ejs-button routerLink="/dashboard" class="ga-back-button btn custom-btn platform-action-back" iconCss="bi bi-arrow-left">Go Back</a>
+      <button ejs-button type="button" iconCss="bi bi-arrow-clockwise" (click)="refresh()" [disabled]="!allowed() || loading()" class="platform-action-secondary">Refresh</button>
+      <button ejs-button type="button" iconCss="bi bi-download" (click)="workspace('contacts')" [disabled]="!allowed()" class="platform-action-secondary">Organization Import / Export</button>
+      <button ejs-button type="button" cssClass="e-primary platform-action-forward" iconCss="bi bi-plus-circle" (click)="workspace('contacts/add')" [disabled]="!allowed()">Add Contact</button>
+      <button ejs-button type="button" iconCss="bi bi-plus-circle" class="platform-action-forward" (click)="workspace('email-templates/add')" [disabled]="!allowed()">Create Nonprofit Template</button>
+      <a ejs-button routerLink="/operations/crm/00000000-0000-0000-0000-000000000000/email-templates" iconCss="bi bi-collection" class="platform-action-primary">Shared Platform Templates</a>
+    </div>
+    @if (!allowed()) { <p role="alert">Authorized platform CRM access is required.</p> } @else {
+      <app-crm-workspace-navigation [organizationId]="organization()" [active]="activeWorkspace" (organizationSelected)="chooseOrganization($event)">
+      @if (canManageEmail()) { <app-email-health [platform]="true" /> }
+      @if (chooser()) { <p role="status">Choose an organization above to continue.</p> }
+      @if (view() >= 2) {
+        <section class="platform-panel crm-workspace-empty">
+          <div class="platform-channel-section-body"><p>Choose an organization using the selector above to view its {{ activeWorkspace === 'groups' ? 'donor groups' : activeWorkspace === 'communications' ? 'communications' : 'support activity' }}.</p></div>
+        </section>
+      }
+      @if (view() === 0) {
+        @if (overviewLoading()) { <p role="status">Loading CRM analyticsâ€¦</p> }
+        @if (overviewError()) { <p role="alert">{{ overviewError() }}</p> }
+        <div class="crm-platform-kpis" [attr.aria-busy]="overviewLoading()">
+          <section class="platform-panel"><span class="bi bi-people crm-platform-icon" aria-hidden="true"></span><div><span>Total Contacts</span><strong>{{ overview() ? (overview()!.total_contacts | number) : 'â€”' }}</strong><small>Organization-contact records</small></div></section>
+          <section class="platform-panel"><span class="bi bi-heart crm-platform-icon" aria-hidden="true"></span><div><span>Total Donations</span><strong>{{ overview()?.donations ? (overview()!.donations!.count | number) : 'â€”' }}</strong><small>Successful matched gifts Â· all time</small></div></section>
+          <section class="platform-panel"><span class="bi bi-person-check crm-platform-icon" aria-hidden="true"></span><div><span>Active Donors</span><strong>{{ overview()?.metrics_version ? (overview()!.active_donors | number) : 'â€”' }}</strong><small>Gave in the past 12 months</small></div></section>
+          <section class="platform-panel"><span class="bi bi-envelope crm-platform-icon" aria-hidden="true"></span><div><span>Email Engagement</span><strong>{{ overview()?.email?.rate != null ? (overview()!.email!.rate | number:'1.0-2') + '%' : 'â€”' }}</strong><small>{{ overview()?.email?.delivered === 0 ? 'No delivered emails in this scope' : 'Delivered messages opened or clicked' }}</small></div></section>
+          <section class="platform-panel"><span class="bi bi-building crm-platform-icon" aria-hidden="true"></span><div><span>Organizations</span><strong>{{ overview() ? (overview()!.organizations | number) : 'â€”' }}</strong><small>With matching contacts</small></div></section>
+        </div>
+        <div class="crm-platform-analytics">
+          <section class="platform-panel">
+            <h2 class="platform-section-title-bar">Donation Totals by Currency</h2>
+            <div class="platform-channel-section-body">
+              @if (overview()?.donations; as donations) {
+                @for (total of donations.currencies; track total.currency) {
+                  <p><strong>{{ total.currency === 'Unknown' ? 'Currency not recorded' : total.currency }} {{ total.amount | number:'1.2-2' }}</strong><br>{{ total.count | number }} successful gifts</p>
+                } @empty { <p>No successful matched donations.</p> }
+                <small>Campaign and general-fund donations with successful payment status. Gross recorded amounts; currencies are never combined.</small>
+              } @else { <p>Donation report is unavailable.</p> }
+            </div>
+          </section>
+          <section class="platform-panel">
+            <h2 class="platform-section-title-bar">Contacts by Saved Type</h2>
+            <div class="platform-channel-section-body">
+              @if (overview(); as data) {
+                @if (data.total_contacts) {
+                  <ejs-accumulationchart height="210px" [legendSettings]="{visible: true, position: 'Bottom'}" [tooltip]="{enable: true}">
+                    <e-accumulation-series-collection><e-accumulation-series [dataSource]="data.types" xName="label" yName="value" type="Pie" innerRadius="65%" /></e-accumulation-series-collection>
+                  </ejs-accumulationchart>
+                } @else { <p>No contacts match this scope.</p> }
+              } @else { <p>Contact composition is unavailable.</p> }
+              <small>One saved contact type per record; giving channels are not inferred.</small>
+            </div>
+          </section>
+          <section class="platform-panel">
+            <h2 class="platform-section-title-bar">Top Organizations by Contacts</h2>
+            <div class="platform-channel-section-body">
+              @for (org of overview()?.top_organizations ?? []; track org.organization_id) {
+                <button ejs-button type="button" class="crm-platform-organization platform-action-secondary" (click)="chooseOrganization(org.organization_id)" iconCss="bi bi-building"><span>{{ org.label }}</span><strong>{{ org.value | number }}</strong></button>
+                <progress [value]="org.value" [max]="overview()?.top_organizations?.[0]?.value || 1" [attr.aria-label]="org.label + ' contact count'"></progress>
+              } @empty { <p>No organization counts available.</p> }
+              <button ejs-button type="button" (click)="selectView(1)" iconCss="bi bi-eye" class="platform-action-secondary">View all contacts</button>
+            </div>
+          </section>
+        </div>
+        <p class="platform-channel-note">Reports cover the current contact selection and reporting mirror. Gifts match a unique email within the same organization; ambiguous matches are excluded. Active donors are organization-contact relationships with a successful gift in the past 12 months.</p>
+      }
+      @if (view() === 0 && overview()?.metrics_version) {
+        <section class="platform-panel">
+          <h2 class="platform-section-title-bar">Email Engagement Report</h2>
+          <div class="platform-channel-section-body">
+            @if (overview()?.email; as email) {
+              <p>{{ email.messages | number }} tracked messages Â· {{ email.delivered | number }} delivered Â· {{ email.engaged | number }} delivered messages opened or clicked Â· {{ email.clicked | number }} clicked Â· {{ email.failed | number }} bounced, rejected or complained.</p>
+              <p>Engagement is unique engaged deliveries divided by confirmed deliveries. Tracking can include automated opens or clicks. Test messages are excluded.</p>
+            }
+          </div>
+        </section>
+        <section class="platform-panel crm-metrics-history">
+          <h2 class="platform-section-title-bar">Monthly CRM History</h2>
+          <div class="platform-channel-section-body">
+            <p>Last 12 calendar months, including the current partial month. Dates use each organizationâ€™s saved time zone; {{ overview()!.coverage!.utc_fallback_organizations | number }} {{ overview()!.coverage!.utc_fallback_organizations === 1 ? 'organization uses' : 'organizations use' }} UTC because the time zone is missing.</p>
+            <p>New contacts use recorded creation dates. Donors count unique contacts who gave that month. Email engagement follows the messageâ€™s recorded month. This is activity reconstructed from current records, not archived contact balances.</p>
+            <ejs-grid [dataSource]="historyRows()" [allowSorting]="false" width="100%" [allowTextWrap]="true" [textWrapSettings]="{wrapMode:'Content'}">
+              <e-columns>
+                <e-column field="month" headerText="Month" width="110" textAlign="Left" headerTextAlign="Left" />
+                <e-column field="new_contacts" headerText="New Contacts" width="130" textAlign="Right" headerTextAlign="Right" format="N0" />
+                <e-column field="donors" headerText="Donors Who Gave" width="145" textAlign="Right" headerTextAlign="Right" format="N0" />
+                <e-column field="donations" headerText="Donations" width="120" textAlign="Right" headerTextAlign="Right" format="N0" />
+                <e-column headerText="Donation Amounts" width="240" textAlign="Right" headerTextAlign="Right"><ng-template #template let-row>{{ currencySummary(row.currencies) }}</ng-template></e-column>
+                <e-column field="delivered" headerText="Emails Delivered" width="140" textAlign="Right" headerTextAlign="Right" format="N0" />
+                <e-column field="engaged" headerText="Emails Engaged" width="140" textAlign="Right" headerTextAlign="Right" format="N0" />
+              </e-columns>
+            </ejs-grid>
+            <p>{{ overview()!.coverage!.contacts_without_date | number }} contacts, {{ overview()!.coverage!.donations_without_date | number }} matched gifts and {{ overview()!.coverage!.emails_without_date | number }} messages have no valid date and are excluded from history.</p>
+            <p>{{ overview()!.donations!.unmatched | number }} successful gifts in the selected organizations could not be matched to a unique CRM contact. They are excluded from CRM donation totals.</p>
+            <small>Updated {{ overview()!.read_at | date:'medium':'UTC' }} UTC. Contact filters below apply to every report; creation-date filters select contacts, not donation or email dates.</small>
+          </div>
+        </section>
+      }
+      @if (view() <= 1) {
+        <section class="platform-panel">
+          @if (view() === 0) { <h2 class="platform-section-title-bar">Contact Directory</h2> }
+          <div class="platform-channel-section-body">
+
+            <form class="crm-platform-filters" (ngSubmit)="apply()">
+              <label class="crm-platform-search">Search contacts<ejs-textbox name="search" [(ngModel)]="search" placeholder="Name, email, organization or contact ID" [showClearButton]="true" /></label>
+              <label>Saved contact type<ejs-textbox name="contactType" [(ngModel)]="contactType" placeholder="Any type" [showClearButton]="true" /></label>
+              <label>Saved status<ejs-textbox name="status" [(ngModel)]="status" placeholder="Any status" [showClearButton]="true" /></label>
+              <label>Sort contacts<ejs-dropdownlist name="sort" [(ngModel)]="sort" [dataSource]="sortOptions" [fields]="{text:'text', value:'value'}" /></label>
+              <label>Created from (UTC)<ejs-datepicker name="createdFrom" [(ngModel)]="createdFrom" format="MMM d, yyyy" /></label>
+              <label>Created to (UTC)<ejs-datepicker name="createdTo" [(ngModel)]="createdTo" format="MMM d, yyyy" /></label>
+              <button ejs-button type="submit" cssClass="e-primary platform-action-forward" [disabled]="loading()" iconCss="bi bi-funnel">Apply filters</button>
+              <button ejs-button type="button" (click)="clear()" iconCss="bi bi-eraser" class="platform-action-secondary">Clear filters</button>
+            </form>
+            @if (filters()['issue']) { <p>Issue filter: {{ filters()['issue'] }}. Clear filters to return to all contacts.</p> }
+            @if (error()) { <p role="alert">{{ error() }} <button ejs-button type="button" (click)="refresh()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">Retry</button></p> }
+            @if (loading()) { <p role="status">Loading contactsâ€¦</p> }
+            <div class="crm-platform-directory" [class.crm-platform-detail-open]="selected()">
+              <div class="crm-platform-table">
+                <ejs-grid data-server-sort="create_date:Descending" [allowSorting]="false" [dataSource]="inventory()?.items ?? []" [allowTextWrap]="true" [textWrapSettings]="{wrapMode: 'Content'}" width="100%">
+                  <e-columns>
+                    <e-column textAlign="Left" headerTextAlign="Left" field="name" headerText="Name" width="175"><ng-template #template let-row><button ejs-button type="button" cssClass="e-flat platform-action-secondary" (click)="open(row)" iconCss="bi bi-person-lines-fill">{{ row.name }}</button></ng-template></e-column>
+                    <e-column textAlign="Left" headerTextAlign="Left" field="email" headerText="Email" width="210" />
+                    <e-column textAlign="Left" headerTextAlign="Left" field="organization_name" headerText="Organization" width="180" />
+                    <e-column textAlign="Left" headerTextAlign="Left" field="contact_type" headerText="Saved Type" width="125" />
+                    <e-column textAlign="Left" headerTextAlign="Left" field="status_state" headerText="Status" width="100" />
+                    <e-column textAlign="Left" headerTextAlign="Left" field="create_date" headerText="Created (UTC)" width="140"><ng-template #template let-row>{{ row.create_date | date:'mediumDate':'UTC' }}</ng-template></e-column>
+                    <e-column textAlign="Left" headerTextAlign="Left" field="delivery_status" headerText="Delivery Issue" width="135" />
+                  </e-columns>
+                </ejs-grid>
+                <div class="crm-platform-pager">
+                  <span>{{ inventory()?.total ?? 'â€”' }} contacts Â· Page {{ page() }} of {{ pages() }}</span>
+                  <button ejs-button type="button" [disabled]="loading() || page() <= 1" (click)="page.set(page() - 1)" iconCss="bi bi-arrow-left" class="platform-action-back">Previous</button>
+                  <button ejs-button type="button" [disabled]="loading() || page() >= pages() || !inventory()" (click)="page.set(page() + 1)" iconCss="bi bi-arrow-right" class="platform-action-forward">Next</button>
+                </div>
+              </div>
+              @if (selected(); as row) {
+                <aside class="platform-panel crm-platform-detail" aria-label="Contact details" (keydown.escape)="selected.set(null)">
+                  <div class="crm-platform-detail-header"><div><h3>{{ row.name }}</h3><p>{{ row.email }}</p><span>{{ row.status_state }}</span></div><button ejs-button type="button" cssClass="platform-action-stop" (click)="selected.set(null)" iconCss="bi bi-x-lg">Close</button></div>
+                  <p><strong>{{ row.organization_name }}</strong></p>
+                  <a [routerLink]="contactPath('contacts/edit/{id}')" class="btn custom-btn platform-action-secondary"><i class="bi bi-pencil-square" aria-hidden="true"></i> Edit contact</a>
+                  <ejs-tab [selectedItem]="detailTab()" (selected)="detailTab.set($event.selectedIndex)"><e-tabitems>@for (tab of detailTabs; track tab.text) { <e-tabitem [header]="tab" /> }</e-tabitems></ejs-tab>
+                  @if (detailLoading()) { <p role="status">Loading contact detailsâ€¦</p> }
+                  @if (detailError()) { <p role="alert">{{ detailError() }}</p> }
+                  @if (detailTab() === 0) {
+                    <dl><dt>Saved type</dt><dd>{{ row.contact_type }}</dd><dt>Created</dt><dd>{{ row.create_date | date:'mediumDate':'UTC' }}</dd><dt>Delivery status</dt><dd>{{ row.delivery_status || 'No recorded error' }}</dd></dl>
+                    @if (contact(); as details) { <dl><dt>Phone</dt><dd>{{ details['phone'] || 'Not recorded' }}</dd><dt>Email consent</dt><dd>{{ details['email_optin'] === true ? 'Opted in' : details['email_optin'] === false ? 'Opted out' : 'Not recorded' }}</dd></dl> }
+                    <a [routerLink]="contactPath('contacts/{id}/contact-groups')">View organization donor groups</a>
+                  }
+                  @if (detailTab() === 1) { <p>Verified contact-level giving totals and a complete donation history are unavailable.</p><a [routerLink]="contactPath('contacts/{id}/contact-pledges')">Open existing pledges and payment history</a> }
+                  @if (detailTab() === 2) { <p>Use the organization communications workspace to review delivery history. Authorized platform operators can send email for the selected organization.</p><a [routerLink]="contactPath('email-marketing')">Open communications</a> }
+                  @if (detailTab() === 3) { <p>Contact task records are not available in the existing CRM service.</p><a [routerLink]="contactPath('activity')">Open internal support activity</a> }
+                  @if (detailTab() === 4) {
+                    @for (note of notes(); track $index) { <article class="crm-platform-note"><strong>{{ note['title'] || 'Contact note' }}</strong><p>{{ note['note'] || note['description'] || note['notes'] }}</p></article> } @empty { @if (!detailLoading() && !detailError()) { <p>No contact notes returned.</p> } }
+                    <a [routerLink]="contactPath('contacts/{id}/contact-notes')">Manage organization notes</a>
+                  }
+                </aside>
+              }
+            </div>
+          </div>
+        </section>
+      } @else {
+        <section class="platform-panel">
+          <h2 class="platform-section-title-bar">Admin Support</h2>
+          <div class="platform-channel-section-body crm-platform-support">
+            <article><i class="bi bi-person-lines-fill" aria-hidden="true"></i><h3>Contact Troubleshooting</h3><p>Find missing records and inspect organization-specific details, status and group memberships.</p><button ejs-button type="button" (click)="selectView(1)" iconCss="bi bi-search" class="platform-action-secondary">Find contacts</button></article>
+            <article><i class="bi bi-person-check" aria-hidden="true"></i><h3>Duplicate Review</h3><p>Review matching emails within one organization. Potential matches are never automatically merged.</p><button ejs-button type="button" (click)="issue('duplicates')" iconCss="bi bi-files" class="platform-action-secondary">Review potential duplicates</button></article>
+            <article><i class="bi bi-cloud-upload" aria-hidden="true"></i><h3>Import / Export Issues</h3><p>Use existing validation, import progress and retry workflows for the selected organization.</p><button ejs-button type="button" (click)="workspace('contacts')" iconCss="bi bi-download" class="platform-action-primary">Open import / export</button></article>
+            <article><i class="bi bi-envelope-exclamation" aria-hidden="true"></i><h3>Communication Issues</h3><p>Find contacts with recorded delivery errors. Existing consent and suppression rules remain in effect.</p><button ejs-button type="button" (click)="issue('delivery')" iconCss="bi bi-eye" class="platform-action-secondary">Review delivery issues</button></article>
+            <article><i class="bi bi-journal-text" aria-hidden="true"></i><h3>CRM Notes</h3><p>Internal notes remain separate from the nonprofitâ€™s contact notes.</p><button ejs-button type="button" (click)="workspace('activity')" iconCss="bi bi-chat-dots" class="platform-action-primary">Open support notes</button></article>
+            <article><i class="bi bi-clock-history" aria-hidden="true"></i><h3>Audit History</h3><p>Review the operator, organization, action, timestamp and result in the existing activity trail.</p><button ejs-button type="button" (click)="workspace('activity')" iconCss="bi bi-clock-history" class="platform-action-primary">Open audit history</button></article>
+          </div>
+        </section>
+      }
+      </app-crm-workspace-navigation>
+    }
+  </article></section>
+</main>
+
+
+
+

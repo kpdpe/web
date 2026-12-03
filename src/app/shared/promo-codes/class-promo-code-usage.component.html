@@ -1,0 +1,173 @@
+<div class="platform-page-actions"><button
+      ejs-button
+      type="button"
+      class="ga-back-button btn custom-btn lightBtn platform-action-back"
+      (click)="closed.emit()"
+     iconCss="bi bi-arrow-left">
+      Go Back To Promocodes
+    </button></div>
+<section aria-label="Class promo code usage" class="profile-settings">
+  <h3>Promo Code Usage: {{ promoCode }}</h3>
+  <form
+    [formGroup]="filterForm"
+    (ngSubmit)="applyFilter()"
+    class="main-filter-tab usage-filters"
+  >
+    <label
+      >Classes
+      <ejs-multiselect
+        [dataSource]="classes()"
+        [fields]="classFields"
+        mode="CheckBox"
+        [showSelectAll]="true"
+        formControlName="classes"
+        placeholder="Select Classes"
+      ></ejs-multiselect>
+    </label>
+    <label
+      >Date Range
+      <ejs-daterangepicker
+        formControlName="dateRange"
+        [firstDayOfWeek]="1"
+        placeholder="Select Date Range"
+      ></ejs-daterangepicker>
+    </label>
+    <button
+      ejs-button
+      type="submit"
+      class="btn custom-btn platform-action-forward"
+      [disabled]="loading()"
+     iconCss="bi bi-check2-circle">
+      Apply
+    </button>
+
+  </form>
+  @if (filterForm.touched && filterForm.invalid) {
+    <p class="e-error" role="alert">
+      Select classes and a valid date range to filter. Showing all available
+      signups.
+    </p>
+  }
+  @if (loading()) {
+    <p role="status">Loading promo code usage…</p>
+  }
+  @if (errorMessage()) {
+    <p role="alert" class="e-error">{{ errorMessage() }}</p>
+    <button ejs-button type="button" (click)="load()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">Retry</button>
+  }
+  <app-search
+    [grid]="usageGrid"
+    [isFromReport]="true"
+    exportFileName="Class Promocode Usage.xlsx"
+  ></app-search>
+  <div class="table-responsive table-shield-box">
+    <ejs-grid #platformDateGrid1
+      [sortSettings]="{
+        columns: [{ field: 'classDate', direction: 'Descending' }],
+      }"
+      #usageGrid
+      class="campaign-sync-grid table table-striped table-bordered"
+      [dataSource]="rows()"
+      [allowSorting]="true"
+      [allowPaging]="true"
+      [pageSettings]="pageSettings"
+      [allowExcelExport]="true"
+      [allowSelection]="false"
+      [enableHover]="false"
+      width="100%"
+    >
+      <e-columns>
+        <e-column
+          field="orderNumber"
+          headerText="Order Number"
+          width="180"
+          clipMode="EllipsisWithTooltip"
+          textAlign="Left"
+          headerTextAlign="Left"
+        ></e-column>
+        <e-column
+          [sortComparer]="compareGridDates(platformDateGrid1, 'classDate')"
+          field="classDate"
+          headerText="Class Date"
+          type="date"
+          format="MM/dd/y"
+          width="120"
+          textAlign="Left"
+          headerTextAlign="Left"
+        ></e-column>
+        <e-column
+          field="className"
+          headerText="Class Name"
+          width="160"
+          clipMode="EllipsisWithTooltip"
+          textAlign="Left"
+          headerTextAlign="Left"
+        ></e-column>
+        <e-column
+          field="price"
+          headerText="Class Price"
+          format="C2"
+          width="140"
+          textAlign="Right"
+          headerTextAlign="Right"
+        ></e-column>
+        <e-column
+          field="paidAmountWithPromo"
+          headerText="Paid $"
+          format="C2"
+          width="140"
+          textAlign="Right"
+          headerTextAlign="Right"
+        ></e-column>
+        <e-column
+          field="promocodeName"
+          headerText="Promo Code Name"
+          width="160"
+          clipMode="EllipsisWithTooltip"
+          textAlign="Left"
+          headerTextAlign="Left"
+        ></e-column>
+        <e-column
+          field="discountAmount"
+          headerText="Promo Code Price"
+          format="C2"
+          width="140"
+          textAlign="Right"
+          headerTextAlign="Right"
+        ></e-column>
+      </e-columns>
+      <e-aggregates
+        ><e-aggregate
+          ><e-columns>
+            <e-column
+              field="price"
+              type="Custom"
+              [customAggregate]="totalLabel"
+              textAlign="Right"
+              headerTextAlign="Right"
+            >
+              <ng-template #footerTemplate let-data>{{
+                data.Custom
+              }}</ng-template>
+              <ng-template #excelFooterTemplate let-data>{{
+                data.Custom
+              }}</ng-template>
+            </e-column>
+            <e-column
+              field="paidAmountWithPromo"
+              type="Sum"
+              format="C2"
+              textAlign="Right"
+              headerTextAlign="Right"
+            >
+              <ng-template #footerTemplate let-data>{{ data.Sum }}</ng-template>
+              <ng-template #excelFooterTemplate let-data>{{
+                data.Sum
+              }}</ng-template>
+            </e-column>
+          </e-columns></e-aggregate
+        ></e-aggregates
+      >
+    </ejs-grid>
+  </div>
+</section>

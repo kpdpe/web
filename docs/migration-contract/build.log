@@ -1,0 +1,161 @@
+> Building...
+√ Building...
+Initial chunk files | Names                        |  Raw size | Estimated transfer size
+styles-ACF5RAVS.css | styles                       |   2.37 MB |               252.80 kB
+main-6K257KZO.js    | main                         | 419.38 kB |               112.21 kB
+chunk-GXxSKUfA.js   | -                            | 180.38 kB |                53.06 kB
+chunk-CMYiqU05.js   | -                            |  59.63 kB |                16.86 kB
+chunk-Due7ZUXZ.js   | -                            |   3.04 kB |                 1.15 kB
+chunk-aupjNeO_.js   | -                            |   1.32 kB |               540 bytes
+chunk-C9yOwMO6.js   | -                            |   1.14 kB |               485 bytes
+
+                    | Initial total                |   3.04 MB |               437.11 kB
+
+Lazy chunk files    | Names                        |  Raw size | Estimated transfer size
+chunk-6vhRi1O3.js   | -                            | 851.50 kB |               148.30 kB
+chunk-CF30nl5N.js   | -                            | 671.23 kB |               116.65 kB
+chunk-BL88__w1.js   | -                            | 555.07 kB |                86.18 kB
+chunk-DNeBYE7Q.js   | -                            | 547.42 kB |                94.97 kB
+chunk-DUOo0NFC.js   | -                            | 482.27 kB |                96.15 kB
+chunk-h-aXhkKc.js   | jspdf-es-min                 | 410.13 kB |               112.44 kB
+chunk-BA2GRa9x.js   | -                            | 332.11 kB |                47.02 kB
+chunk-DGNIg2Xc2.js  | ai-assistant-page            | 204.32 kB |                41.88 kB
+chunk-CVXbHe792.js  | html2canvas                  | 201.13 kB |                38.55 kB
+chunk-DKhC4MRO.js   | index-es                     | 158.62 kB |                46.83 kB
+chunk-BjfI0Awm.js   | individual-web-repo-pages    | 119.73 kB |                24.95 kB
+chunk-BJ_Q_ibM.js   | -                            |  99.50 kB |                22.64 kB
+chunk-DU_nYfmF.js   | operations-page              |  76.23 kB |                17.60 kB
+chunk-BTiRShup2.js  | my-account-page              |  70.28 kB |                17.18 kB
+chunk-DRHZeSLz2.js  | home-page-configuration-page |  67.75 kB |                13.99 kB
+...and 112 more lazy chunks files. Use "--verbose" to show all the files.
+
+Application bundle generation complete. [22.055 seconds] - 2026-09-24T16:39:19.014Z
+
+▲ [WARNING] bundle initial exceeded maximum budget. Budget 2.50 MB was not met by 538.14 kB with a total of 3.04 MB.
+
+
+▲ [WARNING] src/app/features/home/home.page.css exceeded maximum budget. Budget 4.00 kB was not met by 5.84 kB with a total of 9.84 kB.
+
+
+▲ [WARNING] src/app/features/ai-assistant/campaign-recommendation.css exceeded maximum budget. Budget 4.00 kB was not met by 7.68 kB with a total of 11.68 kB.
+
+
+▲ [WARNING] src/app/features/ai-assistant/response-cards.css exceeded maximum budget. Budget 4.00 kB was not met by 9.39 kB with a total of 13.39 kB.
+
+
+▲ [WARNING] src/app/features/event/sponsorship-packages.component.css exceeded maximum budget. Budget 4.00 kB was not met by 524 bytes with a total of 4.52 kB.
+
+
+▲ [WARNING] src/app/features/individual/individual-activity-summary.component.css exceeded maximum budget. Budget 4.00 kB was not met by 1.64 kB with a total of 5.64 kB.
+
+
+▲ [WARNING] src/app/features/ai-assistant/outreach-assets.component.css exceeded maximum budget. Budget 4.00 kB was not met by 360 bytes with a total of 4.36 kB.
+
+
+▲ [WARNING] src/app/features/ai-assistant/campaign-published.component.css exceeded maximum budget. Budget 4.00 kB was not met by 1.53 kB with a total of 5.53 kB.
+
+
+▲ [WARNING] Module 'core-js/modules/es.promise.js' used by 'node_modules/.pnpm/canvg@3.0.11/node_modules/canvg/lib/index.es.js' is not ESM
+
+  CommonJS or AMD dependencies can cause optimization bailouts.
+  For more information see: https://angular.dev/tools/cli/build#configuring-commonjs-dependencies
+
+
+▲ [WARNING] Module 'core-js/modules/es.string.match.js' used by 'node_modules/.pnpm/canvg@3.0.11/node_modules/canvg/lib/index.es.js' is not ESM
+
+  CommonJS or AMD dependencies can cause optimization bailouts.
+  For more information see: https://angular.dev/tools/cli/build#configuring-commonjs-dependencies
+
+
+▲ [WARNING] Module 'core-js/modules/es.string.replace.js' used by 'node_modules/.pnpm/canvg@3.0.11/node_modules/canvg/lib/index.es.js' is not ESM
+
+  CommonJS or AMD dependencies can cause optimization bailouts.
+  For more information see: https://angular.dev/tools/cli/build#configuring-commonjs-dependencies
+
+
+▲ [WARNING] Module 'core-js/modules/es.string.starts-with.js' used by 'node_modules/.pnpm/canvg@3.0.11/node_modules/canvg/lib/index.es.js' is not ESM
+
+  CommonJS or AMD dependencies can cause optimization bailouts.
+  For more information see: https://angular.dev/tools/cli/build#configuring-commonjs-dependencies
+
+
+▲ [WARNING] Module 'core-js/modules/es.array.iterator.js' used by 'node_modules/.pnpm/canvg@3.0.11/node_modules/canvg/lib/index.es.js' is not ESM
+
+  CommonJS or AMD dependencies can cause optimization bailouts.
+  For more information see: https://angular.dev/tools/cli/build#configuring-commonjs-dependencies
+
+
+▲ [WARNING] Module 'core-js/modules/web.dom-collections.iterator.js' used by 'node_modules/.pnpm/canvg@3.0.11/node_modules/canvg/lib/index.es.js' is not ESM
+
+  CommonJS or AMD dependencies can cause optimization bailouts.
+  For more information see: https://angular.dev/tools/cli/build#configuring-commonjs-dependencies
+
+
+▲ [WARNING] Module 'core-js/modules/es.array.reduce.js' used by 'node_modules/.pnpm/canvg@3.0.11/node_modules/canvg/lib/index.es.js' is not ESM
+
+  CommonJS or AMD dependencies can cause optimization bailouts.
+  For more information see: https://angular.dev/tools/cli/build#configuring-commonjs-dependencies
+
+
+▲ [WARNING] Module 'core-js/modules/es.string.ends-with.js' used by 'node_modules/.pnpm/canvg@3.0.11/node_modules/canvg/lib/index.es.js' is not ESM
+
+  CommonJS or AMD dependencies can cause optimization bailouts.
+  For more information see: https://angular.dev/tools/cli/build#configuring-commonjs-dependencies
+
+
+▲ [WARNING] Module 'core-js/modules/es.string.split.js' used by 'node_modules/.pnpm/canvg@3.0.11/node_modules/canvg/lib/index.es.js' is not ESM
+
+  CommonJS or AMD dependencies can cause optimization bailouts.
+  For more information see: https://angular.dev/tools/cli/build#configuring-commonjs-dependencies
+
+
+▲ [WARNING] Module 'raf' used by 'node_modules/.pnpm/canvg@3.0.11/node_modules/canvg/lib/index.es.js' is not ESM
+
+  CommonJS or AMD dependencies can cause optimization bailouts.
+  For more information see: https://angular.dev/tools/cli/build#configuring-commonjs-dependencies
+
+
+▲ [WARNING] Module 'core-js/modules/es.string.trim.js' used by 'node_modules/.pnpm/canvg@3.0.11/node_modules/canvg/lib/index.es.js' is not ESM
+
+  CommonJS or AMD dependencies can cause optimization bailouts.
+  For more information see: https://angular.dev/tools/cli/build#configuring-commonjs-dependencies
+
+
+▲ [WARNING] Module 'rgbcolor' used by 'node_modules/.pnpm/canvg@3.0.11/node_modules/canvg/lib/index.es.js' is not ESM
+
+  CommonJS or AMD dependencies can cause optimization bailouts.
+  For more information see: https://angular.dev/tools/cli/build#configuring-commonjs-dependencies
+
+
+▲ [WARNING] Module 'core-js/modules/es.array.index-of.js' used by 'node_modules/.pnpm/canvg@3.0.11/node_modules/canvg/lib/index.es.js' is not ESM
+
+  CommonJS or AMD dependencies can cause optimization bailouts.
+  For more information see: https://angular.dev/tools/cli/build#configuring-commonjs-dependencies
+
+
+▲ [WARNING] Module 'core-js/modules/es.string.includes.js' used by 'node_modules/.pnpm/canvg@3.0.11/node_modules/canvg/lib/index.es.js' is not ESM
+
+  CommonJS or AMD dependencies can cause optimization bailouts.
+  For more information see: https://angular.dev/tools/cli/build#configuring-commonjs-dependencies
+
+
+▲ [WARNING] Module 'core-js/modules/es.array.reverse.js' used by 'node_modules/.pnpm/canvg@3.0.11/node_modules/canvg/lib/index.es.js' is not ESM
+
+  CommonJS or AMD dependencies can cause optimization bailouts.
+  For more information see: https://angular.dev/tools/cli/build#configuring-commonjs-dependencies
+
+
+▲ [WARNING] Module 'core-js/modules/es.regexp.to-string.js' used by 'node_modules/.pnpm/canvg@3.0.11/node_modules/canvg/lib/index.es.js' is not ESM
+
+  CommonJS or AMD dependencies can cause optimization bailouts.
+  For more information see: https://angular.dev/tools/cli/build#configuring-commonjs-dependencies
+
+
+▲ [WARNING] Module 'html2canvas' used by 'node_modules/.pnpm/jspdf@3.0.4/node_modules/jspdf/dist/jspdf.es.min.js' is not ESM
+
+  CommonJS or AMD dependencies can cause optimization bailouts.
+  For more information see: https://angular.dev/tools/cli/build#configuring-commonjs-dependencies
+
+
+Output location: E:\GiveAnywhere\WebApps\Web2.0\dist\NewWeb
+

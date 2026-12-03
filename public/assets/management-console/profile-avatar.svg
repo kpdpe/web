@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 54 54" role="img" aria-label="Account">
+  <circle cx="27" cy="27" r="25" fill="#fff" stroke="#6b2fc8" stroke-width="2"/>
+  <circle cx="27" cy="22" r="10" fill="#6b2fc8"/>
+  <path d="M10.5 46.5c2.8-9 9.1-14.1 16.5-14.1s13.7 5.1 16.5 14.1A24.8 24.8 0 0 1 27 52a24.8 24.8 0 0 1-16.5-5.5Z" fill="#6b2fc8"/>
+</svg>

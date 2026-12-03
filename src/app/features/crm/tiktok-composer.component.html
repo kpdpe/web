@@ -1,0 +1,157 @@
+<section class="platform-panel crm-outreach-content" aria-label="TikTok video publishing">
+  <h2>Publish a TikTok video</h2>
+  <p>
+    Choose a video already hosted on GiveAnywhere. Your video is sent to TikTok only after you
+    confirm below.
+  </p>
+  <ejs-textbox
+    placeholder="HTTPS video URL"
+    [(ngModel)]="videoUrl"
+    [enabled]="!busy() && !postId()"
+    aria-label="Video URL"
+  ></ejs-textbox>
+  <button ejs-button type="button" (click)="prepare()" [disabled]="busy() || !!postId()" iconCss="bi bi-eye" class="platform-action-secondary">
+    Load preview and TikTok settings
+  </button>
+  @if (preview()) {
+    <div>
+      <p>
+        Posting as <strong>{{ creator()?.['creator_nickname'] || connection['display_name'] }}</strong>
+        @if (creator()?.['creator_username']; as username) { ({{ username }}) }
+      </p>
+      <p>Maximum video duration: {{ maximumDuration }} seconds.</p>
+      @if (preview()) {
+        <video
+          [src]="preview()"
+          controls
+          preload="metadata"
+          width="320"
+          (loadedmetadata)="videoLoaded($event)"
+          (error)="
+            duration = 0;
+            message.set('Unable to preview this video. Check the URL and video format.')
+          "
+        ></video>
+      }
+      <ejs-dropdownlist
+        [dataSource]="modes"
+        [fields]="privacyFields"
+        [(ngModel)]="inbox"
+        [enabled]="!busy() && !postId()"
+        placeholder="Publishing destination"
+      ></ejs-dropdownlist>
+      @if (inbox) {
+        <p>
+          Finish editing your caption and settings from the inbox notification in TikTok before
+          publishing.
+        </p>
+      }
+      @if (!inbox) {
+        <div>
+          <ejs-textbox
+            [(ngModel)]="caption"
+            [multiline]="true"
+            placeholder="Caption"
+            [enabled]="!busy() && !postId()"
+            [htmlAttributes]="{ maxlength: '2200' }"
+          ></ejs-textbox>
+          <ejs-dropdownlist
+            [dataSource]="privacyOptions"
+            [fields]="privacyFields"
+            [(ngModel)]="privacy"
+            placeholder="Choose who can view this video"
+            [enabled]="!busy() && !postId()"
+          ></ejs-dropdownlist>
+          <p>Allow viewers to:</p>
+          <ejs-checkbox
+            label="Comment"
+            [(ngModel)]="comments"
+            [disabled]="!!creator()?.['comment_disabled'] || busy() || !!postId()"
+          ></ejs-checkbox>
+          <ejs-checkbox
+            label="Duet"
+            [(ngModel)]="duet"
+            [disabled]="!!creator()?.['duet_disabled'] || busy() || !!postId()"
+          ></ejs-checkbox>
+          <ejs-checkbox
+            label="Stitch"
+            [(ngModel)]="stitch"
+            [disabled]="!!creator()?.['stitch_disabled'] || busy() || !!postId()"
+          ></ejs-checkbox>
+          <p>
+            <ejs-checkbox
+              label="Disclose commercial content"
+              [(ngModel)]="commercial"
+              [disabled]="busy() || !!postId()"
+            ></ejs-checkbox>
+          </p>
+          @if (commercial) {
+            <div>
+              <ejs-checkbox
+                label="Your brand — promotional content"
+                [(ngModel)]="yourBrand"
+                [disabled]="busy() || !!postId()"
+              ></ejs-checkbox>
+              <ejs-checkbox
+                label="Branded content — paid partnership"
+                [(ngModel)]="brandedContent"
+                [disabled]="busy() || !!postId()"
+              ></ejs-checkbox>
+              <p>Branded content cannot be private (Only me).</p>
+            </div>
+          }
+          <p>
+            <ejs-checkbox
+              label="AI-generated content"
+              [(ngModel)]="aigc"
+              [disabled]="busy() || !!postId()"
+            ></ejs-checkbox>
+          </p>
+        </div>
+      }
+      <p>
+        By posting, you agree to TikTok's
+        <a
+          href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en"
+          target="_blank"
+          rel="noopener"
+          >Music Usage Confirmation</a
+        >
+        @if (commercial && brandedContent) {
+          <span>
+            and
+            <a
+              href="https://www.tiktok.com/legal/page/global/bc-policy/en"
+              target="_blank"
+              rel="noopener"
+              >Branded Content Policy</a
+            ></span
+          >
+        }
+        .
+      </p>
+      <ejs-checkbox
+        label="I have reviewed this video and consent to sending it to TikTok with these settings."
+        [(ngModel)]="consent"
+        [disabled]="busy() || !!postId()"
+      ></ejs-checkbox>
+      <p>
+        <button
+          ejs-button
+          type="button"
+          [isPrimary]="true"
+          (click)="publish()"
+          [disabled]="busy() || !!postId() || !duration || !consent || !modeAvailable"
+         iconCss="bi bi-rocket-takeoff" class="platform-action-forward">
+          {{ inbox ? 'Send to TikTok inbox' : 'Publish to TikTok' }}
+        </button>
+      </p>
+    </div>
+  }
+  <p role="status" aria-live="polite">{{ message() }}</p>
+  @if (postId()) {
+    <button ejs-button type="button" (click)="checkStatus()" [disabled]="busy()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">
+      Check status
+    </button>
+  }
+</section>

@@ -1,0 +1,140 @@
+<app-account-workspace-header />
+@if (allowed()) {
+  <main class="inside-body-content campaign-admin operations-admin-page platform-marketing-page">
+    <section class="features-hero-section purple-block-background">
+      <article class="container-new topheader-feature-relative">
+        <div class="row">
+          <div class="col-lg-6 col-md-6 col-sm-6 col-12 align-self-center">
+            <div class="features-content position-relative">
+              <h1 class="banner-title mb-4 text-white">Marketing</h1>
+              <nav aria-label="Breadcrumb">
+                <ol class="breadcrumb breadcrumb-header">
+                  <li class="breadcrumb-item"><a routerLink="/dashboard">Management Console</a></li>
+                  <li class="breadcrumb-item">
+                    <a routerLink="/dashboard" fragment="platform-growth">Growth</a>
+                  </li>
+                  <li class="breadcrumb-item active" aria-current="page">Marketing</li>
+                </ol>
+              </nav>
+            </div>
+          </div>
+          <div class="col-lg-6 col-md-6 col-sm-6 col-12 align-self-center">
+            <div
+              class="fetaures-side-hero-image text-end position-relative d-flex justify-content-end"
+            >
+              <div class="button-video-icon-box d-flex flex-wrap flex-column align-items-center">
+                <i class="bi bi-megaphone-fill management-module-icon management-banner-symbol" aria-hidden="true"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+    <section class="terms-sections-list accounts-tabs operations-workspace">
+      <article class="container-new w-100">
+        <div class="operations-layout">
+          <aside
+            class="nav flex-lg-column flex-md-column flex-sm-row flex-row nav-pills me-0 w-auto sub-menu-list p-0 web-campaign-submenu operations-sidebar"
+            aria-label="Marketing sections"
+          >
+            <div class="web-menu-section-heading">Content</div>
+            <button
+              ejs-button
+              type="button"
+              class="web-campaign-menu-item platform-action-secondary"
+              [class.active]="selectedSection() === 'marketing-emails'"
+              [attr.aria-current]="selectedSection() === 'marketing-emails' ? 'page' : null"
+              (click)="selectedSection.set('marketing-emails')"
+            >
+              <img src="/assets/management-console/near-real.webp" alt="" aria-hidden="true" />
+              <span>Marketing Emails</span>
+            </button>
+            <button
+              ejs-button
+              type="button"
+              class="web-campaign-menu-item platform-action-secondary"
+              [class.active]="selectedSection() === 'resource-center'"
+              [attr.aria-current]="selectedSection() === 'resource-center' ? 'page' : null"
+              (click)="selectedSection.set('resource-center')"
+            >
+              <img
+                src="/assets/management-console/operational-system.webp"
+                alt=""
+                aria-hidden="true"
+              />
+              <span>Resource Center</span>
+            </button>
+            <div class="web-menu-section-heading">Promotion</div>
+            <button ejs-button type="button" class="web-campaign-menu-item platform-action-secondary"
+              [class.active]="selectedSection() === 'promo-codes'"
+              [attr.aria-current]="selectedSection() === 'promo-codes' ? 'page' : null"
+              (click)="selectedSection.set('promo-codes')">
+              <img src="/assets/images/new-ui-image/coupon.png" alt="" aria-hidden="true" />
+              <span>Promo Codes</span>
+            </button>
+            <button
+              ejs-button
+              type="button"
+              class="web-campaign-menu-item platform-action-secondary"
+              [class.active]="selectedSection() === 'promo-discounts'"
+              [attr.aria-current]="selectedSection() === 'promo-discounts' ? 'page' : null"
+              (click)="selectedSection.set('promo-discounts')"
+            >
+              <img src="/assets/images/new-ui-image/coupon.png" alt="" aria-hidden="true" /><span
+                >Promo Code Dashboard</span
+              >
+            </button>
+            <div class="web-menu-section-heading">Highlight</div>
+            <button
+              ejs-button
+              type="button"
+              class="web-campaign-menu-item platform-action-secondary"
+              [class.active]="selectedSection() === 'spotlight'"
+              [attr.aria-current]="selectedSection() === 'spotlight' ? 'page' : null"
+              (click)="selectedSection.set('spotlight')"
+            >
+              <img [src]="spotlightIcon" alt="" aria-hidden="true" />
+              <span>Spotlight</span>
+            </button>
+          </aside>
+          <section
+            class="tab-content flex-auto w-100 profileSetting-list-Content operations-content"
+            aria-labelledby="marketing-section-heading"
+          >
+            @if (selectedSection() !== 'promo-discounts' && selectedSection() !== 'promo-codes') {
+              <header class="operations-tab-section-header">
+                <h2
+                  id="marketing-section-heading"
+                  class="operations-section-title platform-section-title-bar"
+                >
+                  {{ sectionTitle() }}
+                </h2>
+              </header>
+            }
+            @if (selectedSection() === 'marketing-emails') {
+              <app-marketing-emails />
+            } @else if (selectedSection() === 'resource-center') {
+              <app-resource-editor-page />
+            } @else if (selectedSection() === 'spotlight') {
+              <app-spotlight-list [fromMarketing]="true" />
+            } @else {
+              <app-promo-dashboard
+                [section]="selectedSection() === 'promo-codes' ? 'promo-codes' : 'promo-discounts'"
+                (sectionChanged)="selectedSection.set($event)" />
+            }
+          </section>
+        </div>
+      </article>
+    </section>
+    @if (guideVisible()) {
+      <app-guide-dialog
+        heading="Guide Me — Marketing"
+        [topics]="guideTopics"
+        (closed)="guideVisible.set(false)"
+      />
+    }
+  </main>
+} @else {
+  <main class="inside-body-content"><p role="alert">Platform Account access is required.</p></main>
+}
+

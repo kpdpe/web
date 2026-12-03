@@ -1,0 +1,47 @@
+<main class="inside-body-content individual-web-page">
+  <section class="individual-status-page">
+    <article class="individual-status-card">
+      <span class="individual-status-kicker">Class Admission Information</span>
+      <h1>{{ stringValue(admissionInfo()?.['class']) || 'Class Admission' }}</h1>
+      <p>
+        {{
+          stringValue(admissionInfo()?.['class_start_datetime']) | date: 'EEEE - MMMM d, y h:mm a'
+        }}
+      </p>
+      <p>{{ stringValue(admissionInfo()?.['location_name']) }}</p>
+      <div class="individual-status-details">
+        <span
+          >Ticket Number
+          <strong>{{ stringValue(admissionInfo()?.['class_number']) || '- - - - -' }}</strong></span
+        >
+        <span
+          >Price <strong>{{ numberValue(admissionInfo()?.['price']) | currency }}</strong></span
+        >
+      </div>
+      @if (stringValue(admissionInfo()?.['signup_status']) === 'used') {
+        <div class="individual-note-panel danger">Admission is already used.</div>
+      } @else {
+        <div class="individual-note-panel success">Admission is ready.</div>
+        @if (session()) {
+          <button
+            ejs-button
+            type="button"
+            class="btn custom-btn addstoreBtn py-2 platform-action-secondary"
+            (click)="admit()"
+           iconCss="bi bi-shield-check">
+            Admit
+          </button>
+        } @else {
+          <button
+            ejs-button
+            type="button"
+            class="btn custom-btn lightBtn py-2 platform-action-secondary"
+            (click)="directions()"
+           iconCss="bi bi-geo-alt">
+            Get Direction
+          </button>
+        }
+      }
+    </article>
+  </section>
+</main>

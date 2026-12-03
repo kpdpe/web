@@ -1,0 +1,195 @@
+{
+  "scannedFiles": 167,
+  "missingAssets": [],
+  "missingBootstrapGlyphs": [],
+  "sourceAssetChecks": [
+    {
+      "asset": "/assets/images/new-ui-image/general-information.png",
+      "match": true
+    },
+    {
+      "asset": "/assets/images/new-ui-image/items.png",
+      "match": true
+    },
+    {
+      "asset": "/assets/images/new-ui-image/winners.png",
+      "match": true
+    },
+    {
+      "asset": "/assets/images/new-ui-image/downloads-buttons.png",
+      "match": true
+    },
+    {
+      "asset": "/assets/images/new-ui-image/event-sideimage.png",
+      "match": true
+    },
+    {
+      "asset": "/assets/images/new-ui-image/web-intake.png",
+      "match": true
+    },
+    {
+      "asset": "/assets/images/new-ui-image/add-outsider-contributor.png",
+      "match": true
+    },
+    {
+      "asset": "/assets/images/new-ui-image/services-slider/services-inner-images/team-funding.png",
+      "match": true
+    },
+    {
+      "asset": "/assets/images/new-ui-image/campaign.png",
+      "match": true
+    },
+    {
+      "asset": "/assets/images/new-ui-image/videos-media.png",
+      "match": true
+    },
+    {
+      "asset": "/assets/images/new-ui-image/images.png",
+      "match": true
+    },
+    {
+      "asset": "/assets/images/new-ui-image/pledges.png",
+      "match": true
+    },
+    {
+      "asset": "/assets/images/new-ui-image/ticket-attr-image.png",
+      "match": true
+    },
+    {
+      "asset": "/assets/images/new-ui-image/price-cat-image.png",
+      "match": true
+    },
+    {
+      "asset": "/assets/images/new-ui-image/sponsorship.png",
+      "match": true
+    },
+    {
+      "asset": "/assets/images/new-ui-image/ticket-types.png",
+      "match": true
+    },
+    {
+      "asset": "/assets/images/new-ui-image/icons-crm-op/channel-activity.png",
+      "match": true
+    },
+    {
+      "asset": "/assets/images/new-ui-image/profile-editing.png",
+      "match": true
+    },
+    {
+      "asset": "/assets/images/new-ui-image/subscribe-sidebar-image.png",
+      "match": true
+    },
+    {
+      "asset": "/assets/images/new-ui-image/payments-activity.png",
+      "match": true
+    },
+    {
+      "asset": "/assets/images/new-ui-image/referral-program.png",
+      "match": true
+    },
+    {
+      "asset": "/assets/images/new-ui-image/showmsg.png",
+      "match": true
+    },
+    {
+      "asset": "/assets/images/new-ui-image/lock.png",
+      "match": true
+    },
+    {
+      "asset": "/assets/images/new-ui-image/icons-crm-op/revenue-impact.png",
+      "match": true
+    },
+    {
+      "asset": "/assets/images/new-ui-image/icons-crm-op/donor-activity.png",
+      "match": true
+    },
+    {
+      "asset": "/assets/images/new-ui-image/icons-crm-op/segmentation.png",
+      "match": true
+    },
+    {
+      "asset": "/assets/images/new-ui-image/icons-crm-op/disputes.png",
+      "match": true
+    },
+    {
+      "asset": "/assets/images/new-ui-image/icons-crm-op/transactions.png",
+      "match": true
+    },
+    {
+      "asset": "/assets/images/new-ui-image/icons-crm-op/email-review.png",
+      "match": true
+    },
+    {
+      "asset": "/assets/images/new-ui-image/icons-crm-op/engagement.png",
+      "match": true
+    },
+    {
+      "asset": "/assets/images/new-ui-image/icons-crm-op/manage-refferal.png",
+      "match": true
+    },
+    {
+      "asset": "/assets/images/new-ui-image/icons-crm-op/spotlights.png",
+      "match": true
+    },
+    {
+      "asset": "/assets/images/new-ui-image/services-slider/services-inner-images/wallet.png",
+      "match": true
+    },
+    {
+      "asset": "/assets/images/new-ui-image/default-page-theme.png",
+      "match": true
+    },
+    {
+      "asset": "/assets/images/new-ui-image/custom-hosted-pages.png",
+      "match": true
+    },
+    {
+      "asset": "/assets/images/new-ui-image/content-blocks.png",
+      "match": true
+    },
+    {
+      "asset": "/assets/images/new-ui-image/notification.png",
+      "match": true
+    },
+    {
+      "asset": "/assets/images/new-ui-image/trophy.png",
+      "match": true
+    },
+    {
+      "asset": "/assets/images/new-ui-image/drawing.png",
+      "match": true
+    },
+    {
+      "asset": "/assets/images/new-ui-image/services-slider/auction.webp",
+      "match": true
+    },
+    {
+      "asset": "/assets/images/new-ui-image/tranf-service-2.png",
+      "match": true
+    },
+    {
+      "asset": "/assets/images/new-ui-image/features/inner-sder/sideImg-raffle.png",
+      "match": true
+    },
+    {
+      "asset": "/assets/images/new-ui-image/connect-account-1.png",
+      "match": true
+    },
+    {
+      "asset": "/assets/images/new-ui-image/new-post.png",
+      "match": true
+    },
+    {
+      "asset": "/assets/images/new-ui-image/letters.png",
+      "match": true
+    }
+  ],
+  "inlineSvgFiles": [
+    "src\\app\\features\\individual\\individual-activity-summary.component.html",
+    "src\\app\\features\\management\\organization-activity-summary.component.html",
+    "src\\app\\features\\resources\\resource-attachment.component.ts",
+    "src\\app\\features\\resources\\resource-editor.page.ts",
+    "src\\app\\shared\\layout\\account-workspace-header.component.ts"
+  ],
+  "unicodePlaceholderFiles": []
+}

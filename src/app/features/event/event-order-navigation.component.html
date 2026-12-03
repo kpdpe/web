@@ -1,0 +1,16 @@
+<div class="web-menu-section-heading">Order</div>
+<a
+  ejs-button
+  class="web-campaign-menu-item platform-action-secondary"
+  [class.active]="ticketActive"
+  [routerLink]="eventRoute('/event/orders')"
+  ><img src="/assets/images/new-ui-image/new-order.png" alt="" aria-hidden="true" /><span
+    >Event Ticket</span
+  ></a>
+<a ejs-button class="web-campaign-menu-item platform-action-secondary" [routerLink]="eventRoute('/event/sponsorshiporders')"
+  [queryParams]="eventId ? { eventid: eventId } : {}"
+  routerLinkActive="active" ariaCurrentWhenActive="page"
+  title="Sponsorship Package Orders"
+  ><img src="/assets/images/new-ui-image/sponsorship.png" alt="" aria-hidden="true" /><span
+    >Sponsorship Package</span
+  ></a>

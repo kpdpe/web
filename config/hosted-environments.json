@@ -1,0 +1,18 @@
+{
+  "bucket": "gany-resources",
+  "region": "us-east-1",
+  "expectedAccount": "145505076425",
+  "environments": {
+    "dev": {
+      "siteUrl": "https://stage.gogiveanywhere.com",
+      "apiBaseUrl": "https://api.gogiveanywhere.com/dev",
+      "origins": ["https://stage.gogiveanywhere.com", "https://preview.gogiveanywhere.com"]
+    },
+    "prod": {
+      "siteUrl": "https://gogiveanywhere.com",
+      "apiBaseUrl": "https://api.gogiveanywhere.com/prod",
+      "origins": ["https://gogiveanywhere.com"]
+    }
+  }
+}
+

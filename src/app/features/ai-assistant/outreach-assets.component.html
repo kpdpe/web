@@ -1,0 +1,230 @@
+<section class="assets-hero">
+  <header>
+    <i class="bi bi-files" aria-hidden="true"></i>
+    <div>
+      <h2>Outreach Plan Assets</h2>
+      <p>
+        I generated the outreach assets for your {{ resourceLabel.toLowerCase() }}. Please review
+        them before scheduling.
+      </p>
+    </div>
+    <div class="channel-art">
+      <i class="bi bi-envelope-heart"></i><i class="bi bi-share"></i><i class="bi bi-chat-dots"></i>
+    </div>
+  </header>
+  <div class="campaign">
+    <img [src]="image" (error)="imageFailed = true" [alt]="title + ' campaign image'" />
+    <div>
+      <span>{{ resourceLabel }}</span>
+      <h3>{{ title }}</h3>
+      <p>{{ savedCampaign['tagline'] || campaign['headline'] || campaign['tagline'] }}</p>
+    </div>
+    @if (goal) {
+      <aside>
+        <i class="bi bi-bullseye"></i>
+        <div>
+          {{ resourceLabel }} Goal<strong>{{ goal | currency: 'USD' : 'symbol' : '1.0-0' }}</strong>
+        </div>
+      </aside>
+    }
+  </div>
+</section>
+<div class="assets-layout">
+  <main>
+    @for (channel of channels; track channel) {
+      @if (items(channel.key).length) {
+        <section class="channel">
+          <header>
+            <i [class]="'bi ' + channel.icon" aria-hidden="true"></i>
+            <div>
+              <h3>{{ channel.title }}</h3>
+              <p>
+                {{ items(channel.key).length }} assets generated. Review and select the assets to
+                include.
+              </p>
+            </div>
+            <span class="selected-count"
+              >{{ selectedCount(channel.key) }} of {{ items(channel.key).length }} selected</span
+            >
+          </header>
+          <label class="select-all"
+            ><ejs-checkbox
+              [checked]="selectedCount(channel.key) === items(channel.key).length"
+              [indeterminate]="
+                selectedCount(channel.key) > 0 &&
+                selectedCount(channel.key) < items(channel.key).length
+              "
+              [disabled]="busy || locked"
+              (change)="toggleAll(channel.key, $event)"
+            />
+            <div><b>Select All</b><small>Include all assets in this channel</small></div></label
+          >
+          @for (item of items(channel.key); track item; let index = $index) {
+            <article class="asset">
+              <div class="asset-row">
+                <span class="number">{{ index + 1 }}</span
+                ><ejs-checkbox
+                  [attr.aria-label]="'Include ' + label(item)"
+                  [checked]="selected(item)"
+                  [disabled]="busy || locked"
+                  (change)="toggleItem(item, $event)"
+                />
+                <div class="asset-title">
+                  <b>{{ label(item) }}</b>
+                  <p>{{ preview(item) }}</p>
+                  @if (item.editor_pending) { <small role="status">Draft save requested. Use the latest journey response to confirm persistence.</small> }
+                  @if (item.platform) {
+                    <small>{{ item.platform }}</small>
+                  }
+                </div>
+                <div class="week">
+                  <i class="bi bi-calendar-event"></i
+                  ><span
+                    >Week {{ item.week_number || task(item).week_number }}
+                    @if (task(item).day_number) {
+                      <small>Day {{ task(item).day_number }}</small>
+                    }
+                  </span>
+                </div>
+                <div class="item-actions">
+                  @if (channel.key === 'emails' && (editorEnabled || item.editor_json)) {
+                    <button ejs-button type="button" [disabled]="busy || locked" (click)="edit(item, channel.key)" [attr.aria-label]="'Edit ' + label(item)" class="platform-action-secondary"><i class="bi bi-pencil-square" aria-hidden="true"></i> Edit email</button>
+                  }
+                  <button
+                    ejs-button
+                    type="button"
+                    [attr.aria-label]="'Expand ' + label(item)"
+                    [attr.aria-expanded]="expanded.has(item.asset_id)"
+                    (click)="expand(item)"
+                   class="platform-action-secondary">
+                    <i
+                      [class]="
+                        expanded.has(item.asset_id) ? 'bi bi-chevron-up' : 'bi bi-chevron-down'
+                      "
+                    ></i>
+                  </button>
+                </div>
+              </div>
+              @if (expanded.has(item.asset_id)) {
+                <div class="asset-content">
+                  @if (item.subject) {
+                    <b>Subject: {{ item.subject }}</b>
+                  }
+                  <p>{{ item.body || item.content || task(item).description }}</p>
+                </div>
+              }
+            </article>
+          }
+        </section>
+      }
+    }
+    @if (!items('emails').length && !items('social_posts').length) {
+      <p>No supported outreach assets are available for review.</p>
+    }
+    <div class="asset-actions">
+      <button
+        ejs-button
+        type="button"
+        [disabled]="busy || locked || !!validation"
+        (click)="submit()"
+       class="platform-action-forward">
+        <i class="platform-undo-action bi bi-calendar-event"></i> Approve &amp; Schedule →</button><button ejs-button type="button" [disabled]="busy || locked || !dirty" (click)="undo()" class="platform-action-secondary">
+        <i class="bi bi-arrow-counterclockwise"></i> Undo Changes
+      </button>
+    </div>
+    @if (storageError) {
+      <p role="status">{{ storageError }}</p>
+    }
+  </main>
+  <aside class="summary">
+    <section>
+      <h3><i class="bi bi-bar-chart"></i> Outreach Plan Summary</h3>
+      @for (channel of channels; track channel) {
+        @if (items(channel.key).length) {
+          <p>
+            <i [class]="'bi ' + channel.icon"></i> {{ selectedCount(channel.key) }}
+            {{ channel.key === 'emails' ? 'CRM emails' : 'social posts' }} selected
+          </p>
+        }
+      }
+      @if (groups) {
+        <p><i class="bi bi-people"></i> {{ groups }} donor groups selected</p>
+      }
+      @if (duration) {
+        <p><i class="bi bi-calendar-event"></i> {{ duration }}-week campaign duration</p>
+      }
+      @if (goal) {
+        <p><i class="bi bi-bullseye"></i> {{ resourceLabel }} goal: {{ goal | currency: 'USD' : 'symbol' : '1.0-0' }}</p>
+      }
+    </section>
+    <section [class.ready]="!validation">
+      <h3>
+        {{ locked ? 'Plan Submitted' : validation ? 'Review Required' : 'Ready to Schedule' }}
+      </h3>
+      <p>
+        {{
+          locked
+            ? 'Manage scheduled activities from the Outreach dashboard.'
+            : validation ||
+              'Review your assets, make any final changes, then approve and schedule to start reaching your supporters.'
+        }}
+      </p>
+    </section>
+    <section>
+      <h3><i class="bi bi-lightbulb"></i> Tip</h3>
+      <p>
+        Select the outreach assets to include before scheduling. Expand an item to review its
+        content. Undo restores the original selections.
+      </p>
+    </section>
+  </aside>
+</div>
+<ejs-dialog
+  [visible]="!!editing"
+  [isModal]="true"
+  [showCloseIcon]="true"
+  [width]="editDocument ? '95%' : '620px'"
+  header="Edit Outreach Asset"
+  cssClass="ai-journey-editor-dialog"
+  (close)="editing = null"
+>
+  @if (editing) {
+    <div class="asset-editor">
+      @if (editValue.key === 'emails') {
+        <label>Subject<ejs-textbox [(ngModel)]="editValue.subject"></ejs-textbox></label>
+      }
+      @if (editDocumentError) { <p role="alert">{{ editDocumentError }}</p> }
+      @if (editDocument; as document) {
+        @if (editorResourcesError) { <p role="alert">{{ editorResourcesError }}</p> }
+        @defer (on immediate) {
+          <app-email-builder [mediaEnabled]="mediaEnabled" [document]="document" [disabled]="!editorEnabled || busy || locked" [resources]="editorResources" [resourcesLoading]="editorResourcesLoading" (resourceTypeRequested)="loadEditorResources($event)" (documentChange)="editDocument = $event"></app-email-builder>
+        }
+      } @else {
+        <label>Content<ejs-textbox [multiline]="true" [(ngModel)]="editValue.content" [enabled]="!editDocumentError"></ejs-textbox></label>
+        @if (editorEnabled && canConvertEmail) {
+          <button ejs-button type="button" [disabled]="busy || locked" (click)="startVisualEmail()" iconCss="bi bi-pencil-square" class="platform-action-primary">Open in visual email editor</button>
+        }
+      }
+      <div>
+        <label
+          >Week<ejs-numerictextbox [step]="1" [validateDecimalOnType]="true"
+            [(ngModel)]="editValue.week_number"
+            [min]="1"
+            [decimals]="0"
+            format="n0"
+          ></ejs-numerictextbox></label
+        ><label
+          >Day<ejs-numerictextbox [step]="1" [validateDecimalOnType]="true"
+            [(ngModel)]="editValue.day_number"
+            [min]="1"
+            [max]="7"
+            [decimals]="0"
+            format="n0"
+          ></ejs-numerictextbox
+        ></label>
+      </div>
+      <p role="alert">{{ editError }}</p>
+      <button ejs-button type="button" [disabled]="busy || locked || !!editDocumentError || (!!editDocument && !editorEnabled)" (click)="saveEdit()" class="platform-action-forward" iconCss="bi bi-save">{{ editDocument ? 'Save email draft' : 'Update' }}</button><button ejs-button type="button" (click)="editing = null" class="platform-action-stop" iconCss="bi bi-x-lg">Cancel</button>
+    </div>
+  }
+</ejs-dialog>

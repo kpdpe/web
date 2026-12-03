@@ -1,0 +1,95 @@
+<app-account-workspace-header />
+
+<main class="platform-page inside-body-content campaign-admin web-campaign-page web-campaign-edit-page class-admin-page">
+  <section class="features-hero-section purple-block-background">
+    <article class="container-new topheader-feature-relative">
+      <h1 class="banner-title mb-4 text-white">Class <span class="light-text">Attendees</span></h1>
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb breadcrumb-header">
+          <li class="breadcrumb-item">
+            <a routerLink="/dashboard">Management Console</a>
+          </li>
+          <li class="breadcrumb-item">
+            <a [routerLink]="supportRoute('/class/enrollment')">Class Management</a>
+          </li>
+          <li class="breadcrumb-item active" aria-current="page">Attendees</li>
+        </ol>
+      </nav>
+    </article>
+  </section>
+
+  <section class="terms-sections-list pt-4">
+    <article class="container-new">
+      @if (supportContext) {
+        <app-campaign-support-banner />
+      }
+
+      <div class="platform-page-actions">
+        <a
+          ejs-button
+          [routerLink]="supportRoute('/class/enrollment')"
+          class="ga-back-button btn custom-btn lightBtn py-2 platform-action-back"
+          iconCss="bi bi-arrow-left"
+        >Go Back</a>
+      </div>
+
+      <div class="d-flex align-items-start flex-lg-nowrap flex-md-nowrap flex-sm-wrap flex-wrap w-100 accounts-tabs">
+        <app-class-navigation active="enrollment" />
+
+        <section class="tab-content flex-auto profileSetting-list-Content">
+          <h2 class="platform-section-title-bar">{{ attendeeTitle() }}</h2>
+          <div class="platform-channel-section-body">
+            @if (statusMessage()) {
+              <p
+                class="home-config-status"
+                [ngClass]="statusType()"
+                [attr.role]="statusType() === 'error' ? 'alert' : 'status'"
+              >{{ statusMessage() }}</p>
+            }
+
+            <div class="table-responsive table-shield-box">
+              <ejs-grid
+                #attendeesGrid
+                class="campaign-sync-grid table table-striped table-bordered"
+                [dataSource]="attendees()"
+                [sortSettings]="{ columns: [{ field: 'create_date', direction: 'Descending' }] }"
+                [allowSorting]="true"
+                [allowPaging]="true"
+                [pageSettings]="pageSettings"
+                [allowSelection]="false"
+                [enableHover]="false"
+              >
+                <e-columns>
+                  <e-column
+                    [sortComparer]="compareGridDates(attendeesGrid, 'create_date')"
+                    field="create_date"
+                    headerText="Signup Date"
+                    width="160"
+                    clipMode="EllipsisWithTooltip"
+                    textAlign="Left"
+                    headerTextAlign="Left"
+                  ></e-column>
+                  <e-column
+                    field="email"
+                    headerText="Email"
+                    width="260"
+                    clipMode="EllipsisWithTooltip"
+                    textAlign="Left"
+                    headerTextAlign="Left"
+                  ></e-column>
+                  <e-column
+                    field="quantity"
+                    headerText="# Attendees"
+                    width="160"
+                    textAlign="Right"
+                    headerTextAlign="Right"
+                  ></e-column>
+                </e-columns>
+              </ejs-grid>
+            </div>
+          </div>
+        </section>
+      </div>
+    </article>
+  </section>
+</main>

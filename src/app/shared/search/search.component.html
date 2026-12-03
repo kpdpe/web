@@ -1,0 +1,55 @@
+<div class="filter-top-grid">
+  <div class="form-search-grid" [class.platform-search-with-button]="showSearchButton">
+    <label class="input-search-box">
+      <span class="sr-only">Search records</span>
+      <i class="bi bi-search platform-search-icon" aria-hidden="true"></i>
+      <ejs-textbox
+        placeholder="Search records…"
+        [showClearButton]="true"
+        [(ngModel)]="searchModel"
+        (ngModelChange)="search()"
+        (keydown.enter)="$event.preventDefault(); submitSearch()"
+      ></ejs-textbox>
+    </label>
+    @if (showSearchButton) {
+      <button ejs-button type="button" class="platform-search-submit platform-action-secondary" iconCss="bi bi-search" (click)="submitSearch()">Search</button>
+    }
+    @if (isFromReport && isForPayType) {
+      <label class="campaign-filter"
+        >Pay Type
+        <ejs-dropdownlist
+          [fields]="fields"
+          [dataSource]="payTypes"
+          [(ngModel)]="selectedPayType"
+          (change)="onPayTypeChange($any($event))"
+        ></ejs-dropdownlist>
+      </label>
+    }
+    @if (isFromReport && isForChannelFilter) {
+      <label class="campaign-filter"
+        >Channel Filter
+        <ejs-dropdownlist
+          [fields]="fields"
+          [dataSource]="channels"
+          [(ngModel)]="selectedChannel"
+          (change)="onChannelChange($any($event))"
+        ></ejs-dropdownlist>
+      </label>
+    }
+    @if (isFromReport && !hideExportButon) {
+      <button
+        ejs-button
+        type="button"
+        class="btn custom-btn pinkBtn excel-btn platform-action-secondary"
+        [disabled]="exporting()"
+        (click)="exporToExcel()"
+      >
+        <i class="bi bi-file-earmark-excel-fill" aria-hidden="true"></i>
+        {{ exporting() ? "Exporting…" : "Excel Export" }}
+      </button>
+    }
+  </div>
+  @if (exportError()) {
+    <p role="alert" class="e-error">{{ exportError() }}</p>
+  }
+</div>

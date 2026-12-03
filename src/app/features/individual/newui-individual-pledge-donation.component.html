@@ -1,0 +1,167 @@
+<app-individual-feature-shell
+  title="Pledge"
+  titleLight="Donations"
+  active="pledgedonation"
+  heroImage="/assets/individual-dashboard/pledge-donate-sm.png"
+>
+  <div class="platform-page-actions"><a
+      ejs-button
+      routerLink="/individualdashboard"
+      class="ga-back-button btn custom-btn lightBtn py-2 platform-action-back"
+       iconCss="bi bi-arrow-left">Go Back</a></div>
+  <div class="individual-actions">
+    <a
+      ejs-button
+      routerLink="/individualdashboard/individualdonor"
+      [queryParams]="{ givingKind: 'pledge' }"
+      class="btn custom-btn addstoreBtn py-2 platform-action-forward"
+       iconCss="bi bi-plus-lg">Add Pledge</a>
+  </div>
+  @if (error()) {
+    <p role="alert">{{ error() }}</p>
+  }
+  @if (message) {
+    <p role="status">{{ message }}</p>
+  }
+  @if (busy()) {
+    <p role="status">Please wait…</p>
+  }
+  @if (pendingDelete()) {
+    <ejs-dialog
+      header="Delete Pledge Donation"
+      [visible]="true"
+      [isModal]="true"
+      [width]="420"
+      [showCloseIcon]="!busy()"
+      [closeOnEscape]="!busy()"
+      (close)="pendingDelete.set(null)"
+    >
+      <p>Are you sure you want to delete this pledge donation?</p>
+      <button ejs-button type="button" [disabled]="busy()" (click)="confirmDelete()" iconCss="bi bi-trash2" class="platform-action-stop">Delete</button>
+      <button ejs-button type="button" [disabled]="busy()" (click)="pendingDelete.set(null)" class="platform-action-stop" iconCss="bi bi-x-lg">
+        Cancel
+      </button>
+    </ejs-dialog>
+  }
+  <div class="table-responsive table-shield-box individual-table-wrap">
+    <ejs-grid
+      #platformDateGrid1
+      [sortSettings]="{
+        columns: [{ field: 'due_date', direction: 'Descending' }],
+      }"
+      width="100%"
+      height="320"
+      class="campaign-sync-grid pledge-grid"
+      [dataSource]="rows()"
+      [allowPaging]="true"
+      [allowSorting]="true"
+      [toolbar]="['Search']"
+      [pageSettings]="{ pageSize: 10 }"
+    >
+      <e-columns>
+        <e-column
+          field="organization"
+          headerText="Organization"
+          width="220"
+          clipMode="EllipsisWithTooltip"
+          textAlign="Left"
+          headerTextAlign="Left"
+        />
+        <e-column
+          field="campaign"
+          headerText="Campaign"
+          width="220"
+          clipMode="EllipsisWithTooltip"
+          textAlign="Left"
+          headerTextAlign="Left"
+        />
+        <e-column
+          field="pledge_amount"
+          headerText="Pledge Amount"
+          width="140"
+          format="C2"
+          textAlign="Right"
+          headerTextAlign="Right"
+        />
+        <e-column
+          field="balance_amount"
+          headerText="Pledge Balance"
+          width="140"
+          format="C2"
+          textAlign="Right"
+          headerTextAlign="Right"
+        />
+        <e-column
+          [sortComparer]="compareGridDates(platformDateGrid1, 'due_date')"
+          field="due_date"
+          headerText="Due Date"
+          width="120"
+          type="date"
+          format="MM/dd/yyyy"
+          textAlign="Left"
+          headerTextAlign="Left"
+        />
+        <e-column
+          headerText="Action"
+          width="240"
+          minWidth="180"
+          [customAttributes]="{ class: 'pledge-action-cell' }"
+          [allowSorting]="false"
+          textAlign="Center"
+          headerTextAlign="Center"
+        >
+          <ng-template #template let-data>
+            <div class="pledge-row-actions">
+              <a
+                [routerLink]="[
+                  '/individualpledgedonationhistory',
+                  data.organization_id,
+                  data.donor_contact_id,
+                  data.donor_pledge_id,
+                ]"
+                class="btn-apply platform-action-secondary"
+                title="Pledge Donation History"
+                aria-label="Pledge Donation History"
+                ><img src="/assets/individual-dashboard/data-analytics.png" alt="" width="24"
+              /></a>
+              @if (paymentUrl(data); as url) {
+                <a
+                  [href]="url"
+                  class="btn-apply platform-action-secondary"
+                  title="Make Pledge Payment"
+                  aria-label="Make Pledge Payment"
+                  ><img
+                    src="/assets/individual-dashboard/donation-pledge-icon.png"
+                    alt=""
+                    width="24"
+                /></a>
+              }
+              <a
+                [routerLink]="[
+                  '/individual/pledgedonation',
+                  data.campaign_id,
+                  data.donor_pledge_id,
+                ]"
+                class="platform-grid-icon-action btn-apply editbtn platform-action-secondary"
+                title="Edit Pledge Donation"
+                aria-label="Edit Pledge Donation"
+                ><i class="bi bi-pencil-square" aria-hidden="true"></i
+              ></a>
+              <button
+                ejs-button
+                type="button"
+                class="platform-grid-icon-action btn deleteBtnList btn-trash-action p-0 platform-action-stop"
+                title="Delete Pledge Donation"
+                aria-label="Delete Pledge Donation"
+                [disabled]="busy() || !data.donor_pledge_id"
+                (click)="pendingDelete.set(data)"
+              >
+                <i class="bi bi-trash2" aria-hidden="true"></i>
+              </button>
+            </div>
+          </ng-template>
+        </e-column>
+      </e-columns>
+    </ejs-grid>
+  </div>
+</app-individual-feature-shell>

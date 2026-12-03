@@ -1,0 +1,231 @@
+<app-account-workspace-header />
+<main class="inside-body-content price-tabsbuttons billing-page">
+  <section class="about-hero-section solidbg">
+    <div class="container-new billing-hero">
+      <h1><span>Simple,</span> Transparent Pricing.<span> No Hidden Fees.</span></h1>
+      <p>From grassroots nonprofits to enterprise-scale missions, GoGiveAnywhere grows with you.</p>
+      <div class="banner-switch-btn" role="group" aria-label="Billing cycle">
+        <button
+          ejs-button
+          type="button"
+          [class.selected]="cycle() === 'monthly'"
+          [attr.aria-pressed]="cycle() === 'monthly'"
+          [disabled]="saving() || !!confirmation()"
+          (click)="switchCycle('monthly')"
+         iconCss="bi bi-credit-card" class="platform-action-secondary">
+          Monthly
+        </button>
+        <button
+          ejs-button
+          type="button"
+          [class.selected]="cycle() === 'annually'"
+          [attr.aria-pressed]="cycle() === 'annually'"
+          [disabled]="saving() || !!confirmation()"
+          (click)="switchCycle('annually')"
+         iconCss="bi bi-credit-card" class="platform-action-secondary">
+          Annual
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section
+    class="container-new billing-content"
+    aria-label="Subscription plans"
+    [attr.aria-busy]="loading() || saving()"
+  >
+    <div class="billing-toolbar">
+      <a ejs-button routerLink="/account/subscription"
+         class="platform-action-back" iconCss="bi bi-arrow-left">Back to Subscription &amp; Payment Settings</a>
+      <button ejs-button type="button" [disabled]="loading() || saving()" (click)="refresh()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">
+        Refresh Billing Status
+      </button>
+    </div>
+    @if (current(); as currentInfo) {
+      <p class="current-plan">
+        Current plan: <strong>{{ currentInfo['subscription'] }}</strong> ·
+        {{ currentInfo['billing_cycle'] }}
+      </p>
+    }
+    @if (message()) {
+      <p class="billing-message" [class.error]="error()" role="status">{{ message() }}</p>
+    }
+    <div class="billing-cards">
+      @for (plan of plans; track plan.id; let index = $index) {
+        <article
+          class="price-list-card"
+          [class.most-popular]="plan.id === 'grow'"
+          [class.start-plan]="plan.id === 'start'"
+          [class.impact-plan]="plan.id === 'impact'"
+        >
+          <div class="price-listcard-header">
+            <h2>{{ plan.name }}</h2>
+            @if (price(plan.id); as basePrice) {
+              <p class="cardOffer-price">
+                {{ basePrice | currency: 'USD'
+                }}<small>/{{ cycle() === 'monthly' ? 'Month' : 'Year' }}</small>
+              </p>
+              @if (cycle() === 'annually') {
+                <p>{{ basePrice / 12 | currency: 'USD' }}/month · billed annually</p>
+              }
+            } @else if (price(plan.id) === 0) {
+              <p class="cardOffer-price">
+                {{ 0 | currency: 'USD'
+                }}<small>/{{ cycle() === 'monthly' ? 'Month' : 'Year' }}</small>
+              </p>
+            } @else {
+              <p class="price-unavailable">No price was returned. Refresh billing details before choosing a plan.</p>
+            }
+            <strong class="plan-tagline">{{ plan.tagline }}</strong>
+            <p class="cardOffer-para">{{ plan.description }}</p>
+            <button
+              ejs-button
+              type="button"
+              class="upgrade-button platform-action-forward"
+              [disabled]="!!unavailableReason(plan.id) || saving() || !!confirmation()"
+              (click)="requestPlanChange(plan.id)"
+             iconCss="bi bi-credit-card">
+              {{ unavailableReason(plan.id) || 'Upgrade Now' }}
+            </button>
+            @if (!unavailableReason(plan.id)) {
+              <button
+                ejs-button
+                type="button"
+                class="promo-button platform-action-secondary"
+                [disabled]="saving() || !!confirmation()"
+                (click)="openPromo(plan.id)"
+               iconCss="bi bi-tag">
+                Use Promo Code
+              </button>
+            }
+            @if (quotes()[plan.id]; as quote) {
+              <div class="applied-code-successfully">
+                <p>
+                  Promo Code: <strong>{{ quote.code }}</strong>
+                  <button
+                    ejs-button
+                    type="button"
+                    [disabled]="saving() || !!confirmation()"
+                    (click)="removePromo(plan.id)"
+                    [attr.aria-label]="'Remove promo code for ' + plan.name"
+                   iconCss="bi bi-trash2" class="platform-action-stop">
+                    Remove
+                  </button>
+                </p>
+                <p class="prommoDisct">
+                  Quoted discount: {{ quote.discount | currency: 'USD' }}<br />Estimated plan price:
+                  {{ quote.price - quote.discount | currency: 'USD' }}
+                </p>
+                <p>{{ quote.description }}</p>
+                <small>Quote only. This discount may not be applied by billing.</small>
+              </div>
+            }
+          </div>
+          <div class="price-list-card-body">
+            <dl>
+              <div>
+                <dt>CRM Contacts</dt>
+                <dd>{{ allowance(plan.id, 'contact_allowance') }}</dd>
+              </div>
+              <div>
+                <dt>Emails / Month</dt>
+                <dd>{{ allowance(plan.id, 'monthly_email_allowance') }}</dd>
+              </div>
+              @for (feature of features; track feature.label) {
+                <div>
+                  <dt>{{ feature.label }}</dt>
+                  <dd>{{ feature.values[index] }}</dd>
+                </div>
+              }
+              <div>
+                <dt>SMS/Text Messages/Month</dt>
+                <dd>{{ allowance(plan.id, 'monthly_sms_credits_allowance') }} included credits</dd>
+              </div>
+              <div>
+                <dt>Platform &amp; Processing Fees</dt>
+                <dd>
+                  <a routerLink="/pricing" fragment="feesSection"
+                    >See fees by channel and payment method</a
+                  >
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </article>
+      }
+    </div>
+    <p class="billing-note">
+      Plan prices are before any applicable discount or proration. Upgrading may immediately charge
+      your default payment method. Manage payment details through the existing Subscription &amp;
+      Payment Settings.
+    </p>
+  </section>
+
+  @if (promoPlan(); as plan) {
+    <ejs-dialog
+      header="Promo Code"
+      [visible]="true"
+      [isModal]="true"
+      [showCloseIcon]="true"
+      width="460px"
+      (close)="closePromo()"
+    >
+      <form (submit)="$event.preventDefault(); applyPromo()" class="promo-form">
+        <label for="billing-promo">Promo Code for {{ plan }} · {{ cycle() }}</label>
+        <ejs-textbox
+          id="billing-promo"
+          [formControl]="promoCode"
+          [enabled]="!checkingPromo()"
+          [htmlAttributes]="{ maxlength: '24' }"
+          placeholder="Enter Promo Code"
+        />
+        <p>Plan price: {{ price(plan) | currency: 'USD' }}</p>
+        <p>A valid response provides a discount quote, not a guaranteed charge amount.</p>
+        @if (error()) {
+          <p class="billing-message error" role="alert">{{ message() }}</p>
+        }
+        <div class="dialog-actions">
+          <button ejs-button type="submit" cssClass="platform-popup-apply platform-action-forward" [disabled]="checkingPromo()" iconCss="bi bi-check2-circle">
+            {{ checkingPromo() ? 'Checking...' : 'Apply' }}
+          </button>
+          <button ejs-button type="button" (click)="closePromo()" class="platform-action-stop" iconCss="bi bi-x-lg">Cancel</button>
+        </div>
+      </form>
+    </ejs-dialog>
+  }
+  @if (confirmation(); as selection) {
+    <ejs-dialog
+      header="Confirm subscription upgrade"
+      [visible]="true"
+      [isModal]="true"
+      [showCloseIcon]="!saving()"
+      [closeOnEscape]="!saving()"
+      width="520px"
+      (close)="cancelPlanChange()"
+    >
+      <p>
+        Upgrade to <strong>{{ selection.plan }}</strong
+        >, billed {{ selection.cycle }} at
+        <strong>{{ selection.price | currency: 'USD' }}</strong> before discounts or proration?
+      </p>
+      @if (selection.quote; as quote) {
+        <p>
+          Promo {{ quote.code }} quoted {{ quote.discount | currency: 'USD' }} off. This discount is
+          not guaranteed to be applied.
+        </p>
+      }
+      <p>
+        Your default payment method may be charged immediately. The final charge is determined by
+        billing and may differ from this plan price or promo estimate.
+      </p>
+      <div class="dialog-actions">
+        <button ejs-button type="button" [disabled]="saving()" (click)="confirmPlanChange()" iconCss="bi bi-save" class="platform-action-forward">
+          {{ saving() ? 'Updating...' : 'Confirm Upgrade' }}
+        </button>
+        <button ejs-button type="button" [disabled]="saving()" (click)="cancelPlanChange()" class="platform-action-stop" iconCss="bi bi-x-lg">
+          Cancel
+        </button>
+      </div>
+    </ejs-dialog>
+  }
+</main>

@@ -1,0 +1,80 @@
+<div class="email-builder-property-fields" [formGroup]="action">
+                        @if (action.controls.trackable.value) {
+                          <label
+                            >Action Type<ejs-dropdownlist
+                              [dataSource]="options"
+                              [fields]="actionFields"
+                              [enabled]="!disabled" formControlName="action_id"
+                              placeholder="Select Action Type"
+                              (change)="select($event.value)"
+                            ></ejs-dropdownlist
+                          ></label>
+                          @if (
+                            action.controls.action_id.invalid &&
+                            (action.controls.action_id.touched || action.controls.action_id.dirty)
+                          ) {
+                            <small class="e-error" role="alert">Action type is required.</small>
+                          }
+                        } @else {
+                          <label
+                            >Name<ejs-textbox
+                              [enabled]="!disabled" formControlName="name"
+                              placeholder="Name"
+                            ></ejs-textbox
+                          ></label>
+                          @if (
+                            action.controls.name.invalid &&
+                            (action.controls.name.touched || action.controls.name.dirty)
+                          ) {
+                            <small class="e-error" role="alert">Name is required.</small>
+                          }
+                        }
+                        @if (!flyer) {
+                          <label
+                            >Tag Line<ejs-textbox
+                              [enabled]="!disabled" formControlName="description"
+                              [multiline]="true"
+                              placeholder="Description"
+                            ></ejs-textbox
+                          ></label>
+                          @if (
+                            action.controls.description.invalid &&
+                            (action.controls.description.touched ||
+                              action.controls.description.dirty)
+                          ) {
+                            <small class="e-error" role="alert">Tag line is required.</small>
+                          }
+                        }
+                        <label
+                          >Button Text<ejs-textbox
+                            [enabled]="!disabled" formControlName="action_label"
+                            placeholder="Action Label"
+                          ></ejs-textbox
+                        ></label>
+                        @if (
+                          action.controls.action_label.invalid &&
+                          (action.controls.action_label.touched ||
+                            action.controls.action_label.dirty)
+                        ) {
+                          <small class="e-error" role="alert">Button text is required.</small>
+                        }
+                        <label
+                          >Button URL<ejs-textbox
+                            [enabled]="!disabled" formControlName="action_url"
+                            placeholder="Action URL"
+                            [readonly]="action.controls.trackable.value || disabled"
+                          ></ejs-textbox
+                        ></label>
+                        @if (
+                          action.controls.action_url.invalid &&
+                          (action.controls.action_url.touched || action.controls.action_url.dirty)
+                        ) {
+                          <small class="e-error" role="alert">Button URL is required.</small>
+                        }
+                        @if (action.invalid && action.touched) {
+                          <p class="e-error" role="alert">
+                            Complete all required fields for this action.
+                          </p>
+                        }
+
+</div>

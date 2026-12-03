@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.spec.json",
+  "include": [
+    "src/app/features/store/*.spec.ts",
+    "src/app/shared/image-field/*.spec.ts",
+    "src/**/*.d.ts",
+    "src/app/shared/downloads/asset-download.service.spec.ts"
+  ],
+  "exclude": []
+}

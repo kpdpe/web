@@ -1,0 +1,25 @@
+<section class="page-hero compact">
+  <p class="eyebrow">From our community</p>
+  <h1>Testimonials</h1>
+  <p class="lede">
+    See how nonprofits use GiveAnywhere for QR giving, team fundraising, and clearer donor tracking.
+  </p>
+</section>
+
+<section class="section-block spotlight-grid verified-stories">
+  @for (story of stories; track story.name) {
+    <article class="spotlight-card">
+      <img [src]="story.image" [alt]="story.name" loading="lazy" />
+      <p class="eyebrow">{{ story.highlight }}</p>
+      <h2>{{ story.detail }}</h2>
+      <blockquote>“{{ story.quote }}”</blockquote>
+      <p>
+        <strong>{{ story.name }}</strong
+        ><br />{{ story.role }}
+      </p>
+      <a routerLink="/contact" [queryParams]="query.queryParams()" class="inline-link"
+        >Talk with GiveAnywhere</a
+      >
+    </article>
+  }
+</section>

@@ -1,0 +1,54 @@
+src/app/features/individual\sponsorship-tracking.component.ts:19:      <form class="individual-form-panel" [formGroup]="form" (ngSubmit)="save()">
+src/app/features/individual\sponsorship-tracking.component.ts:29:            <button ejs-button type="button" title="Remove Image" aria-label="Remove Image" [disabled]="busy()" (click)="removeImage()" class="btn deleteBtnList btn-trash-action-image p-0"><i class="bi bi-trash2" aria-hidden="true"></i></button>
+src/app/features/individual\sponsorship-tracking.component.ts:37:          <button ejs-button type="button" [disabled]="busy()" (click)="selected.set(null)">Cancel</button>
+src/app/features/individual\sponsorship-tracking.component.ts:44:          <button ejs-button type="button" [disabled]="busy()" (click)="confirmDelete()">Delete</button>
+src/app/features/individual\sponsorship-tracking.component.ts:45:          <button ejs-button type="button" [disabled]="busy()" (click)="pendingDelete.set(null)">Cancel</button>
+src/app/features/individual\sponsorship-tracking.component.ts:60:                <button ejs-button type="button" class="btn-apply editbtn" title="Edit Sponsorship" aria-label="Edit Sponsorship" [disabled]="busy() || !sponsorId(row)" (click)="edit(row)"><i class="bi bi-pencil-square" aria-hidden="true"></i></button>
+src/app/features/individual\sponsorship-tracking.component.ts:61:                <button ejs-button type="button" class="btn-apply deleteBtnList btn-trash-action p-0" title="Delete Sponsorship" aria-label="Delete Sponsorship" [disabled]="busy() || !sponsorId(row)" (click)="pendingDelete.set(row)"><i class="bi bi-trash2" aria-hidden="true"></i></button>
+src/app/features/individual\donation-tracking.component.ts:18:    <form [formGroup]="form" (ngSubmit)="applyFilter()" class="main-filter-tab card-white-board">
+src/app/features/individual\donation-tracking.component.ts:24:      <button ejs-button type="button" class="btn custom-btn pinkBtn" [disabled]="loading()" (click)="downloadPDF()"><i class="bi bi-download" aria-hidden="true"></i> Download Donations</button>
+src/app/features/individual\individual-web-repo.pages.ts:166:              <a *ngFor="let tile of donationTiles" class="individual-tile" [routerLink]="tile.route">
+src/app/features/individual\individual-web-repo.pages.ts:176:              <a *ngFor="let tile of supportTiles" class="individual-tile" [routerLink]="tile.route">
+src/app/features/individual\individual-web-repo.pages.ts:186:              <a *ngFor="let tile of incentiveTiles" class="individual-tile" [routerLink]="tile.route">
+src/app/features/individual\individual-web-repo.pages.ts:218:                    <li class="breadcrumb-item"><a [routerLink]="isIndividual() ? '/individualdashboard' : '/dashboard'">{{ isIndividual() ? 'My Account' : 'Management Console' }}</a></li>
+src/app/features/individual\individual-web-repo.pages.ts:270:        <a ejs-button routerLink="/individualdashboard" class="ga-back-button btn custom-btn lightBtn py-2">Go Back</a>
+src/app/features/individual\individual-web-repo.pages.ts:288:                  <button ejs-button type="button" class="btn custom-btn addstoreBtn py-2" (click)="searchOrganizations()">Search</button>
+src/app/features/individual\individual-web-repo.pages.ts:367:      <div class="individual-web-actions"><a ejs-button routerLink="/individualdashboard" class="ga-back-button btn custom-btn lightBtn py-2">Go Back</a></div>
+src/app/features/individual\individual-web-repo.pages.ts:379:      <div class="individual-actions"><a ejs-button routerLink="/individual/recuringsetup/new" class="btn custom-btn addstoreBtn py-2">Add Recurring Donation</a></div>
+src/app/features/individual\individual-web-repo.pages.ts:426:      <div class="individual-actions"><a ejs-button routerLink="/individualdashboard" class="ga-back-button btn custom-btn lightBtn py-2">Go Back</a><a ejs-button routerLink="/newuiindividualpledgedonation" class="btn custom-btn addstoreBtn py-2">Add Pledge Donation</a></div>
+src/app/features/individual\individual-web-repo.pages.ts:432:          <button ejs-button type="button" [disabled]="busy()" (click)="confirmDelete()">Delete</button>
+src/app/features/individual\individual-web-repo.pages.ts:433:          <button ejs-button type="button" [disabled]="busy()" (click)="pendingDelete.set(null)">Cancel</button>
+src/app/features/individual\individual-web-repo.pages.ts:447:                <a [routerLink]="['/individualpledgedonationhistory', data.organization_id, data.donor_contact_id, data.donor_pledge_id]" class="btn-apply" title="Pledge Donation History" aria-label="Pledge Donation History"><img src="/assets/individual-dashboard/data-analytics.png" alt="" width="24" /></a>
+src/app/features/individual\individual-web-repo.pages.ts:449:                <a [routerLink]="['/individual/pledgedonation', data.campaign_id, data.donor_pledge_id]" class="btn-apply editbtn" title="Edit Pledge Donation" aria-label="Edit Pledge Donation"><i class="bi bi-pencil-square" aria-hidden="true"></i></a>
+src/app/features/individual\individual-web-repo.pages.ts:450:                <button ejs-button type="button" class="btn deleteBtnList btn-trash-action p-0" title="Delete Pledge Donation" aria-label="Delete Pledge Donation" [disabled]="busy() || !data.donor_pledge_id" (click)="pendingDelete.set(data)"><i class="bi bi-trash2" aria-hidden="true"></i></button>
+src/app/features/individual\individual-web-repo.pages.ts:499:        <a ejs-button routerLink="/addcard" class="btn custom-btn addstoreBtn py-2">Add Card</a>
+src/app/features/individual\individual-web-repo.pages.ts:500:        <a ejs-button routerLink="/addbank" class="btn custom-btn lightBtn py-2">Add Bank</a>
+src/app/features/individual\individual-web-repo.pages.ts:534:      <div class="individual-actions"><a ejs-button routerLink="/sponsornonprofit" class="btn custom-btn addstoreBtn py-2">Sponsor Nonprofit</a></div>
+src/app/features/individual\individual-web-repo.pages.ts:578:      <form class="individual-form-panel" [formGroup]="form" (ngSubmit)="save()">
+src/app/features/individual\individual-web-repo.pages.ts:596:          <button ejs-button type="button" (click)="cancel()" class="btn custom-btn lightBtn py-2">Cancel</button>
+src/app/features/individual\individual-web-repo.pages.ts:611:        <a ejs-button routerLink="/individualdashboard" class="ga-back-button btn custom-btn lightBtn py-2">Go Back</a>
+src/app/features/individual\individual-web-repo.pages.ts:670:          <button ejs-button type="button" class="btn custom-btn addstoreBtn py-2" (click)="save()">Save Card</button>
+src/app/features/individual\individual-web-repo.pages.ts:671:          <a ejs-button routerLink="/individualdashboard/settings" class="btn custom-btn lightBtn py-2">Cancel</a>
+src/app/features/individual\individual-web-repo.pages.ts:721:          <a ejs-button routerLink="/individualdashboard/settings" class="btn custom-btn lightBtn py-2">Cancel</a>
+src/app/features/individual\individual-web-repo.pages.ts:752:              <button ejs-button type="button" class="btn custom-btn addstoreBtn py-2" (click)="admit()">Admit</button>
+src/app/features/individual\individual-web-repo.pages.ts:754:              <button ejs-button type="button" class="btn custom-btn lightBtn py-2" (click)="directions()">Get Direction</button>
+src/app/features/individual\individual-web-repo.pages.ts:813:              <button ejs-button type="button" class="btn custom-btn addstoreBtn py-2" (click)="admit()">Admit</button>
+src/app/features/individual\individual-web-repo.pages.ts:815:              <button ejs-button type="button" class="btn custom-btn lightBtn py-2" (click)="directions()">Get Direction</button>
+src/app/features/individual\individual-web-repo.pages.ts:865:                <button ejs-button type="button" class="btn custom-btn addstoreBtn py-2" (click)="searchOrganizations()">Search</button>
+src/app/features/individual\individual-web-repo.pages.ts:885:              <button ejs-button type="button" class="btn custom-btn addstoreBtn py-2" (click)="sponsor(campaign)">Sponsor</button>
+src/app/features/individual\individual-web-repo.pages.ts:936:      <div class="individual-web-actions"><a ejs-button routerLink="/individualdashboard/pledgedonation" class="ga-back-button btn custom-btn lightBtn py-2">Go Back</a></div>
+src/app/features/individual\individual-web-repo.pages.ts:983:        <div class="individual-actions"><button ejs-button type="button" class="btn custom-btn addstoreBtn py-2" (click)="accept()">Accept Invitation</button></div>
+src/app/features/individual\individual-web-repo.pages.ts:1019:      <div class="individual-web-actions"><a ejs-button routerLink="/individualdashboard/sponsortracking" class="ga-back-button btn custom-btn lightBtn py-2">Go Back</a></div>
+src/app/features/individual\individual-web-repo.pages.ts:1048:          <a ejs-button routerLink="/individualdashboard" class="btn custom-btn addstoreBtn py-2">Return to Dashboard</a>
+src/app/features/individual\individual-activity-summary.component.html:20:    <a class="report-link" routerLink="/individualdashboard/individualtrackdonation"
+src/app/features/individual\individual-activity-summary.component.html:29:      <a class="kpi" routerLink="/individualdashboard/individualtrackdonation"
+src/app/features/individual\individual-activity-summary.component.html:50:      <a class="kpi" routerLink="/individualdashboard/individualdonor"
+src/app/features/individual\individual-activity-summary.component.html:66:      <a class="kpi" routerLink="/individualdashboard/recurringdonations"
+src/app/features/individual\individual-activity-summary.component.html:86:      <a class="kpi" routerLink="/individualdashboard/pledgedonation"
+src/app/features/individual\individual-activity-summary.component.html:100:      <a class="kpi" routerLink="/individualdashboard/referrals"
+src/app/features/individual\individual-activity-summary.component.html:122:          <a routerLink="/individualdashboard/individualtrackdonation">View Details →</a>
+src/app/features/individual\individual-activity-summary.component.html:163:              routerLink="/individualdashboard/individualdonor"
+src/app/features/individual\individual-activity-summary.component.html:172:          <a routerLink="/individualdashboard/individualtrackdonation">View Details →</a>
+src/app/features/individual\individual-activity-summary.component.html:222:          <a routerLink="/individualdashboard/individualtrackdonation">View All →</a>
+src/app/features/individual\bank-setup.component.ts:16:    <form class="individual-form-panel individual-wallet-form" [formGroup]="form" (ngSubmit)="continue()">
+src/app/features/individual\bank-setup.component.ts:33:        <button ejs-button type="button" (click)="cancel()" class="btn custom-btn lightBtn py-2">Cancel</button>

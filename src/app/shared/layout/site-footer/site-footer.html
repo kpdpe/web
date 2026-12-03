@@ -1,0 +1,47 @@
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-summary">
+      <a class="footer-brand" routerLink="/home" [queryParams]="preservedQueryParams()">
+        <img src="/assets/giveanywhere-logo.png" alt="GiveAnywhere" width="191" height="60" />
+      </a>
+      <p>Launch campaigns, donation pages, QR giving, and supporter outreach with practical help from real people.</p>
+      <div class="footer-contact">
+        <a href="tel:+19493426501">(949) 342-6501</a>
+        <a href="mailto:support@gogiveanywhere.com">support&#64;gogiveanywhere.com</a>
+      </div>
+      <nav class="footer-social-links" aria-label="Follow GiveAnywhere">
+        <a href="https://www.facebook.com/people/gogiveanywherecom/61551488106306/" target="_blank" rel="noopener noreferrer" aria-label="GiveAnywhere on Facebook (opens in a new tab)">
+          <i class="bi bi-facebook" aria-hidden="true"></i>
+        </a>
+        <a href="https://x.com/GoGiveAnywhere" target="_blank" rel="noopener noreferrer" aria-label="GiveAnywhere on X (opens in a new tab)">
+          <img src="/assets/social/twitter-x.svg" width="20" height="20" alt="" />
+        </a>
+        <a href="https://www.linkedin.com/company/giveanywhere" target="_blank" rel="noopener noreferrer" aria-label="GiveAnywhere on LinkedIn (opens in a new tab)">
+          <i class="bi bi-linkedin" aria-hidden="true"></i>
+        </a>
+        <a href="https://www.youtube.com/channel/UC-9CxaXqd_10MVhyQtY2CbA" target="_blank" rel="noopener noreferrer" aria-label="GiveAnywhere on YouTube (opens in a new tab)">
+          <i class="bi bi-youtube" aria-hidden="true"></i>
+        </a>
+        <a href="https://www.instagram.com/gogiveanywhere/" target="_blank" rel="noopener noreferrer" aria-label="GiveAnywhere on Instagram (opens in a new tab)">
+          <i class="bi bi-instagram" aria-hidden="true"></i>
+        </a>
+      </nav>
+    </div>
+
+    <div class="footer-columns">
+      @for (group of footerGroups; track group.heading) {
+        <nav [attr.aria-label]="group.heading">
+          <h2>{{ group.heading }}</h2>
+          @for (item of group.items; track item.path + item.label) {
+            <a [routerLink]="item.path" [queryParams]="preservedQueryParams()">{{ item.label }}</a>
+          }
+        </nav>
+      }
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <p>&copy; {{ year }} GiveAnywhere. All rights reserved.</p>
+    <p>gogiveanywhere.com</p>
+  </div>
+</footer>

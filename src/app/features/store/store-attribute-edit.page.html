@@ -1,0 +1,174 @@
+<app-account-workspace-header />
+
+<main
+  class="platform-page inside-body-content campaign-admin web-campaign-page web-campaign-edit-page store-admin-page"
+>
+  <section class="features-hero-section purple-block-background">
+    <article class="container-new topheader-feature-relative">
+      <div class="row">
+        <div class="col-lg-6 col-md-6 col-sm-6 col-12 align-self-center">
+          <div class="features-content position-relative">
+            <h1 class="banner-title mb-4 text-white">
+              Store <span class="light-text">Attribute</span>
+            </h1>
+            <nav aria-label="breadcrumb">
+              <ol class="breadcrumb breadcrumb-header">
+                <li class="breadcrumb-item">
+                  <a routerLink="/dashboard">Management Console</a>
+                </li>
+                <li class="breadcrumb-item">
+                  <a [routerLink]="supportRoute('/store')">Store Management</a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">Attribute Detail</li>
+              </ol>
+            </nav>
+          </div>
+        </div>
+        <div class="col-lg-6 col-md-6 col-sm-6 col-12 align-self-center">
+          <div
+            class="fetaures-side-hero-image text-end position-relative d-flex justify-content-end"
+          >
+            <div class="button-video-icon-box d-flex flex-wrap flex-column align-items-center">
+              <img
+                src="/assets/web-source/images/new-ui-image/features/inner-sder/sideImg-org-account.png"
+                alt=""
+                aria-hidden="true"
+                class="img-fluid topFeatures-icon-images w-100 campaign-guide-image store-guide-image"
+              />
+              @if (!supportContext) { <app-store-guide context="Item Attributes" /> }
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="terms-sections-list">
+    <article class="container-new">
+      @if (supportContext) { <app-campaign-support-banner /> }
+
+      <div class="data-entries-store-lists">
+        <div class="action-buttons-top-table mb-lg-0 mb-md-0 mb-sm-3 mb-3">
+          <div class="table-top-btns d-flex justify-content-end flex-wrap">
+            <a ejs-button [routerLink]="supportRoute('/store/attributes')" class="ga-back-button btn custom-btn lightBtn py-2 me-lg-3 me-md-3 me-sm-3 me-0 mb-3 platform-action-back" iconCss="bi bi-arrow-left">Go Back</a>
+          </div>
+        </div>
+      </div>
+
+      @if (statusMessage()) {
+        <p class="home-config-status" [ngClass]="statusType()">{{ statusMessage() }}</p>
+      }
+
+      <div class="d-flex align-items-start flex-lg-nowrap flex-md-nowrap flex-sm-wrap flex-wrap w-100 accounts-tabs">
+
+        <app-store-navigation active="attributes"/>
+
+        <section class="tab-content flex-auto w-lg-auto w-md-auto w-sm-100 w-100 profileSetting-list-Content">
+          <div class="profile-settings">
+            <h2 class="platform-section-title-bar">Attribute Details</h2>
+            <div class="crm-data-imp-box bg-light p-3 border-solid">
+              <div class="row">
+                <div class="col-12 mb-3">
+                  <div class="tabel-data table-preview-box pb-3 h-100" [formGroup]="attributeForm">
+                    <div class="form-group mb-3">
+                      <label class="form-lable-update">Name</label>
+                      <ejs-textbox formControlName="name" placeholder="Name"
+                        [ngClass]="{ 'is-invalid': showFieldError('name') }"></ejs-textbox>
+                      @if (showFieldError('name')) {
+                        <small class="e-error">Name is required</small>
+                      }
+                    </div>
+                    <div class="form-group mb-3">
+                      <label class="form-lable-update">Description</label>
+                      <ejs-textbox [multiline]="true" rows="5" formControlName="description" placeholder="Description"
+                        [ngClass]="{ 'is-invalid': showFieldError('description') }"></ejs-textbox>
+                      @if (showFieldError('description')) {
+                        <small class="e-error">Description is required</small>
+                      }
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-12 mb-3">
+                  <div class="data-entries-store-lists right-side-form w-100">
+                    <div class="action-buttons-top-table w-100">
+                      <div class="table-top-btns d-flex justify-content-between flex-wrap w-100">
+                        <span class="lightBtnText boldtext py-2 me-auto mb-3 px-0">Attribute Fields</span>
+                        <button ejs-button type="button" class="btn custom-btn py-2 mb-3 platform-action-forward" (click)="addField()" iconCss="bi bi-plus-lg">
+                          Add Field
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="tabel-data table-preview-box h-100">
+                    @if (fields().length) {
+                      <div class="table-responsive table-shield-box">
+                        <ejs-grid [dataSource]="fieldGridRows()">
+                          <e-columns>
+                            <e-column headerText="Label" width="120" textAlign="Left" headerTextAlign="Left">
+                              <ng-template #template let-field>
+                                <ejs-textbox [value]="field.label" placeholder="Label" (change)="updateField(field.editIndex, 'label', $event)" />
+                              </ng-template>
+                            </e-column>
+                            <e-column headerText="Description" width="220" textAlign="Left" headerTextAlign="Left">
+                              <ng-template #template let-field>
+                                <ejs-textbox [value]="field.description" placeholder="Description" (change)="updateField(field.editIndex, 'description', $event)" />
+                              </ng-template>
+                            </e-column>
+                            <e-column headerText="Available" width="105" textAlign="Center" headerTextAlign="Center">
+                              <ng-template #template let-field>
+                                <ejs-switch [checked]="field.available" (change)="updateFieldSwitch(field.editIndex, $event)" />
+                              </ng-template>
+                            </e-column>
+                            <e-column headerText="# on hand" width="130" textAlign="Left" headerTextAlign="Left">
+                              <ng-template #template let-field>
+                                <ejs-numerictextbox [min]="0" [decimals]="0" format="n0" [value]="field.number_on_hand"
+                                  (change)="updateFieldNumber(field.editIndex, $event)" />
+                              </ng-template>
+                            </e-column>
+                            <e-column headerText="Action" width="84" textAlign="Center" headerTextAlign="Center">
+                              <ng-template #template let-field>
+                                <button ejs-button type="button" aria-label="Remove field" (click)="removeField(field.editIndex)" class="platform-grid-icon-action platform-action-stop">
+                                  <i class="bi bi-trash2" aria-hidden="true"></i>
+                                </button>
+                              </ng-template>
+                            </e-column>
+                          </e-columns>
+                        </ejs-grid>
+                      </div>
+                    }
+                    @if (!fields().length) {
+                      <p class="store-empty-note">No fields added.</p>
+                    }
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <div class="table-top-btns d-flex justify-content-end flex-lg-nowrap flex-wrap mt-4">
+                    <button
+                      ejs-button
+                      type="button"
+                      class="btn custom-btn greenBtn py-2 me-lg-3 me-md-0 me-sm-0 me-0 mb-3 w-lg-auto w-md-auto w-100 platform-action-forward"
+                      [disabled]="saving() || !loaded()"
+                      (click)="saveAttribute()"
+                     iconCss="bi bi-save">
+                      Save Attribute
+                    </button>
+                    <button
+                      ejs-button
+                      type="button"
+                      class="btn custom-btn pinkBtn py-2 mb-3 w-lg-auto w-md-auto w-100 platform-action-stop"
+                      [routerLink]="supportRoute('/store/attributes')"
+                     iconCss="bi bi-x-lg">
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </article>
+  </section>
+</main>

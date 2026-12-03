@@ -1,0 +1,84 @@
+<link rel="stylesheet" href="/assets/web-source/css/public-pages.css" />
+<section class="inner-enpin-section">
+  <div class="container-new">
+    <div class="modal-dialog modal-dialog-centered epinoption-modal">
+      <div class="modal-content">
+        <div class="modal-body">
+          <h1>Verify your organization's EIN</h1>
+          @if (!draft) {
+            <p role="status">Your signup details have expired. Return to signup to continue.</p>
+          }
+          @if (errorMessage()) {
+            <p role="alert">{{ errorMessage() }}</p>
+          }
+          @if (busy()) {
+            <p role="status">Creating your organization…</p>
+          }
+          <div class="row m-0 w-100">
+            <div class="col-lg-5 col-md-5 col-sm-5 col-12 align-self-center">
+              <div class="modalLeftContentEPIN">
+                <img
+                  src="/assets/web-source/onboarding/epin-fnd.png"
+                  class="img-fluid epinNotFind"
+                  alt="EIN not found"
+                />
+                <p class="epinInfo">Verify EIN is correctly entered.<br />If EIN is incorrect</p>
+                <button
+                  ejs-button
+                  type="button"
+                  class="btn custom-btn verfiyBtnEPIN platform-action-secondary"
+                  [disabled]="busy()"
+                  (click)="correctEin()"
+                 iconCss="bi bi-pencil-square">
+                  Correct EIN
+                </button>
+              </div>
+            </div>
+            <div class="col-lg-2 col-md-2 col-sm-2 col-12">
+              <div class="divider_OR"><span>OR</span></div>
+            </div>
+            <div class="col-lg-5 col-md-5 col-sm-5 col-12 align-self-center">
+              <div class="modalRightContentEpin">
+                <img
+                  src="/assets/web-source/onboarding/new_login_1.png"
+                  class="img-fluid epinNotFind"
+                  alt="New organization"
+                />
+                <p class="epinInfo">If this is a newly created organization</p>
+                <form [formGroup]="form" (ngSubmit)="continueNewOrganization()">
+                  <p>Re-enter your password to continue. We do not store signup passwords.</p>
+                  <app-password-field label="signup password">
+                    <ejs-textbox
+                      type="password"
+                      formControlName="password"
+                      placeholder="Signup password"
+                      [htmlAttributes]="{ 'aria-describedby': 'signup-reentry-password-rules',
+                        'aria-label': 'Signup password',
+                        autocomplete: 'new-password',
+                      }"
+                    />
+                  </app-password-field>
+                  <app-password-requirements
+                    requirementsId="signup-reentry-password-rules"
+                    [password]="form.controls.password.value"
+                  />
+                  @if (form.controls.password.touched && form.controls.password.invalid) {
+                    <p class="e-error">Enter your password of at least 8 characters.</p>
+                  }
+                  <button
+                    ejs-button
+                    type="submit"
+                    class="btn custom-btn anotherEpinOption platform-action-forward"
+                    [disabled]="busy() || accountCreated() || !draft"
+                   iconCss="bi bi-arrow-right">
+                    Continue as a new organization
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

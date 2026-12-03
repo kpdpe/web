@@ -1,0 +1,97 @@
+<div class="tabel-data table-preview-box section-tab-block">
+  <div class="table-top-btns d-flex justify-content-between flex-wrap">
+    <label class="campaign-search web-search-box mb-3">
+      <span class="sr-only">Search updates</span>
+      <ejs-textbox
+        type="text"
+        placeholder="Search..."
+        [value]="search"
+        (input)="searchChanged.emit($any($event).value ?? '')"
+        [showClearButton]="true"
+      ></ejs-textbox>
+      <span aria-hidden="true"></span>
+    </label>
+    <button
+      ejs-button
+      type="button"
+      class="btn custom-btn addstoreBtn py-2 mb-3"
+      (click)="toggleRequested.emit()"
+     [iconCss]="showForm ? 'bi bi-x-lg' : 'bi bi-plus-lg'" [class.platform-action-stop]="showForm" [class.platform-action-forward]="!showForm">
+      {{ showForm ? 'Close' : 'Add Updates' }}
+    </button>
+  </div>
+  @if (showForm) {
+    <app-newui-updates-addedit
+      [form]="form"
+      [saving]="saving"
+      [editingId]="editingId"
+      (saveRequested)="saveRequested.emit()"
+      (cancelRequested)="toggleRequested.emit()"
+    />
+  }
+  <div class="table-responsive">
+    <ejs-grid
+      #platformDateGrid1
+      [sortSettings]="{ columns: [{ field: 'create_date', direction: 'Descending' }] }"
+      class="table table-striped table-bordered home-config-web-table-grid"
+      [dataSource]="gridRows"
+      [allowPaging]="true"
+      [allowSorting]="true"
+      [pageSettings]="pageSettings"
+      [enableHover]="false"
+      [allowSelection]="false"
+    >
+      <e-columns>
+        <e-column
+          [sortComparer]="compareGridDates(platformDateGrid1, 'create_date')"
+          field="create_date"
+          headerText="Date"
+          width="120"
+          textAlign="Left"
+          headerTextAlign="Left"
+          ><ng-template #template let-data>{{
+            formatDate(data.create_date)
+          }}</ng-template></e-column
+        >
+        <e-column
+          field="name"
+          headerText="Name"
+          width="150"
+          clipMode="EllipsisWithTooltip"
+          textAlign="Left"
+          headerTextAlign="Left"
+        ></e-column>
+        <e-column
+          field="description"
+          headerText="Description"
+          width="150"
+          clipMode="EllipsisWithTooltip"
+          textAlign="Left"
+          headerTextAlign="Left"
+        ></e-column>
+        <e-column headerText="Actions" width="120" textAlign="Center" headerTextAlign="Center">
+          <ng-template #template let-data>
+            <button
+              ejs-button
+              type="button"
+              class="platform-grid-icon-action btn btn-apply editbtn p-0 platform-action-secondary"
+              title="Edit Campaign Update"
+              (click)="editRequested.emit(data)"
+            >
+              <i class="bi bi-pencil-square" aria-hidden="true"></i>
+            </button>
+            <button
+              ejs-button
+              type="button"
+              class="platform-grid-icon-action btn btn-apply deleteBtnList btn-trash-action p-0 m-1 platform-action-stop"
+              title="Delete Campaign Update"
+              (click)="deleteRequested.emit(data)"
+            >
+              <i class="bi bi-trash2" aria-hidden="true"></i>
+            </button>
+          </ng-template>
+        </e-column>
+      </e-columns>
+    </ejs-grid>
+  </div>
+</div>

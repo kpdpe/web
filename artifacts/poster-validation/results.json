@@ -1,0 +1,1291 @@
+{
+  "results": [
+    {
+      "channel": "campaign",
+      "style": "photo",
+      "format": "letter",
+      "width": 1700,
+      "height": 2200,
+      "pages": 1,
+      "points": [
+        612.0000000000001,
+        792
+      ],
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-campaign",
+      "renderedMs": 175.70000004768372,
+      "exportMs": 1583.5,
+      "warnings": []
+    },
+    {
+      "channel": "campaign",
+      "style": "photo",
+      "format": "a4",
+      "width": 1654,
+      "height": 2339,
+      "pages": 1,
+      "points": [
+        595.2755905511812,
+        841.8897637795278
+      ],
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-campaign",
+      "renderedMs": 34.700000047683716,
+      "exportMs": 1978.1000000238419,
+      "warnings": []
+    },
+    {
+      "channel": "campaign",
+      "style": "photo",
+      "format": "portrait",
+      "width": 1080,
+      "height": 1350,
+      "pages": null,
+      "points": null,
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-campaign",
+      "renderedMs": 29.200000047683716,
+      "exportMs": 27.799999952316284,
+      "warnings": []
+    },
+    {
+      "channel": "campaign",
+      "style": "photo",
+      "format": "square",
+      "width": 1080,
+      "height": 1080,
+      "pages": null,
+      "points": null,
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-campaign",
+      "renderedMs": 27.200000047683716,
+      "exportMs": 22,
+      "warnings": []
+    },
+    {
+      "channel": "campaign",
+      "style": "photo",
+      "format": "story",
+      "width": 1080,
+      "height": 1920,
+      "pages": null,
+      "points": null,
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-campaign",
+      "renderedMs": 24.600000023841858,
+      "exportMs": 31.09999990463257,
+      "warnings": []
+    },
+    {
+      "channel": "campaign",
+      "style": "minimal",
+      "format": "letter",
+      "width": 1700,
+      "height": 2200,
+      "pages": 1,
+      "points": [
+        612.0000000000001,
+        792
+      ],
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-campaign",
+      "renderedMs": 23.800000071525574,
+      "exportMs": 1732.1999999284744,
+      "warnings": []
+    },
+    {
+      "channel": "campaign",
+      "style": "minimal",
+      "format": "a4",
+      "width": 1654,
+      "height": 2339,
+      "pages": 1,
+      "points": [
+        595.2755905511812,
+        841.8897637795278
+      ],
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-campaign",
+      "renderedMs": 26.399999976158142,
+      "exportMs": 1396.7999999523163,
+      "warnings": []
+    },
+    {
+      "channel": "campaign",
+      "style": "minimal",
+      "format": "portrait",
+      "width": 1080,
+      "height": 1350,
+      "pages": null,
+      "points": null,
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-campaign",
+      "renderedMs": 29.600000023841858,
+      "exportMs": 46.299999952316284,
+      "warnings": []
+    },
+    {
+      "channel": "campaign",
+      "style": "minimal",
+      "format": "square",
+      "width": 1080,
+      "height": 1080,
+      "pages": null,
+      "points": null,
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-campaign",
+      "renderedMs": 25.799999952316284,
+      "exportMs": 24.200000047683716,
+      "warnings": []
+    },
+    {
+      "channel": "campaign",
+      "style": "minimal",
+      "format": "story",
+      "width": 1080,
+      "height": 1920,
+      "pages": null,
+      "points": null,
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-campaign",
+      "renderedMs": 20.700000047683716,
+      "exportMs": 31.899999976158142,
+      "warnings": []
+    },
+    {
+      "channel": "campaign",
+      "style": "color",
+      "format": "letter",
+      "width": 1700,
+      "height": 2200,
+      "pages": 1,
+      "points": [
+        612.0000000000001,
+        792
+      ],
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-campaign",
+      "renderedMs": 37.799999952316284,
+      "exportMs": 1890.8000000715256,
+      "warnings": []
+    },
+    {
+      "channel": "campaign",
+      "style": "color",
+      "format": "a4",
+      "width": 1654,
+      "height": 2339,
+      "pages": 1,
+      "points": [
+        595.2755905511812,
+        841.8897637795278
+      ],
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-campaign",
+      "renderedMs": 31.90000009536743,
+      "exportMs": 1856.5,
+      "warnings": []
+    },
+    {
+      "channel": "campaign",
+      "style": "color",
+      "format": "portrait",
+      "width": 1080,
+      "height": 1350,
+      "pages": null,
+      "points": null,
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-campaign",
+      "renderedMs": 29.5,
+      "exportMs": 33.60000002384186,
+      "warnings": []
+    },
+    {
+      "channel": "campaign",
+      "style": "color",
+      "format": "square",
+      "width": 1080,
+      "height": 1080,
+      "pages": null,
+      "points": null,
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-campaign",
+      "renderedMs": 25.200000047683716,
+      "exportMs": 32.5,
+      "warnings": []
+    },
+    {
+      "channel": "campaign",
+      "style": "color",
+      "format": "story",
+      "width": 1080,
+      "height": 1920,
+      "pages": null,
+      "points": null,
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-campaign",
+      "renderedMs": 30.600000023841858,
+      "exportMs": 52.10000002384186,
+      "warnings": []
+    },
+    {
+      "channel": "event",
+      "style": "photo",
+      "format": "letter",
+      "width": 1700,
+      "height": 2200,
+      "pages": 1,
+      "points": [
+        612.0000000000001,
+        792
+      ],
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-event",
+      "renderedMs": 52.10000002384186,
+      "exportMs": 2276.5,
+      "warnings": []
+    },
+    {
+      "channel": "event",
+      "style": "photo",
+      "format": "a4",
+      "width": 1654,
+      "height": 2339,
+      "pages": 1,
+      "points": [
+        595.2755905511812,
+        841.8897637795278
+      ],
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-event",
+      "renderedMs": 34.199999928474426,
+      "exportMs": 1637.3000000715256,
+      "warnings": []
+    },
+    {
+      "channel": "event",
+      "style": "photo",
+      "format": "portrait",
+      "width": 1080,
+      "height": 1350,
+      "pages": null,
+      "points": null,
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-event",
+      "renderedMs": 21.5,
+      "exportMs": 22.200000047683716,
+      "warnings": []
+    },
+    {
+      "channel": "event",
+      "style": "photo",
+      "format": "square",
+      "width": 1080,
+      "height": 1080,
+      "pages": null,
+      "points": null,
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-event",
+      "renderedMs": 19.799999952316284,
+      "exportMs": 15.799999952316284,
+      "warnings": []
+    },
+    {
+      "channel": "event",
+      "style": "photo",
+      "format": "story",
+      "width": 1080,
+      "height": 1920,
+      "pages": null,
+      "points": null,
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-event",
+      "renderedMs": 17.800000071525574,
+      "exportMs": 26.399999976158142,
+      "warnings": []
+    },
+    {
+      "channel": "event",
+      "style": "minimal",
+      "format": "letter",
+      "width": 1700,
+      "height": 2200,
+      "pages": 1,
+      "points": [
+        612.0000000000001,
+        792
+      ],
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-event",
+      "renderedMs": 18.5,
+      "exportMs": 1363.7999999523163,
+      "warnings": []
+    },
+    {
+      "channel": "event",
+      "style": "minimal",
+      "format": "a4",
+      "width": 1654,
+      "height": 2339,
+      "pages": 1,
+      "points": [
+        595.2755905511812,
+        841.8897637795278
+      ],
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-event",
+      "renderedMs": 17.100000023841858,
+      "exportMs": 1276.1999999284744,
+      "warnings": []
+    },
+    {
+      "channel": "event",
+      "style": "minimal",
+      "format": "portrait",
+      "width": 1080,
+      "height": 1350,
+      "pages": null,
+      "points": null,
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-event",
+      "renderedMs": 22,
+      "exportMs": 28.399999976158142,
+      "warnings": []
+    },
+    {
+      "channel": "event",
+      "style": "minimal",
+      "format": "square",
+      "width": 1080,
+      "height": 1080,
+      "pages": null,
+      "points": null,
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-event",
+      "renderedMs": 22.700000047683716,
+      "exportMs": 24.699999928474426,
+      "warnings": []
+    },
+    {
+      "channel": "event",
+      "style": "minimal",
+      "format": "story",
+      "width": 1080,
+      "height": 1920,
+      "pages": null,
+      "points": null,
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-event",
+      "renderedMs": 24.100000023841858,
+      "exportMs": 27.5,
+      "warnings": []
+    },
+    {
+      "channel": "event",
+      "style": "color",
+      "format": "letter",
+      "width": 1700,
+      "height": 2200,
+      "pages": 1,
+      "points": [
+        612.0000000000001,
+        792
+      ],
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-event",
+      "renderedMs": 23.100000023841858,
+      "exportMs": 1195.2000000476837,
+      "warnings": []
+    },
+    {
+      "channel": "event",
+      "style": "color",
+      "format": "a4",
+      "width": 1654,
+      "height": 2339,
+      "pages": 1,
+      "points": [
+        595.2755905511812,
+        841.8897637795278
+      ],
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-event",
+      "renderedMs": 19,
+      "exportMs": 1372.1999999284744,
+      "warnings": []
+    },
+    {
+      "channel": "event",
+      "style": "color",
+      "format": "portrait",
+      "width": 1080,
+      "height": 1350,
+      "pages": null,
+      "points": null,
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-event",
+      "renderedMs": 18.799999952316284,
+      "exportMs": 24.399999976158142,
+      "warnings": []
+    },
+    {
+      "channel": "event",
+      "style": "color",
+      "format": "square",
+      "width": 1080,
+      "height": 1080,
+      "pages": null,
+      "points": null,
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-event",
+      "renderedMs": 15.399999976158142,
+      "exportMs": 19.600000023841858,
+      "warnings": []
+    },
+    {
+      "channel": "event",
+      "style": "color",
+      "format": "story",
+      "width": 1080,
+      "height": 1920,
+      "pages": null,
+      "points": null,
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-event",
+      "renderedMs": 19.399999976158142,
+      "exportMs": 25.300000071525574,
+      "warnings": []
+    },
+    {
+      "channel": "store",
+      "style": "photo",
+      "format": "letter",
+      "width": 1700,
+      "height": 2200,
+      "pages": 1,
+      "points": [
+        612.0000000000001,
+        792
+      ],
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-store",
+      "renderedMs": 30.600000023841858,
+      "exportMs": 1208.7999999523163,
+      "warnings": []
+    },
+    {
+      "channel": "store",
+      "style": "photo",
+      "format": "a4",
+      "width": 1654,
+      "height": 2339,
+      "pages": 1,
+      "points": [
+        595.2755905511812,
+        841.8897637795278
+      ],
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-store",
+      "renderedMs": 18.199999928474426,
+      "exportMs": 1184.4000000953674,
+      "warnings": []
+    },
+    {
+      "channel": "store",
+      "style": "photo",
+      "format": "portrait",
+      "width": 1080,
+      "height": 1350,
+      "pages": null,
+      "points": null,
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-store",
+      "renderedMs": 22.899999976158142,
+      "exportMs": 20.600000023841858,
+      "warnings": []
+    },
+    {
+      "channel": "store",
+      "style": "photo",
+      "format": "square",
+      "width": 1080,
+      "height": 1080,
+      "pages": null,
+      "points": null,
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-store",
+      "renderedMs": 20.59999990463257,
+      "exportMs": 24.40000009536743,
+      "warnings": []
+    },
+    {
+      "channel": "store",
+      "style": "photo",
+      "format": "story",
+      "width": 1080,
+      "height": 1920,
+      "pages": null,
+      "points": null,
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-store",
+      "renderedMs": 17.399999976158142,
+      "exportMs": 30.800000071525574,
+      "warnings": []
+    },
+    {
+      "channel": "store",
+      "style": "minimal",
+      "format": "letter",
+      "width": 1700,
+      "height": 2200,
+      "pages": 1,
+      "points": [
+        612.0000000000001,
+        792
+      ],
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-store",
+      "renderedMs": 18.700000047683716,
+      "exportMs": 1056.3999999761581,
+      "warnings": []
+    },
+    {
+      "channel": "store",
+      "style": "minimal",
+      "format": "a4",
+      "width": 1654,
+      "height": 2339,
+      "pages": 1,
+      "points": [
+        595.2755905511812,
+        841.8897637795278
+      ],
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-store",
+      "renderedMs": 17,
+      "exportMs": 1128.3999999761581,
+      "warnings": []
+    },
+    {
+      "channel": "store",
+      "style": "minimal",
+      "format": "portrait",
+      "width": 1080,
+      "height": 1350,
+      "pages": null,
+      "points": null,
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-store",
+      "renderedMs": 16.699999928474426,
+      "exportMs": 25.399999976158142,
+      "warnings": []
+    },
+    {
+      "channel": "store",
+      "style": "minimal",
+      "format": "square",
+      "width": 1080,
+      "height": 1080,
+      "pages": null,
+      "points": null,
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-store",
+      "renderedMs": 17.399999976158142,
+      "exportMs": 19.800000071525574,
+      "warnings": []
+    },
+    {
+      "channel": "store",
+      "style": "minimal",
+      "format": "story",
+      "width": 1080,
+      "height": 1920,
+      "pages": null,
+      "points": null,
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-store",
+      "renderedMs": 17.40000009536743,
+      "exportMs": 29.299999952316284,
+      "warnings": []
+    },
+    {
+      "channel": "store",
+      "style": "color",
+      "format": "letter",
+      "width": 1700,
+      "height": 2200,
+      "pages": 1,
+      "points": [
+        612.0000000000001,
+        792
+      ],
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-store",
+      "renderedMs": 22.600000023841858,
+      "exportMs": 1113.6999999284744,
+      "warnings": []
+    },
+    {
+      "channel": "store",
+      "style": "color",
+      "format": "a4",
+      "width": 1654,
+      "height": 2339,
+      "pages": 1,
+      "points": [
+        595.2755905511812,
+        841.8897637795278
+      ],
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-store",
+      "renderedMs": 54,
+      "exportMs": 1804.3999999761581,
+      "warnings": []
+    },
+    {
+      "channel": "store",
+      "style": "color",
+      "format": "portrait",
+      "width": 1080,
+      "height": 1350,
+      "pages": null,
+      "points": null,
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-store",
+      "renderedMs": 42.699999928474426,
+      "exportMs": 27.600000023841858,
+      "warnings": []
+    },
+    {
+      "channel": "store",
+      "style": "color",
+      "format": "square",
+      "width": 1080,
+      "height": 1080,
+      "pages": null,
+      "points": null,
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-store",
+      "renderedMs": 32.5,
+      "exportMs": 26.5,
+      "warnings": []
+    },
+    {
+      "channel": "store",
+      "style": "color",
+      "format": "story",
+      "width": 1080,
+      "height": 1920,
+      "pages": null,
+      "points": null,
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-store",
+      "renderedMs": 20,
+      "exportMs": 33.60000002384186,
+      "warnings": []
+    },
+    {
+      "channel": "raffle",
+      "style": "photo",
+      "format": "letter",
+      "width": 1700,
+      "height": 2200,
+      "pages": 1,
+      "points": [
+        612.0000000000001,
+        792
+      ],
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-raffle",
+      "renderedMs": 40.10000002384186,
+      "exportMs": 1418.5,
+      "warnings": []
+    },
+    {
+      "channel": "raffle",
+      "style": "photo",
+      "format": "a4",
+      "width": 1654,
+      "height": 2339,
+      "pages": 1,
+      "points": [
+        595.2755905511812,
+        841.8897637795278
+      ],
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-raffle",
+      "renderedMs": 25.100000023841858,
+      "exportMs": 1662.3000000715256,
+      "warnings": []
+    },
+    {
+      "channel": "raffle",
+      "style": "photo",
+      "format": "portrait",
+      "width": 1080,
+      "height": 1350,
+      "pages": null,
+      "points": null,
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-raffle",
+      "renderedMs": 27.600000023841858,
+      "exportMs": 24.899999976158142,
+      "warnings": []
+    },
+    {
+      "channel": "raffle",
+      "style": "photo",
+      "format": "square",
+      "width": 1080,
+      "height": 1080,
+      "pages": null,
+      "points": null,
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-raffle",
+      "renderedMs": 19.299999952316284,
+      "exportMs": 24.40000009536743,
+      "warnings": []
+    },
+    {
+      "channel": "raffle",
+      "style": "photo",
+      "format": "story",
+      "width": 1080,
+      "height": 1920,
+      "pages": null,
+      "points": null,
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-raffle",
+      "renderedMs": 27,
+      "exportMs": 34.699999928474426,
+      "warnings": []
+    },
+    {
+      "channel": "raffle",
+      "style": "minimal",
+      "format": "letter",
+      "width": 1700,
+      "height": 2200,
+      "pages": 1,
+      "points": [
+        612.0000000000001,
+        792
+      ],
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-raffle",
+      "renderedMs": 19.799999952316284,
+      "exportMs": 1191.3000000715256,
+      "warnings": []
+    },
+    {
+      "channel": "raffle",
+      "style": "minimal",
+      "format": "a4",
+      "width": 1654,
+      "height": 2339,
+      "pages": 1,
+      "points": [
+        595.2755905511812,
+        841.8897637795278
+      ],
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-raffle",
+      "renderedMs": 19.799999952316284,
+      "exportMs": 816.8000000715256,
+      "warnings": []
+    },
+    {
+      "channel": "raffle",
+      "style": "minimal",
+      "format": "portrait",
+      "width": 1080,
+      "height": 1350,
+      "pages": null,
+      "points": null,
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-raffle",
+      "renderedMs": 18.100000023841858,
+      "exportMs": 18.799999952316284,
+      "warnings": []
+    },
+    {
+      "channel": "raffle",
+      "style": "minimal",
+      "format": "square",
+      "width": 1080,
+      "height": 1080,
+      "pages": null,
+      "points": null,
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-raffle",
+      "renderedMs": 13.700000047683716,
+      "exportMs": 15.199999928474426,
+      "warnings": []
+    },
+    {
+      "channel": "raffle",
+      "style": "minimal",
+      "format": "story",
+      "width": 1080,
+      "height": 1920,
+      "pages": null,
+      "points": null,
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-raffle",
+      "renderedMs": 16.200000047683716,
+      "exportMs": 23.700000047683716,
+      "warnings": []
+    },
+    {
+      "channel": "raffle",
+      "style": "color",
+      "format": "letter",
+      "width": 1700,
+      "height": 2200,
+      "pages": 1,
+      "points": [
+        612.0000000000001,
+        792
+      ],
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-raffle",
+      "renderedMs": 18.799999952316284,
+      "exportMs": 960.7000000476837,
+      "warnings": []
+    },
+    {
+      "channel": "raffle",
+      "style": "color",
+      "format": "a4",
+      "width": 1654,
+      "height": 2339,
+      "pages": 1,
+      "points": [
+        595.2755905511812,
+        841.8897637795278
+      ],
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-raffle",
+      "renderedMs": 21.899999976158142,
+      "exportMs": 1189.2000000476837,
+      "warnings": []
+    },
+    {
+      "channel": "raffle",
+      "style": "color",
+      "format": "portrait",
+      "width": 1080,
+      "height": 1350,
+      "pages": null,
+      "points": null,
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-raffle",
+      "renderedMs": 17.399999976158142,
+      "exportMs": 18.600000023841858,
+      "warnings": []
+    },
+    {
+      "channel": "raffle",
+      "style": "color",
+      "format": "square",
+      "width": 1080,
+      "height": 1080,
+      "pages": null,
+      "points": null,
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-raffle",
+      "renderedMs": 17.09999990463257,
+      "exportMs": 20.600000023841858,
+      "warnings": []
+    },
+    {
+      "channel": "raffle",
+      "style": "color",
+      "format": "story",
+      "width": 1080,
+      "height": 1920,
+      "pages": null,
+      "points": null,
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-raffle",
+      "renderedMs": 16.40000009536743,
+      "exportMs": 28,
+      "warnings": []
+    },
+    {
+      "channel": "auction",
+      "style": "photo",
+      "format": "letter",
+      "width": 1700,
+      "height": 2200,
+      "pages": 1,
+      "points": [
+        612.0000000000001,
+        792
+      ],
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-auction",
+      "renderedMs": 20,
+      "exportMs": 877.7999999523163,
+      "warnings": []
+    },
+    {
+      "channel": "auction",
+      "style": "photo",
+      "format": "a4",
+      "width": 1654,
+      "height": 2339,
+      "pages": 1,
+      "points": [
+        595.2755905511812,
+        841.8897637795278
+      ],
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-auction",
+      "renderedMs": 27.699999928474426,
+      "exportMs": 1256.6000000238419,
+      "warnings": []
+    },
+    {
+      "channel": "auction",
+      "style": "photo",
+      "format": "portrait",
+      "width": 1080,
+      "height": 1350,
+      "pages": null,
+      "points": null,
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-auction",
+      "renderedMs": 15,
+      "exportMs": 23.59999990463257,
+      "warnings": []
+    },
+    {
+      "channel": "auction",
+      "style": "photo",
+      "format": "square",
+      "width": 1080,
+      "height": 1080,
+      "pages": null,
+      "points": null,
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-auction",
+      "renderedMs": 12,
+      "exportMs": 18.399999976158142,
+      "warnings": []
+    },
+    {
+      "channel": "auction",
+      "style": "photo",
+      "format": "story",
+      "width": 1080,
+      "height": 1920,
+      "pages": null,
+      "points": null,
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-auction",
+      "renderedMs": 17.300000071525574,
+      "exportMs": 24.899999976158142,
+      "warnings": []
+    },
+    {
+      "channel": "auction",
+      "style": "minimal",
+      "format": "letter",
+      "width": 1700,
+      "height": 2200,
+      "pages": 1,
+      "points": [
+        612.0000000000001,
+        792
+      ],
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-auction",
+      "renderedMs": 13.100000023841858,
+      "exportMs": 788.5,
+      "warnings": []
+    },
+    {
+      "channel": "auction",
+      "style": "minimal",
+      "format": "a4",
+      "width": 1654,
+      "height": 2339,
+      "pages": 1,
+      "points": [
+        595.2755905511812,
+        841.8897637795278
+      ],
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-auction",
+      "renderedMs": 16.5,
+      "exportMs": 893.8999999761581,
+      "warnings": []
+    },
+    {
+      "channel": "auction",
+      "style": "minimal",
+      "format": "portrait",
+      "width": 1080,
+      "height": 1350,
+      "pages": null,
+      "points": null,
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-auction",
+      "renderedMs": 18.300000071525574,
+      "exportMs": 19.5,
+      "warnings": []
+    },
+    {
+      "channel": "auction",
+      "style": "minimal",
+      "format": "square",
+      "width": 1080,
+      "height": 1080,
+      "pages": null,
+      "points": null,
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-auction",
+      "renderedMs": 20.899999976158142,
+      "exportMs": 18.100000023841858,
+      "warnings": []
+    },
+    {
+      "channel": "auction",
+      "style": "minimal",
+      "format": "story",
+      "width": 1080,
+      "height": 1920,
+      "pages": null,
+      "points": null,
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-auction",
+      "renderedMs": 15.700000047683716,
+      "exportMs": 23.59999990463257,
+      "warnings": []
+    },
+    {
+      "channel": "auction",
+      "style": "color",
+      "format": "letter",
+      "width": 1700,
+      "height": 2200,
+      "pages": 1,
+      "points": [
+        612.0000000000001,
+        792
+      ],
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-auction",
+      "renderedMs": 21.600000023841858,
+      "exportMs": 890.2999999523163,
+      "warnings": []
+    },
+    {
+      "channel": "auction",
+      "style": "color",
+      "format": "a4",
+      "width": 1654,
+      "height": 2339,
+      "pages": 1,
+      "points": [
+        595.2755905511812,
+        841.8897637795278
+      ],
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-auction",
+      "renderedMs": 18.899999976158142,
+      "exportMs": 838.2000000476837,
+      "warnings": []
+    },
+    {
+      "channel": "auction",
+      "style": "color",
+      "format": "portrait",
+      "width": 1080,
+      "height": 1350,
+      "pages": null,
+      "points": null,
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-auction",
+      "renderedMs": 15,
+      "exportMs": 20.700000047683716,
+      "warnings": []
+    },
+    {
+      "channel": "auction",
+      "style": "color",
+      "format": "square",
+      "width": 1080,
+      "height": 1080,
+      "pages": null,
+      "points": null,
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-auction",
+      "renderedMs": 20,
+      "exportMs": 24.59999990463257,
+      "warnings": []
+    },
+    {
+      "channel": "auction",
+      "style": "color",
+      "format": "story",
+      "width": 1080,
+      "height": 1920,
+      "pages": null,
+      "points": null,
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-auction",
+      "renderedMs": 29.300000071525574,
+      "exportMs": 53.799999952316284,
+      "warnings": []
+    },
+    {
+      "channel": "workshop",
+      "style": "photo",
+      "format": "letter",
+      "width": 1700,
+      "height": 2200,
+      "pages": 1,
+      "points": [
+        612.0000000000001,
+        792
+      ],
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-workshop",
+      "renderedMs": 33.5,
+      "exportMs": 1391.1000000238419,
+      "warnings": []
+    },
+    {
+      "channel": "workshop",
+      "style": "photo",
+      "format": "a4",
+      "width": 1654,
+      "height": 2339,
+      "pages": 1,
+      "points": [
+        595.2755905511812,
+        841.8897637795278
+      ],
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-workshop",
+      "renderedMs": 23.5,
+      "exportMs": 857.6000000238419,
+      "warnings": []
+    },
+    {
+      "channel": "workshop",
+      "style": "photo",
+      "format": "portrait",
+      "width": 1080,
+      "height": 1350,
+      "pages": null,
+      "points": null,
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-workshop",
+      "renderedMs": 15.300000071525574,
+      "exportMs": 28.799999952316284,
+      "warnings": []
+    },
+    {
+      "channel": "workshop",
+      "style": "photo",
+      "format": "square",
+      "width": 1080,
+      "height": 1080,
+      "pages": null,
+      "points": null,
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-workshop",
+      "renderedMs": 15.700000047683716,
+      "exportMs": 15.699999928474426,
+      "warnings": []
+    },
+    {
+      "channel": "workshop",
+      "style": "photo",
+      "format": "story",
+      "width": 1080,
+      "height": 1920,
+      "pages": null,
+      "points": null,
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-workshop",
+      "renderedMs": 15.399999976158142,
+      "exportMs": 22.299999952316284,
+      "warnings": []
+    },
+    {
+      "channel": "workshop",
+      "style": "minimal",
+      "format": "letter",
+      "width": 1700,
+      "height": 2200,
+      "pages": 1,
+      "points": [
+        612.0000000000001,
+        792
+      ],
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-workshop",
+      "renderedMs": 14.100000023841858,
+      "exportMs": 823.5999999046326,
+      "warnings": []
+    },
+    {
+      "channel": "workshop",
+      "style": "minimal",
+      "format": "a4",
+      "width": 1654,
+      "height": 2339,
+      "pages": 1,
+      "points": [
+        595.2755905511812,
+        841.8897637795278
+      ],
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-workshop",
+      "renderedMs": 17.399999976158142,
+      "exportMs": 685.1000000238419,
+      "warnings": []
+    },
+    {
+      "channel": "workshop",
+      "style": "minimal",
+      "format": "portrait",
+      "width": 1080,
+      "height": 1350,
+      "pages": null,
+      "points": null,
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-workshop",
+      "renderedMs": 13.5,
+      "exportMs": 13.399999976158142,
+      "warnings": []
+    },
+    {
+      "channel": "workshop",
+      "style": "minimal",
+      "format": "square",
+      "width": 1080,
+      "height": 1080,
+      "pages": null,
+      "points": null,
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-workshop",
+      "renderedMs": 15.399999976158142,
+      "exportMs": 17.399999976158142,
+      "warnings": []
+    },
+    {
+      "channel": "workshop",
+      "style": "minimal",
+      "format": "story",
+      "width": 1080,
+      "height": 1920,
+      "pages": null,
+      "points": null,
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-workshop",
+      "renderedMs": 12.199999928474426,
+      "exportMs": 19.899999976158142,
+      "warnings": []
+    },
+    {
+      "channel": "workshop",
+      "style": "color",
+      "format": "letter",
+      "width": 1700,
+      "height": 2200,
+      "pages": 1,
+      "points": [
+        612.0000000000001,
+        792
+      ],
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-workshop",
+      "renderedMs": 12.600000023841858,
+      "exportMs": 760.8999999761581,
+      "warnings": []
+    },
+    {
+      "channel": "workshop",
+      "style": "color",
+      "format": "a4",
+      "width": 1654,
+      "height": 2339,
+      "pages": 1,
+      "points": [
+        595.2755905511812,
+        841.8897637795278
+      ],
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-workshop",
+      "renderedMs": 17,
+      "exportMs": 792.3000000715256,
+      "warnings": []
+    },
+    {
+      "channel": "workshop",
+      "style": "color",
+      "format": "portrait",
+      "width": 1080,
+      "height": 1350,
+      "pages": null,
+      "points": null,
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-workshop",
+      "renderedMs": 13.600000023841858,
+      "exportMs": 17.899999976158142,
+      "warnings": []
+    },
+    {
+      "channel": "workshop",
+      "style": "color",
+      "format": "square",
+      "width": 1080,
+      "height": 1080,
+      "pages": null,
+      "points": null,
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-workshop",
+      "renderedMs": 10.100000023841858,
+      "exportMs": 12.399999976158142,
+      "warnings": []
+    },
+    {
+      "channel": "workshop",
+      "style": "color",
+      "format": "story",
+      "width": 1080,
+      "height": 1920,
+      "pages": null,
+      "points": null,
+      "qr": "https://tinyurl.gogiveanywhere.com/poster-test-workshop",
+      "renderedMs": 13.799999952316284,
+      "exportMs": 32.800000071525574,
+      "warnings": []
+    }
+  ],
+  "targeted": [
+    "long-text-no-clipping",
+    "draft-no-qr",
+    "show-qr-option",
+    "png-failure",
+    "pdf-failure",
+    "qr-failure"
+  ],
+  "errors": []
+}

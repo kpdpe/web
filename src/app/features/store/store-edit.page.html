@@ -1,0 +1,352 @@
+<app-account-workspace-header />
+
+<main
+  class="platform-page inside-body-content campaign-admin web-campaign-page web-campaign-edit-page store-admin-page"
+>
+  <section class="features-hero-section purple-block-background">
+    <article class="container-new topheader-feature-relative">
+      <div class="row">
+        <div class="col-lg-6 col-md-6 col-sm-6 col-12 align-self-center">
+          <div class="features-content position-relative">
+            <h1 class="banner-title mb-4 text-white">
+              {{ storeId ? 'Edit' : 'Add' }} <span class="light-text">Store</span>
+            </h1>
+            <nav aria-label="breadcrumb">
+              <ol class="breadcrumb breadcrumb-header">
+                <li class="breadcrumb-item"><a routerLink="/dashboard">Management Console</a></li>
+                <li class="breadcrumb-item"><a [routerLink]="supportContext ? ['/operations/stores/support'] : supportRoute('/store')"
+              [queryParams]="supportContext ? { organization: supportContext.value.organization.organization_id, record: supportContext.value.record?.record_id, type: 'store' } : null">Store Management</a></li>
+                <li class="breadcrumb-item active" aria-current="page">
+                  {{ storeId ? 'Edit Store' : 'Add Store' }}
+                </li>
+              </ol>
+            </nav>
+          </div>
+        </div>
+        <div class="col-lg-6 col-md-6 col-sm-6 col-12 align-self-center">
+          <div
+            class="fetaures-side-hero-image text-end position-relative d-flex justify-content-end"
+          >
+            <div class="button-video-icon-box d-flex flex-wrap flex-column align-items-center">
+              <img
+                src="/assets/web-source/images/new-ui-image/features/inner-sder/sideImg-org-account.png"
+                alt=""
+                aria-hidden="true"
+                class="img-fluid topFeatures-icon-images w-100 campaign-guide-image store-guide-image"
+              />
+              @if (!supportContext) { <app-store-guide
+                [context]="
+                  section() === 'import'
+                    ? 'Import Store Items'
+                    : section() === 'downloads'
+                      ? 'Downloads'
+                      : storeId
+                        ? 'Edit Store'
+                        : 'Add Store'
+                "
+              /> }
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="terms-sections-list">
+    <article class="container-new">
+      @if (supportContext) { <app-campaign-support-banner /> }
+      <div class="data-entries-store-lists">
+        <div class="action-buttons-top-table mb-lg-0 mb-md-0 mb-sm-3 mb-3">
+          <div class="table-top-btns d-flex justify-content-end flex-wrap">
+            <a
+              ejs-button
+              [routerLink]="supportContext ? ['/operations/stores/support'] : supportRoute('/store')"
+              [queryParams]="supportContext ? { organization: supportContext.value.organization.organization_id, record: supportContext.value.record?.record_id, type: 'store' } : null"
+              class="ga-back-button btn custom-btn lightBtn py-2 me-lg-3 me-md-3 me-sm-3 me-0 mb-3 align-self-center platform-action-back"
+               iconCss="bi bi-arrow-left">Go Back</a>
+          </div>
+        </div>
+      </div>
+
+      @if (statusMessage()) {
+      <p class="home-config-status" [ngClass]="statusType()">{{ statusMessage() }}</p>
+      }
+
+      <div
+        class="d-flex align-items-start flex-lg-nowrap flex-md-nowrap flex-sm-wrap flex-wrap w-100 accounts-tabs"
+      >
+        <app-store-navigation [editor]="true" [storeId]="storeId" [active]="section()" />
+
+        <section
+          class="tab-content flex-auto w-lg-auto w-md-auto w-sm-100 w-100 profileSetting-list-Content"
+        >
+          <section class="tab-pane fade show active px-lg-3 px-md-3 px-sm-0 px-0">
+            <div class="profile-settings">
+              @if (section() === 'information') {
+              @if (!storeId && !supportContext?.creationChannel) {
+                <app-channel-guided-creation channel="store" (expertChange)="guidedExpert.set($event)" />
+              }
+              @if (storeId || guidedExpert()) {
+              @if (storeId) { <h2 class="platform-section-title-bar">Information</h2> }
+              <div
+                class="crm-data-imp-box bg-light p-3 border-solid store-web-edit-panel"
+                [formGroup]="storeForm"
+              >
+                <form>
+                  <div class="row">
+                    <div class="platform-information-grid store-information-grid">
+                      <section
+                        class="platform-information-section platform-information-details"
+                        aria-labelledby="store-details-title"
+                      >
+                        <h2 id="store-details-title">Store Details</h2>
+                        
+                        <div class="col-12 mb-10 p-0">
+                          <label class="form-label" for="store-campaign"
+                            >Campaign Association</label
+                          >
+                          <ejs-dropdownlist
+                            [allowFiltering]="true"
+                            popupHeight="300px"
+                            [zIndex]="1100"
+                            id="store-campaign"
+                            [fields]="campaignFields"
+                            [dataSource]="campaigns()"
+                            formControlName="campaign_id"
+                            class="custom-form-control"
+                            placeholder="Select Campaign"
+                          ></ejs-dropdownlist>
+                          @if (showFieldError('campaign_id')) {
+                          <small class="e-error">Campaign Association is required</small>
+                          }
+                        </div>
+<div class="col-12 mb-10 p-0">
+                          <label class="form-label" for="store-name">Name</label>
+                          <ejs-textbox
+                            id="store-name"
+                            placeholder="Name"
+                            formControlName="storeName"
+                            [ngClass]="{ 'is-invalid': showFieldError('storeName') }"
+                          ></ejs-textbox>
+                          @if (showFieldError('storeName')) {
+                          <small class="e-error">Name is required</small>
+                          }
+                        </div>
+
+                        <div class="store-information-description">
+                          <label class="form-label" for="store-description">Description</label>
+                          <ejs-textbox
+                            id="store-description"
+                            placeholder="About your store"
+                            [multiline]="true"
+                            formControlName="description"
+                            [ngClass]="{ 'is-invalid': showFieldError('description') }"
+                          ></ejs-textbox>
+                          @if (showFieldError('description')) {
+                          <small class="e-error">Description is required</small>
+                          }
+                        </div>
+                      </section>
+                      <section
+                        class="platform-information-section"
+                        aria-labelledby="store-media-title"
+                      >
+                        <h2 id="store-media-title">Media &amp; Visibility</h2>
+                        <app-image-field
+                          #selectFile
+                          wrapperClass="form-group mb-0 store-information-logo"
+                          label="Logo"
+                          imageAlt="Logo"
+                          [allowDrop]="true"
+                          [previewUrl]="previewUrl()"
+                          (selected)="clickUpload($event)"
+                          (removed)="removeImage($event)"
+                        />
+                        @if (storeId) {
+                        <div class="mb-10 d-flex align-items-center justify-content-between">
+                          <label class="form-lable-update mb-0">Make available on Web Page</label>
+                          <ejs-switch
+                            formControlName="open"
+                            aria-label="Make available on Web Page"
+                          ></ejs-switch>
+                        </div>
+                        }
+                        <div class="mb-10 d-flex align-items-center justify-content-between">
+                          <label for="store-additional-info" class="form-lable-update mb-0"
+                            >Additional Information Required</label
+                          >
+                          <ejs-switch
+                            id="store-additional-info"
+                            formControlName="required_additional_info"
+                          />
+                        </div>
+                      </section>
+                    </div>
+                    <div class="col-lg-12 col-md-12 col-sm-12 col-12 p-0">
+                      <app-registration-additional-info
+                        [hidden]="!storeForm.controls.required_additional_info.value"
+                        [enabled]="storeForm.controls.required_additional_info.value"
+                        source="store"
+                        [heading]="
+                            storeId ? 'Attendee Information Request' : 'Buyer Information Request'
+                          "
+                        [moduleId]="storeId"
+                      />
+                      <div
+                        class="table-top-btns d-flex justify-content-end flex-lg-nowrap flex-wrap mt-4 col-sm-12"
+                      >
+                        <button
+                          ejs-button
+                          type="button"
+                          class="btn custom-btn greenBtn py-2 me-2 platform-action-forward"
+                          [disabled]="saving() || !loaded() || (storeId && !itemsLoaded())"
+                          (click)="saveStore()"
+                         iconCss="bi bi-save">
+                          {{ saving() ? 'Saving store…' : 'Save Store' }}
+                        </button>
+                        <button
+                          ejs-button
+                          type="button"
+                          class="btn custom-btn pinkBtn py-2 platform-action-stop"
+                          (click)="cancel()"
+                         iconCss="bi bi-x-lg">
+                          Cancel
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </form>
+              </div>
+              }
+              }
+            </div>
+            @if (storeId && section() === 'information') {
+            <h2>Store Items</h2>
+            <a ejs-button [routerLink]="supportRoute(['/store', storeId, 'item', 'add'])" iconCss="bi bi-plus-lg" class="platform-action-forward">Add Store Item</a>
+            @if (storeOpen()) {
+            <a ejs-button [href]="storeUrl()" target="_blank" rel="noopener" iconCss="bi bi-shop" class="platform-action-primary">Go To Store Page</a>
+            }
+            <ejs-grid [dataSource]="items()" [allowPaging]="true" [allowSorting]="true"
+              ><e-columns>
+                <e-column field="name" headerText="Name" width="180" headerTextAlign="Left" />
+                <e-column
+                  field="description"
+                  headerText="Description"
+                  width="220"
+                  headerTextAlign="Left"
+                />
+                <e-column
+                  field="price"
+                  headerText="Price"
+                  format="C2"
+                  textAlign="Right"
+                  width="110"
+                  headerTextAlign="Right"
+                />
+                <e-column headerText="Actions" width="160"
+                  ><ng-template #template let-item>
+                    <a
+                      ejs-button
+                      [routerLink]="supportRoute(['/store', storeId, 'item', 'edit', item.storefront_item_id])"
+                      aria-label="Edit store item"
+                       class="platform-action-secondary"><i class="bi bi-pencil-square"></i> Edit</a>
+                    <button
+                      ejs-button
+                      type="button"
+                      (click)="deleteItem(item)"
+                      aria-label="Delete store item"
+                     class="platform-action-stop">
+                      <i class="bi bi-trash2"></i> Delete
+                    </button>
+                  </ng-template></e-column
+                >
+              </e-columns></ejs-grid
+            >
+            } @if (storeId && section() === 'import') {
+            <section class="store-import-panel" aria-labelledby="store-import-heading">
+              <h2 id="store-import-heading">Import Store Items</h2>
+              <div class="store-import-form">
+                <ejs-multiselect
+                  id="store-import-items"
+                  cssClass="store-import-select"
+                  [dataSource]="importItems()"
+                  [fields]="itemFields"
+                  [value]="selectedImportIds()"
+                  (change)="selectedImportIds.set($event.value || [])"
+                  mode="CheckBox"
+                  [showSelectAll]="true"
+                  [showDropDownIcon]="true"
+                  [allowFiltering]="true"
+                  filterBarPlaceholder="Search Store item"
+                  popupHeight="270px"
+                  [zIndex]="1100"
+                  placeholder="Select Store Item(s)"
+                  [htmlAttributes]="{ 'aria-label': 'Select Store Items' }"
+                />
+                <div class="store-import-actions">
+                  <button
+                    ejs-button
+                    class="store-import-submit platform-action-secondary"
+                    type="button"
+                    [disabled]="importing() || !selectedImportIds().length"
+                    (click)="importSelectedItems()"
+                   iconCss="bi bi-box-arrow-in-down">
+                    {{ importing() ? 'Importing…' : 'Import' }}
+                  </button>
+                </div>
+              </div>
+            </section>
+            } @if (storeId && section() === 'downloads') {
+            <section class="store-downloads-panel" aria-label="Store downloads">
+              <app-poster-editor channel="store" [channelId]="storeId" />
+              <h2 class="platform-section-title-bar">Downloads</h2>
+              <app-channel-download-notice
+                channel="store"
+                activity="purchases"
+                [open]="loaded() ? storeOpen() : undefined"
+              />
+              <div class="store-downloads-options">
+                <article class="store-downloads-option">
+                  <h2>QR Code Web Page Link</h2>
+                  <app-download-card
+                    image="/assets/store/download-QR-ftr.png"
+                    title="QR Code Download"
+                    description="Scan will Link to Store Web Page"
+                    buttonLabel="Download QR Code"
+                    [available]="loaded()"
+                    unavailableText="Loading store…"
+                    [busy]="downloading()"
+                    (downloadRequested)="download('qrcode')"
+                  />
+                </article>
+                <article class="store-downloads-option">
+                  <h2>IFrame Block</h2>
+                  <app-download-card
+                    image="/assets/store/download-store.png"
+                    title="HTML Block"
+                    description="Place on your page to IFrame"
+                    buttonLabel="Download Store IFrame"
+                    [available]="loaded()"
+                    unavailableText="Loading store…"
+                    [busy]="downloading()"
+                    (downloadRequested)="download('block')"
+                  />
+                </article>
+              </div>
+              @if (downloading()) {
+              <p role="status">Preparing your download…</p>
+              }
+            </section>
+            }
+          </section>
+        </section>
+      </div>
+    </article>
+  </section>
+</main>
+
+@if (downloadSnippet(); as snippet) {
+<app-code-snippet-dialog [snippet]="snippet" (closed)="downloadSnippet.set(null)" />
+}
+
+<app-download-fallback [url]="downloadFallbackUrl()" />

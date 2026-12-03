@@ -1,0 +1,430 @@
+<app-account-workspace-header />
+
+
+
+<main
+
+  class="platform-page inside-body-content campaign-admin web-campaign-page web-campaign-edit-page store-admin-page store-item-redesign"
+
+>
+
+  <section class="features-hero-section purple-block-background">
+
+    <article class="container-new topheader-feature-relative">
+
+      <div class="row">
+
+        <div class="col-lg-6 col-md-6 col-sm-6 col-12 align-self-center">
+
+          <div class="features-content position-relative">
+
+            <h1 class="banner-title mb-4 text-white">
+
+              {{ storeItemId ? 'Edit Store' : 'Add Store' }}
+
+              <span class="light-text">Item</span>
+
+            </h1>
+
+            <nav aria-label="breadcrumb">
+
+              <ol class="breadcrumb breadcrumb-header">
+
+                <li class="breadcrumb-item">
+
+                  <a routerLink="/dashboard">Management Console</a>
+
+                </li>
+
+                <li class="breadcrumb-item">
+
+                  <a [routerLink]="supportRoute('/store')">Store Management</a>
+
+                </li>
+
+                <li class="breadcrumb-item active" aria-current="page">
+
+                  {{ storeItemId ? 'Edit Store Item' : 'Add Store Item' }}
+
+                </li>
+
+              </ol>
+
+            </nav>
+
+          </div>
+
+        </div>
+
+        <div class="col-lg-6 col-md-6 col-sm-6 col-12 align-self-center">
+
+          <div
+
+            class="fetaures-side-hero-image text-end position-relative d-flex justify-content-end"
+
+          >
+
+            <div class="button-video-icon-box d-flex flex-wrap flex-column align-items-center">
+
+              <img
+
+                src="/assets/web-source/images/new-ui-image/features/inner-sder/sideImg-org-account.png"
+
+                alt=""
+
+                aria-hidden="true"
+
+                class="img-fluid topFeatures-icon-images w-100 campaign-guide-image store-guide-image"
+
+              />
+
+              @if (!supportContext) { <app-store-guide context="Add Store Items" /> }
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </article>
+
+  </section>
+
+
+
+  <section class="terms-sections-list">
+
+    <article class="container-new">
+      @if (supportContext) { <app-campaign-support-banner /> }
+
+      <div class="data-entries-store-lists">
+
+        <div class="action-buttons-top-table">
+
+          <div class="table-top-btns d-flex justify-content-end flex-wrap">
+
+            <a
+
+              ejs-button
+
+              [routerLink]="supportRoute(['/store/edit', storeId])"
+
+              class="ga-back-button btn custom-btn lightBtn py-2 me-lg-3 me-md-3 me-sm-3 me-0 mb-3 platform-action-back"
+
+               iconCss="bi bi-arrow-left">Go Back</a>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      @if (statusMessage()) {
+
+      <p class="home-config-status" [ngClass]="statusType()">{{ statusMessage() }}</p>
+
+      }
+
+
+
+      <div
+
+        class="d-flex align-items-start flex-lg-nowrap flex-md-nowrap flex-sm-wrap flex-wrap w-100 accounts-tabs"
+
+      >
+
+        <app-store-navigation [editor]="true" [storeId]="storeId" active="items" />
+
+
+
+        <section
+
+          class="tab-content flex-auto w-lg-auto w-md-auto w-sm-100 w-100 profileSetting-list-Content"
+
+        >
+
+          <section class="tab-pane fade show active px-lg-3 px-md-3 px-sm-0 px-0">
+
+            <div class="profile-settings">
+
+            <h2 class="platform-section-title-bar">Item Details</h2>
+
+              <div
+
+                class="crm-data-imp-box bg-light p-3 border-solid store-web-edit-panel store-item-layout"
+
+                [formGroup]="storeForm"
+
+              >
+
+                <section class="store-product-details store-editor-section">
+
+                  <h3>1. Product Details</h3>
+
+                  <div class="store-editor-details-grid">
+
+                    <div class="store-editor-text-details">                          <div class="store-product-field">
+
+                            <label class="form-lable-update">Item Name</label>
+
+                            <ejs-textbox
+
+                              formControlName="name"
+
+                              placeholder="Name Of Item"
+
+                              [ngClass]="{ 'is-invalid': showFieldError('name') }"
+
+                            ></ejs-textbox>
+
+                            @if (showFieldError('name')) {
+
+                            <small class="e-error">Item Name is required</small>
+
+                            }
+
+                          </div>
+
+
+                  <div class="store-editor-description">                          <div class="store-product-field">
+
+                            <label class="form-lable-update">Description</label>
+
+                            <ejs-textbox
+
+                              [multiline]="true"
+
+                              placeholder="About your store item"
+
+                              formControlName="description"
+
+                              [ngClass]="{ 'is-invalid': showFieldError('description') }"
+
+                            ></ejs-textbox>
+
+                            @if (showFieldError('description')) {
+
+                            <small class="e-error">Description is required</small>
+
+                            }
+
+                          </div>
+
+</div>
+</div>
+
+                    <div>                          <app-image-field
+
+                            class="store-product-image"
+
+                            [disabled]="podLocked() || saving()"
+
+                            #selectFile
+
+                            wrapperClass="store-product-image-field"
+
+                            label="Primary Image" accept=".jpg,.jpeg,.png,.webp" uploadText="Upload Image" helperText="Choose an image or drag it here."
+
+                            imageAlt="Store item image"
+
+                            [allowDrop]="true"
+
+                            [previewUrl]="previewUrl()"
+
+                            (selected)="clickUpload($event)"
+
+                            (removed)="removeImage($event)"
+
+                          />
+
+</div>
+<p class="store-editor-image-help">JPG, PNG or WebP, up to 3 MiB. This is the storefront display image.</p>
+
+                  </div>
+
+                </section>
+
+                <section class="store-editor-section store-product-options store-pod-editor">
+                  @if (supportContext) {
+                    <p role="note">Print-on-demand publishing is not available in Admin Support. Use the organization’s Store workspace for print-on-demand products.</p>
+                  }
+
+                  <h3>2. Fulfillment Type</h3>
+
+                  <div class="store-fulfillment-cards" role="radiogroup" aria-label="Fulfillment Type" (keydown)="fulfillmentKey($event)">
+
+                    <button ejs-button type="button" role="radio" class="store-fulfillment-card platform-action-secondary" [class.selected]="!podEnabled()" [attr.aria-checked]="!podEnabled()" [attr.tabindex]="podEnabled() ? -1 : 0" [disabled]="saving() || !loaded() || podLocked() || podPublisher?.busy()" (click)="chooseFulfillment(false)">
+
+                      <i class="bi bi-box-seam" aria-hidden="true"></i><strong>On-hand Inventory</strong><span>You fulfill and ship.</span>
+
+                      <span>Track available inventory</span><span>Manage your shipping requirements</span><span>Best for merchandise you already own</span>
+
+                    </button>
+
+                    <button ejs-button type="button" role="radio" class="store-fulfillment-card platform-action-secondary" [class.selected]="podEnabled()" [attr.aria-checked]="podEnabled()" [attr.tabindex]="podEnabled() ? 0 : -1" [disabled]="saving() || !loaded() || podLocked() || podPublisher?.busy()" (click)="chooseFulfillment(true)">
+
+                      <i class="bi bi-shop" aria-hidden="true"></i><strong>Print on Demand</strong><span>Products are made and shipped for you.</span>
+
+                      <span>Choose supported products, sizes, and colors</span><span>No inventory to manage</span><span>Orders shipped directly to supporters</span>
+
+                    </button>
+
+                  </div>
+
+                </section>
+
+                <section class="store-editor-section store-product-options">
+
+                  <h3>3. Pricing & Options</h3>
+
+                                            <div class="store-product-field">
+
+                            <label class="form-lable-update">Base Price *</label>
+
+                            <div class="cost-vl-field position-relative">
+
+                              <ejs-numerictextbox
+
+                                format="c2"
+
+                                currency="USD"
+
+                                [decimals]="2"
+
+                                [min]="1"
+
+                                formControlName="price"
+
+                                placeholder="Item Price"
+
+                                [ngClass]="{ 'is-invalid': showFieldError('price') }"
+
+                              ></ejs-numerictextbox>
+
+                              @if (showFieldError('price')) {
+
+                              <small class="e-error">Price is required</small>
+
+                              }
+
+                            </div>
+
+                          </div>
+                  @if (storeItemId) {
+                    @if (!podEnabled()) {
+                      <label class="store-options-toggle">Shipping Address Required<ejs-switch formControlName="required_shipping_address" /></label>
+                    } @else { <p>A shipping address is required for merchandise made on demand.</p> }
+                  }
+                  @if (!podEnabled()) {
+                  <section class="store-product-options">
+                    <h4>Variants & inventory</h4><p>Choose up to two attributes for this item.</p>
+                    <label class="store-options-toggle">Multiple Variants<ejs-switch [formControl]="storeForm.controls.has_attributes" /></label>
+                    @if (storeForm.controls.has_attributes.value) {
+
+                    @if (selectedAttributes().length < 2) { <label class="store-options-selector">Select Attribute<ejs-dropdownlist [allowFiltering]="true" [fields]="attributeFields" [dataSource]="attributes()" placeholder="Select Attribute" [enabled]="!saving()" (change)="selectAttribute($event)" /></label> }
+
+                    @for (attribute of selectedAttributes(); track $index; let ai = $index) {
+
+                    <section class="store-option-card">
+
+                      <div class="store-option-card-heading"><h4>{{ attribute.name }}</h4><div class="store-option-actions">
+
+                      <button ejs-button type="button" class="store-option-edit platform-action-secondary" [disabled]="saving()" [attr.aria-label]="'Edit ' + attribute.name" (click)="editingAttribute = editingAttribute === ai ? null : ai"><i class="bi bi-pencil-square" aria-hidden="true"></i></button>
+
+                      <button ejs-button type="button" class="store-option-delete platform-action-secondary" [disabled]="saving()" [attr.aria-label]="'Remove ' + attribute.name" (click)="removeAttribute(ai)"><i class="bi bi-trash2" aria-hidden="true"></i></button></div></div>
+
+                      @if (editingAttribute === ai) { <label>Attribute name<ejs-textbox [value]="attribute.name || ''" (change)="renameAttribute(ai, $event.value)" [enabled]="!saving()" /></label><button ejs-button type="button" (click)="editingAttribute = null" iconCss="bi bi-check2-circle" class="platform-action-forward">Done</button> }
+
+                      <p>Select available options.</p><div class="store-option-chips">
+
+                      @for (field of attribute.fields || attribute.attribute_fields || []; track $index; let fi = $index) {
+
+                      <button ejs-button type="button" class="store-option-chip platform-action-secondary" [class.selected]="field.available === true" [attr.aria-pressed]="field.available === true" [disabled]="saving()" [title]="field.description || ''" (click)="updateAttributeField(ai, fi, 'available', !field.available)">{{ field.label }} @if (field.available) { <i class="bi bi-check-circle-fill" aria-hidden="true"></i> }</button>
+
+                      }
+
+                      </div>
+
+                    </section>
+
+                    }
+
+                    <p>{{ selectedAttributes().length }} of 2 attributes selected</p>
+
+                    <div class="store-options-inventory">
+
+                    <label class="store-options-toggle">Manage inventory<ejs-switch [formControl]="storeForm.controls.manage_inventory" /></label>
+
+                    @if (storeForm.controls.manage_inventory.value && selectedAttributes().length) {
+
+                    <p>Set available stock for each selected combination.</p>
+
+                    <ejs-grid [dataSource]="visibleInventoryRows()" width="100%"><e-columns><e-column field="label" headerText="Combination" width="210" textAlign="Left" headerTextAlign="Left" /><e-column headerText="Available quantity" width="210" textAlign="Right" headerTextAlign="Right"><ng-template #template let-row><ejs-numerictextbox format="n0" [min]="0" [decimals]="0" [value]="row.number_on_hand" [enabled]="!saving()" (change)="setInventory(row.key, $event.value)" [attr.aria-label]="'Available quantity for ' + row.label" /></ng-template></e-column></e-columns></ejs-grid>
+
+                    @if (inventoryRows().length > 4) { <div class="store-options-more"><span>Showing {{ visibleInventoryRows().length }} of {{ inventoryRows().length }} combinations</span><button ejs-button type="button" (click)="showAllInventory.set(!showAllInventory())" iconCss="bi bi-list-ul" class="platform-action-secondary">{{ showAllInventory() ? 'Show less' : 'Show all' }}</button></div> }
+
+                    }
+
+                    </div>
+
+                    }
+
+                  </section>
+
+
+
+                  }
+
+
+
+                  @if (podVisited()) {
+
+                    <div [hidden]="!podEnabled()">
+
+                                            <app-store-pod-publisher #podPublisher [showPublishAction]="false" [editorDraft]="restoredPodDraft()" [itemId]="storeItemId || podDraftId" [configured]="hadPodMapping"
+
+                        (catalogSelected)="populateCatalogDetails($event)" [sellingPrice]="podSellingPrice()" [prepareItem]="preparePodItem" (lockedChange)="lockPodDetails($event)" (published)="podPublished($event)" (detailsLoaded)="restorePodDetails($event)" />
+
+
+
+
+
+                    </div>
+
+                  }
+
+                  @if (catalogDetailsNote()) { <p role="status">{{ catalogDetailsNote() }}</p> }
+
+
+                </section>
+
+                <div class="store-item-footer store-editor-actionbar">
+
+                  <button ejs-button type="button" class="btn custom-btn store-editor-cancel platform-action-stop" [disabled]="saving() || podPublisher?.busy()" (click)="cancelEdit()" iconCss="bi bi-x-lg">Cancel</button>
+
+                  <button ejs-button type="button" class="btn custom-btn store-editor-save-draft platform-action-forward" [disabled]="saving() || !loaded() || podLocked() || podPublisher?.busy()" (click)="saveEditorDraft()" iconCss="bi bi-save">{{ saving() ? 'Saving…' : 'Save Draft' }}</button>
+
+                  <button ejs-button type="button" class="btn custom-btn greenBtn platform-action-forward" [disabled]="saving() || !loaded() || podLocked() || (podEnabled() && !hadPodMapping && !podPublisher?.canPublish())" (click)="publishItem()" iconCss="bi bi-save">{{ storeItemId ? 'Save Changes' : 'Publish Item' }}</button>
+
+                </div>
+
+              </div>
+
+            </div>
+
+          </section>
+
+        </section>
+
+      </div>
+
+    </article>
+
+  </section>
+
+
+
+</main>
+

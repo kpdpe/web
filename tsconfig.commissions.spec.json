@@ -1,0 +1,8 @@
+{
+  "extends": "./tsconfig.spec.json",
+  "include": [
+    "src/app/features/operations/commission-dashboard.model.spec.ts",
+    "src/app/features/operations/commission-dashboard.api.spec.ts",
+    "src/app/features/operations/operations.page.spec.ts"
+  ]
+}

@@ -1,0 +1,89 @@
+<app-individual-feature-shell title="Edit" titleLight="Pledge Donation" active="pledgedonation"
+  heroImage="/assets/individual-dashboard/pledge-donate-sm.png">
+  <div class="platform-page-actions"><button ejs-button type="button" class="ga-back-button btn custom-btn lightBtn py-2 platform-action-back" (click)="cancel()" iconCss="bi bi-arrow-left">Go Back</button></div>
+  <form class="pledge-edit-page" [formGroup]="form" (ngSubmit)="save()">
+    <div class="individual-actions">
+
+      <a ejs-button class="btn custom-btn greenBtn py-2 platform-action-secondary" routerLink="/individualdashboard/settings"
+        [queryParams]="paymentSourceQuery" iconCss="bi bi-plus-lg">New Payment Source</a>
+      <button ejs-button type="submit" class="btn custom-btn addstoreBtn py-2 platform-action-forward"
+        [disabled]="busy() || !detailsReady()" iconCss="bi bi-save">Save Pledge Donation</button>
+    </div>
+    @if (busy()) { <p role="status">Loading pledge…</p> }
+    @if (error()) { <p role="alert">{{ error() }}</p> }
+    <div class="pledge-edit-layout">
+      <aside class="platform-panel pledge-edit-summary">
+        @if (campaignDetails(); as campaign) {
+          <h2 class="individual-section-title">{{ campaign['owner_name'] }}</h2>
+          @if (campaign['image_url']) { <img [src]="campaign['image_url']" alt="Campaign" /> }
+          <h3>{{ campaign['campaign'] }}</h3>
+          @if (campaign['show_details']) {
+            <p>{{ remaining() | currency }} remaining</p>
+            <progress [value]="campaign['received_amount'] || 0" [max]="campaign['goal_amount'] || 1" aria-label="Campaign funding progress"></progress>
+            <p>{{ (campaign['received_amount'] || 0) | currency }} raised</p>
+            <p>{{ (campaign['percent_goal'] || 0) | number:'1.0-2' }}% of {{ (campaign['goal_amount'] || 0) | currency }} goal</p>
+          }
+          <h3>Description</h3>
+          <p>{{ campaign['description'] }}</p>
+        } @else {
+          <h2 class="individual-section-title">{{ campaigns()[0]?.name || 'Campaign' }}</h2>
+          <p>Campaign details could not be loaded. Reopen the campaign; contact the organization if the issue continues.</p>
+        }
+      </aside>
+      <section class="pledge-edit-content">
+        <p>You may edit or cancel your gift at any time prior to the transaction date.</p>
+        <section class="platform-panel pledge-edit-contribution">
+          <h2 class="individual-section-title">Contribution Information</h2>
+          <div class="individual-form-panel">
+            <label>Campaign
+              <ejs-dropdownlist popupHeight="280px" formControlName="campaign" [dataSource]="campaigns()"
+                [fields]="{ text: 'name', value: 'id' }" [readonly]="true" />
+            </label>
+            <label>Pledge Due Date
+              <ejs-datepicker formControlName="date" format="MM/dd/yyyy" [firstDayOfWeek]="1" [strictMode]="true" placeholder="Select due date" />
+              @if (form.controls.date.touched && form.controls.date.invalid) { <small role="alert">Pledge due date is required.</small> }
+            </label>
+            <label>Amount
+              <ejs-numerictextbox formControlName="amount" format="c2" currency="USD" [decimals]="2" placeholder="Enter Amount" />
+              @if (form.controls.amount.touched && form.controls.amount.invalid) { <small role="alert">Enter an amount of at least $1.</small> }
+            </label>
+          </div>
+        </section>
+        <div class="pledge-edit-options">
+          <ejs-radiobutton formControlName="emailLink" [value]="true" name="pledgePaymentMode"
+            label="I Will Manually Make My Pledge Donation from my dashboard or Email payment link" />
+          <ejs-radiobutton formControlName="emailLink" [value]="false" name="pledgePaymentMode"
+            label="Automatically Deduct My Pledge Balance on the Pledge Due Date" />
+        </div>
+        <section class="platform-panel">
+          <h2 class="individual-section-title">Payment Sources</h2>
+          @if (form.controls.paymentSource.touched && form.controls.paymentSource.invalid) {
+            <p role="alert">Please select a ready payment source or add a new payment source.</p>
+          }
+          <div class="table-responsive table-shield-box">
+            <ejs-grid [dataSource]="walletRows()" [allowSelection]="false">
+              <e-columns>
+                <e-column headerText="Select" width="85" textAlign="Center" headerTextAlign="Center">
+                  <ng-template #template let-data>
+                    <ejs-radiobutton formControlName="paymentSource" [value]="data.id" name="pledgePaymentSource"
+                      [disabled]="!data.ready || !data.id" [attr.aria-label]="'Select ' + data.name + ' ' + data.account" />
+                  </ng-template>
+                </e-column>
+                <e-column field="name" headerText="Nick Name" width="150" textAlign="Left" headerTextAlign="Left" />
+                <e-column field="account" headerText="Account" width="160" textAlign="Left" headerTextAlign="Left" />
+                <e-column field="accountType" headerText="Account Type" width="150" textAlign="Left" headerTextAlign="Left" />
+                <e-column field="status" headerText="Status" width="110" textAlign="Left" headerTextAlign="Left" />
+              </e-columns>
+            </ejs-grid>
+          </div>
+          <p>Only payment sources in the ready state can be selected.</p>
+        </section>
+      </section>
+    </div>
+    <details class="platform-panel pledge-edit-help">
+      <summary>Video Hints — Future Pledge Donations</summary>
+      <p>Select a pledge due date and amount, choose manual or automatic payment, then select a ready payment source and save your pledge.</p>
+      <video controls preload="none" src="https://resources.gogiveanywhere.com/videos/guide-me/Pledge%20Donation.mp4"></video>
+    </details>
+  </form>
+</app-individual-feature-shell>

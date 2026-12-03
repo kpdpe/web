@@ -1,0 +1,69 @@
+<link rel="stylesheet" href="/assets/web-source/css/public-pages.css" />
+<div class="right_lines pledgeredline">
+  <div class="pricing-container short-box-container w-100">
+    <article class="container d-flex align-items-center">
+      <div class="inside-pledge-option">
+        @if (isPledge) {
+          <h4 class="banner-title text-center text-capitalize">
+            To make a pledge you must have an Individual account to
+            <span class="light-text">manage your pledge.</span>
+          </h4>
+        } @else {
+          <h6 class="sub-textnew text-center">
+            Signing up for recurring giving will allow you to make recurring donations to over<br />3
+            million nonprofits that are supported on the GiveAnywhere platform.
+          </h6>
+          <hr />
+          <h6 class="sub-textnew text-center">
+            You can track and manage all your giving activity to {{ organizationName() }} and other
+            nonprofits you may choose to support on your dashboard.
+          </h6>
+          <h4 class="banner-title text-center text-capitalize recurring-title">
+            Recurring Giving <span class="light-text">Sign Up/Sign In.</span>
+          </h4>
+        }
+        <div class="card border-none">
+          <div class="card-body">
+            @if (!isPledge) {
+              <div class="sm-textes text-center">
+                To participate in recurring donations Sign Up or Sign In
+              </div>
+              <div class="sm-textes text-center">Banking Information Is Required</div>
+            }
+            @if (errorMessage()) {
+              <p role="alert">{{ errorMessage() }}</p>
+            }
+            <div class="giving-actions">
+              <button
+                ejs-button
+                type="button"
+                class="btn custom-btn lightBtn sign-in platform-action-forward"
+                [disabled]="!ready()"
+                (click)="continueGiving()"
+               iconCss="bi bi-arrow-right">
+                Sign In / Continue
+              </button>
+              @if (ready()) {
+                <a
+                  ejs-button
+                  routerLink="/signup/individualsignup"
+                  [queryParams]="continuationParams"
+                  class="btn custom-btn lightBtn platform-action-forward"
+                   iconCss="bi bi-box-arrow-in-right">Sign Up</a>
+              }
+              <button
+                ejs-button
+                type="button"
+                class="btn custom-btn platform-action-stop"
+                [disabled]="!ready()"
+                (click)="cancel()"
+               iconCss="bi bi-x-lg">
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+  </div>
+</div>

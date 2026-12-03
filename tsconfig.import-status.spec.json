@@ -1,0 +1,8 @@
+{
+  "extends": "./tsconfig.spec.json",
+  "include": [
+    "src/**/*.d.ts",
+    "src/app/features/crm/crm-import-status.spec.ts",
+    "src/app/features/crm/crm-contact-actions.spec.ts"
+  ]
+}

@@ -1,0 +1,11 @@
+<button ejs-button type="button" class="web-guide-me px-4 platform-guide-trigger platform-action-secondary" (click)="visible.set(true)">
+  <i class="bi bi-camera-video-fill" aria-hidden="true"></i><span>Guide Me</span>
+</button>
+@if (visible()) {
+  <app-guide-dialog
+    [heading]="heading()"
+    [topics]="topics()"
+    [initialTopic]="selected()"
+    (closed)="visible.set(false)"
+  />
+}

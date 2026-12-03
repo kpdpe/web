@@ -1,0 +1,17 @@
+<section class="platform-dashboard-card">
+  <h3>{{ heading() }}</h3>
+  @if (total()) {
+    @if (chart()) {
+      <ejs-accumulationchart width="100%" height="250px" [legendSettings]="{ visible: true, position: 'Bottom' }" [tooltip]="{ enable: true }">
+        <e-accumulation-series-collection><e-accumulation-series [dataSource]="rows()" xName="label" yName="value" type="Pie" innerRadius="68%" [palettes]="['#6630b5', '#3288ff', '#6bc49b', '#ffb85c', '#b7b5cd']" /></e-accumulation-series-collection>
+      </ejs-accumulationchart>
+    } @else {
+      <dl class="platform-dashboard-ranking">
+        @for (row of rows(); track row.label) {
+          <div><dt>{{ row.label }}</dt><dd><progress [value]="row.value" [max]="maximum()" [attr.aria-label]="row.label"></progress><span>{{ row.value | number }}</span></dd></div>
+        }
+      </dl>
+    }
+  } @else { <p role="status">No counts available for this reporting scope.</p> }
+  @if (note()) { <p class="platform-dashboard-note">{{ note() }}</p> }
+</section>

@@ -1,0 +1,78 @@
+<main class="platform-page public-tickets-page" aria-labelledby="tickets-title">
+  <h1 id="tickets-title">Your tickets</h1>
+  <p>View purchased tickets and claim complimentary sponsorship admissions.</p>
+  @if (error()) { <p role="alert">{{ error() }}</p> }
+  @if (message()) { <p role="status">{{ message() }}</p> }
+  @if (busy()) { <p role="status">Please wait…</p> }
+  @if (!hasAccess() || error()) {
+    <section class="platform-panel" aria-label="Email access">
+      <p>Use the secure link in your purchase email. No account is required.</p>
+      @if (!orderId) {
+        <ejs-textbox placeholder="Ticket holder email" type="email" [(ngModel)]="email" [enabled]="!busy()" aria-label="Ticket holder email"></ejs-textbox>
+      }
+      <button ejs-button cssClass="e-primary platform-action-secondary" [disabled]="busy()" (click)="requestAccess()" iconCss="bi bi-send">Email me an access link</button>
+    </section>
+  }
+  @if (hasAccess()) {
+    <button ejs-button [disabled]="busy()" (click)="load()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">Refresh tickets</button>
+    @for (order of orders(); track order.order_id) {
+      <section class="platform-panel public-ticket-order" [attr.aria-label]="'Order ' + order.order_number">
+        <h2>{{ order.event?.name || 'Ticket order' }}</h2>
+        <p>Order {{ order.order_number }}</p>
+        @if (order.event?.location) { <p>{{ order.event?.location }}</p> }
+        @for (package of order.sponsorships; track package.order_id) {
+          <section class="public-ticket-package">
+            <h3>{{ package.package_name }}</h3>
+            <p>{{ package.amount_paid | currency:'USD' }}</p>
+            <ul>@for (benefit of package.benefits; track $index) { <li>{{ benefit }}</li> }</ul>
+            <dl class="public-ticket-balance">
+              <dt>Included admissions</dt><dd>{{ package.included_admissions }}</dd>
+              <dt>Already claimed</dt><dd>{{ package.claimed_admissions }}</dd>
+              <dt>Remaining</dt><dd>{{ package.remaining_admissions }}</dd>
+            </dl>
+            @if (package.remaining_admissions === 0) { <p>All admissions claimed.</p> }
+            <button ejs-button [disabled]="busy() || !package.claimable || !!pending" (click)="selectPackage(package)" iconCss="bi bi-send" class="platform-action-secondary">Claim / Send Admissions</button>
+          </section>
+        }
+        @if (order.tickets.length) {
+          <h3>Tickets</h3>
+          <div class="public-ticket-list">
+            @for (ticket of order.tickets; track ticket.ticket_id) {
+              <article>
+                <h4>{{ ticket.ticket_type }}</h4>
+                <p>{{ ticket.event_name }} · {{ ticket.holder }} · {{ ticket.email }}</p>
+                <p>{{ status(ticket.status) }}</p>
+                @if (ticket.can_resend) { <button ejs-button [disabled]="busy()" (click)="resend(ticket.ticket_id)" iconCss="bi bi-send" class="platform-action-secondary">Resend Ticket</button> }
+              </article>
+            }
+          </div>
+        }
+      </section>
+    }
+    @if (!busy() && !orders().length && !error()) { <p>No tickets were found for this link.</p> }
+    @if (nextCursor()) { <button ejs-button [disabled]="busy()" (click)="load(nextCursor())" iconCss="bi bi-shop" class="platform-action-secondary">Load more orders</button> }
+  }
+  @if (selected) {
+    <section class="platform-panel public-ticket-claim" aria-labelledby="claim-title">
+      <h2 id="claim-title">{{ selected.package_name }} — {{ selected.remaining_admissions }} admissions remaining</h2>
+      <p>Claim all remaining admissions for yourself, or send up to 50 to guests at a time.</p>
+      <ejs-radiobutton label="Send to myself" name="recipientMode" value="self" [(ngModel)]="mode" [disabled]="busy() || !!pending"></ejs-radiobutton>
+      <ejs-radiobutton label="Send to guests" name="recipientMode" value="guests" [(ngModel)]="mode" [disabled]="busy() || !!pending"></ejs-radiobutton>
+      @if (mode === 'self') {
+        <p>Tickets will be sent to the purchase email address.</p>
+        <ejs-numerictextbox aria-label="Admissions for myself" [min]="1" [max]="selected.remaining_admissions" [decimals]="0" format="n0" [(ngModel)]="selfQuantity" [enabled]="!busy() && !pending"></ejs-numerictextbox>
+      } @else {
+        @for (recipient of recipients; track $index; let index = $index) {
+          <div class="public-ticket-recipient">
+            <ejs-textbox placeholder="Guest name" [attr.aria-label]="'Guest ' + (index + 1) + ' name'" [(ngModel)]="recipient.name" [enabled]="!busy() && !pending"></ejs-textbox>
+            <ejs-textbox placeholder="Email" type="email" [attr.aria-label]="'Guest ' + (index + 1) + ' email'" [(ngModel)]="recipient.email" [enabled]="!busy() && !pending"></ejs-textbox>
+            <ejs-numerictextbox [attr.aria-label]="'Guest ' + (index + 1) + ' ticket quantity'" [min]="1" [max]="50" [decimals]="0" format="n0" [(ngModel)]="recipient.quantity" [enabled]="!busy() && !pending"></ejs-numerictextbox>
+            <button ejs-button [disabled]="busy() || !!pending || recipients.length === 1" (click)="recipients.splice(index, 1)" [attr.aria-label]="'Remove guest ' + (index + 1)" iconCss="bi bi-trash2" class="platform-action-stop">Remove</button>
+          </div>
+        }
+        <button ejs-button [disabled]="busy() || !!pending || recipients.length >= 40" (click)="recipients.push({ name: '', email: '', quantity: 1 })" iconCss="bi bi-plus-lg" class="platform-action-forward">Add guest</button>
+      }
+      <button ejs-button cssClass="e-primary platform-action-forward" [disabled]="busy()" (click)="send()" iconCss="bi bi-arrow-clockwise">{{ pending ? 'Retry sending these tickets' : 'Send ' + total() + ' tickets' }}</button>
+    </section>
+  }
+</main>

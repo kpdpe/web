@@ -1,0 +1,119 @@
+:host {
+  display: block;
+}
+.row {
+  gap: 0;
+}
+.inner-enpin-section {
+  background: var(--bg-light);
+  background-size: cover;
+  padding: 70px 20px;
+}
+.epinoption-modal {
+  max-width: 700px;
+  margin: auto;
+  text-align: center;
+  padding: 20px;
+  background: #f7f7f7;
+  border: 2px dashed #e7e7e7;
+}
+.img-fluid.imageEpin {
+  max-width: 150px;
+  margin: auto;
+  margin-bottom: 20px;
+  width: 100%;
+}
+.divider_OR {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  position: relative;
+}
+.divider_OR:after {
+  content: '';
+  border: 1px dashed #c5c5c5;
+  height: 100%;
+  width: 1px;
+  left: 50%;
+  transform: translateX(-50%);
+  position: absolute;
+  top: 0%;
+}
+.divider_OR span {
+  background: #f7f7f7;
+  position: relative;
+  z-index: 1;
+}
+.verfiyBtnEPIN,
+.anotherEpinOption {
+  background: no-repeat;
+  border: none;
+  padding: 0px;
+  font-weight: 600;
+  color: #502488;
+}
+.verfiyBtnEPIN:hover,
+.verfiyBtnEPIN:focus,
+.anotherEpinOption:hover,
+.anotherEpinOption:focus {
+  background: transparent;
+  border: none !important;
+  outline: none;
+  color: #c70039 !important;
+}
+.epinInfo {
+  font-size: 14px;
+  font-style: italic;
+  padding: 5px 10px;
+  margin: 10px 0px;
+}
+.epinNotFind {
+  max-width: 200px;
+  max-height: 200px;
+  object-fit: contain;
+  min-height: 200px;
+}
+.epin-title-under {
+  font-size: 13px;
+  background: var(--bg-light);
+  padding: 10px;
+  border: 1px solid #efefef;
+  font-style: italic;
+  border-left: 3px solid #c7c7c7;
+  margin-bottom: 0px !important;
+}
+.modal.fade.show {
+  backdrop-filter: blur(2px);
+}
+
+@media screen and (max-width: 768px) {
+  .epinNotFind {
+    max-width: 200px;
+    max-height: 160px;
+    object-fit: contain;
+    min-height: 160px;
+  }
+}
+
+@media screen and (max-width: 569px) {
+  .divider_OR:after {
+    content: '';
+    border: 1px dashed #c5c5c5;
+    height: 1px;
+    width: 100%;
+    left: 50%;
+    transform: translate(-50%);
+    position: absolute;
+    top: 45%;
+  }
+  .divider_OR {
+    margin: 20px 0px;
+  }
+  .modalRightContentEpin {
+    padding: 30px 0px;
+  }
+  .divider_OR span {
+    padding: 0px 20px;
+  }
+}

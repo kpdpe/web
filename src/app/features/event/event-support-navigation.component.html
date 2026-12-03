@@ -1,0 +1,9 @@
+@for (group of groups; track group.title) {
+  <div class="web-menu-section-heading">{{ group.title }}</div>
+  @for (item of group.items; track item.key) {
+    <a ejs-button class="web-campaign-menu-item platform-action-secondary" [class.active]="active(item.key)"
+      [attr.aria-current]="active(item.key) ? 'page' : null" [routerLink]="eventRoute(item.path)">
+      <i [class]="'bi ' + item.icon" aria-hidden="true"></i><span>{{ item.label }}</span>
+    </a>
+  }
+}

@@ -1,0 +1,204 @@
+@if (error()) {
+  <p role="alert">{{ error() }}</p>
+}
+@if (message()) {
+  <p role="status">{{ message() }}</p>
+}
+@if (loading() || busy()) {
+  <p role="status">Loading…</p>
+}
+@if (editing()) {
+  <ejs-tab
+    [selectedItem]="activeTab()"
+    (selected)="activeTab.set($event.selectedIndex)"
+  >
+    <e-tabitems>
+      <e-tabitem
+        [header]="{ text: 'Information', iconCss: 'bi bi-info-circle' }"
+      />
+      <e-tabitem
+        [header]="{ text: 'Manage Members', iconCss: 'bi bi-people' }"
+        [disabled]="!editingTeamId() || busy() || !detailsReady()"
+      />
+    </e-tabitems>
+  </ejs-tab>
+  @if (activeTab() === 1 && editingTeamId() && !busy() && detailsReady()) {
+    <app-individual-team-captain
+      [embedded]="true"
+      [memberCampaignId]="campaignId"
+      [memberTeamId]="editingTeamId()"
+    />
+  } @else if (activeTab() === 0) {
+    <form [formGroup]="form" (ngSubmit)="save()">
+      <label for="sponsor-team-name">Team Name</label>
+      <ejs-textbox
+        id="sponsor-team-name"
+        formControlName="name"
+        [readonly]="busy()"
+        [htmlAttributes]="{ 'aria-label': 'Team Name' }"
+      />
+      @if (form.controls.name.touched && form.controls.name.invalid) {
+        <p class="e-error">Team name is required.</p>
+      }
+      <label for="sponsor-team-tagline">Team Tag Line</label>
+      <ejs-textbox
+        id="sponsor-team-tagline"
+        formControlName="tagline"
+        [readonly]="busy()"
+        [htmlAttributes]="{ 'aria-label': 'Team Tag Line' }"
+      />
+      <ejs-checkbox
+        label="Target Goal"
+        formControlName="has_target_goal"
+        [disabled]="busy()"
+      />
+      <label for="sponsor-team-goal">Goal Amount</label>
+      <ejs-numerictextbox
+        id="sponsor-team-goal"
+        [htmlAttributes]="{ 'aria-label': 'Goal Amount' }"
+        formControlName="goal_amount"
+        format="c2"
+        currency="USD"
+        [min]="1"
+        [readonly]="busy()"
+      />
+      @if (
+        form.controls.goal_amount.touched && form.controls.goal_amount.invalid
+      ) {
+        <p class="e-error">Enter a goal of at least $1.</p>
+      }
+      <label for="sponsor-team-message">Team Message</label>
+      <ejs-textbox
+        id="sponsor-team-message"
+        [htmlAttributes]="{ 'aria-label': 'Team Message' }"
+        formControlName="message"
+        [multiline]="true"
+        [readonly]="busy()"
+      />
+      @if (
+        (form.controls.message.touched && form.controls.message.invalid) ||
+        (form.controls.tagline.touched && form.controls.tagline.invalid)
+      ) {
+        <p class="e-error">
+          Message and tag line may be empty, but cannot contain only spaces.
+        </p>
+      }
+      <button
+        ejs-button
+        type="submit"
+        class="btn custom-btn greenBtn platform-action-forward"
+        [disabled]="busy() || (!!editingTeamId() && !detailsReady())"
+       iconCss="bi bi-save">
+        {{ editingTeamId() ? "Update" : "Save" }} Team
+      </button>
+    </form>
+  }
+  <button ejs-button type="button" [disabled]="busy()" (click)="closeEditor()" class="platform-action-back" iconCss="bi bi-arrow-left">
+    Back to Teams
+  </button>
+} @else {
+  <div class="team-actions">
+    <button
+      ejs-button
+      type="button"
+      [disabled]="busy() || loading() || !campaignId.trim()"
+      (click)="add()"
+     iconCss="bi bi-plus-lg" class="platform-action-forward">
+      Add Team
+    </button>
+    <button
+      ejs-button
+      type="button"
+      [disabled]="busy() || loading()"
+      (click)="load()"
+     iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">
+      Refresh Teams
+    </button>
+  </div>
+  <div class="table-responsive">
+    <ejs-grid #platformDateGrid1
+      class="campaign-sync-grid"
+      [dataSource]="rows()"
+      [allowPaging]="true"
+      [allowSorting]="true"
+      [toolbar]="['Search']"
+      [pageSettings]="{ pageSize: 20, pageSizes: [20, 50, 100, 200] }"
+      [sortSettings]="{
+        columns: [{ field: 'create_date', direction: 'Descending' }],
+      }"
+    >
+      <e-columns>
+        <e-column
+          field="name"
+          headerText="Team Name"
+          width="180"
+          textAlign="Left"
+          headerTextAlign="Left"
+        />
+        <e-column
+          field="captain_name"
+          headerText="Team Captain"
+          width="150"
+          textAlign="Left"
+          headerTextAlign="Left"
+        />
+        <e-column
+          field="campaign_name"
+          headerText="Campaign"
+          width="180"
+          textAlign="Left"
+          headerTextAlign="Left"
+        />
+        <e-column
+          [sortComparer]="compareGridDates(platformDateGrid1, 'create_date')"
+          field="create_date"
+          headerText="Created On"
+          width="160"
+          type="dateTime"
+          format="MM/dd/yyyy hh:mm a"
+          textAlign="Left"
+          headerTextAlign="Left"
+        />
+        <e-column
+          headerText="Actions"
+          width="320"
+          textAlign="Center"
+          headerTextAlign="Center"
+        >
+          <ng-template #template let-row>
+            @if (teamUrl(row); as url) {
+              <a ejs-button [href]="url" iconCss="bi bi-people" class="platform-action-primary">Go to Team</a>
+            }
+            <button
+              ejs-button
+              type="button"
+              [disabled]="busy() || !teamId(row)"
+              (click)="edit(row)"
+             iconCss="bi bi-pencil-square" class="platform-action-secondary">
+              Edit Team
+            </button>
+            <button
+              ejs-button
+              type="button"
+              [disabled]="busy() || !teamId(row)"
+              (click)="edit(row, true)"
+             iconCss="bi bi-people" class="platform-action-primary">
+              Manage Members
+            </button>
+            <button
+              ejs-button
+              type="button"
+              [disabled]="busy() || !teamId(row)"
+              (click)="delete(row)"
+              class="platform-grid-icon-action platform-delete-action platform-action-stop"
+              aria-label="Delete"
+              title="Delete"
+            >
+              <i class="bi bi-trash2" aria-hidden="true"></i>
+            </button>
+          </ng-template>
+        </e-column>
+      </e-columns>
+    </ejs-grid>
+  </div>
+}

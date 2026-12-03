@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Payment activities">
+  <path d="M13 17h27c3 0 5 2 5 5v16c0 3-2 5-5 5H13c-3 0-5-2-5-5V22c0-3 2-5 5-5Z" fill="#a74770"/>
+  <path d="M15 14h24c3 0 5 2 5 5v3H15c-3 0-5-2-5-5 1-2 2-3 5-3Z" fill="#7b3156"/>
+  <circle cx="15" cy="15" r="8" fill="#44c786"/>
+  <path d="M15 10v6h5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

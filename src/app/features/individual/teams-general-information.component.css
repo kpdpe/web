@@ -1,0 +1,19 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+form {
+  display: grid;
+  gap: 12px;
+  max-width: 760px;
+}
+dt {
+  font-weight: 600;
+}
+dd {
+  margin: 0 0 12px;
+  overflow-wrap: anywhere;
+}
+button {
+  justify-self: start;
+}

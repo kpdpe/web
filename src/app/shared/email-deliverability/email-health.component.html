@@ -1,0 +1,150 @@
+<section class="platform-panel">
+  <h2 class="platform-section-title-bar">Email Deliverability</h2>
+  <div class="platform-channel-section-body">
+    <p>Organization reports use the configured organization time zone. Platform-wide reports use UTC. Rates are application measurements, not SES account reputation scores.</p>
+    <div class="row">
+      <div class="col-md-4"><label>Measurement month (YYYY-MM)</label><ejs-textbox [(ngModel)]="month" placeholder="YYYY-MM"></ejs-textbox></div>
+      @if (platform()) {
+        <div class="col-md-4"><label>Organization ID (blank for platform)</label><ejs-textbox [(ngModel)]="organization"></ejs-textbox></div>
+        <div class="col-md-4"><label>Campaign ID</label><ejs-textbox [(ngModel)]="campaign"></ejs-textbox></div>
+        <div class="col-md-4"><label>Event type for recent issues</label><ejs-textbox [(ngModel)]="eventType" placeholder="Complaint, HardBounceâ€¦"></ejs-textbox></div>
+      }
+    </div>
+    <button ejs-button type="button" [disabled]="busy()" (click)="load()" iconCss="bi bi-envelope" class="platform-action-secondary">Load Email Health</button>
+    @if (error()) { <p role="alert">{{ error() }}</p> }
+    @if (busy()) { <p role="status">Loadingâ€¦</p> }
+    @if (platform()) {
+      <ejs-tab (selected)="view.set($event.selectedIndex ?? 0)"><e-tabitems>
+        @for (tab of tabs; track tab.text) { <e-tabitem [header]="tab"></e-tabitem> }
+      </e-tabitems></ejs-tab>
+    }
+    @if (data(); as health) {
+      @if (!platform() || view() === 0) {
+        <dl class="row">
+          @for (metric of metrics; track metric.key) {
+            <div class="col-md-4"><dt>{{ metric.label }}</dt><dd>{{ (health.counts[metric.key] ?? 0) | number }}</dd></div>
+          }
+        </dl>
+        <p>Recipients with a complaint, hard bounce or unsubscribe in this period: {{ health.suppressed_recipients_in_period | number }}. This excludes suppressions recorded before the selected period.</p>
+        <p>Complaint rate: {{ health.complaint_rate | percent:'1.2-3' }} Â· Hard-bounce rate: {{ health.bounce_rate | percent:'1.2-3' }} Â· Assessment: {{ health.severity }}</p>
+        <p>Denominator: {{ health.denominator }}. {{ health.metric_description }}</p>
+        <label>Trend interval</label><ejs-dropdownlist [dataSource]="periods" [value]="period()" (change)="setPeriod($event.value)"></ejs-dropdownlist>
+        <p>Reporting time zone: {{ health.measurement_timezone }}. Weekly groups begin Monday.</p>
+        <ejs-chart title="Complaint Rate Trend (%)" [primaryXAxis]="{valueType: 'Category'}" [tooltip]="{enable: true}">
+          <e-series-collection>
+            <e-series [dataSource]="trend()" type="Line" xName="day" yName="complaintRate" name="Complaint rate (%)"></e-series>
+          </e-series-collection>
+        </ejs-chart>
+      }
+      @if (platform() && view() === 1) {
+        <h3>Organization Reputation</h3>
+        <ejs-grid [dataSource]="health.organizations ?? []" [allowPaging]="true" [allowSorting]="true" width="100%">
+          <e-columns>
+            <e-column field="organization_id" headerText="Organization ID" width="260" textAlign="Left" headerTextAlign="Left"></e-column>
+            <e-column field="counts.Send" headerText="Submitted" width="130" textAlign="Right" headerTextAlign="Right"></e-column>
+            <e-column field="counts.Delivery" headerText="Delivered" width="130" textAlign="Right" headerTextAlign="Right"></e-column>
+            <e-column field="counts.Complaint" headerText="Reported as spam" width="160" textAlign="Right" headerTextAlign="Right"></e-column>
+            <e-column field="counts.HardBounce" headerText="Hard bounces" width="140" textAlign="Right" headerTextAlign="Right"></e-column>
+            <e-column field="severity" headerText="Assessment" width="160" textAlign="Left" headerTextAlign="Left"></e-column>
+          </e-columns>
+        </ejs-grid>
+      }
+      @if (platform() && view() === 2) {
+        <h3>Communications</h3>
+        <p>Historical events without a communication identifier cannot be attributed to a communication.</p>
+        <ejs-grid [dataSource]="health.communications ?? []" [allowPaging]="true" [allowSorting]="true" width="100%" [sortSettings]="{columns: [{field: 'last_event', direction: 'Descending'}]}">
+          <e-columns>
+            <e-column field="organization_id" headerText="Organization ID" width="250" textAlign="Left" headerTextAlign="Left"></e-column>
+            <e-column field="communication_id" headerText="Communication ID" width="270" textAlign="Left" headerTextAlign="Left"></e-column>
+            <e-column field="counts.Send" headerText="Submitted" width="130" textAlign="Right" headerTextAlign="Right"></e-column>
+            <e-column field="counts.Delivery" headerText="Delivered" width="130" textAlign="Right" headerTextAlign="Right"></e-column>
+            <e-column field="counts.Complaint" headerText="Reported as spam" width="160" textAlign="Right" headerTextAlign="Right"></e-column>
+            <e-column field="last_event" headerText="Last event (UTC)" width="240" [sortComparer]="compareEventTimes" textAlign="Left" headerTextAlign="Left"></e-column>
+          </e-columns>
+        </ejs-grid>
+      }
+      @if (platform() && view() === 3) {
+        <h3>Recent Email Issues</h3><p>Newest 100 issues in the selected month. Recipient addresses are masked.</p>
+        <p>Events requiring review in this period: {{ health.unresolved_count ?? 0 | number }}.</p>
+        <ejs-grid [dataSource]="health.recent_issues" [allowPaging]="true" [allowSorting]="true" [sortSettings]="{columns: [{field: 'timestamp', direction: 'Descending'}]}" [width]="'100%'">
+          <e-columns>
+            <e-column field="recipient" headerText="Recipient" width="180" textAlign="Left" headerTextAlign="Left"></e-column>
+            <e-column field="event_type" headerText="Event" width="150" textAlign="Left" headerTextAlign="Left"></e-column>
+            <e-column field="timestamp" headerText="Event time (reporting zone)" width="240" textAlign="Left" headerTextAlign="Left" [sortComparer]="compareEventTimes"></e-column>
+            <e-column field="ses_message_id" headerText="SES message ID" width="280" textAlign="Left" headerTextAlign="Left"></e-column>
+            <e-column field="processing_status" headerText="Processing status" width="200" textAlign="Left" headerTextAlign="Left"></e-column>
+          </e-columns>
+        </ejs-grid>
+      }
+    }
+    @if (!platform()) {
+      <h3>Email Issues for Follow-up</h3>
+      <p>Review complaints and bounced addresses for your organization. Spam complaints disable email opt-in and block further email. Hard bounces block the address; temporary bounces do not withdraw consent. Use an existing permitted alternative channel for follow-up.</p>
+      <p>Event history is retained for 90 days. Each batch examines up to 1,000 events; continue to older events even when a batch has no matching issues.</p>
+      <label for="email-issue-type">Issue type</label>
+      <ejs-dropdownlist id="email-issue-type" [dataSource]="issueTypes" [fields]="{text: 'label', value: 'value'}" [(ngModel)]="issueType"></ejs-dropdownlist>
+      <button ejs-button type="button" [disabled]="issueBusy()" (click)="loadIssues()" iconCss="bi bi-search" class="platform-action-secondary">Load Issues</button>
+      <button ejs-button type="button" [disabled]="issueBusy() || !issueCursor()" (click)="loadIssues(true)" iconCss="bi bi-arrow-right" class="platform-action-secondary">Older Events</button>
+      @if (issueBusy()) { <p role="status">Loading email issues...</p> }
+      @if (issueError()) { <p role="alert">{{ issueError() }}</p> }
+      @if (issues(); as rows) {
+        <p>Reporting time zone: {{ issueZone() }}. {{ rows.length }} issues in this batch.</p>
+        @if (!issueCursor()) { <p>End of the selected month's available events.</p> }
+        <ejs-grid [dataSource]="rows" [allowPaging]="true" [allowSorting]="true" width="100%" [sortSettings]="{columns: [{field: 'timestamp', direction: 'Descending'}]}">
+          <e-columns>
+            <e-column field="recipient" headerText="Contact email" width="260" textAlign="Left" headerTextAlign="Left"></e-column>
+            <e-column field="event_type" headerText="Issue" width="160" textAlign="Left" headerTextAlign="Left"></e-column>
+            <e-column field="timestamp" headerText="Event time" width="240" textAlign="Left" headerTextAlign="Left" [sortComparer]="compareEventTimes"></e-column>
+            <e-column field="reason" headerText="Reason" width="280" textAlign="Left" headerTextAlign="Left"></e-column>
+            <e-column field="follow_up" headerText="Follow-up guidance" width="480" textAlign="Left" headerTextAlign="Left"></e-column>
+            <e-column field="communication_id" headerText="Communication" width="280" textAlign="Left" headerTextAlign="Left"></e-column>
+          </e-columns>
+        </ejs-grid>
+      }
+    }
+    @if (platform() && (view() === 4 || view() === 5)) {
+      <h3>Sending Eligibility</h3>
+      <label>Recipient email</label><ejs-textbox [(ngModel)]="recipient" type="email"></ejs-textbox>
+      <button ejs-button type="button" [disabled]="busy()" (click)="checkEligibility()" iconCss="bi bi-shield-check" class="platform-action-secondary">Check Marketing Eligibility</button>
+      @if (view() === 4) {
+        <button ejs-button type="button" [disabled]="busy()" (click)="loadSuppressions()" iconCss="bi bi-search" class="platform-action-secondary">Find Suppression Records</button>
+        <p>Search an exact email address. Platform restrictions and restrictions for the selected organization are shown separately.</p>
+        @if (suppressions(); as records) {
+          @if (records.length === 0) { <p>No recorded restrictions were found for this address and scope. Contact consent is still required.</p> }
+          <ejs-grid [dataSource]="records" [allowPaging]="true" width="100%">
+            <e-columns>
+              <e-column field="scope" headerText="Scope" width="150" textAlign="Left" headerTextAlign="Left"></e-column>
+              <e-column field="reason" headerText="Reason" width="220" textAlign="Left" headerTextAlign="Left"></e-column>
+              <e-column field="active" headerText="Active" width="100" textAlign="Left" headerTextAlign="Left"></e-column>
+              <e-column field="complaint" headerText="Complaint restriction" width="170" textAlign="Left" headerTextAlign="Left"></e-column>
+              <e-column field="hard_bounce" headerText="Hard-bounce restriction" width="180" textAlign="Left" headerTextAlign="Left"></e-column>
+              <e-column field="source" headerText="Source" width="180" textAlign="Left" headerTextAlign="Left"></e-column>
+            </e-columns>
+          </ejs-grid>
+        }
+      }
+      @if (view() === 5) {
+      <h3>Organization Marketing Control</h3>
+      <p>Use the organization ID above. These controls cannot remove global complaint or bounce suppression.</p>
+      <label>Audit reason</label><ejs-textbox [(ngModel)]="reason" [multiline]="true"></ejs-textbox>
+      <button ejs-button type="button" [disabled]="busy()" (click)="pause(true)" iconCss="bi bi-pause-circle" class="platform-action-stop">Pause Marketing</button>
+      <button ejs-button type="button" [disabled]="busy()" (click)="pause(false)" iconCss="bi bi-arrow-right-circle" class="platform-action-forward">Resume Marketing</button>
+      <h3>Reputation thresholds</h3>
+      <p>These thresholds classify reports. Marketing is paused only through the audited control above. A blank organization applies platform defaults.</p>
+      <button ejs-button type="button" [disabled]="busy()" (click)="loadPolicy()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">Load Policy</button>
+      @if (policyLoaded()) {
+        <div class="row">
+          @for (field of policyFields; track field.key) {
+            <div class="col-md-6">
+              <label [for]="'email-policy-' + field.key">{{ field.label }}</label>
+              <ejs-numerictextbox [id]="'email-policy-' + field.key" [(ngModel)]="policyValues[field.key]" [min]="0.001" [max]="field.max" [decimals]="3"></ejs-numerictextbox>
+            </div>
+          }
+        </div>
+        <button ejs-button type="button" [disabled]="busy()" (click)="savePolicy()" iconCss="bi bi-save" class="platform-action-forward">Save Policy</button>
+      }
+      }
+      @if (supportResult()) { <p role="status">{{ supportResult() }}</p> }
+    }
+  </div>
+</section>

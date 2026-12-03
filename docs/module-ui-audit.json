@@ -1,0 +1,336 @@
+[
+  {
+    "module": "about",
+    "componentFiles": 1,
+    "controls": [],
+    "grids": 0,
+    "groupedSidebar": false
+  },
+  {
+    "module": "ai-assistant",
+    "componentFiles": 1,
+    "controls": [
+      "ejs-checkbox",
+      "ejs-datepicker",
+      "ejs-dialog",
+      "ejs-dropdownlist",
+      "ejs-numerictextbox",
+      "ejs-radiobutton",
+      "ejs-textbox"
+    ],
+    "grids": 0,
+    "groupedSidebar": false
+  },
+  {
+    "module": "auction",
+    "componentFiles": 3,
+    "controls": [
+      "ejs-datetimepicker",
+      "ejs-dropdownlist",
+      "ejs-grid",
+      "ejs-numerictextbox",
+      "ejs-switch",
+      "ejs-textbox"
+    ],
+    "grids": 3,
+    "groupedSidebar": true
+  },
+  {
+    "module": "auth",
+    "componentFiles": 2,
+    "controls": [],
+    "grids": 0,
+    "groupedSidebar": false
+  },
+  {
+    "module": "campaign",
+    "componentFiles": 2,
+    "controls": [
+      "ejs-accordion",
+      "ejs-dropdownlist",
+      "ejs-grid",
+      "ejs-numerictextbox",
+      "ejs-switch",
+      "ejs-textbox"
+    ],
+    "grids": 3,
+    "groupedSidebar": true
+  },
+  {
+    "module": "class",
+    "componentFiles": 6,
+    "controls": [
+      "ejs-datepicker",
+      "ejs-dropdownlist",
+      "ejs-grid",
+      "ejs-maskedtextbox",
+      "ejs-multiselect",
+      "ejs-numerictextbox",
+      "ejs-radiobutton",
+      "ejs-switch",
+      "ejs-textbox",
+      "ejs-timepicker"
+    ],
+    "grids": 7,
+    "groupedSidebar": true
+  },
+  {
+    "module": "community",
+    "componentFiles": 2,
+    "controls": [
+      "ejs-checkbox",
+      "ejs-dialog",
+      "ejs-grid",
+      "ejs-multiselect",
+      "ejs-textbox"
+    ],
+    "grids": 3,
+    "groupedSidebar": true
+  },
+  {
+    "module": "contact",
+    "componentFiles": 1,
+    "controls": [],
+    "grids": 0,
+    "groupedSidebar": false
+  },
+  {
+    "module": "crm",
+    "componentFiles": 3,
+    "controls": [
+      "ejs-datepicker",
+      "ejs-dropdownlist",
+      "ejs-grid",
+      "ejs-multiselect",
+      "ejs-numerictextbox",
+      "ejs-switch",
+      "ejs-textbox",
+      "ejs-timepicker"
+    ],
+    "grids": 2,
+    "groupedSidebar": true
+  },
+  {
+    "module": "event",
+    "componentFiles": 5,
+    "controls": [
+      "ejs-datepicker",
+      "ejs-dropdownlist",
+      "ejs-grid",
+      "ejs-multiselect",
+      "ejs-numerictextbox",
+      "ejs-switch",
+      "ejs-textbox",
+      "ejs-timepicker"
+    ],
+    "grids": 6,
+    "groupedSidebar": true
+  },
+  {
+    "module": "home",
+    "componentFiles": 1,
+    "controls": [],
+    "grids": 0,
+    "groupedSidebar": false
+  },
+  {
+    "module": "home-page-configuration",
+    "componentFiles": 1,
+    "controls": [
+      "ejs-accordion",
+      "ejs-dropdownlist",
+      "ejs-grid",
+      "ejs-multiselect",
+      "ejs-numerictextbox",
+      "ejs-radiobutton",
+      "ejs-switch",
+      "ejs-textbox"
+    ],
+    "grids": 3,
+    "groupedSidebar": true
+  },
+  {
+    "module": "individual",
+    "componentFiles": 1,
+    "controls": [
+      "ejs-datepicker",
+      "ejs-dropdownlist",
+      "ejs-grid",
+      "ejs-numerictextbox",
+      "ejs-radiobutton",
+      "ejs-textbox"
+    ],
+    "grids": 11,
+    "groupedSidebar": false
+  },
+  {
+    "module": "legal",
+    "componentFiles": 1,
+    "controls": [],
+    "grids": 0,
+    "groupedSidebar": false
+  },
+  {
+    "module": "management",
+    "componentFiles": 1,
+    "controls": [],
+    "grids": 0,
+    "groupedSidebar": false
+  },
+  {
+    "module": "my-account",
+    "componentFiles": 1,
+    "controls": [
+      "ejs-datepicker",
+      "ejs-dialog",
+      "ejs-dropdownlist",
+      "ejs-grid",
+      "ejs-multiselect",
+      "ejs-switch",
+      "ejs-textbox"
+    ],
+    "grids": 4,
+    "groupedSidebar": true
+  },
+  {
+    "module": "operations",
+    "componentFiles": 3,
+    "controls": [
+      "ejs-datepicker",
+      "ejs-daterangepicker",
+      "ejs-dropdownlist",
+      "ejs-grid",
+      "ejs-numerictextbox",
+      "ejs-switch",
+      "ejs-tab",
+      "ejs-textbox"
+    ],
+    "grids": 3,
+    "groupedSidebar": true
+  },
+  {
+    "module": "partners",
+    "componentFiles": 1,
+    "controls": [],
+    "grids": 0,
+    "groupedSidebar": false
+  },
+  {
+    "module": "personalization",
+    "componentFiles": 1,
+    "controls": [
+      "ejs-dropdownlist",
+      "ejs-dropdowntree",
+      "ejs-textbox"
+    ],
+    "grids": 0,
+    "groupedSidebar": true
+  },
+  {
+    "module": "platform",
+    "componentFiles": 1,
+    "controls": [],
+    "grids": 0,
+    "groupedSidebar": false
+  },
+  {
+    "module": "post-login-module",
+    "componentFiles": 1,
+    "controls": [
+      "ejs-accordion",
+      "ejs-dropdownlist",
+      "ejs-grid",
+      "ejs-switch"
+    ],
+    "grids": 1,
+    "groupedSidebar": false
+  },
+  {
+    "module": "pricing",
+    "componentFiles": 1,
+    "controls": [],
+    "grids": 0,
+    "groupedSidebar": false
+  },
+  {
+    "module": "raffle",
+    "componentFiles": 5,
+    "controls": [
+      "ejs-datepicker",
+      "ejs-datetimepicker",
+      "ejs-dropdownlist",
+      "ejs-grid",
+      "ejs-multiselect",
+      "ejs-numerictextbox",
+      "ejs-radiobutton",
+      "ejs-switch",
+      "ejs-textbox"
+    ],
+    "grids": 6,
+    "groupedSidebar": true
+  },
+  {
+    "module": "reporting",
+    "componentFiles": 1,
+    "controls": [
+      "ejs-daterangepicker",
+      "ejs-dropdownlist",
+      "ejs-grid",
+      "ejs-multiselect"
+    ],
+    "grids": 1,
+    "groupedSidebar": true
+  },
+  {
+    "module": "resources",
+    "componentFiles": 2,
+    "controls": [
+      "ejs-dropdownlist",
+      "ejs-grid",
+      "ejs-textbox"
+    ],
+    "grids": 1,
+    "groupedSidebar": false
+  },
+  {
+    "module": "spotlight",
+    "componentFiles": 1,
+    "controls": [],
+    "grids": 0,
+    "groupedSidebar": false
+  },
+  {
+    "module": "staff-member",
+    "componentFiles": 2,
+    "controls": [
+      "ejs-grid",
+      "ejs-maskedtextbox",
+      "ejs-switch",
+      "ejs-textbox"
+    ],
+    "grids": 1,
+    "groupedSidebar": true
+  },
+  {
+    "module": "store",
+    "componentFiles": 6,
+    "controls": [
+      "ejs-datepicker",
+      "ejs-dropdownlist",
+      "ejs-grid",
+      "ejs-multiselect",
+      "ejs-numerictextbox",
+      "ejs-switch",
+      "ejs-textbox"
+    ],
+    "grids": 6,
+    "groupedSidebar": true
+  },
+  {
+    "module": "workspace",
+    "componentFiles": 0,
+    "controls": [],
+    "grids": 0,
+    "groupedSidebar": false
+  }
+]

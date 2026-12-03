@@ -1,0 +1,39 @@
+<section aria-label="Business Development overview">
+  @if (loading()) { <p role="status">Loading opportunity dashboard…</p> }
+  @if (error()) { <p role="alert">{{error()}} <button ejs-button (click)="retry.emit()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">Retry dashboard</button></p> }
+  <div class="bd-dashboard-kpis">
+    <button ejs-button class="platform-panel platform-action-secondary" [disabled]="!ready()" (click)="browse.emit({view:1,active:true})"><i class="bi bi-briefcase" aria-hidden="true"></i><strong>{{ready()?data().active:'—'}}</strong><span>Active Opportunities</span></button>
+    <div class="platform-panel"><i class="bi bi-bar-chart" aria-hidden="true"></i><span>Weighted Pipeline · Annual Platform Revenue</span>@for (value of data().revenue; track value.currency) { <strong>{{value.weighted===null?'Unavailable':(value.weighted|currency:value.currency:'code')}}</strong> } @empty {<strong>{{ready()?'No estimates':'Unavailable'}}</strong>}<small>{{ready()?data().missingWeights:"Unknown"}} open opportunities lack a usable estimate, currency or probability and are excluded.</small></div>
+    <button ejs-button class="platform-panel platform-action-secondary" [disabled]="!ready()" (click)="browse.emit({view:1,month:true})"><i class="bi bi-people" aria-hidden="true"></i><strong>{{ready()?data().newThisMonth:'—'}}</strong><span>New This Month (UTC)</span></button>
+    <div class="platform-panel"><i class="bi bi-trophy" aria-hidden="true"></i><strong>{{ready()?data().wonThisQuarter:'—'}}</strong><span>Won This Quarter (UTC)</span><small>{{ready()?data().unknownWonDates:"Unknown"}} historical wins have no confirmed close date and are excluded.</small></div>
+  </div>
+  <div class="bd-dashboard-analytics">
+    <section class="platform-panel"><h2 class="platform-section-title-bar">Opportunity Pipeline</h2><div class="platform-channel-section-body">
+      <p>Counts by configured sales stage, including closed outcomes.</p>
+      @if (ready() && rows().length) { <ejs-chart [primaryXAxis]="axis" [tooltip]="tooltip" (pointClick)="stageClick($event)"><e-series-collection><e-series [dataSource]="data().stages" type="Column" xName="label" yName="count" name="Opportunities" fill="#8247ce" /></e-series-collection></ejs-chart> }
+      @for (stage of data().stages; track stage.value) { <button ejs-button [disabled]="!ready()" (click)="browse.emit({view:1,stage:stage.value})" iconCss="bi bi-bar-chart-line" class="platform-action-secondary">{{stage.label}}: {{ready()?stage.count:'—'}}</button> }
+    </div></section>
+    <section class="platform-panel"><h2 class="platform-section-title-bar">Pipeline Value by Stage</h2><div class="platform-channel-section-body"><p>Open opportunities only. Raw estimates and probability-weighted estimates are separate; currencies are never combined.</p>
+      @for(value of data().revenue;track value.currency) { <h3>{{value.currency}}</h3><ejs-chart [primaryXAxis]="axis" [tooltip]="tooltip" [legendSettings]="legend"><e-series-collection><e-series [dataSource]="value.stages" type="Column" xName="label" yName="raw" name="Raw annual estimate" fill="#8247ce" /><e-series [dataSource]="value.stages" type="Column" xName="label" yName="weighted" name="Weighted known estimates" fill="#32abeb" /></e-series-collection></ejs-chart><p>Raw {{value.estimated|currency:value.currency:'code'}}; weighted {{value.weighted===null?'Unavailable':(value.weighted|currency:value.currency:'code')}}.</p> } @empty {<p>{{ready()?"No recorded estimates available.":"Revenue reporting unavailable."}}</p>}
+      <p>{{ready()?data().missingEstimates:"Unknown"}} open opportunities have no usable amount/currency. Missing probabilities are excluded from weighted values.</p></div></section>
+    <section class="platform-panel"><h2 class="platform-section-title-bar">Opportunity Sources</h2><div class="platform-channel-section-body">
+      @if (ready() && rows().length) { <ejs-accumulationchart [legendSettings]="legend" [tooltip]="tooltip"><e-accumulation-series-collection><e-accumulation-series [dataSource]="data().sources" xName="label" yName="count" type="Pie" innerRadius="65%" /></e-accumulation-series-collection></ejs-accumulationchart> }
+      @for (source of data().sources; track source.label) { <button ejs-button (click)="browse.emit({view:1,source:source.label})" iconCss="bi bi-bar-chart-line" class="platform-action-secondary">{{source.label}}: {{source.count}} ({{source.percent|percent:'1.0-1'}})</button> } @empty { <p>{{ready()?'No source records.':'Source reporting unavailable.'}}</p> }
+    </div></section>
+  </div>
+  <div class="bd-dashboard-widgets">
+    @for (section of sections(); track section.title) {
+      <section class="platform-panel"><h2 class="platform-section-title-bar">{{section.title}}</h2><div class="platform-channel-section-body">
+        @if (section.stage) { <p>Ordered by last update. A last update is not a confirmed close date.</p> }
+        @if (section.view===2) { <p>Existing next-action dates in each prospect's time zone. Edit the opportunity to schedule or reschedule; completion and cancellation are recorded through the same audited editor.</p> }
+        @for (row of section.rows; track row.record_id) {
+          <button ejs-button class="bd-dashboard-record platform-action-forward" (click)="open.emit(row)" iconCss="bi bi-eye"><strong>{{row.organization_name}} · {{row.name}}</strong><span>{{row.contact_name || 'No contact'}} · {{row.kind}} · {{row.stage}}</span><span>Owner: {{row.owner_id || 'Unassigned'}}</span><span>{{row.next_action || 'Next action missing'}}</span>
+          @if(section.view===2) { <span>{{row.follow_up_date}} · {{row.time_zone || 'Time zone required'}} · {{followUp(row,now())}}</span> }
+          @if(section.view===3) { <span>{{issues(row,now()).join(' · ')}}</span> }
+          </button>
+        } @empty { <p>{{ready()?section.empty:'Records unavailable.'}}</p> }
+        <button ejs-button [disabled]="!ready()" (click)="browse.emit({view:section.view,stage:section.stage})" iconCss="bi bi-eye" class="platform-action-secondary">View All</button>
+      </div></section>
+    }
+  </div>
+</section>

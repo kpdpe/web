@@ -1,0 +1,996 @@
+{
+  "componentVisualReconciliation20260927": {
+    "sourceRef": "origin/develop",
+    "sourceCommit": "11654ff19bbcde3f87a2e5565f4b336d122040fb",
+    "targetBaseCommit": "3100d3b244d3a32e039d00d75c01dc7ecbf75a9e",
+    "fullSuite": { "files": 92, "passed": 663, "failed": 0 },
+    "productionBuild": { "passed": true, "completedUtc": "2026-09-27T05:12:11Z", "initialMb": 3.04, "budgetsChanged": false, "existingWarnings": true },
+    "structural": { "productionComponents": 162, "errors": [] },
+    "inventoryCounts": { "total": 235, "notInspected": 153, "implementedVerificationPending": 68, "partial": 10, "reviewedUnmounted": 1, "sourceDefectRecovery": 3 },
+    "visual": "Sampled local desktop/mobile social cancellation, mobile pricing cards/monthly selection/FAQ expansion and mobile campaign guide; exhaustive parity not established",
+    "providerPositiveCallbacks": "User-owned manual validation; not passed",
+    "businessMutations": false,
+    "deployed": false,
+    "complete": false,
+    "report": "component-visual-reconciliation-2026-09-27.md"
+  },
+  "previewDeploymentIdentification": {
+    "mainBundle": "main-L4IRADZP.js",
+    "mainUploadedUtc": "2026-09-25T14:32:32Z",
+    "indexUploadedUtc": "2026-09-25T14:32:34Z",
+    "mainSha256": "F6CCF1CF5E73A17E4D20067B969B4ECA21E97D6FFE1465ABBF9668AB0DEA3C09",
+    "exactGitCommit": null,
+    "staleRelativeToLocalMigration": true,
+    "onboardingFinding": "Deployed main route table lacks signup child registration added in local commit7b5a08f",
+    "stripeCallbacks": "Deferred to user manual validation; not passed",
+    "designAuthority": "Web remains authoritative; no approval of target pricing/callback redesign supplied",
+    "deploymentPerformed": false,
+    "report": "preview-deployment-identification.md"
+  },
+  "providerVisualReconciliation": {
+    "runtimeApiStage": "Observed preview API requests use /dev; backend Stripe sandbox mode not established",
+    "onboardingRoute": "Preview /signup/account-onboarding redirects to /home; no onboarded-status request observed; local route exists",
+    "paymentNegativeState": "Missing transaction callback displays incomplete-link alert; no confirm-payment API request observed; Stripe v3 resources present",
+    "providerSuccess": "Unverified; approved sandbox fixture/payment link and incomplete-onboarding organization requested",
+    "socialCancellation": "Root error=access_denied displayed on both sites; no authorization code or provider connection submitted",
+    "focusedTests": { "files": 3, "passed": 25, "providersMocked": true },
+    "inventoryCounts": { "total": 235, "notInspected": 155, "implementedVerificationPending": 66, "partial": 10, "reviewedUnmounted": 1, "sourceDefectRecovery": 3 },
+    "visual": "Pricing desktop and mobile/monthly states; callback negative-state comparisons. Missing FAQ, overlapping Annual badge and broader layout differences remain",
+    "report": "provider-visual-reconciliation.md",
+    "complete": false
+  },
+  "approvedNonproductionVerification": {
+    "source": "https://stage.gogiveanywhere.com",
+    "target": "https://preview.gogiveanywhere.com",
+    "organizationLogins": "Two distinct organization tenants verified on preview; HurttDemo also signs into source",
+    "tenantBoundary": "FAILED: campaign main form denied, but Teams Fundraising renders foreign campaign team and administrative controls",
+    "backendWriteDenial": "Unverified; no foreign-record mutation attempted",
+    "visual": "Paired campaign desktop captures; presentation differences remain, page sizes differ, sampled data matches",
+    "persistence": "Unverified",
+    "providerCallbacks": "Unverified; local preview key is test mode, deployed callback configuration unconfirmed",
+    "businessMutations": false,
+    "deployed": false,
+    "evidenceReport": "nonproduction-verification.md"
+  },
+  "operationalExportContinuation": {
+    "date": "2026-09-26",
+    "scope": "Loopback synthetic data only",
+    "partnerAccessibilityFollowup": "All12 textbox and2 numeric names verified. Focusable organization dropdown labelled Organization Type;9 options open and Consultant selected. No valid application submitted. Nested nonfocusable input retains selected-value label.",
+    "faqAppearanceFollowup": "Source-dark transparent panel/white header/50%-white answer verified via rendered styles; focus-visible outline preserved. Supersedes earlier appearance gap.",
+    "fixed": "Stale displayed donor/channel/drill-down columns; direct computed grid models",
+    "downloads": ["Campaign Performance.xlsx", "Intake Revenue By Channel (1).xlsx", "Intake Revenue By Channel (2).xlsx"],
+    "downloadEvidence": "Campaign Sheet1 A1:G3: goals5000/3000 gross150/150 fees4/2 net146/148. Channel A1:D4: three rows50/100/150. Event-filtered A1:D2: one row150. Original export columns were already correct.",
+    "crmExportTrace": "Main email export grids commented out; separate CrmComponent not declared, routed or used by template. No reachable export button omitted on this evidence.",
+    "focusedTests": { "files": 1, "passed": 25 },
+    "partnerFocusedTests": { "files": 3, "passed": 5, "scope": "Application, routes and FAQ string-input contract; Syncfusion wrappers mocked only in Node test. Real FAQ expansion separately browser-verified." },
+    "fullSuiteTiming": "Final full run includes all reporting, FAQ, styling and accessible-name changes:90 files/644 tests passed. Final production build passed at2026-09-27T03:57:39Z with unchanged budgets and warnings.",
+    "faqBrowser": "Five source questions/answers readable after fixing object placeholders; second expanded=true, first=false. Source-dark styling still needs parity work.",
+    "partnerApplicationBrowser": "390px hero captured; Start Your Application scroll; blank submit shows four required-field errors and summary. No valid request. Generic accessible textbox names and lower-page spacing need review.",
+    "fullSuiteRerun": { "files": 90, "passed": 644 },
+    "partnerVisualComparison": "Paired desktop1280/mobile390 hero captures. Corrected font-weight, subtitle color, font-family declaration, main padding, button radius,12px gutters and14px mobile paragraph. Source mobile paragraph width308.25 matches target; both document375. Full-page/all-state parity remains pending; CDN font/scripts blocked and source shell overlap limits comparison.",
+    "sourceRouteLimitation": "Excluded component-less onboarded route only in isolated reference to avoid NG04014; no target/source checkout route change and no verification of this URL.",
+    "productionBuild": "Passed3.04MB initial; unchanged budgets and existing warnings",
+    "structuralComponents": 161,
+    "structuralErrors": [],
+    "mobile": { "viewport": 390, "document": 375, "gridWidth": 260, "gridScrollWidth": 570, "overflowX": "auto" },
+    "targetConsole": "No warnings/errors in inspected reporting session",
+    "nonproductionRuntime": "Unverified; supplied account not used without confirmed destination URL and authorized second tenant",
+    "sourceReference": "11654ff19bbcde3f87a2e5565f4b336d122040fb",
+    "sourceRuntime": "Isolated Angular15 reference compiles; external requests blocked; provider bootstrap disabled for local visuals only"
+  },
+  "browserExportFollowup": {
+    "date": "2026-09-26",
+    "scope": "Synthetic loopback browser verification, no live mutations",
+    "sourceReference": "11654ff19bbcde3f87a2e5565f4b336d122040fb",
+    "verifiedDownloads": ["Donor List.xlsx", "Donor Summary.xlsx", "Donor Summary (1).xlsx", "Donor Summary (2).xlsx", "Campaign Summary.xlsx"],
+    "downloadDirectory": "C:/Users/Joe/Downloads",
+    "workbookEvidence": "Read-only inspection: three donors, gross300/fee6/net294; pledge-filtered one donor gross150/fee2/net148; post-fix footer label Total retained.",
+    "browserDefectFixed": "Detail report grid child-directive initialization race; replaced with direct column/aggregate model bindings, preserved source responsibilities.",
+    "freshBrowserConsole": "No warnings/errors on corrected donor and campaign detail grids; fresh auction empty-list page also clean.",
+    "mobileEvidence": { "viewport": 390, "documentWidth": 375, "gridWidth": 210, "gridScrollWidth": 1050, "gridOverflowX": "auto" },
+    "structuralComponents": 161,
+    "structuralErrors": [],
+    "finalAutomatedChecks": "89 test files/642 tests passed; final production build including auction CSS passed at3.04MB initial with unchanged budgets/existing warnings.",
+    "sourceEquivalentVisualVerification": "Not complete",
+    "liveRuntimeVerification": "Requires approved nonproduction environment/accounts and test-only mutation authorization",
+    "auctionFollowup": "Populated list/items render without provider warnings. Source/target expose no Excel button. Scoped CSS fixes clipped actions:viewport390/document375/grid250/table970; header/body scrollLeft720 with visible Edit/Delete. No mutation.",
+    "remaining": ["Comprehensive source/target equivalent-state visual comparisons", "Other operational/CRM report exports", "Provider callbacks", "Persisted save/reload", "Backend tenant denial"],
+    "deferred": ["Privacy", "Authentication"]
+  },
+  "components": [
+    {
+      "sourceFile": "src/app/shared/newui-downloads/newui-downloads.component.ts",
+      "sourceClass": "NewuiDownloadsComponent",
+      "targetFile": "src/app/features/home-page-configuration/home-page-configuration.page.ts",
+      "status": "Implemented; verification pending",
+      "note": "Source copy/embed responsibilities and blob filenames restored in organization and campaign hosts; isolated AssetDownloadService omits auth/cookies, rejects unsafe URLs, and cancels stale work. Standalone URL delegates to the real organization QR context.",
+      "automatedVerification": "Integrated behavioral tests; current completion-pass results recorded in migration-status.md. Earlier historical counts are not current certification.",
+      "visualVerification": "See visual-verification.md for exact checked states; full equivalent-state source comparison is not certified.",
+      "runtimeVerification": "Mocked/local synthetic data only. No remote persistence, provider execution, payment or outreach.",
+      "history": [
+        {
+          "sourceFile": "src/app/shared/newui-downloads/newui-downloads.component.ts",
+          "sourceClass": "NewuiDownloadsComponent",
+          "targetFile": "src/app/features/home-page-configuration/home-page-configuration.page.ts",
+          "status": "Partially implemented",
+          "note": "Organization-home copy actions restored; clipboard errors, malformed download responses and stale context handled. Source blob/filename behavior, shared/campaign hosts and standalone input context remain unresolved.",
+          "automatedVerification": "Eight download cases and three existing community-handoff tests passed (2 files/11 tests), including Angular test compilation. Full suite/production build not rerun for this narrow patch.",
+          "visualVerification": "Pending rendered desktop/mobile copy and download comparison",
+          "runtimeVerification": "Mocked service/clipboard/window only; no live downloads or outreach"
+        }
+      ]
+    },
+    {
+      "sourceFile": "src/app/pages/components/teams/teams-manage-members/teams-manage-members.component.ts",
+      "sourceClass": "TeamsManageMembersComponent",
+      "targetFile": "src/app/features/individual/individual-team-captain.component.ts",
+      "status": "Implemented; verification pending",
+      "note": "Captain member list/invite/edit/delete reused by campaign, organization-home and sponsor-team hosts with context cancellation and source payloads. Browser-found row-copy issue fixed with loaded member-ID/team checks; copied and unknown-row regression coverage added.",
+      "automatedVerification": "Integrated behavioral tests; current completion-pass results recorded in migration-status.md. Earlier historical counts are not current certification.",
+      "visualVerification": "390px data scrolling verified:header/body scrollLeft330; source icons visible. Synthetic authenticated Edit opens populated fitting modal; Cancel used. No save/delete/invite.",
+      "runtimeVerification": "Mocked/local synthetic data only. No remote persistence, provider execution, payment or outreach.",
+      "history": [
+        {
+          "sourceFile": "src/app/pages/components/teams/teams-manage-members/teams-manage-members.component.ts",
+          "sourceClass": "TeamsManageMembersComponent",
+          "targetFile": "src/app/features/individual/individual-team-captain.component.ts",
+          "status": "Partially implemented",
+          "note": "Captain host implements source list, invitation, authenticated edit, confirmed delete and search/paging. Reuse in campaign, organization-home and sponsor-tracking hosts remains open; source shared component ownership is not fully reconciled.",
+          "automatedVerification": "12 captain tests passed, including six action regressions; production build and 148-component structural check passed.",
+          "visualVerification": "Pending rendered dialog/grid desktop/mobile source comparison",
+          "runtimeVerification": "Mocked HTTP only; no invitations or member mutations executed live"
+        },
+        {
+          "sourceFile": "src/app/pages/components/teams/teams-manage-members/teams-manage-members.component.ts",
+          "sourceClass": "TeamsManageMembersComponent",
+          "targetFile": "src/app/features/individual/individual-team-captain.component.ts",
+          "status": "Implemented; verification pending",
+          "note": "Captain member list/invite/edit/delete reused by campaign, organization-home and sponsor-team hosts with context cancellation and source payloads.",
+          "automatedVerification": "Integrated behavioral tests; current completion-pass results recorded in migration-status.md. Earlier historical counts are not current certification.",
+          "visualVerification": "See visual-verification.md for exact checked states; full equivalent-state source comparison is not certified.",
+          "runtimeVerification": "Mocked/local synthetic data only. No remote persistence, provider execution, payment or outreach."
+        }
+      ]
+    },
+    {
+      "sourceFile": "src/app/pages/components/auth/eincheck/eincheck.component.ts",
+      "sourceClass": "EincheckComponent",
+      "targetFile": "src/app/features/auth/ein-check.component.ts",
+      "status": "Implemented; verification pending",
+      "note": "Source retry/correction flow restored with ignore_ein and password re-entry. Uppercase EIN confirmed by OrganizationModel creation DTO; no casing blocker remains.",
+      "automatedVerification": "Integrated behavioral tests; current completion-pass results recorded in migration-status.md. Earlier historical counts are not current certification.",
+      "visualVerification": "See visual-verification.md for exact checked states; full equivalent-state source comparison is not certified.",
+      "runtimeVerification": "Mocked/local synthetic data only. No remote persistence, provider execution, payment or outreach.",
+      "history": [
+        {
+          "sourceFile": "src/app/pages/components/auth/eincheck/eincheck.component.ts",
+          "sourceClass": "EincheckComponent",
+          "targetFile": "src/app/features/auth/ein-check.component.ts",
+          "status": "Implemented; verification pending",
+          "note": "Source correct-EIN/new-organization choices and retry flag restored. Password-free in-memory draft and re-entry replace unsafe credential persistence; query context retained. Existing target EIN request casing retained pending server compatibility verification.",
+          "automatedVerification": "Seven mocked recovery cases and updated signup handoff assertions; production compilation passed.",
+          "visualVerification": "Pending desktop/mobile source comparison",
+          "runtimeVerification": "No live signup attempted"
+        }
+      ]
+    },
+    {
+      "sourceFile": "src/app/pages/components/teams/team-update/team-update.component.ts",
+      "sourceClass": "TeamUpdateComponent",
+      "targetFile": "src/app/features/individual/individual-team-captain.component.ts",
+      "status": "Implemented; verification pending",
+      "note": "General Information and Team Members tabs now delegate to source-backed team editor and shared member responsibilities.",
+      "automatedVerification": "Integrated behavioral tests; current completion-pass results recorded in migration-status.md. Earlier historical counts are not current certification.",
+      "visualVerification": "See visual-verification.md for exact checked states; full equivalent-state source comparison is not certified.",
+      "runtimeVerification": "Mocked/local synthetic data only. No remote persistence, provider execution, payment or outreach.",
+      "history": [
+        {
+          "sourceFile": "src/app/pages/components/teams/team-update/team-update.component.ts",
+          "sourceClass": "TeamUpdateComponent",
+          "targetFile": "src/app/features/individual/individual-team-captain.component.ts",
+          "status": "Partially implemented",
+          "note": "API-backed member loading plus invitation, authenticated edit and confirmed delete implemented with source contracts, validation and context cancellation. General-information tab/team editor and other shared-member hosts remain incomplete.",
+          "automatedVerification": "12 mocked captain member-data/action tests passed; visual and remote persistence verification remain pending.",
+          "visualVerification": "Pending",
+          "runtimeVerification": "No authenticated browser or real persistence test"
+        }
+      ]
+    },
+    {
+      "sourceFile": "src/app/pages/components/auth/newui-otp/newui-otp.component.ts",
+      "sourceClass": "NewuiOtpComponent",
+      "targetFile": "src/app/features/auth/email-verification.component.ts",
+      "status": "Partially implemented",
+      "note": "Verification and signup context implemented; safe white-label/sponsor returnUrl preserved. Username-only account-ID recovery remains blocked by missing contract.",
+      "automatedVerification": "Integrated behavioral tests; current completion-pass results recorded in migration-status.md. Earlier historical counts are not current certification.",
+      "visualVerification": "See visual-verification.md for exact checked states; full equivalent-state source comparison is not certified.",
+      "runtimeVerification": "Mocked/local synthetic data only. No remote persistence, provider execution, payment or outreach.",
+      "history": [
+        {
+          "sourceFile": "src/app/pages/components/auth/newui-otp/newui-otp.component.ts",
+          "sourceClass": "NewuiOtpComponent",
+          "targetFile": "src/app/features/auth/email-verification.component.ts",
+          "status": "Partially implemented",
+          "note": "Source route, verification/resend endpoints, illustration and layout ported. Signup handoff restored without credential storage. Login required when no authenticated session exists. Username-only account resolution and white-label/sponsor destinations remain incomplete.",
+          "automatedVerification": "Eight verification and two signup-handoff regressions added; full61-file/332-test suite and production build passed.",
+          "visualVerification": "Target-only desktop/mobile initial state inspected; row-gap and accessible-label issues fixed;390px no horizontal overflow. Source pixel comparison pending.",
+          "runtimeVerification": "No real code submission or resend; provider/authenticated continuation unverified"
+        }
+      ]
+    },
+    {
+      "sourceFile": "src/app/pages/components/newui-signup/stripe/stripe.component.ts",
+      "sourceClass": "StripeComponent",
+      "targetFile": "src/app/features/auth/account-onboarding.component.ts",
+      "status": "Implemented; verification pending",
+      "note": "Source status/category/provider/subscription handoffs ported through existing services; source styling and Syncfusion retained. Signup entry and privacy still incomplete.",
+      "automatedVerification": "Mocked HTTP tests for actor/tenant IDs, category handoff, secure provider link, start-plan completion, metadata and required letter; included in 60-file/322-test pass.",
+      "visualVerification": "Pending source-versus-target comparison",
+      "runtimeVerification": "No provider execution or remote persistence performed"
+    },
+    {
+      "sourceFile": "src/app/pages/components/newui-signup/stripe-verification/stripe-verification.component.ts",
+      "sourceClass": "StripeVerificationComponent",
+      "targetFile": "src/app/features/auth/stripe-verification.component.ts",
+      "status": "Implemented; verification pending",
+      "note": "Active source session/status/subscription flow ported, with source assets and styles. Commented-out embedded Connect integration not invented; query/error completion bypasses not copied.",
+      "automatedVerification": "Mocked failure, source organization/individual contracts, default-source readiness, logout cancellation and unsafe-download rejection; full suite passed.",
+      "visualVerification": "Pending desktop/mobile and real Syncfusion checks",
+      "runtimeVerification": "Provider callbacks and payment persistence unverified"
+    },
+    {
+      "sourceFile": "src/app/pages/components/newui-signup/upload-determination-letter/upload-determination-letter.component.ts",
+      "sourceClass": "UploadDeterminationLetterComponent",
+      "targetFile": "src/app/features/auth/upload-determination-letter.component.ts",
+      "status": "Implemented; verification pending",
+      "note": "Source JPG/PNG preview, removal, raw-base64 upload and query-based handoff using existing Syncfusion file picker; selection isolated to current tenant.",
+      "automatedVerification": "Mocked required/file-type validation, raw-base64 tenant payload, query preservation, error retention and account-change clearing; full suite passed.",
+      "visualVerification": "Pending source-versus-target comparison",
+      "runtimeVerification": "No live upload performed"
+    },
+    {
+      "sourceFile": "src/app/components/add-bank/add-bank.component.ts",
+      "sourceClass": "AddBankComponent",
+      "targetFile": "src/app/features/individual/bank-setup.component.ts",
+      "status": "Partially implemented",
+      "note": "Existing provider-hosted bank setup retained; onboarding success/cancel handoffs and account-change protection restored. Full source bank-page visual and workflow reconciliation remains pending.",
+      "automatedVerification": "Eight mocked bank tests passed, including signup handoff, cancellation, microdeposits and stale account prevention.",
+      "visualVerification": "Pending",
+      "runtimeVerification": "No Stripe operations or remote wallet writes performed"
+    },
+    {
+      "sourceFile": "src/app/pages/components/newui-signup/nonprofit-info/nonprofit-info.component.ts",
+      "sourceClass": "NonprofitInfoComponent",
+      "targetFile": "src/app/features/auth/nonprofit-info.component.ts",
+      "status": "Implemented; verification pending",
+      "note": "Source category/mission form, recommendation/profile/onboarding sequence ported using existing MyAccountService. Source layout and Syncfusion retained; explicit organization access and safe tenant mapping added. Wider signup sequence remains incomplete.",
+      "automatedVerification": "Ten mocked behavior/HTTP regression tests passed, including identities, validation, failures, malformed URLs and account-switch cancellation; route regression and production compilation passed.",
+      "visualVerification": "Not performed for this component",
+      "runtimeVerification": "Provider navigation and remote persistence not exercised"
+    },
+    {
+      "sourceFile": "src/app/pages/components/newui-dashboard/newui-dashboard.component.ts",
+      "sourceClass": "NewuiDashboardComponent",
+      "targetFile": "src/app/features/management/management-console.page.ts",
+      "status": "Partially implemented",
+      "note": "Existing target improvements retained; source subscription refresh and community navigation hint restored. Full capability and visual comparison pending.",
+      "automatedVerification": "Nine management context tests passed",
+      "visualVerification": "Pending",
+      "runtimeVerification": "Authenticated browser comparison pending"
+    },
+    {
+      "sourceFile": "src/app/pages/components/community/community-members/community-member-accept/community-member-accept.component.ts",
+      "sourceClass": "CommunityMemberAcceptComponent",
+      "targetFile": "src/app/features/community/community-accept.page.ts",
+      "status": "Implemented; verification pending",
+      "note": "Complete source acceptance payload restored; target aliases and explicit result screen preserved rather than automatic source redirect.",
+      "automatedVerification": "Four mocked acceptance tests passed",
+      "visualVerification": "Pending",
+      "runtimeVerification": "No remote membership mutation performed"
+    },
+    {
+      "sourceFile": "src/app/pages/components/feature-pages/newui-recurringdonation/newui-recurringdonation.component.ts",
+      "sourceClass": "NewuiRecurringdonationComponent",
+      "targetFile": "src/app/features/feature-pages/newui-recurringdonation/newui-recurringdonation.component.ts",
+      "status": "Implemented; verification pending",
+      "note": "Source static template, CSS dependencies, assets, selector and module-owned route ported. Existing target shell and Platform landing retained. Full source visual comparison remains pending.",
+      "automatedVerification": "Production build and existing route regression suite passed on 2026-09-26. No per-page functional certification.",
+      "visualVerification": "Pending source-versus-target comparison; representative target-only store and CRM pages inspected at desktop/mobile widths.",
+      "runtimeVerification": "Remote Guide Me media and all page links not exhaustively tested."
+    },
+    {
+      "sourceFile": "src/app/pages/components/feature/backoffice/back-office-features-page/back-office-features-page.component.ts",
+      "sourceClass": "BackOfficeFeaturesPageComponent",
+      "targetFile": "src/app/features/feature/backoffice/back-office-features-page/back-office-features-page.component.ts",
+      "status": "Implemented; verification pending",
+      "note": "Source static template, CSS dependencies, assets, selector and module-owned route ported. Existing target shell and Platform landing retained. Full source visual comparison remains pending.",
+      "automatedVerification": "Production build and existing route regression suite passed on 2026-09-26. No per-page functional certification.",
+      "visualVerification": "Pending source-versus-target comparison; representative target-only store and CRM pages inspected at desktop/mobile widths.",
+      "runtimeVerification": "Remote Guide Me media and all page links not exhaustively tested."
+    },
+    {
+      "sourceFile": "src/app/pages/components/feature/backoffice/newui-crm/newui-crm.component.ts",
+      "sourceClass": "NewuiCrmComponent",
+      "targetFile": "src/app/features/feature/backoffice/newui-crm/newui-crm.component.ts",
+      "status": "Implemented; verification pending",
+      "note": "Source static template, CSS dependencies, assets, selector and module-owned route ported. Existing target shell and Platform landing retained. Full source visual comparison remains pending.",
+      "automatedVerification": "Production build and existing route regression suite passed on 2026-09-26. No per-page functional certification.",
+      "visualVerification": "Pending source-versus-target comparison; representative target-only store and CRM pages inspected at desktop/mobile widths.",
+      "runtimeVerification": "Remote Guide Me media and all page links not exhaustively tested."
+    },
+    {
+      "sourceFile": "src/app/pages/components/feature/backoffice/newui-nearrealtime/newui-nearrealtime.component.ts",
+      "sourceClass": "NewuiNearrealtimeComponent",
+      "targetFile": "src/app/features/feature/backoffice/newui-nearrealtime/newui-nearrealtime.component.ts",
+      "status": "Implemented; verification pending",
+      "note": "Source static template, CSS dependencies, assets, selector and module-owned route ported. Existing target shell and Platform landing retained. Full source visual comparison remains pending.",
+      "automatedVerification": "Production build and existing route regression suite passed on 2026-09-26. No per-page functional certification.",
+      "visualVerification": "Pending source-versus-target comparison; representative target-only store and CRM pages inspected at desktop/mobile widths.",
+      "runtimeVerification": "Remote Guide Me media and all page links not exhaustively tested."
+    },
+    {
+      "sourceFile": "src/app/pages/components/feature/backoffice/newui-staff-member/newui-staff-member.component.ts",
+      "sourceClass": "NewuiStaffMemberComponent",
+      "targetFile": "src/app/features/feature/backoffice/newui-staff-member/newui-staff-member.component.ts",
+      "status": "Implemented; verification pending",
+      "note": "Source static template, CSS dependencies, assets, selector and module-owned route ported. Existing target shell and Platform landing retained. Full source visual comparison remains pending.",
+      "automatedVerification": "Production build and existing route regression suite passed on 2026-09-26. No per-page functional certification.",
+      "visualVerification": "Pending source-versus-target comparison; representative target-only store and CRM pages inspected at desktop/mobile widths.",
+      "runtimeVerification": "Remote Guide Me media and all page links not exhaustively tested."
+    },
+    {
+      "sourceFile": "src/app/pages/components/feature/donationandpromotion/donation-features-page/donation-features-page.component.ts",
+      "sourceClass": "DonationFeaturesPageComponent",
+      "targetFile": "src/app/features/feature/donationandpromotion/donation-features-page/donation-features-page.component.ts",
+      "status": "Implemented; verification pending",
+      "note": "Source static template, CSS dependencies, assets, selector and module-owned route ported. Existing target shell and Platform landing retained. Full source visual comparison remains pending.",
+      "automatedVerification": "Production build and existing route regression suite passed on 2026-09-26. No per-page functional certification.",
+      "visualVerification": "Pending source-versus-target comparison; representative target-only store and CRM pages inspected at desktop/mobile widths.",
+      "runtimeVerification": "Remote Guide Me media and all page links not exhaustively tested."
+    },
+    {
+      "sourceFile": "src/app/pages/components/feature/donationandpromotion/newui-campaignmanagement/newui-campaignmanagement.component.ts",
+      "sourceClass": "NewuiCampaignmanagementComponent",
+      "targetFile": "src/app/features/feature/donationandpromotion/newui-campaignmanagement/newui-campaignmanagement.component.ts",
+      "status": "Implemented; verification pending",
+      "note": "Source static template, CSS dependencies, assets, selector and module-owned route ported. Existing target shell and Platform landing retained. Full source visual comparison remains pending.",
+      "automatedVerification": "Production build and existing route regression suite passed on 2026-09-26. No per-page functional certification.",
+      "visualVerification": "Pending source-versus-target comparison; representative target-only store and CRM pages inspected at desktop/mobile widths.",
+      "runtimeVerification": "Remote Guide Me media and all page links not exhaustively tested."
+    },
+    {
+      "sourceFile": "src/app/pages/components/feature/donationandpromotion/newui-donarposter/newui-donarposter.component.ts",
+      "sourceClass": "NewuiDonarposterComponent",
+      "targetFile": "src/app/features/feature/donationandpromotion/newui-donarposter/newui-donarposter.component.ts",
+      "status": "Implemented; verification pending",
+      "note": "Source static template, CSS dependencies, assets, selector and module-owned route ported. Existing target shell and Platform landing retained. Full source visual comparison remains pending.",
+      "automatedVerification": "Production build and existing route regression suite passed on 2026-09-26. No per-page functional certification.",
+      "visualVerification": "Pending source-versus-target comparison; representative target-only store and CRM pages inspected at desktop/mobile widths.",
+      "runtimeVerification": "Remote Guide Me media and all page links not exhaustively tested."
+    },
+    {
+      "sourceFile": "src/app/pages/components/feature/donationandpromotion/newui-donoremprowerment/newui-donoremprowerment.component.ts",
+      "sourceClass": "NewuiDonoremprowermentComponent",
+      "targetFile": "src/app/features/feature/donationandpromotion/newui-donoremprowerment/newui-donoremprowerment.component.ts",
+      "status": "Implemented; verification pending",
+      "note": "Source static template, CSS dependencies, assets, selector and module-owned route ported. Existing target shell and Platform landing retained. Full source visual comparison remains pending.",
+      "automatedVerification": "Production build and existing route regression suite passed on 2026-09-26. No per-page functional certification.",
+      "visualVerification": "Pending source-versus-target comparison; representative target-only store and CRM pages inspected at desktop/mobile widths.",
+      "runtimeVerification": "Remote Guide Me media and all page links not exhaustively tested."
+    },
+    {
+      "sourceFile": "src/app/pages/components/feature/donationandpromotion/newui-downloadqrcode/newui-downloadqrcode.component.ts",
+      "sourceClass": "NewuiDownloadqrcodeComponent",
+      "targetFile": "src/app/features/feature/donationandpromotion/newui-downloadqrcode/newui-downloadqrcode.component.ts",
+      "status": "Implemented; verification pending",
+      "note": "Source static template, CSS dependencies, assets, selector and module-owned route ported. Existing target shell and Platform landing retained. Full source visual comparison remains pending.",
+      "automatedVerification": "Production build and existing route regression suite passed on 2026-09-26. No per-page functional certification.",
+      "visualVerification": "Pending source-versus-target comparison; representative target-only store and CRM pages inspected at desktop/mobile widths.",
+      "runtimeVerification": "Remote Guide Me media and all page links not exhaustively tested."
+    },
+    {
+      "sourceFile": "src/app/pages/components/feature/donationandpromotion/newui-pledgedonation/newui-pledgedonation.component.ts",
+      "sourceClass": "NewuiPledgedonationComponent",
+      "targetFile": "src/app/features/feature/donationandpromotion/newui-pledgedonation/newui-pledgedonation.component.ts",
+      "status": "Implemented; verification pending",
+      "note": "Source static template, CSS dependencies, assets, selector and module-owned route ported. Existing target shell and Platform landing retained. Full source visual comparison remains pending.",
+      "automatedVerification": "Production build and existing route regression suite passed on 2026-09-26. No per-page functional certification.",
+      "visualVerification": "Pending source-versus-target comparison; representative target-only store and CRM pages inspected at desktop/mobile widths.",
+      "runtimeVerification": "Remote Guide Me media and all page links not exhaustively tested."
+    },
+    {
+      "sourceFile": "src/app/pages/components/feature/donationandpromotion/newui-scantodonate/newui-scantodonate.component.ts",
+      "sourceClass": "NewuiScantodonateComponent",
+      "targetFile": "src/app/features/feature/donationandpromotion/newui-scantodonate/newui-scantodonate.component.ts",
+      "status": "Implemented; verification pending",
+      "note": "Source static template, CSS dependencies, assets, selector and module-owned route ported. Existing target shell and Platform landing retained. Full source visual comparison remains pending.",
+      "automatedVerification": "Production build and existing route regression suite passed on 2026-09-26. No per-page functional certification.",
+      "visualVerification": "Pending source-versus-target comparison; representative target-only store and CRM pages inspected at desktop/mobile widths.",
+      "runtimeVerification": "Remote Guide Me media and all page links not exhaustively tested."
+    },
+    {
+      "sourceFile": "src/app/pages/components/feature/donationandpromotion/newui-socialmedia/newui-socialmedia.component.ts",
+      "sourceClass": "NewuiSocialmediaComponent",
+      "targetFile": "src/app/features/feature/donationandpromotion/newui-socialmedia/newui-socialmedia.component.ts",
+      "status": "Implemented; verification pending",
+      "note": "Source static template, CSS dependencies, assets, selector and module-owned route ported. Existing target shell and Platform landing retained. Full source visual comparison remains pending.",
+      "automatedVerification": "Production build and existing route regression suite passed on 2026-09-26. No per-page functional certification.",
+      "visualVerification": "Pending source-versus-target comparison; representative target-only store and CRM pages inspected at desktop/mobile widths.",
+      "runtimeVerification": "Remote Guide Me media and all page links not exhaustively tested."
+    },
+    {
+      "sourceFile": "src/app/pages/components/feature/donationandpromotion/newui-sponsordonation/newui-sponsordonation.component.ts",
+      "sourceClass": "NewuiSponsordonationComponent",
+      "targetFile": "src/app/features/feature/donationandpromotion/newui-sponsordonation/newui-sponsordonation.component.ts",
+      "status": "Implemented; verification pending",
+      "note": "Source static template, CSS dependencies, assets, selector and module-owned route ported. Existing target shell and Platform landing retained. Full source visual comparison remains pending.",
+      "automatedVerification": "Production build and existing route regression suite passed on 2026-09-26. No per-page functional certification.",
+      "visualVerification": "Pending source-versus-target comparison; representative target-only store and CRM pages inspected at desktop/mobile widths.",
+      "runtimeVerification": "Remote Guide Me media and all page links not exhaustively tested."
+    },
+    {
+      "sourceFile": "src/app/pages/components/feature/donationandpromotion/newui-webdonatefeature/newui-webdonatefeature.component.ts",
+      "sourceClass": "NewuiWebdonatefeatureComponent",
+      "targetFile": "src/app/features/feature/donationandpromotion/newui-webdonatefeature/newui-webdonatefeature.component.ts",
+      "status": "Implemented; verification pending",
+      "note": "Source static template, CSS dependencies, assets, selector and module-owned route ported. Existing target shell and Platform landing retained. Full source visual comparison remains pending.",
+      "automatedVerification": "Production build and existing route regression suite passed on 2026-09-26. No per-page functional certification.",
+      "visualVerification": "Pending source-versus-target comparison; representative target-only store and CRM pages inspected at desktop/mobile widths.",
+      "runtimeVerification": "Remote Guide Me media and all page links not exhaustively tested."
+    },
+    {
+      "sourceFile": "src/app/pages/components/feature/donationandpromotion/newui-whitelabel/newui-whitelabel.component.ts",
+      "sourceClass": "NewuiWhitelabelComponent",
+      "targetFile": "src/app/features/feature/donationandpromotion/newui-whitelabel/newui-whitelabel.component.ts",
+      "status": "Implemented; verification pending",
+      "note": "Source static template, CSS dependencies, assets, selector and module-owned route ported. Existing target shell and Platform landing retained. Full source visual comparison remains pending.",
+      "automatedVerification": "Production build and existing route regression suite passed on 2026-09-26. No per-page functional certification.",
+      "visualVerification": "Pending source-versus-target comparison; representative target-only store and CRM pages inspected at desktop/mobile widths.",
+      "runtimeVerification": "Remote Guide Me media and all page links not exhaustively tested."
+    },
+    {
+      "sourceFile": "src/app/pages/components/feature/revenuechannel/newui-auction/newui-auction.component.ts",
+      "sourceClass": "NewuiAuctionComponent",
+      "targetFile": "src/app/features/feature/revenuechannel/newui-auction/newui-auction.component.ts",
+      "status": "Implemented; verification pending",
+      "note": "Source static template, CSS dependencies, assets, selector and module-owned route ported. Existing target shell and Platform landing retained. Full source visual comparison remains pending.",
+      "automatedVerification": "Production build and existing route regression suite passed on 2026-09-26. No per-page functional certification.",
+      "visualVerification": "Pending source-versus-target comparison; representative target-only store and CRM pages inspected at desktop/mobile widths.",
+      "runtimeVerification": "Remote Guide Me media and all page links not exhaustively tested."
+    },
+    {
+      "sourceFile": "src/app/pages/components/feature/revenuechannel/newui-class/newui-class.component.ts",
+      "sourceClass": "NewuiClassComponent",
+      "targetFile": "src/app/features/feature/revenuechannel/newui-class/newui-class.component.ts",
+      "status": "Implemented; verification pending",
+      "note": "Source static template, CSS dependencies, assets, selector and module-owned route ported. Existing target shell and Platform landing retained. Full source visual comparison remains pending.",
+      "automatedVerification": "Production build and existing route regression suite passed on 2026-09-26. No per-page functional certification.",
+      "visualVerification": "Pending source-versus-target comparison; representative target-only store and CRM pages inspected at desktop/mobile widths.",
+      "runtimeVerification": "Remote Guide Me media and all page links not exhaustively tested."
+    },
+    {
+      "sourceFile": "src/app/pages/components/feature/revenuechannel/newui-donationstore/newui-donationstore.component.ts",
+      "sourceClass": "NewuiDonationstoreComponent",
+      "targetFile": "src/app/features/feature/revenuechannel/newui-donationstore/newui-donationstore.component.ts",
+      "status": "Implemented; verification pending",
+      "note": "Source static template, CSS dependencies, assets, selector and module-owned route ported. Existing target shell and Platform landing retained. Full source visual comparison remains pending.",
+      "automatedVerification": "Production build and existing route regression suite passed on 2026-09-26. No per-page functional certification.",
+      "visualVerification": "Pending source-versus-target comparison; representative target-only store and CRM pages inspected at desktop/mobile widths.",
+      "runtimeVerification": "Remote Guide Me media and all page links not exhaustively tested."
+    },
+    {
+      "sourceFile": "src/app/pages/components/feature/revenuechannel/newui-event/newui-event.component.ts",
+      "sourceClass": "NewuiEventComponent",
+      "targetFile": "src/app/features/feature/revenuechannel/newui-event/newui-event.component.ts",
+      "status": "Implemented; verification pending",
+      "note": "Source static template, CSS dependencies, assets, selector and module-owned route ported. Existing target shell and Platform landing retained. Full source visual comparison remains pending.",
+      "automatedVerification": "Production build and existing route regression suite passed on 2026-09-26. No per-page functional certification.",
+      "visualVerification": "Pending source-versus-target comparison; representative target-only store and CRM pages inspected at desktop/mobile widths.",
+      "runtimeVerification": "Remote Guide Me media and all page links not exhaustively tested."
+    },
+    {
+      "sourceFile": "src/app/pages/components/feature/revenuechannel/newui-raffle/newui-raffle.component.ts",
+      "sourceClass": "NewuiRaffleComponent",
+      "targetFile": "src/app/features/feature/revenuechannel/newui-raffle/newui-raffle.component.ts",
+      "status": "Implemented; verification pending",
+      "note": "Source static template, CSS dependencies, assets, selector and module-owned route ported. Existing target shell and Platform landing retained. Full source visual comparison remains pending.",
+      "automatedVerification": "Production build and existing route regression suite passed on 2026-09-26. No per-page functional certification.",
+      "visualVerification": "Pending source-versus-target comparison; representative target-only store and CRM pages inspected at desktop/mobile widths.",
+      "runtimeVerification": "Remote Guide Me media and all page links not exhaustively tested."
+    },
+    {
+      "sourceFile": "src/app/pages/components/feature/revenuechannel/revenue-channels-features-page/revenue-channels-features-page.component.ts",
+      "sourceClass": "RevenueChannelsFeaturesPageComponent",
+      "targetFile": "src/app/features/feature/revenuechannel/revenue-channels-features-page/revenue-channels-features-page.component.ts",
+      "status": "Implemented; verification pending",
+      "note": "Source static template, CSS dependencies, assets, selector and module-owned route ported. Existing target shell and Platform landing retained. Full source visual comparison remains pending.",
+      "automatedVerification": "Production build and existing route regression suite passed on 2026-09-26. No per-page functional certification.",
+      "visualVerification": "Pending source-versus-target comparison; representative target-only store and CRM pages inspected at desktop/mobile widths.",
+      "runtimeVerification": "Remote Guide Me media and all page links not exhaustively tested."
+    },
+    {
+      "sourceFile": "src/app/pages/components/solutions/backoffice/newui-crmsolution/newui-crmsolution.component.ts",
+      "sourceClass": "NewuiCrmsolutionComponent",
+      "targetFile": "src/app/features/solutions/backoffice/newui-crmsolution/newui-crmsolution.component.ts",
+      "status": "Implemented; verification pending",
+      "note": "Source static template, CSS dependencies, assets, selector and module-owned route ported. Existing target shell and Platform landing retained. Full source visual comparison remains pending.",
+      "automatedVerification": "Production build and existing route regression suite passed on 2026-09-26. No per-page functional certification.",
+      "visualVerification": "Pending source-versus-target comparison; representative target-only store and CRM pages inspected at desktop/mobile widths.",
+      "runtimeVerification": "Remote Guide Me media and all page links not exhaustively tested."
+    },
+    {
+      "sourceFile": "src/app/pages/components/solutions/backoffice/newui-download/newui-download.component.ts",
+      "sourceClass": "NewuiDownloadComponent",
+      "targetFile": "src/app/features/solutions/backoffice/newui-download/newui-download.component.ts",
+      "status": "Implemented; verification pending",
+      "note": "Source static template, CSS dependencies, assets, selector and module-owned route ported. Existing target shell and Platform landing retained. Full source visual comparison remains pending.",
+      "automatedVerification": "Production build and existing route regression suite passed on 2026-09-26. No per-page functional certification.",
+      "visualVerification": "Pending source-versus-target comparison; representative target-only store and CRM pages inspected at desktop/mobile widths.",
+      "runtimeVerification": "Remote Guide Me media and all page links not exhaustively tested."
+    },
+    {
+      "sourceFile": "src/app/pages/components/solutions/backoffice/newui-orgaccountfeatures/newui-orgaccountfeatures.component.ts",
+      "sourceClass": "NewuiOrgaccountfeaturesComponent",
+      "targetFile": "src/app/features/solutions/backoffice/newui-orgaccountfeatures/newui-orgaccountfeatures.component.ts",
+      "status": "Implemented; verification pending",
+      "note": "Source static template, CSS dependencies, assets, selector and module-owned route ported. Existing target shell and Platform landing retained. Full source visual comparison remains pending.",
+      "automatedVerification": "Production build and existing route regression suite passed on 2026-09-26. No per-page functional certification.",
+      "visualVerification": "Pending source-versus-target comparison; representative target-only store and CRM pages inspected at desktop/mobile widths.",
+      "runtimeVerification": "Remote Guide Me media and all page links not exhaustively tested."
+    },
+    {
+      "sourceFile": "src/app/pages/components/solutions/backoffice/newui-usingreport/newui-usingreport.component.ts",
+      "sourceClass": "NewuiUsingreportComponent",
+      "targetFile": "src/app/features/solutions/backoffice/newui-usingreport/newui-usingreport.component.ts",
+      "status": "Implemented; verification pending",
+      "note": "Source static template, CSS dependencies, assets, selector and module-owned route ported. Existing target shell and Platform landing retained. Full source visual comparison remains pending.",
+      "automatedVerification": "Production build and existing route regression suite passed on 2026-09-26. No per-page functional certification.",
+      "visualVerification": "Pending source-versus-target comparison; representative target-only store and CRM pages inspected at desktop/mobile widths.",
+      "runtimeVerification": "Remote Guide Me media and all page links not exhaustively tested."
+    },
+    {
+      "sourceFile": "src/app/pages/components/solutions/donationpages/newui-campaignscreate/newui-campaignscreate.component.ts",
+      "sourceClass": "NewuiCampaignscreateComponent",
+      "targetFile": "src/app/features/solutions/donationpages/newui-campaignscreate/newui-campaignscreate.component.ts",
+      "status": "Implemented; verification pending",
+      "note": "Source static template, CSS dependencies, assets, selector and module-owned route ported. Existing target shell and Platform landing retained. Full source visual comparison remains pending.",
+      "automatedVerification": "Production build and existing route regression suite passed on 2026-09-26. No per-page functional certification.",
+      "visualVerification": "Pending source-versus-target comparison; representative target-only store and CRM pages inspected at desktop/mobile widths.",
+      "runtimeVerification": "Remote Guide Me media and all page links not exhaustively tested."
+    },
+    {
+      "sourceFile": "src/app/pages/components/solutions/donationpages/newui-homepage-solution/newui-homepage-solution.component.ts",
+      "sourceClass": "NewuiHomepageSolutionComponent",
+      "targetFile": "src/app/features/solutions/donationpages/newui-homepage-solution/newui-homepage-solution.component.ts",
+      "status": "Implemented; verification pending",
+      "note": "Source static template, CSS dependencies, assets, selector and module-owned route ported. Existing target shell and Platform landing retained. Full source visual comparison remains pending.",
+      "automatedVerification": "Production build and existing route regression suite passed on 2026-09-26. No per-page functional certification.",
+      "visualVerification": "Pending source-versus-target comparison; representative target-only store and CRM pages inspected at desktop/mobile widths.",
+      "runtimeVerification": "Remote Guide Me media and all page links not exhaustively tested."
+    },
+    {
+      "sourceFile": "src/app/pages/components/solutions/individualdonor/newui-individual-solution/newui-individual-solution.component.ts",
+      "sourceClass": "NewuiIndividualSolutionComponent",
+      "targetFile": "src/app/features/solutions/individualdonor/newui-individual-solution/newui-individual-solution.component.ts",
+      "status": "Implemented; verification pending",
+      "note": "Source static template, CSS dependencies, assets, selector and module-owned route ported. Existing target shell and Platform landing retained. Full source visual comparison remains pending.",
+      "automatedVerification": "Production build and existing route regression suite passed on 2026-09-26. No per-page functional certification.",
+      "visualVerification": "Pending source-versus-target comparison; representative target-only store and CRM pages inspected at desktop/mobile widths.",
+      "runtimeVerification": "Remote Guide Me media and all page links not exhaustively tested."
+    },
+    {
+      "sourceFile": "src/app/pages/components/solutions/revenuechannel/newui-auctioncreate/newui-auctioncreate.component.ts",
+      "sourceClass": "NewuiAuctioncreateComponent",
+      "targetFile": "src/app/features/solutions/revenuechannel/newui-auctioncreate/newui-auctioncreate.component.ts",
+      "status": "Implemented; verification pending",
+      "note": "Source static template, CSS dependencies, assets, selector and module-owned route ported. Existing target shell and Platform landing retained. Full source visual comparison remains pending.",
+      "automatedVerification": "Production build and existing route regression suite passed on 2026-09-26. No per-page functional certification.",
+      "visualVerification": "Pending source-versus-target comparison; representative target-only store and CRM pages inspected at desktop/mobile widths.",
+      "runtimeVerification": "Remote Guide Me media and all page links not exhaustively tested."
+    },
+    {
+      "sourceFile": "src/app/pages/components/solutions/revenuechannel/newui-class/newui-class.component.ts",
+      "sourceClass": "NewuiClassComponent",
+      "targetFile": "src/app/features/solutions/revenuechannel/newui-class/newui-class.component.ts",
+      "status": "Implemented; verification pending",
+      "note": "Source static template, CSS dependencies, assets, selector and module-owned route ported. Existing target shell and Platform landing retained. Full source visual comparison remains pending.",
+      "automatedVerification": "Production build and existing route regression suite passed on 2026-09-26. No per-page functional certification.",
+      "visualVerification": "Pending source-versus-target comparison; representative target-only store and CRM pages inspected at desktop/mobile widths.",
+      "runtimeVerification": "Remote Guide Me media and all page links not exhaustively tested."
+    },
+    {
+      "sourceFile": "src/app/pages/components/solutions/revenuechannel/newui-eventcreate/newui-eventcreate.component.ts",
+      "sourceClass": "NewuiEventcreateComponent",
+      "targetFile": "src/app/features/solutions/revenuechannel/newui-eventcreate/newui-eventcreate.component.ts",
+      "status": "Implemented; verification pending",
+      "note": "Source static template, CSS dependencies, assets, selector and module-owned route ported. Existing target shell and Platform landing retained. Full source visual comparison remains pending.",
+      "automatedVerification": "Production build and existing route regression suite passed on 2026-09-26. No per-page functional certification.",
+      "visualVerification": "Pending source-versus-target comparison; representative target-only store and CRM pages inspected at desktop/mobile widths.",
+      "runtimeVerification": "Remote Guide Me media and all page links not exhaustively tested."
+    },
+    {
+      "sourceFile": "src/app/pages/components/solutions/revenuechannel/newui-rafflecreate/newui-rafflecreate.component.ts",
+      "sourceClass": "NewuiRafflecreateComponent",
+      "targetFile": "src/app/features/solutions/revenuechannel/newui-rafflecreate/newui-rafflecreate.component.ts",
+      "status": "Implemented; verification pending",
+      "note": "Source static template, CSS dependencies, assets, selector and module-owned route ported. Existing target shell and Platform landing retained. Full source visual comparison remains pending.",
+      "automatedVerification": "Production build and existing route regression suite passed on 2026-09-26. No per-page functional certification.",
+      "visualVerification": "Pending source-versus-target comparison; representative target-only store and CRM pages inspected at desktop/mobile widths.",
+      "runtimeVerification": "Remote Guide Me media and all page links not exhaustively tested."
+    },
+    {
+      "sourceFile": "src/app/pages/components/solutions/revenuechannel/newui-storecreate/newui-storecreate.component.ts",
+      "sourceClass": "NewuiStorecreateComponent",
+      "targetFile": "src/app/features/solutions/revenuechannel/newui-storecreate/newui-storecreate.component.ts",
+      "status": "Implemented; verification pending",
+      "note": "Source static template, CSS dependencies, assets, selector and module-owned route ported. Existing target shell and Platform landing retained. Full source visual comparison remains pending.",
+      "automatedVerification": "Production build and existing route regression suite passed on 2026-09-26. No per-page functional certification.",
+      "visualVerification": "Pending source-versus-target comparison; representative target-only store and CRM pages inspected at desktop/mobile widths.",
+      "runtimeVerification": "Remote Guide Me media and all page links not exhaustively tested."
+    },
+    {
+      "sourceFile": "src/app/components/white-label-pledge-signup-signin/white-label-pledge-signup-signin.component.ts",
+      "sourceClass": "WhiteLabelPledgeSignupSigninComponent",
+      "targetFile": "src/app/features/auth/white-label-signup.component.ts",
+      "status": "Implemented; verification pending",
+      "note": "Source pledge entry layout, named route and signup/login/cancel context restored; durable safe returnUrl survives verification.",
+      "automatedVerification": "Integrated behavioral tests; current completion-pass results recorded in migration-status.md. Earlier historical counts are not current certification.",
+      "visualVerification": "See visual-verification.md for exact checked states; full equivalent-state source comparison is not certified.",
+      "runtimeVerification": "Mocked/local synthetic data only. No remote persistence, provider execution, payment or outreach."
+    },
+    {
+      "sourceFile": "src/app/components/white-label-recurring-signup-signin/white-label-recurring-signup-signin.component.ts",
+      "sourceClass": "WhiteLabelRecurringSignupSigninComponent",
+      "targetFile": "src/app/features/auth/white-label-signup.component.ts",
+      "status": "Implemented; verification pending",
+      "note": "Source recurring entry layout, named route and signup/login/cancel context restored; legacy local context accepted without storing credentials.",
+      "automatedVerification": "Integrated behavioral tests; current completion-pass results recorded in migration-status.md. Earlier historical counts are not current certification.",
+      "visualVerification": "See visual-verification.md for exact checked states; full equivalent-state source comparison is not certified.",
+      "runtimeVerification": "Mocked/local synthetic data only. No remote persistence, provider execution, payment or outreach."
+    },
+    {
+      "sourceFile": "src/app/pages/components/newui-signup/newui-individual-signup/newui-individual-signup.component.ts",
+      "sourceClass": "NewuiIndividualSignupComponent",
+      "targetFile": "src/app/features/auth/signup.page.ts",
+      "status": "Implemented; verification pending",
+      "note": "Shared target signup retains source individual fields, referral program code, Syncfusion controls, validation, and email verification handoff.",
+      "automatedVerification": "Integrated behavioral tests; current completion-pass results recorded in migration-status.md. Earlier historical counts are not current certification.",
+      "visualVerification": "See visual-verification.md for exact checked states; full equivalent-state source comparison is not certified.",
+      "runtimeVerification": "Mocked/local synthetic data only. No remote persistence, provider execution, payment or outreach."
+    },
+    {
+      "sourceFile": "src/app/pages/components/newui-signup/newui-organization-signup/newui-organization-signup.component.ts",
+      "sourceClass": "NewuiOrganizationSignupComponent",
+      "targetFile": "src/app/features/auth/signup.page.ts",
+      "status": "Implemented; verification pending",
+      "note": "Source organization fields/design, plan context, promo/referral and community/email/action invitation fields restored. Uppercase EIN confirmed by backend; password-free draft retained.",
+      "automatedVerification": "Integrated behavioral tests; current completion-pass results recorded in migration-status.md. Earlier historical counts are not current certification.",
+      "visualVerification": "See visual-verification.md for exact checked states; full equivalent-state source comparison is not certified.",
+      "runtimeVerification": "Mocked/local synthetic data only. No remote persistence, provider execution, payment or outreach."
+    },
+    {
+      "sourceFile": "src/app/components/sponsor-nonproit/sponsor-nonproit.component.ts",
+      "sourceClass": "SponsorNonproitComponent",
+      "targetFile": "src/app/features/individual/individual-sponsor-nonprofit.component.ts",
+      "status": "Implemented; verification pending",
+      "note": "Source API-backed nonprofit/campaign search and sponsor navigation restored; fabricated fallback records removed; complete source state list.",
+      "automatedVerification": "Integrated behavioral tests; current completion-pass results recorded in migration-status.md. Earlier historical counts are not current certification.",
+      "visualVerification": "See visual-verification.md for exact checked states; full equivalent-state source comparison is not certified.",
+      "runtimeVerification": "Mocked/local synthetic data only. No remote persistence, provider execution, payment or outreach."
+    },
+    {
+      "sourceFile": "src/app/components/sponsor/sponsor.component.ts",
+      "sourceClass": "SponsorComponent",
+      "targetFile": "src/app/features/sponsor/sponsor.component.ts",
+      "status": "Implemented; verification pending",
+      "note": "Public source sponsor routes, campaign data, guest/authenticated download choices and personal-note flow restored. Authenticated actor, not sponsoraccountid query, authorizes tracking.",
+      "automatedVerification": "Integrated behavioral tests; current completion-pass results recorded in migration-status.md. Earlier historical counts are not current certification.",
+      "visualVerification": "See visual-verification.md for exact checked states; full equivalent-state source comparison is not certified.",
+      "runtimeVerification": "Mocked/local synthetic data only. No remote persistence, provider execution, payment or outreach."
+    },
+    {
+      "sourceFile": "src/app/pages/components/teams/teams-general-information/teams-general-information.component.ts",
+      "sourceClass": "TeamsGeneralInformationComponent",
+      "targetFile": "src/app/features/individual/teams-general-information.component.ts",
+      "status": "Implemented; verification pending",
+      "note": "Source fields/validation/load/update, duplicate prevention, stale-context cancellation and external template/style implemented.",
+      "automatedVerification": "Integrated behavioral tests; current completion-pass results recorded in migration-status.md. Earlier historical counts are not current certification.",
+      "visualVerification": "See visual-verification.md for exact checked states; full equivalent-state source comparison is not certified.",
+      "runtimeVerification": "Mocked/local synthetic data only. No remote persistence, provider execution, payment or outreach."
+    },
+    {
+      "sourceFile": "src/app/pages/components/teams/teams-accept-invitation/teams-accept-invitation.component.ts",
+      "sourceClass": "TeamsAcceptInvitationComponent",
+      "targetFile": "src/app/features/individual/individual-team-invite.component.ts",
+      "status": "Implemented; verification pending",
+      "note": "Source invitation validation, profile crop (round 200px JPEG base64), membership body and confirmed team navigation restored. Existing picker/Syncfusion crop controls replace source crop package.",
+      "automatedVerification": "Integrated behavioral tests; current completion-pass results recorded in migration-status.md. Earlier historical counts are not current certification.",
+      "visualVerification": "See visual-verification.md for exact checked states; full equivalent-state source comparison is not certified.",
+      "runtimeVerification": "Mocked/local synthetic data only. No remote persistence, provider execution, payment or outreach."
+    },
+    {
+      "sourceFile": "src/app/pages/components/individual/manage-sponsorship/sponsor-team-fundraising/sponsor-team-fundraising.component.ts",
+      "sourceClass": "SponsorTeamFundraisingComponent",
+      "targetFile": "src/app/features/individual/sponsor-team-fundraising.component.ts",
+      "status": "Implemented; verification pending",
+      "note": "Source saved-team responsibilities and member management restored within existing sponsorship tracking host.",
+      "automatedVerification": "Integrated behavioral tests; current completion-pass results recorded in migration-status.md. Earlier historical counts are not current certification.",
+      "visualVerification": "See visual-verification.md for exact checked states; full equivalent-state source comparison is not certified.",
+      "runtimeVerification": "Mocked/local synthetic data only. No remote persistence, provider execution, payment or outreach."
+    },
+    {
+      "sourceFile": "src/app/pages/components/partners/partnership-program/partnership-program.component.ts",
+      "sourceClass": "PartnershipProgramComponent",
+      "targetFile": "src/app/features/partners/partnership-program.component.ts",
+      "status": "Implemented; verification pending",
+      "note": "Complete source public content, CTAs, local styles/assets and explicit module-owned route ported; target partners landing/fallback retained.",
+      "automatedVerification": "Integrated behavioral tests; current completion-pass results recorded in migration-status.md. Earlier historical counts are not current certification.",
+      "visualVerification": "See visual-verification.md for exact checked states; full equivalent-state source comparison is not certified.",
+      "runtimeVerification": "Mocked/local synthetic data only. No remote persistence, provider execution, payment or outreach."
+    },
+    {
+      "sourceFile": "src/app/pages/components/partners/whypartner/whypartner.component.ts",
+      "sourceClass": "WhypartnerComponent",
+      "targetFile": "src/app/features/partners/whypartner.component.ts",
+      "status": "Implemented; verification pending",
+      "note": "Complete source public content, CTAs, five FAQ entries, styles/assets and module-owned route ported.",
+      "automatedVerification": "Integrated behavioral tests; current completion-pass results recorded in migration-status.md. Earlier historical counts are not current certification.",
+      "visualVerification": "See visual-verification.md for exact checked states; full equivalent-state source comparison is not certified.",
+      "runtimeVerification": "Mocked/local synthetic data only. No remote persistence, provider execution, payment or outreach."
+    },
+    {
+      "sourceFile": "src/app/pages/components/partners/become-partner/become-partner.component.ts",
+      "sourceClass": "BecomePartnerComponent",
+      "targetFile": "src/app/features/partners/become-partner.component.ts",
+      "status": "Implemented; verification pending",
+      "note": "Source 26-field application request (24 visible plus username/subject), POST user/contactus, controls, validation, pending/error/success and responsive source styling restored.",
+      "automatedVerification": "Integrated behavioral tests; current completion-pass results recorded in migration-status.md. Earlier historical counts are not current certification.",
+      "visualVerification": "See visual-verification.md for exact checked states; full equivalent-state source comparison is not certified.",
+      "runtimeVerification": "Mocked/local synthetic data only. No remote persistence, provider execution, payment or outreach."
+    },
+    {
+      "sourceFile": "src/app/pages/components/crm/crm-bulk-email/email-templates/add-edit-email-templates/add-edit-email-templates.component.ts",
+      "sourceClass": "AddEditEmailTemplatesComponent",
+      "targetFile": "src/app/features/crm/crm-edit.page.ts",
+      "status": "Implemented; verification pending",
+      "note": "Complete source TS/template/CSS traced. Source required description, HTML preview with inert links, call-to-action fields/catalog/three-action limit/free-plan restriction, flyer image bytes/retention, inheritance/event metadata and token glossary restored. Resource Center references retained; published HTML preview uses existing credential-free asset loader, UTF-8 and 3 MiB checks, sanitation and cancellation. User-authorized local backend change supports explicit empty action lists; frontend temporary guard removed. Backend/API deployment and live persistence remain unverified. Complete equivalent-state visual comparison remains open.",
+      "automatedVerification": "Integrated behavioral tests; current completion-pass results recorded in migration-status.md. Earlier historical counts are not current certification.",
+      "visualVerification": "See visual-verification.md for exact checked states; full equivalent-state source comparison is not certified.",
+      "runtimeVerification": "Mocked/local synthetic data only. No remote persistence, provider execution, payment or outreach."
+    },
+    {
+      "sourceFile": "src/app/components-new/billing/billing.component.ts",
+      "sourceClass": "BillingComponent",
+      "targetFile": "src/app/features/my-account/billing.component.ts",
+      "status": "Implemented; verification pending",
+      "note": "Source billing URL and source-styled plan selection implemented using authoritative available_subscriptions prices, source PUT/promo contracts, confirmation, stale-context cancellation and refreshed server state. No live charge.",
+      "automatedVerification": "Integrated behavioral tests; current completion-pass results recorded in migration-status.md. Earlier historical counts are not current certification.",
+      "visualVerification": "See visual-verification.md for exact checked states; full equivalent-state source comparison is not certified.",
+      "runtimeVerification": "Mocked/local synthetic data only. No remote persistence, provider execution, payment or outreach."
+    },
+    {
+      "sourceFile": "src/app/pages/components/newui-pricing/newsubscription-plan/newsubscription-plan.component.ts",
+      "sourceClass": "NewsubscriptionPlanComponent",
+      "targetFile": "src/app/features/my-account/billing.component.ts",
+      "status": "Partially implemented",
+      "note": "Billing plan cards/cycles/promo responsibilities delegated to BillingComponent using database-backed prices. Existing public PricingPage retained; this does not certify every public pricing comparison.",
+      "automatedVerification": "Integrated behavioral tests; current completion-pass results recorded in migration-status.md. Earlier historical counts are not current certification.",
+      "visualVerification": "See visual-verification.md for exact checked states; full equivalent-state source comparison is not certified.",
+      "runtimeVerification": "Mocked/local synthetic data only. No remote persistence, provider execution, payment or outreach."
+    },
+    {
+      "sourceFile": "src/app/components/individual-dashboard/newui-pledge-donation/newui-pledge-donation.component.ts",
+      "sourceClass": "NewuiPledgeDonationComponent",
+      "targetFile": "src/app/features/individual/legacy-pledge-link.component.ts",
+      "status": "Source defect; recovery implemented",
+      "note": "Legacy history route calls source API with uninitialized donor/contact identifiers and displays hardcoded totals. Explicit recovery preserves the URL and links to My Pledges; exact broken transactional intent is not reproduced.",
+      "automatedVerification": "Combined local suite:82 files/548 tests passed. Discovery and route recognition are not complete workflow certification.",
+      "visualVerification": "See web-to-web20-visual-verification.md for exact checked states and pending comparisons.",
+      "runtimeVerification": "Local synthetic/mocked only; no live persistence, payment or outreach."
+    },
+    {
+      "sourceFile": "src/app/components/individual-dashboard/newui-pledge-donation/newui-individual-addnewdonation-pledge/newui-individual-addnewdonation-pledge.component.ts",
+      "sourceClass": "NewuiIndividualAddnewdonationPledgeComponent",
+      "targetFile": "src/app/features/individual/legacy-pledge-link.component.ts",
+      "status": "Source defect; recovery implemented",
+      "note": "Both legacy add/edit routes lack required contact_id/donor_pledge_id. Recovery does not reinterpret schedulePaymentId, submit a payment or invent account context.",
+      "automatedVerification": "Combined local suite:82 files/548 tests passed. Discovery and route recognition are not complete workflow certification.",
+      "visualVerification": "See web-to-web20-visual-verification.md for exact checked states and pending comparisons.",
+      "runtimeVerification": "Local synthetic/mocked only; no live persistence, payment or outreach."
+    },
+    {
+      "sourceFile": "src/app/pages/components/newui-individual-pledge-donate-add/newui-individual-pledge-donate-add.component.ts",
+      "sourceClass": "NewuiIndividualPledgeDonateAddComponent",
+      "targetFile": "src/app/features/individual/legacy-pledge-link.component.ts",
+      "status": "Source defect; recovery implemented",
+      "note": "Source add route reads undeclared campa and saves only for account type pledge. Existing target setup remains; add URL now explains missing context and offers API-backed My Pledges.",
+      "automatedVerification": "Combined local suite:82 files/548 tests passed. Discovery and route recognition are not complete workflow certification.",
+      "visualVerification": "See web-to-web20-visual-verification.md for exact checked states and pending comparisons.",
+      "runtimeVerification": "Local synthetic/mocked only; no live persistence, payment or outreach."
+    },
+    {
+      "sourceFile": "src/app/pages/components/auction/newui-auctionitem/newui-auctionitem.component.ts",
+      "sourceClass": "NewuiAuctionitemComponent",
+      "targetFile": "src/app/features/auction/auction-management.page.ts",
+      "status": "Partially implemented",
+      "note": "Context-bearing item workflows already exist. Contextless source URL now uses guarded account auction selection with persistent guidance. Full item field/action parity and populated browser comparison remain pending.",
+      "automatedVerification": "Combined local suite:82 files/548 tests passed. Discovery and route recognition are not complete workflow certification.",
+      "visualVerification": "See web-to-web20-visual-verification.md for exact checked states and pending comparisons.",
+      "runtimeVerification": "Local synthetic/mocked only; no live persistence, payment or outreach."
+    },
+    {
+      "sourceFile": "src/app/shared/search/search.component.ts",
+      "sourceClass": "SearchComponent",
+      "targetFile": "src/app/shared/search/search.component.ts",
+      "status": "Implemented; verification pending",
+      "note": "Complete source TS/template/CSS traced. Search, payment/channel options and export responsibilities retained with safe hidden-column export. Integrated in donor-summary, operational donor/channel and class promo usage. Unit tests pass; real exported-file creation still unverified.",
+      "automatedVerification": "Combined local suite:82 files/548 tests passed. Discovery and route recognition are not complete workflow certification.",
+      "visualVerification": "See web-to-web20-visual-verification.md for exact checked states and pending comparisons.",
+      "runtimeVerification": "Local synthetic/mocked only; no live persistence, payment or outreach."
+    },
+    {
+      "sourceFile": "src/app/shared/promo-codes/promo-codes.component.ts",
+      "sourceClass": "PromoCodesComponent",
+      "targetFile": "src/app/features/class/class-management.page.ts",
+      "status": "Partially implemented",
+      "note": "Source category filtering/display integrated across event/store/raffle/class lists. ClassPromoCodeUsageComponent restores usage filters, aggregate/search/export and source endpoint. Existing editors retained; complete editor/API and browser parity pending.",
+      "automatedVerification": "Combined local suite:82 files/548 tests passed. Discovery and route recognition are not complete workflow certification.",
+      "visualVerification": "See web-to-web20-visual-verification.md for exact checked states and pending comparisons.",
+      "runtimeVerification": "Local synthetic/mocked only; no live persistence, payment or outreach."
+    },
+    {
+      "sourceFile": "src/app/shared/sub-menu/sub-menu.component.ts",
+      "sourceClass": "SubMenuComponent",
+      "targetFile": "src/app/features/reporting/reporting.page.ts",
+      "status": "Partially implemented",
+      "note": "All five operational and three CRM menus are integrated with report views and permissions. Domain-owned menus remain distributed in target; this record does not certify every other domain submenu responsibility.",
+      "automatedVerification": "Combined local suite:82 files/548 tests passed. Discovery and route recognition are not complete workflow certification.",
+      "visualVerification": "See web-to-web20-visual-verification.md for exact checked states and pending comparisons.",
+      "runtimeVerification": "Local synthetic/mocked only; no live persistence, payment or outreach."
+    },
+    {
+      "sourceFile": "src/app/common/read-more/read-more.component.ts",
+      "sourceClass": "ReadMoreComponent",
+      "targetFile": "src/app/shared/ui/read-more.component.ts",
+      "status": "Implemented; verification pending",
+      "note": "Full source component/template and three selector consumers traced; restored immutable complete-word truncation, toggles and input-change reset in donation and sponsor hosts. Three focused tests passed; source-equivalent visual comparison pending.",
+      "automatedVerification": "See latest migration-status checkpoint for exact runs; do not treat earlier 557-test baseline as current.",
+      "visualVerification": "Target-only synthetic checks where recorded; full equivalent-state source comparison pending.",
+      "runtimeVerification": "Local/mocked only; no remote mutation or provider execution."
+    },
+    {
+      "sourceFile": "src/app/shared/speech-to-text/speech-to-text.component.ts",
+      "sourceClass": "SpeechToTextComponent",
+      "targetFile": "src/app/shared/ui/speech-to-text.component.ts",
+      "status": "Implemented; verification pending",
+      "note": "Full origin/develop component/service/template/CSS and campaign consumer traced. Restored recognition restart/final-transcript accumulation, 24-bar waveform/source buttons and cleanup; four mocked tests passed. Real microphone/provider behavior not exercised.",
+      "automatedVerification": "See latest migration-status checkpoint for exact runs; do not treat earlier 557-test baseline as current.",
+      "visualVerification": "Target-only synthetic checks where recorded; full equivalent-state source comparison pending.",
+      "runtimeVerification": "Local/mocked only; no remote mutation or provider execution."
+    },
+    {
+      "sourceFile": "src/app/pages/components/redirect/redirect.component.ts",
+      "sourceClass": "RedirectComponent",
+      "targetFile": "src/app/features/email-redirect/email-redirect.page.ts",
+      "status": "Implemented; verification pending",
+      "note": "Source public route, complete component/template, CrmService and ApiPath tracking PUT traced. Existing target method/path/body match; retain safe URL, timeout/failure continuation improvements. Existing three tests passed in 603-test suite; no external navigation/tracking executed.",
+      "automatedVerification": "See latest migration-status checkpoint for exact runs; do not treat earlier 557-test baseline as current.",
+      "visualVerification": "Target-only synthetic checks where recorded; full equivalent-state source comparison pending.",
+      "runtimeVerification": "Local/mocked only; no remote mutation or provider execution."
+    },
+    {
+      "sourceFile": "src/app/pages/components/reports/newui-reports/newui-reports.component.ts",
+      "sourceClass": "NewuiReportsComponent",
+      "targetFile": "src/app/features/reporting/reporting.page.ts",
+      "status": "Partially implemented",
+      "note": "Operational/CRM query sets and Financial Overview campaign-goal/average query, monthly Syncfusion charts, navigation, help and forecasts are implemented. Browser found/fixed legends, timezone dates and mobile grid scrolling. Remaining source presentation/detail comparison and actual exported-file verification stay open.",
+      "automatedVerification": "See latest migration-status checkpoint for exact runs; do not treat earlier 557-test baseline as current.",
+      "visualVerification": "Target-only synthetic checks where recorded; full equivalent-state source comparison pending.",
+      "runtimeVerification": "Local/mocked only; no remote mutation or provider execution."
+    },
+    {
+      "sourceFile": "src/app/pages/components/reports/newui-reports-new-donor-list/newui-reports-new-donor-list.component.ts",
+      "sourceClass": "NewuiReportsNewDonorListComponent",
+      "targetFile": "src/app/features/reporting/reporting.page.ts",
+      "status": "Implemented; verification pending",
+      "note": "Complete source TS/template traced. Current-month grid, search/sort/paging/export and twelve-month first-donation spline are implemented; source export filename retained and independent campaign-loading dependency removed. Help interaction implemented and automated regression checks pass. Full equivalent-state visuals and actual browser export remain unverified.",
+      "automatedVerification": "See latest migration-status checkpoint for exact runs; do not treat earlier 557-test baseline as current.",
+      "visualVerification": "Target-only synthetic checks where recorded; full equivalent-state source comparison pending.",
+      "runtimeVerification": "Local/mocked only; no remote mutation or provider execution."
+    },
+    {
+      "sourceFile": "src/app/pages/components/reports/newui-reports-donor-summary/newui-reports-donor-summary.component.ts",
+      "sourceClass": "NewuiReportsDonorSummaryComponent",
+      "targetFile": "src/app/features/reporting/reporting.page.ts",
+      "status": "Implemented; verification pending",
+      "note": "Complete source TS/template and navigation callers traced. Campaign/date state, tenant-scoped query, name refresh, pay-type filtering, hidden fee/net columns, footer sums and export restored. Help interaction implemented and automated regression checks pass. Full equivalent-state visuals and actual browser export remain unverified.",
+      "automatedVerification": "See latest migration-status checkpoint for exact runs; do not treat earlier 557-test baseline as current.",
+      "visualVerification": "Target-only synthetic checks where recorded; full equivalent-state source comparison pending.",
+      "runtimeVerification": "Local/mocked only; no remote mutation or provider execution."
+    },
+    {
+      "sourceFile": "src/app/pages/components/reports/newui-reports-campaign-summary/newui-reports-campaign-summary.component.ts",
+      "sourceClass": "NewuiReportsCampaignSummaryComponent",
+      "targetFile": "src/app/features/reporting/reporting.page.ts",
+      "status": "Implemented; verification pending",
+      "note": "Complete source TS/template and navigation callers traced. Successful-transaction query, campaign/date state, four donation cards, current campaign label, footer sums and export restored. Source pie and recurring toggle are commented out, not missing active controls. Help interaction implemented and automated regression checks pass. Full equivalent-state visuals and actual browser export remain unverified.",
+      "automatedVerification": "See latest migration-status checkpoint for exact runs; do not treat earlier 557-test baseline as current.",
+      "visualVerification": "Target-only synthetic checks where recorded; full equivalent-state source comparison pending.",
+      "runtimeVerification": "Local/mocked only; no remote mutation or provider execution."
+    },
+    {
+      "sourceClass": "ConfirmPaymentComponent",
+      "sourceFile": "src/app/components/confirm-payment/confirm-payment.component.ts",
+      "targetFile": "src/app/features/individual/confirm-payment.component.ts",
+      "status": "Implemented; verification pending",
+      "note": "Complete source TS/HTML/CSS, public route and RecurringGivingService confirmation contract traced. Target retains lowercase route fix, intent-ID validation, async errors and cancellation; source success/error design restored. Seven mocked tests pass; real provider execution and equivalent-state visuals unverified.",
+      "automatedVerification": "Seven mocked provider/component tests passed in latest 3-file/35-test run.",
+      "visualVerification": "Source-derived styling implemented; running-source comparison pending.",
+      "runtimeVerification": "No provider or payment calls."
+    },
+    {
+      "sourceClass": "AddEditCreateEmailComponent",
+      "sourceFile": "src/app/pages/components/crm/crm-bulk-email/email/add-edit-create-email/add-edit-create-email.component.ts",
+      "targetFile": "src/app/features/crm/crm-edit.page.ts",
+      "status": "Implemented; verification pending",
+      "note": "Source TS/template/CSS, guarded routes, navigation/service methods and schedule backend model traced. Replaced generic form-body submissions with source send/schedule/trigger contracts. Verified senders, managed/segmented/all recipients, running channel selection, date validation, trigger multi-select/PUT, schedule edit metadata and inert preview restored. Canonical tenant/actor checks and cancellation retained. Source date-only scheduling replaces target's nonfunctional time field; no fabricated time API. Unknown saved trigger flags preserved; deselected known triggers set false. Broader management-list and source equivalent-state verification remain separate.",
+      "automatedVerification": "Eight new email workflow cases included in 26 CRM tests and full isolated 89-file/637-test pass.",
+      "visualVerification": "Three modes rendered in loopback mobile preview; template inheritance/glossary/preview checked separately. Full source-equivalent screenshots and populated send/schedule/trigger browser workflows pending.",
+      "runtimeVerification": "Mocked HTTP and loopback fixtures only; no email or trigger mutation sent to a live API."
+    },
+    {
+      "sourceClass": "VerifyBankAccountComponent",
+      "sourceFile": "src/app/components/verify-bank-account/verify-bank-account.component.ts",
+      "targetFile": "src/app/features/individual/verify-bank-account.component.ts",
+      "status": "Partially implemented",
+      "note": "Complete source TS/template, guarded route and WalletService add-source request traced. Existing descriptor/amount validation, expiry, retry and account wallet ownership retained. Restored deadline/locked/expired notices and pre-provider account-switch protection. Seven mocked tests pass; complete source bank-page visual parity and provider persistence remain unverified.",
+      "automatedVerification": "Seven mocked tests passed in latest 3-file/35-test run.",
+      "visualVerification": "Full source-equivalent bank page layout pending.",
+      "runtimeVerification": "Provider and wallet save are mocked only."
+    }
+  ],
+  "latestReconciliation": {
+    "backendContinuation": {
+      "authorization": "User explicitly approved extending work to the backend; local changes only, no deployment.",
+      "repository": "E:/GiveAnywhere/Platform/PlatformLibrary",
+      "implementation": "CRMOperation.SelectUpdatedActionSection preserves omitted/null sections, accepts explicit empty arrays, rejects null arrays; empty formatting avoids unnecessary default-action requests. Existing tenant/default-template checks unchanged.",
+      "verification": "11 new local action checks including captured DynamoDB serialization; consuming UpdateEmailTemplate function built with zero errors/warnings; 68 existing MarketingResourceChecks passed. No AWS, email or database mutations.",
+      "releaseDependency": "Frontend action removal requires this backend fix to be released together or backend first, only with separate deployment authorization.",
+      "deployed": false
+    },
+    "crmContinuation": {
+      "implemented": "Template actions, flyers, inheritance, glossary and inert preview; source one-time/schedule/trigger request contracts, verified senders, recipient types, running channel events, account-context checks and failure handling.",
+      "automatedVerification": "Full isolated suite: 89 files / 639 tests passed, including 28 CRM editor/workflow cases. Provider and email APIs are mocked only.",
+      "visualVerification": "Loopback target desktop/mobile: inherited content, token dialog, inert preview, one-time/schedule/trigger controls. Actual CSS viewport 355px; email document width342px and preview width355px. No Send, Schedule, Save Trigger or provider mutation performed.",
+      "remaining": "Full source-equivalent visuals and repository component reconciliation remain open. Empty-action deletion and resource preview are implemented locally, not deployed or live-persistence verified. Source Web checkout has no node_modules, so no running-source screenshot comparison was performed."
+    },
+    "reportingContinuation": {
+      "implemented": "Donor payment filters and hidden fee/net export; operational donor/channel tables using source view, pledge classification, tenant/campaign/date filters, plan gating and channel export; request cancellation and validation; reporting/auction export providers.",
+      "automatedVerification": "Included in full 89-file/639-test isolated suite. 161 components pass structural checks; budgets unchanged.",
+      "remaining": "Remaining source presentation/detail parity, complete component reconciliation, equivalent-state visuals and actual browser export file creation.",
+      "visualVerification": "Loopback synthetic operational and CRM menus/charts/drilldowns checked. Fixed legends, timezone dates and mobile grid scrolling. Two download-event waits timed out; actual export remains unverified."
+    },
+    "sourceReference": "11654ff19bbcde3f87a2e5565f4b336d122040fb",
+    "userDeferred": [
+      "Privacy",
+      "Authentication"
+    ],
+    "tests": {
+      "files": 89,
+      "tests": 639,
+      "result": "passed",
+      "liveMutations": false
+    },
+    "structural": {
+      "productionComponents": 161,
+      "errors": 0
+    },
+    "routes": {
+      "sourceLeaves": 243,
+      "targetLeaves": 299,
+      "unmatched": 2,
+      "note": "Privacy deferred; five legacy URLs have recovery, not fabricated transaction parity."
+    },
+    "fullMigrationComplete": false
+  }
+}

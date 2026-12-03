@@ -1,0 +1,8 @@
+<nav class="crm-email-tabs" [attr.aria-label]="label">
+  <button ejs-button type="button" [class.active]="activeView === 'scheduled'" [attr.aria-pressed]="activeView === 'scheduled'" (click)="viewChange.emit('scheduled')" class="platform-action-secondary">
+    <i class="bi bi-calendar-event" aria-hidden="true"></i> Scheduled
+  </button>
+  <button ejs-button type="button" [class.active]="activeView === 'sent'" [attr.aria-pressed]="activeView === 'sent'" (click)="viewChange.emit('sent')" class="platform-action-secondary">
+    <i class="bi bi-send" aria-hidden="true"></i> Sent
+  </button>
+</nav>

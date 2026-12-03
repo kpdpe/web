@@ -1,0 +1,79 @@
+<ejs-grid
+  #grid
+  class="campaign-sync-grid table table-striped table-bordered"
+  [dataSource]="rows"
+  [allowSorting]="true"
+  [allowPaging]="true"
+  [pageSettings]="pageSettings"
+  [allowSelection]="false"
+  [enableHover]="false"
+  [allowTextWrap]="category === 'event' || category === 'store'"
+>
+  <e-columns>
+    @for (column of columns; track column) {
+      <e-column
+        [field]="column.field"
+        [headerText]="column.label"
+        [width]="column.width"
+        clipMode="EllipsisWithTooltip"
+        [textAlign]="column.field === 'type_value' ? 'Right' : 'Left'"
+        [headerTextAlign]="column.field === 'type_value' ? 'Right' : 'Left'"
+      ></e-column>
+    }
+    @if (category !== 'class' && category !== 'store') {
+      <e-column
+        field="activeText"
+        headerText="Active"
+        width="100"
+        textAlign="Left"
+        headerTextAlign="Left"
+      ></e-column>
+    }
+    @if (category === 'store') {
+      <e-column headerText="Active" width="100" textAlign="Left" headerTextAlign="Left">
+        <ng-template #template let-data
+          ><span [class.text-success]="isActive(data)" [class.text-danger]="!isActive(data)">{{
+            isActive(data) ? 'Active' : 'Inactive'
+          }}</span></ng-template
+        >
+      </e-column>
+    }
+    <e-column
+      headerText="Action"
+      [width]="category === 'class' ? 150 : 140"
+      textAlign="Center"
+      headerTextAlign="Center"
+    >
+      <ng-template #template let-data>
+        <div class="campaign-row-actions web-grid-actions">
+          <a
+            title="Edit Promo Code"
+            aria-label="Edit Promo Code"
+            [routerLink]="eventRoute(['/' + category + '/promocodes/edit', promoId(data)])"
+             class="platform-grid-icon-action"><i class="bi bi-pencil-square" aria-hidden="true"></i
+          ></a>
+          @if (category === 'class' && data.code?.trim()) {
+            <button
+              ejs-button
+              type="button"
+              title="See Promocode Report"
+              aria-label="See Promocode Report"
+              (click)="reportRequested.emit(data.code.trim())"
+             class="platform-action-secondary">
+              <img [src]="reportIcon" alt="" aria-hidden="true" class="icon-table-action" />
+            </button>
+          }
+          <button
+            ejs-button
+            type="button"
+            title="Delete Promo Code"
+            aria-label="Delete Promo Code"
+            (click)="deleteRequested.emit(data)"
+           class="platform-grid-icon-action platform-action-stop">
+            <i class="bi bi-trash2" aria-hidden="true"></i>
+          </button>
+        </div>
+      </ng-template>
+    </e-column>
+  </e-columns>
+</ejs-grid>

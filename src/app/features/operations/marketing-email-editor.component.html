@@ -1,0 +1,30 @@
+<div class="marketing-personalization">
+  <label for="marketing-personalization">Insert personalization</label>
+  <ejs-dropdownlist
+    id="marketing-personalization"
+    [dataSource]="tokens"
+    [enabled]="!disabled"
+    placeholder="Choose a placeholder"
+    [showClearButton]="true"
+    (change)="insertToken($event.value)"
+  />
+</div>
+<ejs-richtexteditor appRichTextTheme
+  #editor
+  cssClass="marketing-email-canvas"
+  [value]="value"
+  [enabled]="!disabled"
+  [toolbarSettings]="toolbar"
+  [enableHtmlSanitizer]="true"
+  [saveInterval]="250"
+  [autoSaveOnIdle]="true"
+  (change)="changed($event.value)"
+  height="640px"
+/>
+@if (error) {
+  <p class="alert alert-danger" role="alert">{{ error }}</p>
+}
+<p class="text-muted">
+  The button and signature are managed above. Personalization, tracking, and unsubscribe links are
+  resolved when sending.
+</p>

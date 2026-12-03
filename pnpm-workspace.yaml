@@ -1,0 +1,10 @@
+allowBuilds:
+  '@parcel/watcher': true
+  '@syncfusion/ej2-angular-base': true
+  core-js: true
+  esbuild: true
+  lmdb: true
+  msgpackr-extract: true
+
+overrides:
+  '@syncfusion/ej2-base': 34.2.6

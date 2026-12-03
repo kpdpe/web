@@ -1,0 +1,610 @@
+<app-account-workspace-header />
+<main class="inside-body-content campaign-admin web-campaign-page community-admin-page">
+  <section class="features-hero-section purple-block-background platform-community-banner">
+    <div class="container-new">
+      <div>
+        <h1 class="banner-title text-white">
+          {{ heroStrong() }} <span class="light-text">{{ heroLight() }}</span>
+        </h1>
+        <nav aria-label="Breadcrumb">
+          <ol class="breadcrumb breadcrumb-header">
+            <li class="breadcrumb-item">
+              <a routerLink="/dashboard">Management Console</a>
+            </li>
+            @if (activeTab() !== 'info') {
+              <li class="breadcrumb-item">
+                <a routerLink="/community">Community Management</a>
+              </li>
+            }
+            <li class="breadcrumb-item active" aria-current="page">
+              {{ heroStrong() }} {{ heroLight() }}
+            </li>
+          </ol>
+        </nav>
+      </div>
+      <img
+        class="platform-banner-image topFeatures-icon-images"
+        src="/assets/management-console/community-team.webp"
+        alt=""
+      />
+    </div>
+  </section>
+  <section class="terms-sections-list web-campaign-list-section">
+    <article class="container-new community-workspace">
+      <div class="community-toolbar">
+        <a ejs-button routerLink="/dashboard" class="ga-back-button btn custom-btn lightBtn py-2 platform-action-back"
+           iconCss="bi bi-arrow-left">Go Back</a>
+        <a
+          ejs-button
+          [href]="communityPublicUrl()"
+          target="_blank"
+          rel="noopener"
+          class="btn custom-btn community-purple-btn py-2 platform-action-primary"
+           iconCss="bi bi-people">Go To Community Page</a>
+      </div>
+
+      <div
+        class="d-flex align-items-start flex-lg-nowrap flex-md-nowrap flex-sm-wrap flex-wrap w-100 accounts-tabs community-layout"
+      >
+        <aside
+          class="nav flex-lg-column flex-md-column flex-sm-row flex-row nav-pills me-0 w-auto sub-menu-list p-0 web-campaign-submenu community-sidebar"
+          aria-label="Community sections"
+        >
+          @for (section of navigationSections; track section) {
+            <section class="platform-tab-section">
+              <h2>{{ section.label }}</h2>
+              @for (item of communityItemsForSection(section.id); track item) {
+                <button
+                  ejs-button
+                  type="button"
+                  class="web-campaign-menu-item platform-action-secondary"
+                  [class.active]="activeTab() === item.id"
+                  [disabled]="!canOpen(item.id)"
+                  (click)="setTab(item.id)"
+                >
+                  <img [src]="item.icon" alt="" aria-hidden="true" />
+                  <span>{{ item.label }}</span>
+                </button>
+              }
+            </section>
+          }
+        </aside>
+        <section class="tab-content flex-auto profileSetting-list-Content">
+          <app-tab-section-heading [title]="heroStrong() + ' ' + heroLight()" />
+          @if (statusMessage()) {
+            <p class="home-config-status community-status" [class.error]="statusType() === 'error'">
+              {{ statusMessage() }}
+            </p>
+          }
+
+          @if (activeTab() === 'info') {
+            <section class="profile-settings">
+              <form
+                class="crm-data-imp-box bg-light p-3 border-solid"
+                [formGroup]="communityForm"
+                (ngSubmit)="saveCommunity()"
+              >
+                <div class="tabel-data table-preview-box community-form-panel">
+                  <div class="row">
+                    <div class="col-lg-6 col-md-6 col-sm-12 col-12">
+                      <div class="form-group mb-2">
+                        <label class="form-lable-update">Display Name</label>
+                        <ejs-textbox
+                          formControlName="displayName"
+                          placeholder="Display Name"
+                        ></ejs-textbox>
+                      </div>
+                      <div class="form-group mb-2">
+                        <label class="form-lable-update">Tagline</label>
+                        <ejs-textbox formControlName="tagline" placeholder="Tag Line"></ejs-textbox>
+                      </div>
+
+                      <div class="form-group community-description-field">
+                        <label class="form-lable-update">Description</label>
+                        <ejs-textbox
+                          [multiline]="true"
+                          formControlName="description"
+                          placeholder="Describe Your Community"
+                        ></ejs-textbox>
+                      </div>
+                    </div>
+                    <div class="col-lg-6 col-md-6 col-sm-12 col-12 community-media-column">
+                      <div class="form-group mb-2">
+                        <label class="form-lable-update">Main Community Image</label>
+                        <div
+                          class="web-upload-panel community-image-upload"
+                          (click)="imageFile.click()"
+                          (keydown.enter)="imageFile.click()"
+                          (keydown.space)="$event.preventDefault(); imageFile.click()"
+                          aria-label="Choose community image"
+                          role="button"
+                          tabindex="0"
+                        >
+                          @if (imagePreview()) {
+                            <img [src]="imagePreview()" alt="" />
+                            <button
+                              aria-label="Delete image"
+                              ejs-button
+                              type="button"
+                              class="btn deleteBtnList btn-trash-action-image p-0 platform-image-delete"
+                              title="Remove image"
+                              (keydown)="$event.stopPropagation()"
+                              (click)="$event.stopPropagation(); removeImage($event)"
+                            >
+                              <i class="bi bi-trash2" aria-hidden="true"></i>
+                            </button>
+                          } @else {
+                            <span class="web-upload-cloud" aria-hidden="true"></span>
+                            <span>Upload image or Drag image here</span>
+                          }
+                        </div>
+                        <app-file-picker
+                          #imageFile
+                          hidden
+                          accept=".jpg,.jpeg,.bmp,.gif,.png"
+                          (selected)="selectImage($event)"
+                        ></app-file-picker>
+                      </div>
+                      <div class="form-group mb-2">
+                        <label class="form-lable-update">Community Introduction Video</label>
+                        <ejs-textbox
+                          formControlName="video_url"
+                          placeholder="YouTube Video Link"
+                        ></ejs-textbox>
+                      </div>
+
+                      <div class="community-form-actions">
+                        <button
+                          ejs-button
+                          type="submit"
+                          class="btn custom-btn addstoreBtn py-2 platform-action-forward"
+                          [disabled]="communityForm.invalid"
+                         iconCss="bi bi-save">
+                          {{ communityId() ? 'Update' : 'Save' }}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </form>
+            </section>
+          }
+
+          @if (activeTab() === 'members') {
+            <section class="profile-settings">
+              <div class="crm-data-imp-box bg-light p-3 border-solid">
+                <nav class="community-inner-tabs">
+                  <button
+                    ejs-button
+                    type="button"
+                    [class.active]="memberTab() === 'manage'"
+                    (click)="setMemberTab('manage')"
+                   class="platform-action-primary">
+                    <i class="bi bi-people" aria-hidden="true"></i> Manage<br />Remove / Message
+                    Members
+                  </button>
+                  <button
+                    ejs-button
+                    type="button"
+                    [class.active]="memberTab() === 'invite'"
+                    (click)="setMemberTab('invite')"
+                   class="platform-action-secondary">
+                    <i class="bi bi-person-plus" aria-hidden="true"></i> Invite<br />Send Invitation
+                    To Join
+                  </button>
+                </nav>
+                @if (memberTab() === 'manage') {
+                  <div class="tabel-data table-preview-box">
+                    <app-tab-section-heading title="Members" />
+                    <div class="table-top-btns d-flex justify-content-start flex-wrap">
+                      <label class="campaign-search web-search-box"
+                        ><ejs-textbox
+                          class="searchtext"
+                          type="text"
+                          placeholder="Search..."
+                          (input)="memberGrid?.search(inputValue($any($event.event)))"
+                          [showClearButton]="true"
+                        ></ejs-textbox
+                        ><span aria-hidden="true"></span
+                      ></label>
+                    </div>
+                    <ejs-grid
+                      #memberGrid
+                      class="campaign-sync-grid table table-striped table-bordered"
+                      [dataSource]="communityMembers()"
+                      [allowSorting]="true"
+                      [allowPaging]="true"
+                      [allowSelection]="true"
+                      [selectionSettings]="selectionOptions"
+                      [pageSettings]="pageSettings"
+                      [enableHover]="false"
+                      (rowSelected)="selectMember($event)"
+                      (rowDeselected)="deselectMember($event)"
+                    >
+                      <e-columns>
+                        <e-column
+                          field="community_member_id"
+                          [visible]="false"
+                          isPrimaryKey="true"
+                          textAlign="Left"
+                          headerTextAlign="Left"
+                        ></e-column>
+                        <e-column
+                          type="checkbox"
+                          width="50"
+                          textAlign="Center"
+                          headerTextAlign="Center"
+                        ></e-column>
+                        <e-column
+                          field="organization_name"
+                          headerText="Member"
+                          width="220"
+                          clipMode="EllipsisWithTooltip"
+                          textAlign="Left"
+                          headerTextAlign="Left"
+                        ></e-column>
+                        <e-column
+                          field="ein"
+                          headerText="EIN"
+                          width="110"
+                          clipMode="EllipsisWithTooltip"
+                          textAlign="Left"
+                          headerTextAlign="Left"
+                        ></e-column>
+                      </e-columns>
+                    </ejs-grid>
+                    <div class="community-form-actions justify-content-center">
+                      <button
+                        ejs-button
+                        type="button"
+                        class="btn custom-btn addstoreBtn py-2 platform-action-stop"
+                        [disabled]="selectedMemberIds().length === 0"
+                        (click)="removeSelectedMembers()"
+                       iconCss="bi bi-trash2">
+                        Remove Selected Members
+                      </button>
+                      <button
+                        ejs-button
+                        type="button"
+                        class="btn custom-btn addstoreBtn py-2 platform-action-secondary"
+                        [disabled]="selectedMemberIds().length === 0"
+                        (click)="openMessageDialog()"
+                       iconCss="bi bi-send">
+                        Message Selected Members
+                      </button>
+                    </div>
+                  </div>
+                }
+                @if (memberTab() === 'invite') {
+                  <div class="tabel-data table-preview-box community-invite-panel">
+                    <app-tab-section-heading title="Invite Members" />
+                    <form [formGroup]="inviteForm">
+                      <label class="form-lable-update">Enter Email</label>
+                      <ejs-textbox
+                        formControlName="enteredEmails"
+                        placeholder="Enter one or more emails example: email1@gmail.com; email2@gmail.com;"
+                        (keydown.space)="addSemicolon($event)"
+                      ></ejs-textbox>
+                      @if (
+                        inviteForm.controls.enteredEmails.touched &&
+                        inviteForm.controls.enteredEmails.errors?.['invalidEmails']
+                      ) {
+                        <small class="e-error"
+                          >Invalid Emails:
+                          {{
+                            inviteForm.controls.enteredEmails.errors?.['invalidEmails'].join(
+                              ',
+                              '
+                            )
+                          }}</small
+                        >
+                      }
+                    </form>
+                    <div class="community-organization-search">
+                      <label class="form-lable-update">Search Nonprofit Organization</label>
+                      <div class="platform-organization-search">
+                        <ejs-textbox
+                          [value]="organizationSearch()"
+                          placeholder="Search by Organization Name"
+                          (input)="organizationSearch.set(inputValue($event))"
+                          [showClearButton]="true"
+                        ></ejs-textbox>
+                        <button
+                          ejs-button
+                          type="button"
+                          class="btn custom-btn addstoreBtn py-2 platform-action-secondary"
+                          [disabled]="!organizationSearch()"
+                          (click)="searchOrganizations()"
+                         iconCss="bi bi-search">
+                          Search
+                        </button>
+                        <button
+                          ejs-button
+                          type="button"
+                          class="btn custom-btn lightBtn py-2 platform-action-secondary"
+                          (click)="resetOrganizationSearch()"
+                         iconCss="bi bi-eraser">
+                          Reset
+                        </button>
+                      </div>
+                    </div>
+                    <ejs-grid
+                      #organizationGrid
+                      class="campaign-sync-grid table table-striped table-bordered"
+                      [dataSource]="organizations()"
+                      [allowSorting]="true"
+                      [allowPaging]="true"
+                      [allowSelection]="true"
+                      [selectionSettings]="selectionOptions"
+                      [pageSettings]="pageSettings"
+                      [enableHover]="false"
+                      (rowSelected)="selectOrganization($event)"
+                      (rowDeselected)="deselectOrganization($event)"
+                    >
+                      <e-columns>
+                        <e-column
+                          field="organizationId"
+                          [visible]="false"
+                          isPrimaryKey="true"
+                          textAlign="Left"
+                          headerTextAlign="Left"
+                        ></e-column>
+                        <e-column
+                          type="checkbox"
+                          width="50"
+                          textAlign="Center"
+                          headerTextAlign="Center"
+                        ></e-column>
+                        <e-column
+                          field="organizationName"
+                          headerText="Nonprofit"
+                          width="220"
+                          clipMode="EllipsisWithTooltip"
+                          textAlign="Left"
+                          headerTextAlign="Left"
+                        ></e-column>
+                        <e-column
+                          field="organizationEmail"
+                          headerText="Email"
+                          width="220"
+                          clipMode="EllipsisWithTooltip"
+                          textAlign="Left"
+                          headerTextAlign="Left"
+                        ></e-column>
+                        <e-column
+                          field="organizationEIN"
+                          headerText="EIN"
+                          width="110"
+                          clipMode="EllipsisWithTooltip"
+                          textAlign="Left"
+                          headerTextAlign="Left"
+                        ></e-column>
+                      </e-columns>
+                    </ejs-grid>
+                    <button
+                      ejs-button
+                      type="button"
+                      class="btn custom-btn addstoreBtn py-2 mt-3 platform-action-forward"
+                      [disabled]="!canSendInvitations()"
+                      (click)="sendInvitations()"
+                     iconCss="bi bi-send">
+                      Send Invitations
+                    </button>
+                  </div>
+                }
+              </div>
+            </section>
+          }
+
+          @if (
+            activeTab() === 'videos' || activeTab() === 'images' || activeTab() === 'spotlight'
+          ) {
+            <section class="profile-settings">
+              <div class="crm-data-imp-box bg-light p-3 border-solid">
+                <div class="tabel-data table-preview-box community-media-panel">
+                  <div class="d-flex justify-content-between align-items-start flex-wrap">
+                    <h2>{{ heroStrong() }} {{ heroLight() }}</h2>
+                    <button
+                      ejs-button
+                      type="button"
+                      class="btn custom-btn addstoreBtn py-2 mb-3"
+                      (click)="toggleAddMedia()"
+                     [class.platform-action-stop]="addMediaOpen()" [iconCss]="addMediaOpen() ? 'bi bi-x-lg' : ''">
+                      {{ addMediaOpen() ? 'Cancel' : addMediaLabel() }}
+                    </button>
+                  </div>
+                  @if (addMediaOpen()) {
+                    <div class="community-media-picker">
+                      <label class="form-lable-update">Organizations</label>
+                      <ejs-multiselect
+                        [dataSource]="memberOptions()"
+                        [fields]="optionFields"
+                        [value]="selectedOrganizationValues()"
+                        placeholder="Select Organizations"
+                        (change)="loadAvailableMedia($event)"
+                      ></ejs-multiselect>
+                      <div class="community-card-grid">
+                        @for (item of availableMedia(); track item) {
+                          <button
+                            ejs-button
+                            type="button"
+                            class="community-media-card platform-action-secondary"
+                            [class.selected]="isMediaSelected(item)"
+                            (click)="toggleMedia(item)"
+                          >
+                            @if (activeTab() === 'videos') {
+                              <iframe
+                                [src]="safeVideoUrl(item)"
+                                title="Community video"
+                                loading="lazy"
+                              ></iframe>
+                            } @else {
+                              <img [src]="mediaImage(item)" alt="" />
+                            }
+                            <span>{{ mediaTitle(item) }}</span>
+                          </button>
+                        }
+                      </div>
+                      <button
+                        ejs-button
+                        type="button"
+                        class="btn custom-btn addstoreBtn py-2 mt-3 platform-action-forward"
+                        [disabled]="selectedMedia().length === 0"
+                        (click)="saveMediaSelection()"
+                       iconCss="bi bi-save">
+                        Save
+                      </button>
+                    </div>
+                  }
+                  <div class="community-card-grid saved">
+                    @for (item of savedMedia(); track item) {
+                      <article class="community-media-card saved">
+                        @if (activeTab() === 'videos') {
+                          <iframe
+                            [src]="safeVideoUrl(item)"
+                            title="Community video"
+                            loading="lazy"
+                          ></iframe>
+                        } @else {
+                          <img [src]="mediaImage(item)" alt="" />
+                        }
+                        <div>
+                          <span>{{ mediaTitle(item) }}</span>
+                          <button
+                            ejs-button
+                            type="button"
+                            title="Delete"
+                            aria-label="Delete"
+                            (click)="deleteSavedMedia(item)"
+                           class="platform-action-stop">
+                            <i class="bi bi-trash2" aria-hidden="true"></i>
+                          </button>
+                        </div>
+                      </article>
+                    }
+                  </div>
+                </div>
+              </div>
+            </section>
+          }
+
+          @if (activeTab() === 'join') {
+            <section class="profile-settings">
+              <div class="crm-data-imp-box bg-light p-3 border-solid">
+                <div class="tabel-data table-preview-box">
+                  <div class="table-top-btns d-flex justify-content-start flex-wrap">
+                    <label class="campaign-search web-search-box"
+                      ><ejs-textbox
+                        class="searchtext"
+                        type="text"
+                        placeholder="Search..."
+                        (input)="communitySearch.set(inputValue($any($event.event)))"
+                        [showClearButton]="true"
+                      ></ejs-textbox
+                      ><span aria-hidden="true"></span
+                    ></label>
+                  </div>
+                  <ejs-grid
+                    class="campaign-sync-grid table table-striped table-bordered"
+                    [dataSource]="filteredCommunities()"
+                    [allowSorting]="true"
+                    [allowPaging]="true"
+                    [allowSelection]="false"
+                    [pageSettings]="pageSettings"
+                    [enableHover]="false"
+                  >
+                    <e-columns>
+                      <e-column
+                        headerText="Action"
+                        width="90"
+                        textAlign="Center"
+                        headerTextAlign="Center"
+                      >
+                        <ng-template #template let-data>
+                          @if (isJoined(data)) {
+                            <button
+                              ejs-button
+                              type="button"
+                              class="community-optout platform-action-stop"
+                              (click)="optOut(data)"
+                             iconCss="bi bi-x-circle">
+                              Opt Out
+                            </button>
+                          } @else {
+                            <ejs-checkbox
+                              [checked]="isSelectedCommunity(data)"
+                              (change)="toggleCommunity(data, $event)"
+                            ></ejs-checkbox>
+                          }
+                        </ng-template>
+                      </e-column>
+                      <e-column
+                        field="name"
+                        headerText="Community"
+                        width="260"
+                        clipMode="EllipsisWithTooltip"
+                        textAlign="Left"
+                        headerTextAlign="Left"
+                      ></e-column>
+                      <e-column
+                        field="organization"
+                        headerText="Nonprofit Name"
+                        width="220"
+                        clipMode="EllipsisWithTooltip"
+                        textAlign="Left"
+                        headerTextAlign="Left"
+                      ></e-column>
+                      <e-column
+                        field="ein"
+                        headerText="EIN"
+                        width="120"
+                        textAlign="Left"
+                        headerTextAlign="Left"
+                      ></e-column>
+                    </e-columns>
+                  </ejs-grid>
+                  <button
+                    ejs-button
+                    type="button"
+                    class="btn custom-btn addstoreBtn py-2 mt-3 platform-action-forward"
+                    [disabled]="selectedCommunityIds().length === 0"
+                    (click)="joinSelectedCommunities()"
+                   iconCss="bi bi-send">
+                    Send Request
+                  </button>
+                </div>
+              </div>
+            </section>
+          }
+        </section>
+      </div>
+    </article>
+  </section>
+</main>
+
+<ejs-dialog
+  [visible]="messageDialogOpen()"
+  [isModal]="true"
+  [showCloseIcon]="true"
+  width="640px"
+  header="Compose Message"
+  (close)="messageDialogOpen.set(false)"
+>
+  <ng-template #content>
+    <form class="community-message-form" [formGroup]="messageForm" (ngSubmit)="sendMessage()">
+      <label class="form-lable-update">To</label>
+      <ejs-textbox [readonly]="true" [value]="selectedMembersDisplay()"></ejs-textbox>
+      <label class="form-lable-update">Subject</label>
+      <ejs-textbox formControlName="subject" placeholder="Enter your subject"></ejs-textbox>
+      <label class="form-lable-update">Message</label>
+      <ejs-textbox
+        [multiline]="true"
+        formControlName="message"
+        placeholder="Enter your message"
+      ></ejs-textbox>
+      <div class="community-form-actions">
+        <button ejs-button type="submit" class="btn custom-btn addstoreBtn py-2 platform-action-forward" iconCss="bi bi-send">Send</button>
+      </div>
+    </form>
+  </ng-template>
+</ejs-dialog>

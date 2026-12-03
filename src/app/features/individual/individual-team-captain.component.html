@@ -1,0 +1,209 @@
+@if (embedded) {
+  <ng-container [ngTemplateOutlet]="members" />
+} @else {
+  <app-individual-feature-shell
+    title="Team"
+    titleLight="Fundraising"
+    active="sponsortracking"
+    heroImage="/assets/individual-dashboard/donwload-QR.png"
+  >
+  <div class="platform-page-actions"><a
+        ejs-button
+        routerLink="/individualdashboard/sponsortracking"
+        class="ga-back-button btn custom-btn lightBtn py-2 platform-action-back"
+         iconCss="bi bi-arrow-left">Go Back</a></div>
+    <div class="individual-web-actions">
+      
+    </div>
+    <ejs-tab (selected)="activeTab.set($event.selectedIndex)">
+      <e-tabitems>
+        <e-tabitem
+          [header]="{
+            text: 'Information',
+            iconCss: 'bi bi-info-circle',
+          }"
+        />
+        <e-tabitem
+          [header]="{ text: 'Manage Members', iconCss: 'bi bi-people' }"
+        />
+      </e-tabitems>
+    </ejs-tab>
+    @if (activeTab() === 0) {
+      <app-teams-general-information
+        [campaignId]="campaignId"
+        [teamId]="teamId"
+      />
+    } @else {
+      <ng-container [ngTemplateOutlet]="members" />
+    }
+  </app-individual-feature-shell>
+}
+<ng-template #members>
+  <form
+    class="tabel-data table-preview-box"
+    [formGroup]="inviteForm"
+    (ngSubmit)="sendInvitations()"
+  >
+    <label class="form-label" for="team-invitation-emails">Enter Email</label>
+    <ejs-textbox
+      id="team-invitation-emails"
+      formControlName="emails"
+      [htmlAttributes]="{ 'aria-label': 'Invitation email addresses' }"
+      placeholder="email1@example.org; email2@example.org"
+      (keydown.space)="addSemicolon($event)"
+      [readonly]="busy()"
+    />
+    @if (
+      inviteForm.controls.emails.touched && inviteForm.controls.emails.invalid
+    ) {
+      <p class="e-error">
+        Enter at least one valid email address. Separate addresses with
+        semicolons.
+      </p>
+    }
+    <button
+      ejs-button
+      type="submit"
+      class="btn custom-btn greenBtn py-2 platform-action-forward"
+      [disabled]="busy() || loading() || !!errorMessage()"
+     iconCss="bi bi-send">
+      Send Invitations
+    </button>
+  </form>
+  @if (actionMessage()) {
+    <p role="status">{{ actionMessage() }}</p>
+  }
+  @if (actionError() && !editing()) {
+    <p role="alert">{{ actionError() }}</p>
+  }
+  @if (loading()) {
+    <p role="status">Loading team members…</p>
+  } @else if (errorMessage()) {
+    <p role="alert">{{ errorMessage() }}</p>
+    <button ejs-button type="button" (click)="retry()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">Retry</button>
+  } @else if (rows().length === 0) {
+    <p role="status">No team members have joined yet.</p>
+  }
+  <div class="table-responsive table-shield-box individual-table-wrap">
+    <ejs-grid
+      class="campaign-sync-grid team-members-grid"
+      width="100%"
+      [height]="320"
+      [dataSource]="rows()"
+      [allowPaging]="true"
+      [allowSorting]="true"
+      [pageSettings]="{ pageSize: 20, pageSizes: [20, 50, 100, 200] }"
+      [toolbar]="['Search']"
+    >
+      <e-columns>
+        <e-column
+          field="name"
+          headerText="Member"
+          width="180"
+          textAlign="Left"
+          headerTextAlign="Left"
+        ></e-column>
+        <e-column
+          field="member_email"
+          headerText="Email"
+          width="260"
+          textAlign="Left"
+          headerTextAlign="Left"
+        ></e-column>
+        <e-column
+          headerText="Action"
+          width="180"
+          textAlign="Center"
+          headerTextAlign="Center"
+        >
+          <ng-template #template let-member>
+            <button
+              ejs-button
+              type="button"
+              class="platform-grid-icon-action btn-apply editbtn platform-action-secondary"
+              aria-label="Edit Member"
+              title="Edit Member"
+              [disabled]="busy()"
+              (click)="editMember(member)"
+            >
+              <i class="bi bi-pencil-square" aria-hidden="true"></i>
+            </button>
+            <button
+              ejs-button
+              type="button"
+              class="platform-grid-icon-action btn-apply deleteBtnList platform-action-stop"
+              aria-label="Delete Member"
+              title="Delete Member"
+              [disabled]="busy()"
+              (click)="deleteMember(member)"
+            >
+              <i class="bi bi-trash2" aria-hidden="true"></i>
+            </button>
+          </ng-template>
+        </e-column>
+      </e-columns>
+    </ejs-grid>
+  </div>
+  @if (editing()) {
+    <ejs-dialog
+      header="Update Team Member"
+      [visible]="true"
+      [isModal]="true"
+      width="500px"
+      [showCloseIcon]="false"
+      [closeOnEscape]="false"
+    >
+      <ng-template #content>
+      <form [formGroup]="memberForm" (ngSubmit)="updateMember()">
+        <label class="form-label" for="team-member-name">Name</label>
+        <ejs-textbox
+          id="team-member-name"
+          formControlName="name"
+          [htmlAttributes]="{ 'aria-label': 'Member name' }"
+          [readonly]="busy()"
+        />
+        @if (
+          memberForm.controls.name.touched && memberForm.controls.name.invalid
+        ) {
+          <p class="e-error">Name is required.</p>
+        }
+        <label class="form-label" for="team-member-message">Message</label>
+        <ejs-textbox
+          id="team-member-message"
+          formControlName="message"
+          [htmlAttributes]="{ 'aria-label': 'Member message' }"
+          [readonly]="busy()"
+        />
+        @if (
+          memberForm.controls.message.touched &&
+          memberForm.controls.message.invalid
+        ) {
+          <p class="e-error">Message is required.</p>
+        }
+        @if (actionError()) {
+          <p role="alert">{{ actionError() }}</p>
+        }
+        <div class="team-member-actions">
+          <button
+            ejs-button
+            type="submit"
+            class="btn custom-btn greenBtn platform-action-forward"
+            [disabled]="busy()"
+           iconCss="bi bi-pencil-square">
+            Update
+          </button>
+          <button
+            ejs-button
+            type="button"
+            class="btn custom-btn pinkBtn platform-action-stop"
+            [disabled]="busy()"
+            (click)="cancelEdit()"
+           iconCss="bi bi-x-lg">
+            Cancel
+          </button>
+        </div>
+      </form>
+      </ng-template>
+    </ejs-dialog>
+  }
+</ng-template>

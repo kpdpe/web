@@ -1,0 +1,23 @@
+<app-account-workspace-header />
+<main class="inside-body-content platform-page campaign-admin crm-platform">
+<app-management-banner heading="CRM" suffix="" sectionLabel="Operations" image="/assets/management-console/crm.webp" subtitle="Manage donor relationships across all organizations on the platform." [showGuide]="false" />
+<div class="container-new crm-scoped-workspace">
+<section class="crm-support-banner platform-panel" aria-label="CRM context">
+  @if (editor(); as workspace) {
+    <p>{{ workspace.scope.value.organization.name }} · Operator {{ operatorName() }} · {{ workspace.scope.value.capabilities.edit ? 'Edit access' : 'View access' }}</p>
+    @if (workspace.scope.sharedTemplates) {
+      <p>Templates saved here are shared platform templates. Nonprofit audiences and resources are selected when a nonprofit uses a copy.</p>
+      <ng-container *ngComponentOutlet="workspace.component; injector: workspace.injector" />
+    } @else {
+    <app-crm-workspace-navigation #navigation [organizationId]="workspace.scope.organizationId" [active]="workspaceTab" (organizationSelected)="navigation.navigate($event)">
+      <ng-container *ngComponentOutlet="workspace.component; injector: workspace.injector" />
+    </app-crm-workspace-navigation>
+    }
+  }
+  @if (loading()) { <p role="status">Verifying organization and operator access…</p> }
+  @if (error()) { <p role="alert">{{ error() }}</p><a routerLink="/operations/crm">Return to organization search</a> }
+</section>
+
+
+</div>
+</main>

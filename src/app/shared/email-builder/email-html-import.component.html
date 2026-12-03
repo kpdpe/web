@@ -1,0 +1,56 @@
+<ejs-dialog header="Bring Your Own Design" [visible]="true" [isModal]="true" [showCloseIcon]="false" [closeOnEscape]="false" width="960px" cssClass="email-html-import">
+  <ng-template #content>
+    <p>Import an existing HTML email design and customize it in GiveAnywhere.</p>
+    @if (error) { <p role="alert" class="e-error">{{ error }}</p> }
+    @if (progress) { <p role="status" aria-live="polite">{{ progress }}</p> }
+    @if (preview && assetCount) { <p>{{ assetCount }} imported assets verified.</p> }
+    @if (!preview) {
+      <div class="email-template-create-choices">
+        @for (method of methods; track method.id) {
+          <button ejs-button type="button" class="platform-journey-choice platform-action-secondary" [iconCss]="method.icon" [attr.aria-pressed]="source === method.id" [disabled]="busy" (click)="choose(method.id)"><strong>{{ method.title }}</strong><span>{{ method.description }}</span></button>
+        }
+      </div>
+      <label>Template name<ejs-textbox [value]="name" [enabled]="!busy" (input)="name = $event.value || ''"></ejs-textbox></label>
+      <label>Category<ejs-dropdownlist [dataSource]="categories" [value]="category" [enabled]="!busy" (change)="category = $event.value"></ejs-dropdownlist></label>
+      @if (source === 'html_paste') {
+        <label>HTML source<ejs-textbox [multiline]="true" [value]="html" [enabled]="!busy" (input)="html = $event.value || ''"></ejs-textbox></label>
+      } @else if (source === 'url_import') {
+        <label>Public HTTPS URL<ejs-textbox [value]="url" [enabled]="!busy" placeholder="https://example.org/email.html" (input)="url = $event.value || ''"></ejs-textbox></label>
+      } @else {
+        <ejs-uploader [autoUpload]="false" [multiple]="false" [enabled]="!busy" [allowedExtensions]="source === 'zip_upload' ? '.zip' : '.html,.htm'" [maxFileSize]="source === 'zip_upload' ? 4194304 : 2097152" (selected)="fileSelected($event)"></ejs-uploader>
+        @if (filename) {
+          <p>{{ filename }} · {{ fileBytes }} bytes</p>
+          <button ejs-button type="button" class="platform-action-stop" iconCss="bi bi-trash2" [disabled]="busy" (click)="removeFile()">Remove file</button>
+        }
+        @if (candidates.length) {
+          <label>HTML entry document<ejs-dropdownlist [dataSource]="candidates" [value]="entryPath" [enabled]="!busy" (change)="entryPath = $event.value"></ejs-dropdownlist></label>
+        }
+      }
+    } @else {
+      <p><strong>{{ name }}</strong> · {{ category }} · {{ sourceLabel }}</p>
+      <div class="email-builder-toolbar">
+        <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-display" [attr.aria-pressed]="!mobile" (click)="mobile = false">Desktop</button>
+        <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-phone" [attr.aria-pressed]="mobile" (click)="mobile = true">Mobile</button>
+        <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-code-slash" [attr.aria-pressed]="showSource" (click)="showSource = !showSource">View HTML</button>
+      </div>
+      @if (showSource) { <ejs-textbox [multiline]="true" [readonly]="true" [value]="html"></ejs-textbox> }
+      <iframe title="Imported email preview" sandbox="" referrerpolicy="no-referrer" [class.email-import-mobile]="mobile" [srcdoc]="preview | emailPreview"></iframe>
+      <p>Browser previews do not guarantee identical rendering in every email client.</p>
+      <ul>@for (warning of warnings; track $index) { <li>{{ warning }}</li> }</ul>
+      <div class="email-builder-toolbar">
+        <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-code-slash" [disabled]="busy" [attr.aria-pressed]="!converted" (click)="keepOriginal()">Keep Original HTML</button>
+        @if (canConvert) { <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-grid" [disabled]="busy" [attr.aria-pressed]="!!converted" (click)="convert()">Convert to Drag &amp; Drop</button> }
+      </div>
+      <p>{{ converted ? 'Review the converted design before accepting. The original HTML snapshot will be retained.' : 'Keep the imported design and edit its HTML source. The original snapshot will be retained.' }}</p>
+    }
+  </ng-template>
+  <ng-template #footerTemplate>
+    @if (preview) { <button ejs-button type="button" class="platform-action-back" iconCss="bi bi-arrow-left" [disabled]="busy" (click)="back()">Back</button> }
+    <button ejs-button type="button" class="platform-action-stop" iconCss="bi bi-x-lg" [disabled]="busy && !jobId" (click)="cancel()">Cancel</button>
+    @if (preview) {
+      <button ejs-button type="button" class="platform-action-forward" iconCss="bi bi-check2" [disabled]="busy" (click)="accept()">{{ converted ? 'Accept Converted Design' : 'Continue with HTML' }}</button>
+    } @else {
+      <button ejs-button type="button" class="platform-action-forward" iconCss="bi bi-eye" [disabled]="busy" (click)="importPreview()">{{ busy ? 'Processing…' : 'Import & Preview' }}</button>
+    }
+  </ng-template>
+</ejs-dialog>

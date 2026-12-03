@@ -1,0 +1,33 @@
+<app-file-picker #picker accept=".png,.jpg,.jpeg" hidden (selected)="choose($event)" />
+<div class="platform-logo-workspace">
+  <div class="platform-logo-drop" [class.is-dragover]="draggingFile()" (dragover)="dragOver($event)" (dragleave)="draggingFile.set(false)" (drop)="drop($event)">
+    @if (source()) {
+      <div #surface class="platform-logo-crop-surface" (pointermove)="moveCrop($event)" (pointerup)="stopCrop()" (pointercancel)="stopCrop()">
+        <img [src]="source()" alt="Logo to crop" draggable="false" />
+        <div class="platform-logo-crop-box" tabindex="0" role="group" aria-label="Crop selection. Arrow keys move; Shift and arrow keys resize."
+          [style.left.%]="crop().x" [style.top.%]="crop().y" [style.width.%]="crop().width" [style.height.%]="crop().height"
+          (pointerdown)="startCrop($event, 'move', surface)" (keydown)="cropKey($event)">
+          @for (handle of handles; track handle) {
+            <span class="platform-logo-crop-handle" [class]="'platform-logo-crop-handle ' + handle" (pointerdown)="startCrop($event, handle, surface)"></span>
+          }
+        </div>
+      </div>
+    } @else if (savedPreview) {
+      <img class="platform-logo-saved" [src]="savedPreview" alt="Sponsor logo" />
+      <p>Drop a replacement logo here</p>
+    } @else {
+      <i class="bi bi-cloud-arrow-up" aria-hidden="true"></i>
+      <p>{{ loading() ? 'Preparing logo…' : previewMessage }}</p>
+      <p>Drop a logo here</p>
+    }
+  </div>
+  <div class="platform-logo-actions">
+    <button ejs-button type="button" class="ga-back-button platform-action-back" [disabled]="disabled || loading()" (click)="picker.click()" iconCss="bi bi-upload">{{ source() ? 'Replace logo' : 'Upload logo' }}</button>
+    <small>PNG or JPG · Up to 2 MB</small>
+    @if (source()) {
+      <p>Drag the box to move it. Drag a corner to crop.</p>
+      <button ejs-button type="button" cssClass="e-success platform-action-forward" class="platform-logo-save" [disabled]="disabled || loading()" (click)="save()" iconCss="bi bi-save">Save logo</button>
+    }
+  </div>
+</div>
+@if (error()) { <p role="alert">{{ error() }}</p> }

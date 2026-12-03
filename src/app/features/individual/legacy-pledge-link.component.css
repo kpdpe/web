@@ -1,0 +1,3 @@
+:host { display: block; }
+.individual-form-panel { display: block; overflow-wrap: anywhere; }
+.individual-form-panel p { margin-block: 1rem; }

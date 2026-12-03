@@ -1,0 +1,14 @@
+{
+  "scannedFiles": 167,
+  "missingAssets": [],
+  "missingBootstrapGlyphs": [],
+  "sourceAssetChecks": 45,
+  "inlineSvgFiles": [
+    "src\\app\\features\\individual\\individual-activity-summary.component.html",
+    "src\\app\\features\\management\\organization-activity-summary.component.html",
+    "src\\app\\features\\resources\\resource-attachment.component.ts",
+    "src\\app\\features\\resources\\resource-editor.page.ts",
+    "src\\app\\shared\\layout\\account-workspace-header.component.ts"
+  ],
+  "unicodePlaceholderFiles": []
+}

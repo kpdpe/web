@@ -1,0 +1,656 @@
+<section class="commission-dashboard platform-page" aria-label="Referral Commission Dashboard">
+  <div class="commission-heading">
+    <p>Platform-wide earnings, liabilities, and payout operations</p>
+    <div class="commission-buttons">
+      <button
+        ejs-button
+        type="button"
+        iconCss="bi bi-download"
+        [disabled]="!ready() || !rows().length"
+        (click)="exportCsv()"
+       class="platform-action-secondary">
+        Export
+      </button>
+      <button
+        ejs-button
+        type="button"
+        cssClass="e-primary platform-action-secondary"
+        iconCss="bi bi-credit-card"
+        [disabled]="!ready()"
+        (click)="dialog.set('payouts')"
+      >
+        Review Payouts
+      </button>
+      <button ejs-button type="button" iconCss="bi bi-gear" (click)="dialog.set('policy')" class="platform-action-primary">
+        Manage Policy
+      </button>
+    </div>
+  </div>
+
+  <div class="commission-data-notice" role="status">
+    <div>
+      <strong>{{
+        sampleMode()
+          ? 'Sample data preview'
+          : loading()
+            ? 'Loading platform commissions…'
+            : ready()
+              ? 'Live platform commissions'
+              : 'Commission data unavailable'
+      }}</strong>
+      <p>
+        {{
+          sampleMode()
+            ? 'Illustrative data only. No payments can be issued from this preview.'
+            : loading()
+              ? 'Reading all pages before calculating totals.'
+              : error() ||
+                'Current record states for commissions earned in the selected period. Reversed and cancelled amounts are excluded from earnings.'
+        }}
+      </p>
+      @if (ready()) {
+        <p>
+          {{
+            timeZone()
+              ? 'Dates: ' + timeZone() + ' · As of ' + formatDate(asOf())
+              : 'Organization time zone is not configured. Calendar dates are unavailable.'
+          }}
+        </p>
+      }
+    </div>
+    <div class="commission-buttons">
+      <button ejs-button type="button" [disabled]="loading()" (click)="load()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">
+        Refresh Live Data</button><button ejs-button type="button" (click)="toggleSample()" iconCss="bi bi-eye" class="platform-action-secondary">
+        {{ sampleMode() ? 'Exit Preview' : 'Preview Sample Data' }}
+      </button>
+    </div>
+  </div>
+  @if (error() && !sampleMode()) {
+    <p role="alert" class="alert alert-danger">{{ error() }}</p>
+  }
+
+  <div class="commission-filters">
+    <div>
+      <label for="commission-currency">Currency</label
+      ><ejs-dropdownlist
+        id="commission-currency"
+        [dataSource]="currencyOptions()"
+        [fields]="optionFields"
+        [value]="currency()"
+        [enabled]="ready()"
+        (change)="setFilter('currency', $event.value)"
+      ></ejs-dropdownlist>
+    </div>
+    <div>
+      <label for="commission-range">Date Range</label
+      ><ejs-dropdownlist
+        id="commission-range"
+        [dataSource]="dateOptions"
+        [fields]="optionFields"
+        [value]="filters().days"
+        [enabled]="ready()"
+        (change)="setFilter('days', $event.value)"
+      ></ejs-dropdownlist>
+    </div>
+    <div>
+      <label for="commission-program">Program</label
+      ><ejs-dropdownlist
+        id="commission-program"
+        [dataSource]="programOptions()"
+        [fields]="optionFields"
+        [value]="filters().program"
+        [enabled]="ready()"
+        (change)="setFilter('program', $event.value || '')"
+      ></ejs-dropdownlist>
+    </div>
+    <div>
+      <label for="commission-type">Referrer Type</label
+      ><ejs-dropdownlist
+        id="commission-type"
+        [dataSource]="typeOptions"
+        [fields]="optionFields"
+        [value]="filters().referrerType"
+        [enabled]="ready()"
+        (change)="setFilter('referrerType', $event.value || '')"
+      ></ejs-dropdownlist>
+    </div>
+    <div>
+      <label for="commission-status">Status</label
+      ><ejs-dropdownlist
+        id="commission-status"
+        [dataSource]="statusOptions()"
+        [fields]="optionFields"
+        [value]="filters().status"
+        [enabled]="ready()"
+        (change)="setFilter('status', $event.value || '')"
+      ></ejs-dropdownlist>
+    </div>
+    <div class="commission-search">
+      <label for="commission-search">Search</label>
+      <div class="commission-buttons">
+        <div class="web-search-box">
+          <ejs-textbox
+            id="commission-search"
+            placeholder="Referrer, organization, or source…"
+            [value]="filters().search"
+            [enabled]="ready()"
+            [showClearButton]="true"
+            (input)="setFilter('search', $event.value || '')"
+          ></ejs-textbox>
+        </div>
+        <button
+          ejs-button
+          type="button"
+          cssClass="e-primary platform-action-secondary"
+          [disabled]="!ready()"
+          (click)="resetFilters()"
+         iconCss="bi bi-eraser">
+          Reset
+        </button>
+      </div>
+    </div>
+  </div>
+  @if (filters().attention) {
+    <div class="commission-active-filter">
+      <span
+        >Attention filter:
+        {{
+          filters().attention === 'verification'
+            ? 'Verification holds'
+            : filters().attention === 'failed'
+              ? 'Failed payouts'
+              : 'Nearing release'
+        }}</span
+      ><button ejs-button type="button" (click)="setFilter('attention', null)" iconCss="bi bi-eraser" class="platform-action-secondary">
+        Clear attention filter
+      </button>
+    </div>
+  }
+  @if (exportMessage()) {
+    <p role="status">{{ exportMessage() }}</p>
+  }
+
+  <div class="commission-metrics">
+    @for (card of cards(); track card.label) {
+      <article class="commission-metric platform-panel">
+        <span [class]="'commission-metric-icon ' + card.tone"
+          ><i [class]="'bi ' + card.icon" aria-hidden="true"></i
+        ></span>
+        <div>
+          <p>{{ card.label }}</p>
+          <strong>{{
+            !ready()
+              ? '—'
+              : card.count
+                ? (card.value | number: '1.0-0')
+                : (card.value | currency: currency())
+          }}</strong>
+          @if (ready()) {
+            <span
+              class="commission-comparison"
+              [class.negative]="card.change !== null && card.change < 0"
+              >{{
+                card.change === null
+                  ? 'No prior baseline'
+                  : (card.change > 0 ? '↑ ' : card.change < 0 ? '↓ ' : '') +
+                    (card.change | percent: '1.0-0')
+              }}</span
+            >
+            <small>vs. previous {{ filters().days }} days</small>
+          } @else {
+            <small>Awaiting live data</small>
+          }
+        </div>
+      </article>
+    }
+  </div>
+
+  <div class="commission-analysis">
+    <section class="commission-surface commission-trends platform-panel">
+      <h3>Commission Trends</h3>
+      @if (ready() && rows().length) {
+        <ejs-chart
+          height="245px"
+          width="100%"
+          [primaryXAxis]="trendAxis"
+          [primaryYAxis]="amountAxis()"
+          [legendSettings]="trendLegend"
+          [tooltip]="{ enable: true, shared: true }"
+          [chartArea]="{ border: { width: 0 } }"
+        >
+          <e-series-collection>
+            <e-series
+              [dataSource]="trends()"
+              type="Line"
+              xName="date"
+              yName="earned"
+              name="Earned"
+              fill="#009b69"
+              [width]="2"
+              [marker]="marker"
+              [animation]="{ enable: false }"
+            ></e-series>
+            <e-series
+              [dataSource]="trends()"
+              type="Line"
+              xName="date"
+              yName="paid"
+              name="Paid"
+              fill="#1682f8"
+              [width]="2"
+              [marker]="marker"
+              [animation]="{ enable: false }"
+            ></e-series>
+            <e-series
+              [dataSource]="trends()"
+              type="Line"
+              xName="date"
+              yName="outstanding"
+              name="Outstanding"
+              fill="#f49316"
+              [width]="2"
+              [marker]="marker"
+              [animation]="{ enable: false }"
+            ></e-series>
+          </e-series-collection>
+        </ejs-chart>
+        <p class="commission-note">
+          Cumulative amounts for commissions earned in the selected period.
+        </p>
+      } @else {
+        <p class="commission-empty">
+          {{
+            ready()
+              ? 'No commissions match these filters.'
+              : 'Trends will appear after commissions finish loading.'
+          }}
+        </p>
+      }
+    </section>
+    <section class="commission-surface platform-panel">
+      <h3>Commission Lifecycle</h3>
+      <div class="commission-lifecycle">
+        <div class="commission-funnel" aria-hidden="true">
+          @for (stage of lifecycle(); track stage.status) {
+            <div [class]="'commission-stage ' + stage.tone">
+              {{ ready() ? (stage.amount | currency: currency()) : '—' }}
+            </div>
+          }
+        </div>
+        <dl>
+          @for (stage of lifecycle(); track stage.status) {
+            <div>
+              <dt><span [class]="'commission-dot ' + stage.tone"></span>{{ stage.status }}</dt>
+              <dd>
+                {{ ready() ? (stage.amount | currency: currency()) : '—' }}
+                <small>{{ ready() ? '(' + (stage.share | percent: '1.0-0') + ')' : '' }}</small>
+              </dd>
+            </div>
+          }
+        </dl>
+      </div>
+      <p class="commission-note">
+        Current status of the filtered earnings. Additional earning states appear when present.
+      </p>
+    </section>
+    <section class="commission-surface platform-panel">
+      <h3><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> Action Required</h3>
+      <div class="commission-attention">
+        @for (action of actions(); track action.key) {
+          <button
+            ejs-button
+            type="button"
+            [disabled]="!ready() || !action.count"
+            [attr.aria-pressed]="filters().attention === action.key"
+            (click)="filterAttention(action.key)"
+           class="platform-action-secondary">
+            <span [class]="'commission-action-count ' + action.tone">{{
+              ready() ? action.count : '—'
+            }}</span
+            ><span>{{ action.label }}</span
+            ><i class="bi bi-chevron-right" aria-hidden="true"></i>
+          </button>
+        }
+      </div>
+    </section>
+  </div>
+
+  <section class="commission-surface commission-ledger platform-panel">
+    <div class="commission-section-heading">
+      <h3>Commission Ledger</h3>
+      <span>{{
+        ready()
+          ? rows().length +
+            (sampleMode() ? ' matching sample commissions' : ' matching commissions')
+          : 'Live data unavailable'
+      }}</span>
+    </div>
+    <ejs-grid
+      #ledger
+      [dataSource]="rows()"
+      [allowSorting]="true"
+      [allowPaging]="true"
+      [pageSettings]="pageSettings"
+      [sortSettings]="sortSettings"
+      [allowSelection]="false"
+      class="campaign-sync-grid"
+    >
+      <e-columns>
+        <e-column
+          field="referrer"
+          headerText="Referrer"
+          width="195"
+          textAlign="Left"
+          headerTextAlign="Left"
+        ></e-column>
+        <e-column
+          field="organization"
+          headerText="Referred Organization"
+          width="200"
+          textAlign="Left"
+          headerTextAlign="Left"
+        ></e-column>
+        <e-column
+          field="source"
+          headerText="Source"
+          width="135"
+          textAlign="Left"
+          headerTextAlign="Left"
+        ></e-column>
+        <e-column
+          field="grossRevenue"
+          headerText="Gross Revenue"
+          [format]="moneyFormat()"
+          textAlign="Right"
+          headerTextAlign="Right"
+          width="145"
+        ></e-column>
+        <e-column
+          field="rate"
+          headerText="Rate"
+          format="P0"
+          textAlign="Right"
+          headerTextAlign="Right"
+          width="85"
+        ></e-column>
+        <e-column
+          field="commission"
+          headerText="Commission"
+          [format]="moneyFormat()"
+          textAlign="Right"
+          headerTextAlign="Right"
+          width="130"
+        ></e-column>
+        <e-column
+          field="status"
+          headerText="Status"
+          width="125"
+          textAlign="Left"
+          headerTextAlign="Left"
+          ><ng-template #template let-row
+            ><span [class]="'commission-status ' + row.status.toLowerCase()">{{
+              row.status
+            }}</span></ng-template
+          ></e-column
+        >
+        <e-column
+          field="releaseAt"
+          headerText="Release Date"
+          type="dateTime"
+          width="145"
+          [sortComparer]="compareGridDates(ledger, 'releaseAt')"
+          textAlign="Left"
+          headerTextAlign="Left"
+          ><ng-template #template let-row>{{ formatDate(row.releaseAt) }}</ng-template></e-column
+        >
+        <e-column
+          headerText="Actions"
+          width="90"
+          textAlign="Center"
+          headerTextAlign="Center"
+          [allowSorting]="false"
+          ><ng-template #template let-row
+            ><button
+              ejs-button
+              type="button"
+              cssClass="e-flat platform-action-secondary"
+              iconCss="bi bi-three-dots"
+              [attr.aria-label]="'View commission ' + row.id + ' for ' + row.referrer"
+              (click)="details(row)"
+            ></button></ng-template
+        ></e-column>
+      </e-columns>
+      <ng-template #emptyRecordTemplate
+        ><p class="commission-empty">
+          {{
+            ready()
+              ? 'No matching commissions. Try clearing your filters.'
+              : 'Commission data is unavailable. Retry loading or preview sample data.'
+          }}
+        </p></ng-template
+      >
+    </ejs-grid>
+  </section>
+
+  <div class="commission-bottom">
+    <section class="commission-surface platform-panel">
+      <div class="commission-section-heading">
+        <h3>Top Referral Partners</h3>
+        <button
+          ejs-button
+          type="button"
+          cssClass="e-flat platform-action-secondary"
+          [disabled]="!ready()"
+          (click)="showAllPartners.set(!showAllPartners())"
+         iconCss="bi bi-people">
+          {{ showAllPartners() ? 'Show Top 3' : 'View All' }}
+        </button>
+      </div>
+      <ejs-grid [dataSource]="partners()" [allowSelection]="false" class="campaign-sync-grid">
+        <e-columns>
+          <e-column
+            field="rank"
+            headerText="#"
+            width="55"
+            textAlign="Right"
+            headerTextAlign="Right"
+          ></e-column>
+          <e-column
+            field="referrer"
+            headerText="Referrer"
+            width="200"
+            textAlign="Left"
+            headerTextAlign="Left"
+          ></e-column>
+          <e-column
+            field="organizations"
+            headerText="Organizations"
+            width="140"
+            textAlign="Right"
+            headerTextAlign="Right"
+          ></e-column>
+          <e-column
+            field="earned"
+            headerText="Total Earned"
+            [format]="moneyFormat()"
+            width="135"
+            textAlign="Right"
+            headerTextAlign="Right"
+          ></e-column>
+          <e-column
+            field="paid"
+            headerText="Paid"
+            [format]="moneyFormat()"
+            width="110"
+            textAlign="Right"
+            headerTextAlign="Right"
+          ></e-column>
+          <e-column
+            field="outstanding"
+            headerText="Outstanding"
+            [format]="moneyFormat()"
+            width="135"
+            textAlign="Right"
+            headerTextAlign="Right"
+          ></e-column>
+        </e-columns>
+      </ejs-grid>
+    </section>
+    <section class="commission-surface platform-panel">
+      <h3>Referral Commission Policy</h3>
+      <button ejs-button type="button" class="commission-policy platform-action-secondary" (click)="dialog.set('policy')">
+        <i class="bi bi-file-earmark-text" aria-hidden="true"></i
+        ><span
+          ><strong>{{
+            sampleMode() ? '30% subscription · 3 cycles' : 'Review referral policy'
+          }}</strong
+          ><small>{{
+            sampleMode()
+              ? 'Sample policy · Verified nonprofit required'
+              : 'Manage existing referral programs'
+          }}</small></span
+        ><i class="bi bi-chevron-right" aria-hidden="true"></i>
+      </button>
+    </section>
+  </div>
+
+  @if (dialog()) {
+    <ejs-dialog
+      [header]="dialogTitle()"
+      width="720px"
+      [isModal]="true"
+      [showCloseIcon]="true"
+      [visible]="true"
+      [closeOnEscape]="true"
+      (close)="dialog.set(null)"
+    >
+      <ng-template #content>
+        @if (dialog() === 'policy') {
+          <p>
+            {{
+              sampleMode()
+                ? 'Illustrative policy from the reference design. These terms are not a live platform policy.'
+                : 'Payout policies associated with the loaded commission records. Existing referral programs can be managed in Operations Management.'
+            }}
+          </p>
+          @if (sampleMode()) {
+            <dl class="commission-detail-list">
+              <dt>Subscription commission</dt>
+              <dd>30%</dd>
+              <dt>Earning window</dt>
+              <dd>3 billing cycles</dd>
+              <dt>Eligibility</dt>
+              <dd>Verified nonprofit required</dd>
+            </dl>
+          }
+          @if (!sampleMode()) {
+            @for (policy of policies(); track policy.id) {
+              <section>
+                <h4>{{ policy.name || policy.id }}</h4>
+                <p>{{ policy.description }}</p>
+                <dl class="commission-detail-list">
+                  <dt>Hold period</dt>
+                  <dd>{{ policy.hold_days }} days</dd>
+                  <dt>Verified nonprofit</dt>
+                  <dd>
+                    {{
+                      policy.require_verified_nonprofit === null
+                        ? 'Not specified'
+                        : policy.require_verified_nonprofit
+                          ? 'Required'
+                          : 'Not required'
+                    }}
+                  </dd>
+                </dl>
+              </section>
+            } @empty {
+              <p>No linked payout policies were returned for these records.</p>
+            }
+          }
+          <button
+            ejs-button
+            type="button"
+            cssClass="e-primary platform-action-primary"
+            (click)="dialog.set(null); managePrograms.emit()"
+           iconCss="bi bi-tag">
+            Manage Referral Programs
+          </button>
+        }
+        @if (dialog() === 'payouts') {
+          <p>
+            {{
+              sampleMode()
+                ? 'Sample payout review.'
+                : 'Read-only commission review for the current filters.'
+            }}
+            These are commission allocations, not payout totals. Payment processing is not performed
+            here.
+          </p>
+          <ejs-grid [dataSource]="payouts()" class="campaign-sync-grid" [allowSelection]="false"
+            ><e-columns
+              ><e-column
+                field="referrer"
+                headerText="Referrer"
+                width="200"
+                textAlign="Left"
+                headerTextAlign="Left"
+              ></e-column
+              ><e-column
+                field="commission"
+                headerText="Commission Amount"
+                width="140"
+                [format]="moneyFormat()"
+                textAlign="Right"
+                headerTextAlign="Right"
+              ></e-column
+              ><e-column headerText="Review Status" width="180"
+                ><ng-template #template let-row>{{
+                  needsAttention(row, 'failed') ? 'Payout failed — review required' : row.status
+                }}</ng-template></e-column
+              ></e-columns
+            ></ejs-grid
+          >
+        }
+        @if (dialog() === 'details') {
+          @if (selectedCommission(); as row) {
+            <p>{{ sampleMode() ? 'Sample commission' : 'Commission' }} · {{ row.id }}</p>
+            <dl class="commission-detail-list">
+              <dt>Referrer</dt>
+              <dd>{{ row.referrer }}</dd>
+              <dt>Referred organization</dt>
+              <dd>{{ row.organization }}</dd>
+              <dt>Program</dt>
+              <dd>{{ row.program }}</dd>
+              <dt>Source</dt>
+              <dd>{{ row.source }}</dd>
+              <dt>Gross revenue</dt>
+              <dd>{{ row.grossRevenue | currency: currency() }}</dd>
+              <dt>Rate</dt>
+              <dd>{{ row.rate | percent }}</dd>
+              <dt>Commission</dt>
+              <dd>{{ row.commission | currency: currency() }}</dd>
+              <dt>Status</dt>
+              <dd>{{ row.status }}</dd>
+              <dt>Earned</dt>
+              <dd>{{ formatDate(row.earnedAt) }}</dd>
+              <dt>Release date</dt>
+              <dd>{{ formatDate(row.releaseAt) }}</dd>
+              <dt>Attention</dt>
+              <dd>
+                {{
+                  needsAttention(row, 'failed')
+                    ? 'Payout failed'
+                    : needsAttention(row, 'verification')
+                      ? 'Verification hold'
+                      : needsAttention(row, 'release')
+                        ? 'Nearing release'
+                        : 'None'
+                }}
+              </dd>
+            </dl>
+          }
+        }
+      </ng-template>
+    </ejs-dialog>
+  }
+</section>

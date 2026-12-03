@@ -1,0 +1,13 @@
+<section class="platform-panel support-activity" aria-label="Incident activity" [attr.aria-busy]="loading()">
+  <h3>Activity and internal notes</h3>
+  <p>Newest first. Previous incident generations remain in this timeline. Events before Support tracking was enabled may not have a recorded history.</p>
+  @if (loading()) { <p role="status">Loading activity…</p> }
+  @if (error()) { <p role="alert" class="alert alert-danger">{{ error() }}</p><button ejs-button type="button" (click)="load(true)" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">Retry activity</button> }
+  <ol class="support-timeline">
+    @for (event of events(); track $index) {
+      <li><div><strong>{{ event.action }}</strong> · {{ event.timestamp | date:'MMM d, y HH:mm:ss':'UTC' }} UTC</div>
+        <div>{{ event.actor }} · Generation {{ event.generation.slice(0, 12) }}</div><p>{{ event.details }}</p></li>
+    } @empty { @if (!loading() && !error()) { <li>No recorded activity yet.</li> } }
+  </ol>
+  @if (cursor()) { <button ejs-button type="button" class="btn custom-btn lightBtn platform-action-secondary" [disabled]="loading()" (click)="load()" iconCss="bi bi-clock-history">Load older activity</button> }
+</section>

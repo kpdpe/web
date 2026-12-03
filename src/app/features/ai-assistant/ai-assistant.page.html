@@ -1,0 +1,1556 @@
+<main class="ai-assistant-page">
+  <h1 class="sr-only">AI Assistant</h1>
+  <section class="terms-sections-list ai-workspace-section">
+    <article class="ai-content-box">
+      @if (activeView() !== 'conversation') {
+      @if (statusMessage()) {
+        <p class="home-config-status" [ngClass]="statusType()">
+          {{ statusMessage() }}
+        </p>
+      }
+
+      @if (isLoading()) {
+        <div class="home-config-status info" role="status">
+          <strong>{{ requestActivity() }}</strong> · {{ requestElapsed() }} seconds elapsed.
+          @if (requestElapsed() >= 30) {
+            <span>This is taking longer than expected. Waiting for the server to confirm completion.</span>
+          }
+        </div>
+      }
+      @if (canCheckRequest()) {
+        <button ejs-button type="button" class="ai-create-draft platform-action-secondary" (click)="checkRequestStatus()" iconCss="bi bi-arrow-clockwise">Check request status</button>
+      }
+
+      }
+      <div class="ai-workspace" [class.sidebar-collapsed]="!sidebarOpen()">
+        <aside class="ai-sidebar">
+          <div class="ai-sidebar-actions">
+            <button ejs-button type="button" class="ai-menu-link platform-action-secondary" (click)="openSearchDialog()">
+              <img src="/assets/ai-assistant/search-chat.svg" alt="" aria-hidden="true" />
+              <strong>Search Chat</strong>
+            </button>
+            <button ejs-button type="button" class="ai-menu-link platform-action-secondary" (click)="newChat()">
+              <img src="/assets/ai-assistant/new-chat.svg" alt="" aria-hidden="true" />
+              <strong>New Chat</strong>
+            </button>
+            <button
+              ejs-button
+              type="button"
+              class="ai-menu-link platform-action-secondary"
+              [ngClass]="{ active: activeView() === 'journey' }"
+              (click)="showJourney()"
+            >
+              <img src="/assets/ai-assistant/start-journey.svg" alt="" aria-hidden="true" />
+              <strong>New Journey</strong>
+            </button>
+          </div>
+
+          <div class="ai-sidebar-tabs" role="tablist" aria-label="Assistant navigation">
+            <button
+              ejs-button
+              type="button"
+              [class.active]="sidebarTab() === 'journeys'"
+              (click)="sidebarTab.set('journeys')"
+             class="platform-action-secondary">
+              <i class="bi bi-signpost" aria-hidden="true"></i> Journeys
+            </button>
+            <button
+              ejs-button
+              type="button"
+              [class.active]="sidebarTab() === 'history'"
+              (click)="sidebarTab.set('history')"
+             iconCss="bi bi-clock-history" class="platform-action-secondary">
+              History
+            </button>
+          </div>
+
+          @if (sidebarTab() === 'journeys') {
+            <section class="ai-sidebar-group">
+              <h2>Active Journeys</h2>
+              @for (chat of activeJourneys(); track chat) {
+                <button
+                  ejs-button
+                  type="button"
+                  class="ai-history-item platform-action-secondary"
+                  (click)="selectConversation(chat)"
+                >
+                  <i aria-hidden="true"
+                    ><img src="/assets/ai-assistant/ai-icon-main.png" alt=""
+                  /></i>
+                  <span>{{ chat.title || 'Untitled Journey' }}</span>
+                  <small>{{ chat.journey_completion_state || 'incomplete' }}</small>
+                </button>
+              }
+            </section>
+            <section class="ai-sidebar-group">
+              <h2>Completed Journeys</h2>
+              @for (chat of completedJourneys(); track chat) {
+                <button
+                  ejs-button
+                  type="button"
+                  class="ai-history-item platform-action-secondary"
+                  (click)="selectConversation(chat)"
+                >
+                  <i aria-hidden="true">OK</i>
+                  <span>{{ chat.title || 'Untitled Journey' }}</span>
+                  <small>{{ formatDate(chat.journey_completed_at || chat.create_date) }}</small>
+                </button>
+              }
+            </section>
+            <section class="ai-sidebar-group">
+              <h2 id="outreach-monitoring" tabindex="-1">Monitoring &amp; Tracking</h2>
+              @for (item of scheduledPending(); track item) {
+                <button
+                  ejs-button
+                  type="button"
+                  class="ai-history-item platform-action-secondary"
+                  (click)="openPerformance(item)"
+                >
+                  <i aria-hidden="true">M</i>
+                  <span>{{ item['title'] || 'Scheduled Outreach' }}</span>
+                  <small
+                    >{{ titleCase(item['status_state']) }} -
+                    {{ formatDate(item['schedule_date']) }}</small
+                  >
+                </button>
+              }
+            </section>
+            <section class="ai-sidebar-group">
+              <h2>Performance Overview</h2>
+              @for (item of scheduledCompleted(); track item) {
+                <button
+                  ejs-button
+                  type="button"
+                  class="ai-history-item platform-action-secondary"
+                  (click)="openPerformance(item)"
+                >
+                  <i aria-hidden="true">P</i>
+                  <span>{{ item['title'] || 'Completed Outreach' }}</span>
+                  <small>{{ formatDate(item['schedule_date']) }}</small>
+                </button>
+              }
+            </section>
+          }
+
+          @if (sidebarTab() === 'history') {
+            <section class="ai-sidebar-group">
+              <h2>History</h2>
+              @for (chat of conversations(); track chat) {
+                <button
+                  ejs-button
+                  type="button"
+                  class="ai-history-item platform-action-secondary"
+                  [ngClass]="{ active: chat.conversation_id === currentConversationId() }"
+                  (click)="selectConversation(chat)"
+                >
+                  <i aria-hidden="true"
+                    ><img src="/assets/ai-assistant/search-chat.svg" alt=""
+                  /></i>
+                  <span>{{ chat.title || 'Untitled Chat' }}</span>
+                  <small>{{ formatDate(chat.create_date) }}</small>
+                  <button
+                    ejs-button
+                    type="button"
+                    class="ai-delete-chat"
+                    title="Delete conversation"
+                    aria-label="Delete conversation"
+                    (click)="deleteConversation(chat, $event)"
+                  >
+                    x
+                  </button>
+                </button>
+              }
+            </section>
+          }
+        </aside>
+
+        <section class="ai-main-panel">
+          @switch (activeView()) {
+            @case ('conversation') {
+              <div class="ai-conversation-panel" [class.ai-conversation-empty]="!messages().length">
+                <button
+                  ejs-button
+                  type="button"
+                  class="ai-sidebar-collapse platform-action-secondary"
+                  [attr.aria-label]="sidebarOpen() ? 'Collapse sidebar' : 'Expand sidebar'"
+                  [attr.aria-expanded]="sidebarOpen()"
+                  (click)="sidebarOpen.update((open) => !open)"
+                >
+                  <i
+                    class="bi"
+                    [class.bi-layout-sidebar]="sidebarOpen()"
+                    [class.bi-layout-sidebar-reverse]="!sidebarOpen()"
+                    aria-hidden="true"
+                  ></i>
+                </button>
+                <div #chatContainer class="ai-message-scroll">
+                  @if (!messages().length) {
+                    <section class="ai-empty-state">
+                      <img
+                        class="ai-empty-icon"
+                        src="/assets/ai-assistant/ai-icon-main.png"
+                        alt=""
+                        aria-hidden="true"
+                      />
+                      <h2>Hey {{ session()?.username || 'there' }}! How I can assist you?</h2>
+                    </section>
+                  }
+                  @for (message of visibleMessages(); track message) {
+                    <article
+                      class="ai-message"
+                      [ngClass]="message.role === 'user' ? 'user' : 'assistant'"
+                    >
+                      <div class="ai-message-avatar">
+                        {{ message.role === 'user' ? 'You' : 'AI' }}
+                      </div>
+                      <div class="ai-message-body">
+                        @if (message.content && !normalizedBlocks(message).length) {
+                          <p>
+                            {{ message.content }}
+                          </p>
+                        }
+                        @if (showProcessing(message)) {
+                          <div class="ai-processing">
+                            <span></span>
+                            <div>
+                              <strong>{{
+                                journeyStep() === 3 && message.isloading
+                                  ? requestActivity()
+                                  : titleCase(message.state || 'processing')
+                              }}</strong>
+                              @if (isLoading() && message.isloading) {
+                                <div>{{ requestElapsed() }} seconds elapsed.
+                                  @if (requestElapsed() >= 30) { <span>This is taking longer than expected. Waiting for the server to confirm completion.</span> }
+                                </div>
+                              }
+                              <div class="ai-progress">
+                                <i [style.width.%]="message.percent || 35"></i>
+                              </div>
+                            </div>
+                          </div>
+                        }
+                        @for (block of normalizedBlocks(message); track block) {
+                          @switch (block.type) {
+                            @case ('raffle_draft_failed') {
+                              <app-raffle-auction-journey [organizationId]="campaignOrganizationId"
+                                (validationError)="onJourneyValidation($event)"
+                                [type]="block.type || ''"
+                                [data]="block.data || {}"
+                                [busy]="isLoading()"
+                                (action)="actionEvent($event)"
+                              />
+                            }
+                            @case ('auction_draft_failed') {
+                              <app-raffle-auction-journey [organizationId]="campaignOrganizationId"
+                                (validationError)="onJourneyValidation($event)"
+                                [type]="block.type || ''"
+                                [data]="block.data || {}"
+                                [busy]="isLoading()"
+                                (action)="actionEvent($event)"
+                              />
+                            }
+                            @case ('store_recommendation') {
+                              <app-store-journey [type]="block.type || ''" [data]="block.data || {}" [busy]="isLoading()" (action)="actionEvent($event)" (validationError)="onJourneyValidation($event)" />
+                            }
+                            @case ('store_draft_review') {
+                              <app-store-journey [type]="block.type || ''" [data]="block.data || {}" [busy]="isLoading()" (action)="actionEvent($event)" (validationError)="onJourneyValidation($event)" />
+                            }
+                            @case ('store_published') {
+                              <app-store-journey [type]="block.type || ''" [data]="block.data || {}" [busy]="isLoading()" (action)="actionEvent($event)" (validationError)="onJourneyValidation($event)" />
+                            }
+                            @case ('workshop_recommendation') {
+                              <app-raffle-auction-journey [organizationId]="campaignOrganizationId"
+                                (validationError)="onJourneyValidation($event)"
+                                [type]="block.type || ''"
+                                [data]="block.data || {}"
+                                [busy]="isLoading()"
+                                (action)="actionEvent($event)"
+                              />
+                            }
+                            @case ('workshop_draft') {
+                              <app-raffle-auction-journey [organizationId]="campaignOrganizationId"
+                                (validationError)="onJourneyValidation($event)"
+                                [type]="block.type || ''"
+                                [data]="block.data || {}"
+                                [busy]="isLoading()"
+                                (action)="actionEvent($event)"
+                              />
+                            }
+                            @case ('workshop_draft_review') {
+                              <app-raffle-auction-journey [organizationId]="campaignOrganizationId"
+                                (validationError)="onJourneyValidation($event)"
+                                [type]="block.type || ''"
+                                [data]="block.data || {}"
+                                [busy]="isLoading()"
+                                (action)="actionEvent($event)"
+                              />
+                            }
+                            @case ('workshop_draft_created') {
+                              <app-raffle-auction-journey [organizationId]="campaignOrganizationId"
+                                (validationError)="onJourneyValidation($event)"
+                                [type]="block.type || ''"
+                                [data]="block.data || {}"
+                                [busy]="isLoading()"
+                                (action)="actionEvent($event)"
+                              />
+                            }
+                            @case ('workshop_recommendation_failed') {
+                              <app-raffle-auction-journey [organizationId]="campaignOrganizationId"
+                                (validationError)="onJourneyValidation($event)"
+                                [type]="block.type || ''"
+                                [data]="block.data || {}"
+                                [busy]="isLoading()"
+                                (action)="actionEvent($event)"
+                              />
+                            }
+                            @case ('raffle_recommendation') {
+                              <app-raffle-auction-journey [organizationId]="campaignOrganizationId"
+                                (validationError)="onJourneyValidation($event)"
+                                [type]="block.type || ''"
+                                [data]="block.data || {}"
+                                [busy]="isLoading()"
+                                (action)="actionEvent($event)"
+                              />
+                            }
+                            @case ('raffle_draft') {
+                              <app-raffle-auction-journey [organizationId]="campaignOrganizationId"
+                                (validationError)="onJourneyValidation($event)"
+                                [type]="block.type || ''"
+                                [data]="block.data || {}"
+                                [busy]="isLoading()"
+                                (action)="actionEvent($event)"
+                              />
+                            }
+                            @case ('raffle_draft_review') {
+                              <app-raffle-auction-journey [organizationId]="campaignOrganizationId"
+                                (validationError)="onJourneyValidation($event)"
+                                [type]="block.type || ''"
+                                [data]="block.data || {}"
+                                [busy]="isLoading()"
+                                (action)="actionEvent($event)"
+                              />
+                            }
+                            @case ('raffle_draft_created') {
+                              <app-raffle-auction-journey [organizationId]="campaignOrganizationId"
+                                (validationError)="onJourneyValidation($event)"
+                                [type]="block.type || ''"
+                                [data]="block.data || {}"
+                                [busy]="isLoading()"
+                                (action)="actionEvent($event)"
+                              />
+                            }
+                            @case ('raffle_recommendation_failed') {
+                              <app-raffle-auction-journey [organizationId]="campaignOrganizationId"
+                                (validationError)="onJourneyValidation($event)"
+                                [type]="block.type || ''"
+                                [data]="block.data || {}"
+                                [busy]="isLoading()"
+                                (action)="actionEvent($event)"
+                              />
+                            }
+                            @case ('auction_recommendation') {
+                              <app-raffle-auction-journey [organizationId]="campaignOrganizationId"
+                                (validationError)="onJourneyValidation($event)"
+                                [type]="block.type || ''"
+                                [data]="block.data || {}"
+                                [busy]="isLoading()"
+                                (action)="actionEvent($event)"
+                              />
+                            }
+                            @case ('auction_draft') {
+                              <app-raffle-auction-journey [organizationId]="campaignOrganizationId"
+                                (validationError)="onJourneyValidation($event)"
+                                [type]="block.type || ''"
+                                [data]="block.data || {}"
+                                [busy]="isLoading()"
+                                (action)="actionEvent($event)"
+                              />
+                            }
+                            @case ('auction_draft_review') {
+                              <app-raffle-auction-journey [organizationId]="campaignOrganizationId"
+                                (validationError)="onJourneyValidation($event)"
+                                [type]="block.type || ''"
+                                [data]="block.data || {}"
+                                [busy]="isLoading()"
+                                (action)="actionEvent($event)"
+                              />
+                            }
+                            @case ('auction_draft_created') {
+                              <app-raffle-auction-journey [organizationId]="campaignOrganizationId"
+                                (validationError)="onJourneyValidation($event)"
+                                [type]="block.type || ''"
+                                [data]="block.data || {}"
+                                [busy]="isLoading()"
+                                (action)="actionEvent($event)"
+                              />
+                            }
+                            @case ('auction_recommendation_failed') {
+                              <app-raffle-auction-journey [organizationId]="campaignOrganizationId"
+                                (validationError)="onJourneyValidation($event)"
+                                [type]="block.type || ''"
+                                [data]="block.data || {}"
+                                [busy]="isLoading()"
+                                (action)="actionEvent($event)"
+                              />
+                            }
+                            @case ('text') {
+                              <p class="ai-block-text">
+                                {{ blockText(block) }}
+                              </p>
+                            }
+                            @case ('journey_question') {
+                              <p class="ai-block-text">
+                                {{ blockDataText(block, 'message') }}
+                              </p>
+                            }
+                            @case ('campaign_recommendation') {
+                              <section class="ai-structured-card ai-event-response">
+                                <ng-container
+                                  *ngTemplateOutlet="
+                                    campaignRecommendationTemplate;
+                                    context: { data: block.data }
+                                  "
+                                ></ng-container>
+                              </section>
+                            }
+                            @case ('outreach_recommendation') {
+                              <section class="ai-outreach-recommendation">
+                                <ng-container
+                                  *ngTemplateOutlet="
+                                    outreachRecommendationTemplate;
+                                    context: { data: block.data }
+                                  "
+                                ></ng-container>
+                              </section>
+                            }
+                            @case ('campaign_draft_review') {
+                              <section class="ai-structured-card ai-event-response">
+                                <ng-container
+                                  *ngTemplateOutlet="draftTemplate; context: { data: block.data }"
+                                ></ng-container>
+                              </section>
+                            }
+                            @case ('campaign_publish_success') {
+                              <section class="ai-structured-card ai-campaign-published">
+                                <app-campaign-published
+                                  [generatedImageUrl]="publishedCampaignImage(block.data)"
+                                  [data]="block.data || {}"
+                                  [actions]="actions(block.data)"
+                                  [busy]="isLoading()"
+                                  (action)="actionEvent($event)"
+                                ></app-campaign-published>
+                              </section>
+                            }
+                            @case ('event_recommendation') {
+                              <section class="ai-structured-card ai-event-response">
+                                <ng-container
+                                  *ngTemplateOutlet="
+                                    eventTemplate;
+                                    context: { data: block.data, title: 'Event Recommendation' }
+                                  "
+                                ></ng-container>
+                              </section>
+                            }
+                            @case ('event_draft') {
+                              <section class="ai-structured-card ai-event-response">
+                                <ng-container
+                                  *ngTemplateOutlet="
+                                    eventTemplate;
+                                    context: { data: block.data, title: 'Event Draft' }
+                                  "
+                                ></ng-container>
+                              </section>
+                            }
+                            @case ('event_publish_success') {
+                              <section class="ai-event-publish-result">
+                                <app-campaign-published
+                                  resourceType="event"
+                                  [data]="block.data || {}"
+                                  [actions]="actions(block.data)"
+                                  [busy]="isLoading()"
+                                  (action)="actionEvent($event)"
+                                ></app-campaign-published>
+                              </section>
+                            }
+                            @case ('event_publish_failed') {
+                              <section class="ai-error-block ai-journey-error">
+                                <strong>Event was not published</strong>
+                                <p>{{ blockDataText(block, 'message') }}</p>
+                                @if (actions(block.data).length) {
+                                  <div class="ai-action-row">
+                                    @for (action of actions(block.data); track action) {
+                                      <button [class.platform-undo-action]="eventActionLabel(action) === 'Undo Changes'" [class.ai-journey-forward]="isForwardJourneyAction(action)" [class.ai-create-draft]="isCreateDraftAction(action)" [class.ai-journey-loading]="isLoading()" [class.ai-journey-secondary]="isSecondaryJourneyAction(action)"
+                                        ejs-button
+                                        type="button"
+                                        class="btn custom-btn addstoreBtn py-2"
+                                        (click)="actionEvent(action)"
+                                       [iconCss]="isCreateDraftAction(action) ? 'bi bi-stars' : isSecondaryJourneyAction(action) ? 'bi bi-pencil-square' : 'bi bi-arrow-right-circle'" [class.platform-action-forward]="isForwardJourneyAction(action)" [class.platform-action-secondary]="!isForwardJourneyAction(action)">
+                                        {{ draftActionLabel(action, action['label'] || eventActionLabel(action)) }}
+                                      </button>
+                                    }
+                                  </div>
+                                }
+                              </section>
+                            }
+                            @case ('outreach_assets') {
+                              <section class="ai-outreach-assets">
+                                <app-outreach-assets
+                                  [data]="block.data || {}"
+                                  [campaign]="outreachCampaignSummary(block.data)"
+                                  [scheduled]="outreachAssetsScheduled(block.data)"
+                                  [busy]="isLoading()"
+                                  (schedule)="actionEvent($event)"
+                                ></app-outreach-assets>
+                              </section>
+                            }
+                            @case ('outreach_schedule') {
+                              <section class="ai-outreach-complete">
+                                <ng-container
+                                  *ngTemplateOutlet="
+                                    outreachScheduleTemplate;
+                                    context: { data: block.data }
+                                  "
+                                ></ng-container>
+                              </section>
+                            }
+                            @case ('campaign_list') {
+                              <section class="ai-structured-card">
+                                <ng-container
+                                  *ngTemplateOutlet="
+                                    entityListTemplate;
+                                    context: { data: block.data, title: 'Campaigns' }
+                                  "
+                                ></ng-container>
+                              </section>
+                            }
+                            @case ('event_list') {
+                              <section class="ai-structured-card">
+                                <ng-container
+                                  *ngTemplateOutlet="
+                                    entityListTemplate;
+                                    context: { data: block.data, title: 'Events' }
+                                  "
+                                ></ng-container>
+                              </section>
+                            }
+                            @case ('store_list') {
+                              <section class="ai-structured-card">
+                                <ng-container
+                                  *ngTemplateOutlet="
+                                    entityListTemplate;
+                                    context: { data: block.data, title: 'Stores' }
+                                  "
+                                ></ng-container>
+                              </section>
+                            }
+                            @case ('raffle_list') {
+                              <section class="ai-structured-card">
+                                <ng-container
+                                  *ngTemplateOutlet="
+                                    entityListTemplate;
+                                    context: { data: block.data, title: 'Raffles' }
+                                  "
+                                ></ng-container>
+                              </section>
+                            }
+                            @case ('auction_list') {
+                              <section class="ai-structured-card">
+                                <ng-container
+                                  *ngTemplateOutlet="
+                                    entityListTemplate;
+                                    context: { data: block.data, title: 'Auctions' }
+                                  "
+                                ></ng-container>
+                              </section>
+                            }
+                            @case ('class_list') {
+                              <section class="ai-structured-card">
+                                <ng-container
+                                  *ngTemplateOutlet="
+                                    entityListTemplate;
+                                    context: { data: block.data, title: 'Classes' }
+                                  "
+                                ></ng-container>
+                              </section>
+                            }
+                            @case ('web_search_results') {
+                              <section class="ai-structured-card">
+                                <ng-container
+                                  *ngTemplateOutlet="
+                                    entityListTemplate;
+                                    context: { data: block.data, title: 'Search Results' }
+                                  "
+                                ></ng-container>
+                              </section>
+                            }
+                            @case ('markdown') {
+                              <div
+                                class="ai-block-text ai-markdown"
+                                [innerHTML]="blockText(block)"
+                              ></div>
+                            }
+                            @case ('detail_view') {
+                              <section class="ai-structured-card">
+                                <ng-container
+                                  *ngTemplateOutlet="
+                                    entityListTemplate;
+                                    context: { data: block.data, title: 'Details' }
+                                  "
+                                ></ng-container>
+                              </section>
+                            }
+                            @case ('status') {
+                              <div class="ai-status-block">
+                                {{ blockText(block) }}
+                              </div>
+                            }
+                            @case ('error') {
+                              <div class="ai-error-block">
+                                {{ blockText(block) }}
+                              </div>
+                            }
+                            @default {
+                              <p class="ai-block-text">
+                                {{ blockText(block) }}
+                              </p>
+                            }
+                          }
+                        }
+                      </div>
+                    </article>
+                  }
+                </div>
+                @if (!isLoading() && (statusMessage() || canCheckRequest())) {
+                  <div class="ai-request-feedback" [class.ai-request-error]="statusType() === 'error'" [attr.role]="statusType() === 'error' ? 'alert' : 'status'" aria-live="polite">
+                    <strong>{{ statusMessage() }}</strong>
+                    @if (canCheckRequest()) { <button ejs-button type="button" class="ai-create-draft platform-action-secondary" (click)="checkRequestStatus()" iconCss="bi bi-arrow-clockwise">Check request status</button> }
+                  </div>
+                }
+                <form [formGroup]="chatForm" class="ai-input-row" (ngSubmit)="sendMessage()">
+                  <ejs-textbox
+                    formControlName="message"
+                    placeholder="Ask anything here..."
+                  ></ejs-textbox>
+                  <app-speech-to-text [control]="chatForm.controls.message" />
+                  <button
+                    ejs-button
+                    type="submit"
+                    class="ai-send-button platform-action-forward"
+                    [disabled]="isLoading() || chatForm.controls.message.invalid"
+                    title="Send message"
+                    aria-label="Send message"
+                  >
+                    <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                  </button>
+                </form>
+              </div>
+            }
+            @case ('journey') {
+              <section class="ai-journey-panel">
+                <div class="account-section-heading ai-section-heading">
+                  <div>
+                    <p class="eyebrow-title">Journey</p>
+                    <h2>Start Your Fundraising Journey</h2>
+                  </div>
+                  <span class="account-status-pill"
+                    >Step {{ journeyStep() === 1 ? 1 : 2 }} / 2</span
+                  >
+                </div>
+                <form [formGroup]="journeyForm" class="ai-journey-form">
+                  @if (journeyStep() === 1) {
+                    <section class="ai-journey-types">
+                      @for (type of journeyTypes; track type) {
+                        <label class="ai-journey-card"
+                          [ngClass]="{ active: journeyForm.value['type'] === type.value }">
+                          <ejs-radiobutton
+                            name="type"
+                            [value]="type.value"
+                            [label]="type.title"
+                            formControlName="type"
+                            ></ejs-radiobutton>
+                          <img [src]="type.icon" alt="" aria-hidden="true" />
+                          <p>{{ type.description }}</p>
+                        </label>
+                      }
+                    </section>
+                  }
+                  @if (journeyStep() === 2) {
+                    <section class="ai-dynamic-fields">
+                      @for (field of journeyFields(); track field) {
+                        <div
+                          class="ai-field"
+                          [class.platform-purpose-editor]="
+                            isPurposeField(field.name)
+                          "
+                          [class.ai-field-paragraph]="fieldType(field) === 'textarea'"
+                        >
+                          <label>{{ field.label || titleCase(field.name) }}</label>
+                          @if (fieldType(field) === 'text') {
+                            <ejs-textbox
+                              [formControlName]="field.name"
+                              [placeholder]="field.label || field.name"
+                            ></ejs-textbox>
+                          }
+                          @if (fieldType(field) === 'textarea') {
+<div [class.platform-purpose-voice]="isPurposeField(field.name)">                            <ejs-textbox
+                              [formControlName]="field.name"
+                              [placeholder]="field.label || field.name"
+                              multiline="true"
+                            ></ejs-textbox>
+@if (isPurposeField(field.name)) { <app-speech-to-text [control]="journeyForm.get(field.name)" /> }
+</div>
+                          }
+                          @if (fieldType(field) === 'currency') {
+                            <ejs-numerictextbox
+                              [formControlName]="field.name"
+                              [format]="field.name.includes('amount') || field.name.includes('price') || field.name.includes('budget') ? 'c0' : 'n0'" [decimals]="0" [step]="1" [validateDecimalOnType]="true"
+                              currency="USD"
+                              [min]="numberValidation(field, 'min')"
+                              [max]="numberValidation(field, 'max')"
+                            ></ejs-numerictextbox>
+                          }
+                          @if (fieldType(field) === 'date') {
+                            <ejs-datepicker
+                              [formControlName]="field.name"
+                              format="MM/dd/yyyy"
+                              [strictMode]="true"
+                            ></ejs-datepicker>
+                          }
+                          @if (fieldType(field) === 'select') {
+                            <ejs-dropdownlist
+                              [formControlName]="field.name"
+                              [dataSource]="field.options || []"
+                              [fields]="optionFields"
+                              [placeholder]="field.label || field.name"
+                            ></ejs-dropdownlist>
+                          }
+                          @if (fieldType(field) === 'textarea') {
+                            <div class="ai-field-footer">
+                              @if (fieldError(field)) {
+                                <p class="ai-field-error">
+                                  {{ fieldError(field) }}
+                                </p>
+                              }
+                              @if (minimumTextCount(field)) {
+                                <span
+                                  class="ai-character-count"
+                                  [class.invalid]="textCount(field) < minimumTextCount(field)"
+                                >
+                                  {{ textCount(field) }} /
+                                  {{ minimumTextCount(field) }} {{ isPurposeField(field.name) ? "words" : "characters" }} minimum
+                                </span>
+                              }
+                            </div>
+                          }
+                          @if (fieldType(field) !== 'textarea' && fieldError(field)) {
+                            <p class="ai-field-error">
+                              {{ fieldError(field) }}
+                            </p>
+                          }
+                        </div>
+                      }
+                    </section>
+                  }
+                  <div class="ai-step-actions">
+                    @if (journeyStep() > 1) {
+                      <button
+                        ejs-button
+                        type="button"
+                        class="btn custom-btn lightBtn py-2 platform-action-back"
+                        (click)="previousStep()"
+                       iconCss="bi bi-arrow-left">
+                        Back
+                      </button>
+                    }
+                    @if (journeyStep() < 3) {
+                      <button
+                        ejs-button
+                        type="button"
+                        class="btn custom-btn ai-primary-button ai-journey-start py-2 platform-action-forward"
+                        (click)="nextStep()"
+                        [disabled]="isLoading()"
+                        [attr.aria-busy]="isLoading()"
+                       iconCss="bi bi-stars">
+                        {{
+                          isLoading()
+                            ? 'Please wait...'
+                            : journeyStep() === 1
+                              ? 'Next'
+                              : 'Start Recommendation'
+                        }}
+                      </button>
+                    }
+                  </div>
+                </form>
+              </section>
+            }
+            @case ('performance') {
+              <section class="ai-performance-panel outreach-performance" [attr.aria-busy]="performanceLoading() || performanceTasksLoading()">
+                <button ejs-button type="button" class="ga-back-button platform-action-back" (click)="openOutreachMonitoring()" iconCss="bi bi-arrow-left"> Back to Outreach Dashboard</button>
+                <header class="outreach-performance-header">
+                  <div>
+                    <p class="eyebrow-title">Outreach</p>
+                    <h2>Performance Overview</h2>
+                    <p>See how your outreach is performing and track engagement with your supporters.</p>
+                  </div>
+                  <div class="outreach-performance-range">
+                    <label>Reporting period<ejs-dropdownlist [dataSource]="performanceDateOptions" value="All available data" [enabled]="false" /></label>
+                    <small>Date filtering is not available for these lifetime task totals.</small>
+                  </div>
+                </header>
+                <p class="outreach-performance-scope">{{ performanceTaskId() ? 'Results for the selected task' : 'Select a completed task to view results' }} · Email tracking is available. SMS and social analytics are not currently returned. — means unavailable.</p>
+                @if (performanceError()) { <p class="home-config-status error" role="alert">{{ performanceError() }}</p> }
+                <div class="outreach-performance-kpis">
+                  <article class="outreach-performance-card outreach-accent-email">
+                    <span class="outreach-metric-icon"><i class="bi bi-envelope" aria-hidden="true"></i></span>
+                    <div><h3>Emails Sent</h3><strong>—</strong><p>{{ performanceLoaded() ? metricRate(performanceSummary().openRate) + ' email open rate' : 'Open rate unavailable' }}</p><small>Total sent is not returned; tracked deliveries appear below.</small></div>
+                  </article>
+                  <article class="outreach-performance-card outreach-accent-sms">
+                    <span class="outreach-metric-icon"><i class="bi bi-chat-dots" aria-hidden="true"></i></span>
+                    <div><h3>SMS Sent</h3><strong>—</strong><p>Delivery rate unavailable</p></div>
+                  </article>
+                  <article class="outreach-performance-card outreach-accent-clicks">
+                    <span class="outreach-metric-icon"><i class="bi bi-cursor" aria-hidden="true"></i></span>
+                    <div><h3>Total Clicks</h3><strong>{{ performanceLoading() ? '…' : performanceLoaded() ? metricValue(performanceSummary().clicked) : '—' }}</strong><p>{{ performanceLoaded() ? metricRate(performanceSummary().clickRate) + ' email click rate' : 'Click rate unavailable' }}</p><small>Tracked email clicks only; rate is clicks per email opened.</small></div>
+                  </article>
+                  <article class="outreach-performance-card outreach-accent-conversions">
+                    <span class="outreach-metric-icon"><i class="bi bi-people" aria-hidden="true"></i></span>
+                    <div><h3>Conversions</h3><strong>{{ performanceLoading() ? '…' : performanceLoaded() ? metricValue(performanceSummary().converted) : '—' }}</strong><p>{{ performanceLoaded() ? money(performanceSummary().amount) + ' raised' : 'Amount raised unavailable' }}</p><small>Transactions attributed by existing email tracking.</small></div>
+                  </article>
+                </div>
+                <div class="outreach-performance-layout">
+                  <section class="outreach-performance-card outreach-performance-task">
+                    <h3>Completed Task</h3><p>Select a completed task to see details and performance.</p>
+                    <form [formGroup]="performanceForm" (ngSubmit)="loadPerformance()">
+                      <label>Completed task<ejs-dropdownlist formControlName="assetId" [dataSource]="completedAssets()" [fields]="assetFields" placeholder="Select completed task" popupHeight="300px" [allowFiltering]="true" [enabled]="!performanceTasksLoading()" (change)="selectPerformanceTask($event.value)" /></label>
+                      @if (performanceError() && performanceTaskId()) { <button ejs-button type="submit" class="btn custom-btn ai-journey-start platform-action-secondary" [disabled]="performanceLoading()" iconCss="bi bi-arrow-clockwise">Retry performance</button> }
+                    </form>
+                    @if (performanceLoading() || performanceTasksLoading()) {
+                      <div class="outreach-performance-empty" role="status"><i class="bi bi-hourglass-split" aria-hidden="true"></i><h4>Loading {{ performanceTasksLoading() ? 'completed tasks' : 'performance' }}…</h4><p>Your results will appear here.</p></div>
+                    } @else if (!performanceTaskId()) {
+                      <div class="outreach-performance-empty"><i class="bi bi-clipboard-check" aria-hidden="true"></i><h4>No task selected</h4><p>{{ completedAssets().length ? 'Choose a completed task from the dropdown to view detailed performance.' : 'No completed tasks are available yet.' }}</p></div>
+                    } @else {
+                      <div class="outreach-performance-task-details">
+                        <h4>{{ selectedPerformanceTask()?.['title'] || 'Selected task' }}</h4><span class="campaign-kind">{{ selectedPerformanceChannel() }}</span>
+                        @if (performanceLoaded() && selectedPerformanceChannel() === 'Email') {
+                          <dl>
+                            <div><dt>Tracked deliveries</dt><dd>{{ metricValue(performanceSummary().delivered) }}</dd></div>
+                            <div><dt>Opened</dt><dd>{{ metricValue(performanceSummary().opened) }}</dd></div>
+                            <div><dt>Clicked</dt><dd>{{ metricValue(performanceSummary().clicked) }}</dd></div>
+                            <div><dt>Converted</dt><dd>{{ metricValue(performanceSummary().converted) }}</dd></div>
+                            <div><dt>Amount raised</dt><dd>{{ money(performanceSummary().amount) }}</dd></div>
+                          </dl>
+                        } @else if (performanceLoaded()) { <p>Channel-specific performance is not available for this task. Email tracking results, when present, are shown separately.</p> }
+                      </div>
+                    }
+                  </section>
+                  <section class="outreach-performance-card outreach-performance-trend">
+                    <h3>Engagement Trend</h3><p>Track how your outreach is performing over time.</p>
+                    <div class="outreach-performance-empty outreach-trend-empty"><i class="bi bi-bar-chart" aria-hidden="true"></i><h4>No trend data available</h4><p>The current report provides totals only. Dated engagement data is needed to display a trend.</p></div>
+                    <div class="outreach-performance-legend"><span><i class="bi bi-envelope" aria-hidden="true"></i> Email</span><span><i class="bi bi-chat-dots" aria-hidden="true"></i> SMS</span><span><i class="bi bi-share" aria-hidden="true"></i> Social Media</span></div>
+                  </section>
+                  <section class="outreach-performance-card outreach-performance-channels">
+                    <h3>Performance by Channel</h3><p>Compare available results across your outreach channels for the selected task.</p>
+                    <ejs-grid [dataSource]="performanceChannelRows()" [allowTextWrap]="true" [textWrapSettings]="{ wrapMode: 'Both' }" width="100%">
+                      <e-columns>
+                        <e-column field="channel" headerText="Channel" textAlign="Left" headerTextAlign="Left" width="145"><ng-template #template let-row><i [class]="row.channel === 'Email' ? 'bi bi-envelope' : row.channel === 'SMS' ? 'bi bi-chat-dots' : 'bi bi-share'" aria-hidden="true"></i> {{ row.channel }}</ng-template></e-column>
+                        <e-column field="sent" headerText="Sent" textAlign="Right" headerTextAlign="Right" width="90" />
+                        <e-column field="delivered" headerText="Tracked deliveries" textAlign="Right" headerTextAlign="Right" width="125" />
+                        <e-column field="opened" headerText="Opened" textAlign="Right" headerTextAlign="Right" width="100" />
+                        <e-column field="clicked" headerText="Clicked" textAlign="Right" headerTextAlign="Right" width="100" />
+                        <e-column field="converted" headerText="Converted" textAlign="Right" headerTextAlign="Right" width="110" />
+                        <e-column field="amount" headerText="Amount Raised" textAlign="Right" headerTextAlign="Right" width="125" />
+                      </e-columns>
+                    </ejs-grid>
+                    <small>Tracked deliveries include only delivered emails with trackable actions. Unavailable metrics display as 0; this does not confirm zero activity.</small>
+                  </section>
+                </div>
+              </section>
+            }
+          }
+        </section>
+      </div>
+    </article>
+  </section>
+</main>
+
+<ejs-dialog
+  [visible]="searchVisible()"
+  [isModal]="true"
+  header="Search chats"
+  width="640px"
+  [showCloseIcon]="true"
+  (close)="closeSearchDialog()"
+>
+  <div class="ai-search-modal-header">
+    <ejs-textbox
+      [formControl]="searchControl"
+      placeholder="Search chats..."
+      [showClearButton]="true"
+    ></ejs-textbox>
+    <button
+      ejs-button
+      type="button"
+      class="ai-search-close platform-action-stop"
+      aria-label="Close search"
+      (click)="closeSearchDialog()"
+     iconCss="bi bi-x-lg"></button>
+  </div>
+  <div class="ai-search-modal-body">
+    <p class="ai-search-age-label">Older</p>
+    @for (chat of conversations(); track chat) {
+      <button
+        ejs-button
+        type="button"
+        class="ai-search-result platform-action-secondary"
+        (click)="selectConversationFromSearch(chat)"
+       iconCss="bi bi-chat-dots">
+        <span class="ai-search-result-icon" aria-hidden="true"></span>
+        <span>{{ chat.title || 'Untitled Chat' }}</span>
+      </button>
+    }
+    @if (!conversations().length) {
+      <p class="ai-search-empty">No chats found.</p>
+    }
+  </div>
+</ejs-dialog>
+
+
+
+<ng-template #outreachRecommendationTemplate let-data="data">
+  @if (outreachValues(data); as outreach) {
+    <article class="outreach-design campaign-outreach-selection">
+      @if (outreach['recommendation']) {
+        <p class="outreach-plan-text outreach-intro">
+          {{ outreach['recommendation'] }}
+        </p>
+      }
+      @if (outreachCampaignSummary(data); as campaign) {
+        <section class="outreach-campaign">
+          <img
+            [src]="campaignDrawing(campaign)"
+            (error)="campaignDrawingFallback($event)"
+            alt="Channel illustration"
+          />
+          <div>
+            <span>{{ titleCase(campaign['resource_type'] || 'campaign') }}</span>
+            <h3>
+              {{
+                campaign['name'] ||
+                  campaign['resource_name'] ||
+                  campaign['purpose'] ||
+                  campaign['fundraising_purpose'] ||
+                  'Outreach'
+              }}
+            </h3>
+            <p>
+              {{ campaign['headline'] || campaign['tagline'] || campaign['purpose'] }}
+            </p>
+          </div>
+          @if (campaign['goal_amount'] > 0) {
+            <aside>
+              <i class="bi bi-bullseye" aria-hidden="true"></i>
+              <div>
+                {{ titleCase(campaign['resource_type'] || 'campaign') }} Goal<strong>{{ campaign['goal_amount'] | currency: 'USD' : 'symbol' : '1.0-0' }}</strong>
+              </div>
+            </aside>
+          }
+        </section>
+      }
+      <p>{{ outreach['duration_weeks'] }} weeks · {{ outreach['email_count'] || 0 }} emails · {{ outreach['social_post_count'] || 0 }} social posts · {{ outreach['sms_count'] || 0 }} SMS recommendations</p>
+      @if (numberValue(outreach['sms_count']) > 0) {
+        <p>SMS draft creation and scheduling are not included in this outreach flow yet.</p>
+      }
+        <app-outreach-donor-selector [donorGroups]="outreach['donor_groups']"
+          [loading]="isLoading()" [disabled]="isLoading() || outreachEditVisible()"
+          (selectionChange)="selectOutreachGroups($event.groups, $event)" />
+      @for (platform of arrayData(outreach['social_platforms']); track platform) {
+        @if (platform['selected'] === true) { <span class="outreach-group">{{ platform['platform'] }}</span> }
+      }
+      <div class="outreach-selection-footer">
+      <button ejs-button type="button" class="outreach-edit-action platform-action-secondary" [disabled]="isLoading() || outreachEditVisible()" (click)="openOutreachEditor(outreach, outreachCampaignSummary(data)['resource_type'])"><i class="bi bi-pencil" aria-hidden="true"></i> Edit Outreach Plan</button>
+      <div class="outreach-selection-actions">
+        @for (action of outreachActions(data); track action) {
+          <button [class.ai-journey-forward]="isForwardJourneyAction(action)" [class.ai-create-draft]="isCreateDraftAction(action)" [class.ai-journey-loading]="isLoading()" [class.ai-journey-secondary]="isSecondaryJourneyAction(action)"
+            ejs-button
+            type="button"
+            [disabled]="isLoading() || outreachEditVisible() || !!outreachValidation(outreach)"
+            (click)="submitOutreachAction(action, outreach)"
+           class="platform-action-forward">
+            <i class="bi bi-calendar-event" aria-hidden="true"></i>
+            {{ draftActionLabel(action, action['label'] || 'Create Outreach Draft') }}
+          </button>
+        }
+        <button
+          ejs-button
+          type="button"
+          [disabled]="isLoading() || outreachEditVisible() || !hasEventChanges(outreach)"
+          (click)="undoEventChanges(outreach)"
+         class="platform-action-secondary">
+          <i class="platform-undo-action bi bi-arrow-counterclockwise" aria-hidden="true"></i> Undo Changes
+        </button>
+      </div>
+      </div>
+      @if (outreachValidation(outreach)) {
+        <p role="alert">
+          {{ outreachValidation(outreach) }}
+        </p>
+      }
+    </article>
+  }
+</ng-template>
+<ng-template #recommendationTemplate let-data="data" let-title="title">
+  <div class="ai-card-header">
+    <h3>{{ title }}</h3>
+    <span>{{ titleCase(data?.['state'] || data?.['status'] || 'ready') }}</span>
+  </div>
+  @if (data?.['result']?.recommendation || data?.['recommendation']) {
+    <p>
+      {{ data?.['result']?.recommendation || data?.['recommendation'] }}
+    </p>
+  }
+  <dl class="ai-key-values">
+    @for (field of visibleData(data?.['result'] || data); track field) {
+      <div [class.ai-field-wide]="displayValue(field.value).length > 120">
+        <dt>{{ titleCase(field.key) }}</dt>
+        <dd>{{ displayValue(field.value) }}</dd>
+      </div>
+    }
+  </dl>
+  @if (actions(data).length) {
+    <div class="ai-action-row">
+      @for (action of actions(data); track action) {
+        <button [class.ai-journey-forward]="isForwardJourneyAction(action)" [class.ai-create-draft]="isCreateDraftAction(action)" [class.ai-journey-loading]="isLoading()" [class.ai-journey-secondary]="isSecondaryJourneyAction(action)"
+          ejs-button
+          type="button"
+          class="btn custom-btn addstoreBtn py-2"
+          (click)="actionEvent(action, data?.['result']?.donor_groups)"
+         [iconCss]="isCreateDraftAction(action) ? 'bi bi-stars' : isSecondaryJourneyAction(action) ? 'bi bi-pencil-square' : 'bi bi-arrow-right-circle'" [class.platform-action-forward]="isForwardJourneyAction(action)" [class.platform-action-secondary]="!isForwardJourneyAction(action)">
+          {{ draftActionLabel(action, action['label'] || titleCase(action['action_type'])) }}
+        </button>
+      }
+    </div>
+  }
+</ng-template>
+
+<ng-template #campaignRecommendationTemplate let-data="data" let-isDraft="isDraft">
+  @if (campaignValues(data); as campaign) {
+    <div class="ai-event-recommendation ai-campaign-recommendation">
+      <div class="campaign-workflow" aria-label="Campaign workflow">
+        <span [class.current]="!isDraft">1 &nbsp; AI Recommendation</span
+        ><span [class.current]="isDraft">2 &nbsp; Review &amp; Edit</span
+        ><span>3 &nbsp; Publish</span>
+      </div>
+      @if (campaignValidation(campaign)) {
+        <p class="ai-field-error">
+          {{ campaignValidation(campaign) }}
+        </p>
+      }
+      @if (isDraft) {
+        <h3>Campaign Draft Review</h3>
+      }
+      <app-campaign-recommendation-card [showPublishNotice]="hasPublishAction(campaignActions(data))" [campaign]="campaign" [isDraft]="isDraft"
+        [busy]="isLoading() || campaignEditing() || campaignTierVisible()" [changed]="hasEventChanges(campaign)"
+        (editDetails)="openCampaignDetails(campaign)" (editTier)="openCampaignTier(campaign, $event)" (addTier)="openCampaignTier(campaign, undefined, $event)"
+        [editRevision]="campaignEditRevision()" (deleteTier)="deleteCampaignTier(campaign, $event)" (imageReadyChange)="setCampaignImageReady(campaign, $event)" />
+      <div class="ai-event-footer">
+        <div class="ai-event-actions">
+          @for (action of campaignActions(data); track action) {
+            <button [class.ai-journey-forward]="isForwardJourneyAction(action)" [class.ai-create-draft]="isCreateDraftAction(action)" [class.ai-journey-loading]="isLoading()" [class.ai-journey-secondary]="isSecondaryJourneyAction(action)"
+              ejs-button
+              type="button"
+              class="btn custom-btn ai-primary-button py-2 platform-action-secondary"
+              [disabled]="
+                isLoading() ||
+                campaignEditing() ||
+                campaignTierVisible() ||
+                !!campaignValidation(campaign) || campaignPublishBlocked(action, campaign)
+              "
+              (click)="submitCampaignAction(action, campaign)"
+            >
+              {{ draftActionLabel(action, action['label'] || titleCase(action['action_type'])) }}
+              <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            </button>
+          }
+          <button
+            ejs-button
+            type="button"
+            class="platform-undo-action btn custom-btn ai-primary-button py-2 platform-action-secondary"
+            [disabled]="
+              isLoading() ||
+              campaignEditing() ||
+              campaignTierVisible() ||
+              !hasEventChanges(campaign)
+            "
+            (click)="undoEventChanges(campaign)"
+           iconCss="bi bi-arrow-counterclockwise">
+            Undo Changes
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</ng-template>
+
+<ng-template #campaignTierEditor>
+  <form
+    [formGroup]="campaignTierForm"
+    class="ai-journey-inline-editor ai-campaign-tier-editor"
+    (ngSubmit)="saveCampaignTier()"
+  >
+    <label>Title (optional)<ejs-textbox formControlName="name"></ejs-textbox></label>
+    <label
+      >Description<ejs-textbox formControlName="description" [multiline]="true"></ejs-textbox
+    ></label>
+    <label
+      >Amount<ejs-numerictextbox
+        formControlName="amount"
+        format="c0"
+        [min]="1"
+        [decimals]="0"
+        [validateDecimalOnType]="true"
+        [step]="1"
+      ></ejs-numerictextbox
+    ></label>
+    @if (campaignTierForm.invalid && campaignTierForm.touched) {
+      <p class="ai-field-error">Enter a description and a whole-dollar amount greater than zero.</p>
+    }
+    <footer>
+      <button ejs-button type="submit" [disabled]="isLoading()" class="btn custom-btn platform-action-forward" iconCss="bi bi-pencil-square">
+        Update</button><button
+        ejs-button
+        type="button"
+        class="btn custom-btn lightBtn platform-action-stop"
+        (click)="cancelCampaignTier()"
+       iconCss="bi bi-x-lg">
+        Cancel
+      </button>
+    </footer>
+  </form>
+</ng-template>
+
+<ng-template #draftTemplate let-data="data">
+  <ng-container
+    *ngTemplateOutlet="campaignRecommendationTemplate; context: { data: data, isDraft: true }"
+  ></ng-container>
+</ng-template>
+
+<ng-template #eventTemplate let-data="data" let-title="title">
+  @if (eventValues(data); as event) {
+    @if (!event['name']) {
+      <p role="alert">The event recommendation is incomplete. Please generate a new recommendation before creating a draft.</p>
+    }
+    <app-event-recommendation [showPublishNotice]="hasPublishAction(actions(data))" (imageReadyChange)="setCampaignImageReady(event, $event)" [event]="event" [busy]="isLoading()">
+          @if (actions(data).length) {
+            <div class="ai-event-actions">
+              @for (action of actions(data); track action) {
+                <button [class.platform-undo-action]="eventActionLabel(action) === 'Undo Changes'" [class.ai-journey-forward]="isForwardJourneyAction(action)" [class.ai-create-draft]="isCreateDraftAction(action)" [class.ai-journey-loading]="isLoading()" [class.ai-journey-secondary]="isSecondaryJourneyAction(action)"
+                  ejs-button
+                  type="button"
+                  class="btn custom-btn ai-primary-button py-2 platform-action-secondary"
+                  (click)="actionEvent(action, event)"
+                  [disabled]="isLoading() || channelPublishBlocked(action, event) || (isUndoEventAction(action) && !hasEventChanges(event))"
+                  [attr.aria-busy]="isLoading()"
+                >
+                  {{ isLoading() ? 'Please wait...' : draftActionLabel(action, eventActionLabel(action)) }}
+                  <i
+                    [class]="
+                      isUndoEventAction(action)
+                        ? 'bi bi-arrow-counterclockwise'
+                        : 'bi bi-arrow-right'
+                    "
+                    aria-hidden="true"
+                  ></i>
+                </button>
+              }
+            </div>
+          }
+    </app-event-recommendation>
+  }
+</ng-template>
+
+<ng-template #publishTemplate let-data="data">
+  <section class="ai-publish-card">
+    <header class="ai-publish-heading">
+      <span class="ai-publish-icon" aria-hidden="true"
+        ><i class="bi bi-check-circle-fill"></i
+      ></span>
+      <div>
+        <h3>
+          {{
+            data?.['title'] ||
+              data?.['result']?.['title'] ||
+              'Published
+                                            Successfully'
+          }}
+        </h3>
+        <p>
+          {{
+            data?.['message'] ||
+              data?.['result']?.['message'] ||
+              'Your
+                                            fundraising asset has been published.'
+          }}
+        </p>
+      </div>
+    </header>
+    @if (actions(data).length) {
+      <div class="ai-event-actions ai-publish-actions">
+        @for (action of actions(data); track action) {
+          <button [class.ai-journey-forward]="isForwardJourneyAction(action)" [class.ai-create-draft]="isCreateDraftAction(action)" [class.ai-journey-loading]="isLoading()" [class.ai-journey-secondary]="isSecondaryJourneyAction(action)"
+            ejs-button
+            type="button"
+            class="btn custom-btn ai-primary-button py-2 platform-action-secondary"
+            [disabled]="isLoading()"
+            (click)="actionEvent(action)"
+          >
+            {{ draftActionLabel(action, action['label'] || titleCase(action['action_type'])) }}
+            <i class="bi bi-arrow-right" aria-hidden="true"></i>
+          </button>
+        }
+      </div>
+    }
+  </section>
+</ng-template>
+
+<ng-template #outreachScheduleTemplate let-data="data">
+  @if (outreachCompletion(data); as summary) {
+    <article class="outreach-complete-card">
+      <header class="outreach-ready-banner">
+        <span class="ready-check"
+          ><i
+            [class]="summary.count === 0 ? 'bi bi-info-circle' : 'bi bi-check-lg'"
+            aria-hidden="true"
+          ></i
+        ></span>
+        <div>
+          <h2>
+            {{
+              summary.count === 0
+                ? 'No Outreach Tasks Scheduled'
+                : 'Outreach
+                                              Plan Ready!'
+            }}
+          </h2>
+          <p>
+            {{
+              summary.count === 0
+                ? 'Your plan returned zero scheduled tasks.
+                                              Review your outreach activities before expecting delivery.'
+                : 'Your
+                                              outreach plan has been approved and scheduled successfully.'
+            }}
+          </p>
+          @if (summary.count !== 0) {
+            <p>
+              GiveAnywhere will execute scheduled tasks on their scheduled dates. Monitor progress
+              from the Outreach dashboard.
+            </p>
+          }
+        </div>
+        <div class="outreach-channel-art" aria-label="Email, social media and SMS">
+          <i class="bi bi-envelope-heart" title="Email"></i
+          ><i class="bi bi-share" title="Social media"></i
+          ><i class="bi bi-chat-dots" title="SMS"></i>
+        </div>
+      </header>
+      <div class="outreach-ready-body">
+        <div>
+          <div class="outreach-stats">
+            <div>
+              <i class="bi bi-list-task" aria-hidden="true"></i
+              ><span
+                ><strong>{{ summary.count ?? 'â€”' }}</strong
+                >Scheduled Outreach Tasks</span
+              >
+            </div>
+            <div>
+              <i class="bi bi-calendar-event" aria-hidden="true"></i
+              ><span
+                ><strong>{{ summary.first ? formatDate(summary.first) : 'No start date returned; review the outreach schedule' }}</strong
+                >First Activity Date</span
+              >
+            </div>
+            <div>
+              <i class="bi bi-clock" aria-hidden="true"></i
+              ><span
+                ><strong>{{ summary.weeks ? summary.weeks + ' Weeks' : 'No duration returned; review the outreach schedule' }}</strong
+                >Plan Duration</span
+              >
+            </div>
+          </div>
+          <ul class="outreach-channel-status">
+            @for (channel of summary.channels; track channel) {
+              <li>
+                <i [class]="'bi ' + channel.icon" aria-hidden="true"></i><b>{{ channel.label }}</b>
+                {{ channel.count }} scheduled
+              </li>
+            }
+            @if (!summary.channels.length) {
+              <li>Channel details are not included in this response.</li>
+            }
+          </ul>
+          <div class="outreach-ready-actions">
+            <button ejs-button type="button" (click)="openOutreachMonitoring(data)" class="platform-action-secondary">
+              <i class="bi bi-bar-chart" aria-hidden="true"></i> View Outreach Dashboard
+            </button>
+            @if (outreachCampaignUrl(data); as url) {
+              <button ejs-button type="button" (click)="actionEvent({ url: url })" iconCss="bi bi-arrow-left" class="platform-action-back">
+                Return to Campaign
+              </button>
+            }
+          </div>
+        </div>
+        <aside>
+          <h3><i class="bi bi-info-circle-fill" aria-hidden="true"></i> What Happens Next?</h3>
+          <p>
+            {{
+              summary.count === 0
+                ? 'No activities were scheduled by this
+                                                      response. Check the Outreach dashboard and review the plan before
+                                                      scheduling again.'
+                : 'Check task status and results in Monitoring &
+                                                      Tracking and Performance Overview. Scheduled activities will run on
+                                                      their planned dates.'
+            }}
+          </p>
+        </aside>
+      </div>
+    </article>
+  }
+  <section class="outreach-thanks">
+    <i class="bi bi-heart" aria-hidden="true"></i>
+    <div>
+      <h3>Thank you for taking action!</h3>
+      <p>Your outreach helps build awareness, engage supporters, and drive more giving.</p>
+    </div>
+  </section>
+  <footer class="outreach-ready-footer">
+    <p>Empowering Nonprofits. Enabling More Giving.</p>
+  </footer>
+</ng-template>
+<ng-template #entityListTemplate let-data="data" let-title="title">
+  <div class="ai-card-header">
+    <h3>{{ title }}</h3>
+  </div>
+  <div class="ai-entity-list">
+    @for (item of arrayData(data?.['items'] || data); track item) {
+      <article class="ai-entity-row">
+        <strong>{{
+          item['name'] || item['title'] || item['name'] || item['name'] || 'Item'
+        }}</strong>
+        <span>{{
+          item['description'] || item['status'] || item['status_state'] || item['date']
+        }}</span>
+      </article>
+    }
+  </div>
+</ng-template>
+
+@if (campaignEditing()) {
+  <ejs-dialog [visible]="true" [isModal]="true" [showCloseIcon]="!isLoading()" [closeOnEscape]="!isLoading()" width="760px" header="Edit Campaign Details" cssClass="ai-journey-editor-dialog" (close)="cancelCampaignDetails()">
+    <ng-template #content>
+        <section class="ai-dynamic-fields ai-campaign-editor">
+          <label
+            >Campaign Name<ejs-textbox
+              [value]="campaignDetailDraft['name']"
+              (change)="campaignDetailDraft['name'] = $event.value"
+            ></ejs-textbox
+          ></label>
+          <label
+            >Headline<ejs-textbox
+              [value]="campaignDetailDraft['headline'] || campaignDetailDraft['tagline']"
+              (change)="
+                campaignDetailDraft['headline'] = $event.value;
+                campaignDetailDraft['tagline'] = $event.value
+              "
+            ></ejs-textbox
+          ></label>
+          <label
+            >Story<ejs-textbox
+              [multiline]="true"
+              [value]="campaignDetailDraft['story'] || campaignDetailDraft['description']"
+              (change)="
+                campaignDetailDraft['story'] = $event.value;
+                campaignDetailDraft['description'] = $event.value
+              "
+            ></ejs-textbox
+          ></label>
+          <label
+            >Fundraising Goal<ejs-numerictextbox
+              [value]="numberValue(campaignDetailDraft['goal_amount'])"
+              [min]="1"
+              format="c0" [decimals]="0" [step]="1" [validateDecimalOnType]="true"
+              (change)="campaignDetailDraft['goal_amount'] = $event.value"
+            ></ejs-numerictextbox
+          ></label>
+          <label
+            >End Date<ejs-datepicker
+              [value]="campaignEndDate(campaignDetailDraft)"
+              [strictMode]="true"
+              (change)="setCampaignEndDate($event.value)"
+            ></ejs-datepicker
+          ></label>
+          <ejs-checkbox
+            label="Open-ended campaign"
+            [checked]="campaignDetailDraft['is_open_ended'] === true"
+            (change)="campaignDetailDraft['is_open_ended'] = $event.checked"
+          ></ejs-checkbox>
+          @if (campaignValidation(campaignDetailDraft)) {
+            <p class="ai-field-error" role="alert">
+              {{ campaignValidation(campaignDetailDraft) }}
+            </p>
+          }
+          <div class="ai-action-row campaign-editor-actions">
+            <button
+              ejs-button
+              type="button"
+              class="btn custom-btn ai-primary-button platform-action-forward"
+              (click)="saveCampaignDetails()"
+              [disabled]="isLoading() || !!campaignValidation(campaignDetailDraft)"
+             iconCss="bi bi-pencil-square">
+              Update
+            </button>
+            <button
+              ejs-button
+              type="button"
+              class="btn custom-btn lightBtn platform-action-stop"
+              [disabled]="isLoading()"
+              (click)="cancelCampaignDetails()"
+             iconCss="bi bi-x-lg">
+              Cancel
+            </button>
+          </div>
+        </section>
+
+    </ng-template>
+  </ejs-dialog>
+}
+
+@if (campaignTierVisible()) {
+  <ejs-dialog [visible]="true" [isModal]="true" [showCloseIcon]="!isLoading()" [closeOnEscape]="!isLoading()" width="760px" [header]="campaignTierHeading" cssClass="ai-journey-editor-dialog" (close)="cancelCampaignTier()">
+    <ng-template #content>
+<ng-container *ngTemplateOutlet="campaignTierEditor" />
+    </ng-template>
+  </ejs-dialog>
+}
+
+<ng-template #outreachPlanFields let-outreach>
+      <div class="outreach-design-columns">
+        @if (outreachEditResourceType === 'campaign') {
+          <app-outreach-donor-selector [donorGroups]="outreach['donor_groups']"
+            [loading]="isLoading()" [disabled]="isLoading()"
+            (selectionChange)="selectOutreachGroups($event.groups, $event)" />
+        } @else {
+        <section class="outreach-design-panel">
+          <h3><i class="bi bi-envelope" aria-hidden="true"></i> Schedule CRM Email</h3>
+          <p>Select the donor groups to include in your emails.</p>
+          @if (arrayData(outreach['donor_groups']).length) {
+            <label class="outreach-group"
+              ><ejs-switch
+                [checked]="allOutreachGroupsSelected(arrayData(outreach['donor_groups']))"
+                (change)="selectOutreachGroups(arrayData(outreach['donor_groups']), $event)"
+                [disabled]="isLoading()"
+              /><span><b>Select All</b><small>Include all donor groups</small></span></label
+            >
+          }
+          @for (group of arrayData(outreach['donor_groups']); track group) {
+            <label class="outreach-group"
+              ><ejs-switch
+                [checked]="group['selected'] === true"
+                (change)="selectOutreachGroups([group], $event)"
+                [disabled]="isLoading()"
+              /><span>{{ group['group_name'] }}</span>
+              @if (group['estimated_recipient_count'] != null) {
+                <em>{{ group['estimated_recipient_count'] }} donors</em>
+              }
+            </label>
+          }
+          @if (!arrayData(outreach['donor_groups']).length) {
+            <p>No donor groups were included in this recommendation.</p>
+          }
+        </section>
+        }
+        <section class="outreach-design-panel">
+          <h3><i class="bi bi-file-earmark-text" aria-hidden="true"></i> Plan Settings</h3>
+          <div class="outreach-plan-settings">
+            <label
+              >Duration (weeks)<ejs-numerictextbox [step]="1" [validateDecimalOnType]="true"
+                [value]="numberValue(outreach['duration_weeks'])"
+                [min]="1"
+                [decimals]="0"
+                format="n0"
+                (change)="outreach['duration_weeks'] = $event.value"
+              ></ejs-numerictextbox></label
+            ><label
+              >CRM emails<ejs-numerictextbox [step]="1" [validateDecimalOnType]="true"
+                [value]="numberValue(outreach['email_count'])"
+                [min]="0"
+                [decimals]="0"
+                format="n0"
+                (change)="outreach['email_count'] = $event.value"
+              ></ejs-numerictextbox
+            ></label>
+          </div>
+          <div class="outreach-channel-note">
+            <h4>
+              <i class="bi bi-share" aria-hidden="true"></i>
+              {{
+                numberValue(outreach['social_post_count']) > 0
+                  ? 'Social Posting
+                      Included'
+                  : 'Social Posting Not Included'
+              }}
+            </h4>
+            @if (numberValue(outreach['social_post_count']) === 0) {
+              <p>No social posts are included in this recommendation.</p>
+            }
+            @if (numberValue(outreach['social_post_count']) > 0) {
+              <label
+                >Social posts<ejs-numerictextbox [step]="1" [validateDecimalOnType]="true"
+                  [value]="numberValue(outreach['social_post_count'])"
+                  [min]="0"
+                  [decimals]="0"
+                  format="n0"
+                  (change)="outreach['social_post_count'] = $event.value"
+                ></ejs-numerictextbox
+              ></label>
+              @for (platform of arrayData(outreach['social_platforms']); track platform) {
+                <label class="outreach-group"
+                  ><ejs-switch
+                    [checked]="platform['selected'] === true"
+                    (change)="selectOutreachGroups([platform], $event)"
+                  /><span>{{ platform['platform'] }}</span></label
+                >
+              }
+            }
+          </div>
+          <div class="outreach-channel-note">
+            <h4><i class="bi bi-chat-dots" aria-hidden="true"></i> SMS Text Messages</h4>
+            @if (numberValue(outreach['sms_count']) > 0) {
+              <p>
+                {{ outreach['sms_count'] }} SMS text messages recommended. The organization has SMS
+                credits available.
+              </p>
+            }
+            @if (numberValue(outreach['sms_count']) > 0) {
+              <p>SMS draft creation and scheduling are not included in this outreach flow yet.</p>
+            }
+            @if (numberValue(outreach['sms_count']) === 0) {
+              <p>SMS is not included in this recommendation.</p>
+            }
+          </div>
+        </section>
+      </div>
+</ng-template>
+
+@if (outreachEditVisible()) {
+  <ejs-dialog [visible]="true" [isModal]="true" [showCloseIcon]="!isLoading()" [closeOnEscape]="!isLoading()" width="760px" header="Edit Outreach Plan" cssClass="ai-journey-editor-dialog" (close)="cancelOutreachEditor()">
+    <ng-template #content>
+<ng-container *ngTemplateOutlet="outreachPlanFields; context: { $implicit: outreachEditDraft }" />
+<p role="alert">{{ outreachValidation(outreachEditDraft) }}</p>
+<button ejs-button type="button" [disabled]="isLoading() || !!outreachValidation(outreachEditDraft)" (click)="saveOutreachEditor()" class="platform-action-forward" iconCss="bi bi-pencil-square">Update</button>
+<button ejs-button type="button" [disabled]="isLoading()" (click)="cancelOutreachEditor()" class="platform-action-stop" iconCss="bi bi-x-lg">Cancel</button>
+    </ng-template>
+  </ejs-dialog>
+}

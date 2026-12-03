@@ -1,0 +1,79 @@
+:host {
+  display: block;
+  background: #f5f9ff;
+}
+.sponsor-page {
+  max-width: 1300px;
+  margin: auto;
+  padding: 3rem 1rem;
+  color: #0f0e5b;
+}
+h1 {
+  font-size: 32px;
+  overflow-wrap: anywhere;
+}
+h2 {
+  font-size: 24px;
+}
+p {
+  font-size: 14px;
+  color: #404353;
+}
+.sponsor-layout,
+.download-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.sponsor-card {
+  padding: 1rem;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  background: white;
+}
+.campaign-image {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+.download-options article {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 0.75rem;
+}
+.download-options img {
+  width: 100%;
+  object-fit: contain;
+  height: 150px;
+}
+.download-options button {
+  margin-top: auto;
+  white-space: normal;
+}
+.learn-more {
+  margin-top: 1rem;
+  padding: 1rem;
+  background: #dbeaed;
+  display: flex;
+  justify-content: space-between;
+}
+.dialog-actions {
+  display: flex;
+  gap: 1rem;
+}
+form button {
+  margin-top: 1rem;
+}
+@media (max-width: 760px) {
+  .sponsor-layout {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 420px) {
+  .download-options {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,23 @@
+<label
+  >Selected Bank Account
+  <ejs-dropdownlist
+    [dataSource]="options()"
+    [fields]="fields"
+    [value]="selected()?.id"
+    (change)="select($event.value)"
+    [enabled]="!busy()"
+    [allowFiltering]="true"
+    popupHeight="300px"
+    [zIndex]="1100"
+    placeholder="Select bank account"
+  ></ejs-dropdownlist>
+</label>
+<div class="intake-bank-actions">
+  <button ejs-button type="button" [disabled]="busy()" (click)="add()" iconCss="bi bi-plus-lg" class="platform-action-forward">
+    {{ busy() ? 'Connecting…' : 'Add Bank Account' }}
+  </button>
+  <button ejs-button type="button" [disabled]="busy()" (click)="load()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">Refresh</button>
+</div>
+@if (message()) {
+  <p role="status">{{ message() }}</p>
+}

@@ -1,0 +1,304 @@
+<app-account-workspace-header />
+
+<main class="inside-body-content campaign-admin web-campaign-page post-login-module-page">
+  <section class="features-hero-section purple-block-background">
+    <article class="container-new topheader-feature-relative">
+      <div class="row">
+        <div class="col-lg-6 col-md-6 col-sm-6 col-12 align-self-center">
+          <div class="features-content position-relative">
+            <h1 class="banner-title mb-4 text-white">
+              {{ config().titleStrong }}
+              @if (config().titleLight) {
+                <span class="light-text">{{ config().titleLight }}</span>
+              }
+            </h1>
+            <nav aria-label="breadcrumb">
+              <ol class="breadcrumb breadcrumb-header">
+                <li class="breadcrumb-item">
+                  <a routerLink="/dashboard">Management Console</a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">
+                  {{ fullTitle() }}
+                </li>
+              </ol>
+            </nav>
+          </div>
+        </div>
+        <div class="col-lg-6 col-md-6 col-sm-6 col-12 align-self-center">
+          <div
+            class="fetaures-side-hero-image text-end position-relative d-flex justify-content-end"
+          >
+            <div class="button-video-icon-box d-flex flex-wrap flex-column align-items-center">
+              <img
+                [src]="config().icon"
+                alt=""
+                class="img-fluid topFeatures-icon-images w-100 module-guide-image"
+              />
+              <span class="learnmoreBtn platform-guide-trigger"
+                ><span class="web-guide-camera" aria-hidden="true"></span> Guide Me</span
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="terms-sections-list">
+    <article class="container-new">
+      <div class="action-buttons-top-table web-campaign-actions">
+        <div class="table-top-btns d-flex justify-content-end flex-wrap">
+          <a
+            ejs-button
+            routerLink="/dashboard"
+            class="ga-back-button btn custom-btn lightBtn py-2 me-lg-3 me-md-3 me-sm-3 me-0 mb-3 platform-action-back"
+             iconCss="bi bi-arrow-left">Go Back</a>
+        </div>
+      </div>
+
+      <div class="campaign-edit-grid">
+        <aside class="accounts-tabs" aria-label="Module sections">
+          @for (tab of config().tabs; track tab) {
+            <button
+              ejs-button
+              type="button"
+              class="web-campaign-menu-item platform-action-secondary"
+              [ngClass]="{ active: activeTab() === tab.id }"
+              (click)="activeTab.set(tab.id)"
+            >
+              <img [src]="tab.icon" alt="" />
+              <span>{{ tab.label }}</span>
+            </button>
+          }
+        </aside>
+
+        <section class="campaign-edit-content">
+          <app-tab-section-heading [title]="activeTabLabel()" />
+          <section class="profile-settings web-campaign-tab-panel">
+            @if (activeTab() !== 'downloads' && activeTab() !== 'theme') {
+              <div class="tabel-data table-preview-box section-tab-block">
+                <div class="table-top-btns d-flex justify-content-between flex-wrap">
+                  <label class="campaign-search web-search-box mb-3">
+                    <span class="sr-only">Search {{ activeTabLabel() }}</span>
+                    <ejs-textbox
+                      type="text"
+                      placeholder="Search..."
+                      [value]="searchTerm()"
+                      (input)="searchTerm.set(inputValue($any($event.event)))"
+                      [showClearButton]="true"
+                    ></ejs-textbox>
+                    <span aria-hidden="true"></span>
+                  </label>
+                  <button ejs-button type="button" class="btn custom-btn addstoreBtn py-2 mb-3 platform-action-forward" iconCss="bi bi-plus-lg">
+                    {{ config().addLabel }}
+                  </button>
+                </div>
+                @if (filteredRows().length === 0) {
+                  <p class="post-login-empty-message">
+                    {{ config().emptyMessage }}
+                  </p>
+                }
+                <div class="table-responsive">
+                  <ejs-grid
+                    #platformDateGrid1
+                    [sortSettings]="{ columns: [{ field: 'date', direction: 'Descending' }] }"
+                    class="table table-striped table-bordered home-config-web-table-grid"
+                    [dataSource]="filteredRows()"
+                    [allowPaging]="true"
+                    [allowSorting]="true"
+                    [pageSettings]="pageSettings"
+                    [enableHover]="false"
+                    [allowSelection]="false"
+                  >
+                    <e-columns>
+                      <e-column
+                        field="name"
+                        headerText="Name"
+                        width="150"
+                        clipMode="EllipsisWithTooltip"
+                        textAlign="Left"
+                        headerTextAlign="Left"
+                      ></e-column>
+                      <e-column
+                        field="description"
+                        headerText="Description"
+                        width="180"
+                        clipMode="EllipsisWithTooltip"
+                        textAlign="Left"
+                        headerTextAlign="Left"
+                      ></e-column>
+                      <e-column
+                        [sortComparer]="compareGridDates(platformDateGrid1, 'date')"
+                        field="date"
+                        headerText="Date Time"
+                        width="120"
+                        textAlign="Left"
+                        headerTextAlign="Left"
+                      ></e-column>
+                      <e-column
+                        field="status"
+                        headerText="Status"
+                        width="110"
+                        textAlign="Left"
+                        headerTextAlign="Left"
+                      ></e-column>
+                      <e-column
+                        headerText="Action"
+                        width="120"
+                        textAlign="Center"
+                        headerTextAlign="Center"
+                      >
+                        <ng-template #template>
+                          <button
+                            ejs-button
+                            type="button"
+                            class="platform-grid-icon-action btn btn-apply editbtn p-0 platform-action-secondary"
+                            title="Edit"
+                          >
+                            <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                          </button>
+                          <button
+                            ejs-button
+                            type="button"
+                            class="platform-grid-icon-action btn btn-apply deleteBtnList btn-trash-action p-0 m-1 platform-action-stop"
+                            title="Delete"
+                          >
+                            <i class="bi bi-trash2" aria-hidden="true"></i>
+                          </button>
+                        </ng-template>
+                      </e-column>
+                    </e-columns>
+                  </ejs-grid>
+                </div>
+              </div>
+            }
+
+            @if (activeTab() === 'theme') {
+              <div class="tabel-data table-preview-box web-module-settings-panel">
+                <div class="row">
+                  <div class="col-lg-6 col-md-12 col-sm-12 col-12">
+                    <ejs-accordion>
+                      <e-accordionitems>
+                        <e-accordionitem expanded="true">
+                          <ng-template #header><div>Color</div></ng-template>
+                          <ng-template #content>
+                            <div class="home-config-accordion-content">
+                              <div class="home-config-color-setting">
+                                <label>Background Color</label>
+                                <div class="home-config-color-field">
+                                  <input
+                                    ejs-colorpicker
+                                    type="color"
+                                    value="#502488"
+                                    mode="Palette"
+                                  /><span>#502488</span>
+                                </div>
+                                <p>Note: Affects the background.</p>
+                              </div>
+                              <div class="home-config-color-setting">
+                                <label>Primary Color</label>
+                                <div class="home-config-color-field">
+                                  <input
+                                    ejs-colorpicker
+                                    type="color"
+                                    value="#3AB04C"
+                                    mode="Palette"
+                                  /><span>#3AB04C</span>
+                                </div>
+                                <p>Note: Affects the header and interactive elements.</p>
+                              </div>
+                              <label class="home-config-checkline"
+                                ><span>Apply branding</span
+                                ><ejs-switch [checked]="true"></ejs-switch
+                              ></label>
+                            </div>
+                          </ng-template>
+                        </e-accordionitem>
+                        <e-accordionitem
+                          ><ng-template #header><div>Layout</div></ng-template
+                          ><ng-template #content
+                            ><div class="home-config-accordion-content">
+                              <ejs-dropdownlist
+                                [dataSource]="layoutOptions"
+                                placeholder="Select layout"
+                              ></ejs-dropdownlist></div></ng-template
+                        ></e-accordionitem>
+                      </e-accordionitems>
+                    </ejs-accordion>
+                  </div>
+                  <div class="col-lg-6 col-md-12 col-sm-12 col-12">
+                    <div class="post-login-preview-card">
+                      <img [src]="config().icon" alt="" />
+                      <h3>{{ fullTitle() }}</h3>
+                      <p>Preview the selected branded experience.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            }
+
+            @if (activeTab() === 'downloads') {
+              <div class="tabel-data table-preview-box web-downloads-panel">
+                <app-channel-download-notice />
+                <div class="row">
+                  <div class="col-lg-6 col-md-12 col-sm-12 col-12 mb-4 p-0">
+                    <h6 class="titlecard-donation text-center">Download QR Code/Scan &amp; Give</h6>
+                    <div class="report-card-donation mt-4">
+                      <div class="card-donation-box p-0 grid-card-blog">
+                        <div class="img-posters position-relative w-100">
+                          <img
+                            src="/assets/home-page-configuration/download-qr-code.png"
+                            alt="QR Code Download"
+                            class="carddonationImage"
+                          />
+                        </div>
+                        <div class="downloadinfo_content">
+                          <div>
+                            <h6 class="titlecard-donation">QR Code Download</h6>
+                            <p class="money-text-para mb-0">
+                              Create Scan To Donate experiences anywhere.
+                            </p>
+                          </div>
+                          <button ejs-button type="button" class="btn dwn-btns platform-action-secondary" iconCss="bi bi-download">
+                            <span class="download-arrow" aria-hidden="true"></span>
+                            Download QR Code
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-lg-6 col-md-12 col-sm-12 col-12 mb-4 p-0">
+                    <h6 class="titlecard-donation text-center">HTML Blocks</h6>
+                    <div class="report-card-donation mt-4">
+                      <div class="card-donation-box p-0 grid-card-blog">
+                        <div class="img-posters position-relative w-100">
+                          <img
+                            src="/assets/home-page-configuration/donwload-html.png"
+                            alt="HTML Block"
+                            class="carddonationImage"
+                          />
+                        </div>
+                        <div class="downloadinfo_content">
+                          <div>
+                            <h6 class="titlecard-donation">HTML Block</h6>
+                            <p class="money-text-para mb-0">
+                              Place on your page to iFrame the selected page.
+                            </p>
+                          </div>
+                          <button ejs-button type="button" class="btn dwn-btns platform-action-secondary" iconCss="bi bi-download">
+                            <span class="download-arrow" aria-hidden="true"></span>
+                            Download HTML Block
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            }
+          </section>
+        </section>
+      </div>
+    </article>
+  </section>
+</main>

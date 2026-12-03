@@ -1,0 +1,812 @@
+@if (showHeading) {
+  <h2 class="platform-section-title-bar">Sponsorships</h2>
+}
+@if (message()) {
+  <p role="status" [class.e-error]="failed()">{{ message() }}</p>
+}
+@if (busy()) {
+  <p role="status">Loading or saving packages…</p>
+}
+@if (editing()) {
+  <ng-container [ngTemplateOutlet]="eventSelector" />
+  <div class="row package-editor">
+    <div class="col-lg-12 col-md-12 col-sm-12 col-12">
+      <div class="data-entries-store-lists">
+        <div class="package-editor-toolbar d-flex align-items-center justify-content-between mb-2">
+          <a role="text" class="lightBtnText boldtext px-0">
+            {{ packageId ? 'Edit Sponsorship Package' : 'Add Sponsorship Package' }}
+          </a>
+          <div class="package-save-action">
+            <button
+              ejs-button
+              [disabled]="busy()"
+              type="button"
+              class="btn custom-btn py-2 px-3 platform-action-forward"
+              (click)="save()"
+             iconCss="bi bi-save">
+              {{ packageId ? 'Update Sponsorship Package' : 'Save Sponsorship Package' }}
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="form-group col-12 bg-light innter-tb1-box">
+        <div class="tabel-data table-preview-box">
+          <form
+            (ngSubmit)="save()"
+            [formGroup]="form"
+            class="edit-store-form-update"
+            autocomplete="off"
+          >
+            <div class="form-row row w-100 m-0 package-sections">
+              <div class="col-12 mb-3">
+                <div class="card border rounded-3">
+                  <div class="card-body">
+                    <h5 class="sub-title ps-maintitle mt-20">Package Details</h5>
+
+                    <div class="row g-3">
+                      <div class="col-lg-4 col-md-6 col-12">
+                        <label for="package_name" class="form-lable-update">
+                          Package Name<span class="text-danger">*</span>
+                        </label>
+                        <ejs-textbox
+                          type="text"
+                          name="package_name"
+                          id="package_name"
+                          class="e-control"
+                          [htmlAttributes]="{ 'aria-label': 'Package Name' }"
+                          formControlName="name"
+                          placeholder="e.g., Presenting Sponsor"
+                          [ngClass]="{
+                            'is-invalid': form.get('name')?.touched && form.get('name')?.errors,
+                            'is-valid': form.get('name')?.valid,
+                          }"
+                        >
+                        </ejs-textbox>
+                        @if (
+                          form.get('name')?.invalid &&
+                          (form.get('name')?.touched || form.get('name')?.dirty)
+                        ) {
+                          <small class="e-error"> Package Name is required </small>
+                        }
+                      </div>
+
+                      <div class="col-lg-4 col-md-6 col-12">
+                        <label for="display_name" class="form-lable-update">
+                          Display Name
+                          <span class="text-danger">*</span>
+                        </label>
+
+                        <ejs-textbox
+                          type="text"
+                          name="display_name"
+                          id="display_name"
+                          class="e-control"
+                          [htmlAttributes]="{ 'aria-label': 'Display Name' }"
+                          formControlName="label"
+                          placeholder="e.g., Presenting Sponsor"
+                          [ngClass]="{
+                            'is-invalid': form.get('label')?.touched && form.get('label')?.errors,
+                            'is-valid': form.get('label')?.valid,
+                          }"
+                        >
+                        </ejs-textbox>
+                        @if (
+                          form.get('label')?.invalid &&
+                          (form.get('label')?.touched || form.get('label')?.dirty)
+                        ) {
+                          <small class="e-error"> Display Name is required </small>
+                        }
+                      </div>
+
+                      <div class="col-lg-4 col-md-12 col-12">
+                        <label for="icon" class="form-lable-update">
+                          Icon <span class="text-danger">*</span>
+                        </label>
+
+                        <div class="d-flex align-items-center gap-2 position-relative">
+                          <div
+                            class="w-25 flex-shrink-0 d-flex align-items-center justify-content-center icon-preview px-2"
+                          >
+                            @if (formValue().icon) {
+                              <img
+                                [src]="formValue().icon"
+                                alt="Selected package icon"
+                                width="40"
+                                height="40"
+                              />
+                            }
+                          </div>
+
+                          <div class="ps-2 flex-grow-1">
+                            <button
+                              ejs-button
+                              [disabled]="busy()"
+                              type="button"
+                              class="btn custom-btn w-auto py-2 px-3 platform-action-secondary"
+                              (click)="showIcons.set(!showIcons())"
+                            >
+                              <i class="bi bi-image me-1"></i> Change Icon
+                            </button>
+                          </div>
+
+                          @if (showIcons()) {
+                            <div
+                              class="icon-picker custom-choose-icon mt-2 position-absolute b-0 l-0"
+                            >
+                              @for (icon of icons(); track icon) {
+                                <button
+                                  ejs-button
+                                  [disabled]="busy()"
+                                  type="button"
+                                  class="btn btn-light me-1 mb-1 platform-action-secondary"
+                                  [class.active]="formValue().icon === icon.Url"
+                                  [attr.aria-label]="icon.ImageTypeID"
+                                  [attr.aria-pressed]="formValue().icon === icon.Url"
+                                  (click)="selectIcon(icon)"
+                                >
+                                  <img
+                                    [src]="icon.Url"
+                                    [alt]="icon.ImageTypeID"
+                                    width="32"
+                                    height="32"
+                                  />
+                                </button>
+                              }
+                            </div>
+                          }
+                        </div>
+
+                        @if (
+                          form.get('icon')?.invalid &&
+                          (form.get('icon')?.touched || form.get('icon')?.dirty)
+                        ) {
+                          <small class="e-error"> Icon is required </small>
+                        }
+                      </div>
+
+                      <div class="col-12">
+                        <label for="description" class="form-lable-update">
+                          Description
+                          <span class="text-danger">*</span>
+                        </label>
+
+                        <ejs-textbox
+                          type="text"
+                          name="description"
+                          id="description"
+                          class="e-control"
+                          [multiline]="true"
+                          rows="4"
+                          maxlength="500"
+                          [htmlAttributes]="{ 'aria-label': 'Description' }"
+                          formControlName="description"
+                          placeholder="Describe the sponsorship package and the recognition/benefits included."
+                          [ngClass]="{
+                            'is-invalid':
+                              form.get('description')?.touched && form.get('description')?.errors,
+                            'is-valid': form.get('description')?.valid,
+                          }"
+                        >
+                        </ejs-textbox>
+                        @if (
+                          form.get('description')?.invalid &&
+                          (form.get('description')?.touched || form.get('description')?.dirty)
+                        ) {
+                          <div>
+                            @if (
+                              form.get('description')?.errors?.['required'] ||
+                              form.get('description')?.errors?.['whitespace']
+                            ) {
+                              <small class="e-error"> Description is required </small>
+                            }
+                            @if (form.get('description')?.errors?.['maxlength']) {
+                              <small class="e-error">
+                                Description cannot exceed 500 characters
+                              </small>
+                            }
+                          </div>
+                        }
+
+                        <div class="text-end small text-muted">
+                          {{ formValue().description?.length ?? 0 }}/500
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12 mb-3">
+                <div class="card border rounded-3">
+                  <div class="card-body">
+                    <h5 class="sub-title ps-maintitle mt-20">Pricing &amp; Availability</h5>
+
+                    <div class="row g-3">
+                      <div class="col-lg-3 col-md-6 col-12">
+                        <label for="price" class="form-lable-update">
+                          Price (USD)
+                          <span class="text-danger">*</span>
+                        </label>
+
+                        <div class="input-group flex-nowrap package-price">
+                          <span class="input-group-text">$</span>
+
+                          <div class="flex-grow-1">
+                            <ejs-numerictextbox
+                              name="price"
+                              id="price"
+                              class="e-control w-100"
+                              [htmlAttributes]="{ 'aria-label': 'Price (USD)' }"
+                              formControlName="price"
+                              placeholder="0.00"
+                              [min]="0"
+                              [decimals]="2"
+                              format="n2"
+                              [showSpinButton]="false"
+                              [ngClass]="{
+                                'is-invalid':
+                                  form.get('price')?.touched && form.get('price')?.errors,
+                                'is-valid': form.get('price')?.valid,
+                              }"
+                            >
+                            </ejs-numerictextbox>
+                          </div>
+                        </div>
+
+                        @if (
+                          form.get('price')?.invalid &&
+                          (form.get('price')?.touched || form.get('price')?.dirty)
+                        ) {
+                          <div>
+                            @if (form.get('price')?.errors?.['required']) {
+                              <small class="e-error"> Price is required </small>
+                            }
+                            @if (form.get('price')?.errors?.['min']) {
+                              <small class="e-error"> Price cannot be negative </small>
+                            }
+                          </div>
+                        }
+                      </div>
+
+                      <div class="col-lg-3 col-md-6 col-12">
+                        <label for="quantity_available" class="form-lable-update">
+                          Quantity Available
+                          <span class="text-danger">*</span>
+                        </label>
+
+                        <ejs-numerictextbox
+                          name="quantity_available"
+                          id="quantity_available"
+                          class="e-control"
+                          [htmlAttributes]="{
+                            'aria-label': 'Quantity Available',
+                          }"
+                          formControlName="quantity_available"
+                          placeholder="e.g., 1"
+                          [min]="0"
+                          [decimals]="0"
+                          format="n0"
+                          [showSpinButton]="false"
+                          [ngClass]="{
+                            'is-invalid':
+                              form.get('quantity_available')?.touched &&
+                              form.get('quantity_available')?.errors,
+                            'is-valid': form.get('quantity_available')?.valid,
+                          }"
+                        >
+                        </ejs-numerictextbox>
+                        @if (
+                          form.get('quantity_available')?.invalid &&
+                          (form.get('quantity_available')?.touched ||
+                            form.get('quantity_available')?.dirty)
+                        ) {
+                          <div>
+                            @if (form.get('quantity_available')?.errors?.['required']) {
+                              <small class="e-error">Quantity Available is required</small>
+                            }
+                            @if (form.get('quantity_available')?.errors?.['min']) {
+                              <small class="e-error">Quantity Available cannot be negative</small>
+                            }
+                          </div>
+                        }
+
+                        <small class="text-muted"> Enter 0 for unlimited </small>
+                      </div>
+
+                      <div class="col-lg-3 col-md-6 col-12">
+                        <label for="display_order" class="form-lable-update">
+                          Display Order
+                          <span class="text-danger">*</span>
+                        </label>
+
+                        <ejs-numerictextbox
+                          name="display_order"
+                          id="display_order"
+                          class="e-control"
+                          [htmlAttributes]="{ 'aria-label': 'Display Order' }"
+                          formControlName="display_order"
+                          placeholder="e.g., 1"
+                          [min]="1"
+                          [decimals]="0"
+                          format="n0"
+                          [showSpinButton]="false"
+                          [ngClass]="{
+                            'is-invalid':
+                              form.get('display_order')?.touched &&
+                              form.get('display_order')?.errors,
+                            'is-valid': form.get('display_order')?.valid,
+                          }"
+                        >
+                        </ejs-numerictextbox>
+                        @if (
+                          form.get('display_order')?.invalid &&
+                          (form.get('display_order')?.touched || form.get('display_order')?.dirty)
+                        ) {
+                          <div>
+                            @if (form.get('display_order')?.errors?.['required']) {
+                              <small class="e-error">Display Order is required</small>
+                            }
+                            @if (form.get('display_order')?.errors?.['min']) {
+                              <small class="e-error">Display Order must be at least 1</small>
+                            }
+                          </div>
+                        }
+
+                        <small class="text-muted"> Lower numbers appear first </small>
+                      </div>
+
+                      <div class="col-lg-3 col-md-6 col-12">
+                        <label for="available" class="form-lable-update"> Available </label>
+
+                        <div class="form-check form-switch mt-2 p-0">
+                          <ejs-switch
+                            id="available"
+                            name="available"
+                            formControlName="available"
+                            [htmlAttributes]="{ 'aria-label': 'Available' }"
+                            cssClass="sponsorship-ejs-switch"
+                          >
+                          </ejs-switch>
+
+                          <label class="form-check-label" for="available">
+                            Show this package on the event page
+                          </label>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12 mb-3">
+                <div class="card border rounded-3">
+                  <div class="card-body">
+                    <h5 class="sub-title ps-maintitle mt-20">Included Benefits / Entitlements</h5>
+
+                    <div class="row g-3">
+                      <div class="col-lg-6 col-12">
+                        <div class="row g-3">
+                          <div class="col-md-10 col-12">
+                            <label for="included_admissions" class="form-lable-update">
+                              Included Admissions (Tickets)
+                            </label>
+
+                            <ejs-numerictextbox
+                              name="included_admissions"
+                              id="included_admissions"
+                              class="e-control"
+                              [htmlAttributes]="{
+                                'aria-label': 'Included Admissions (Tickets)',
+                              }"
+                              formControlName="included_admissions"
+                              placeholder="e.g., 8"
+                              [min]="0"
+                              [decimals]="0"
+                              format="n0"
+                              [showSpinButton]="false"
+                              [ngClass]="{
+                                'is-invalid': isInvalid('included_admissions'),
+                              }"
+                            >
+                            </ejs-numerictextbox>
+
+                            <small class="text-muted">
+                              Number of event tickets included (0 if none)
+                            </small>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="col-lg-6 col-12">
+                        <div
+                          class="alert alert-light border h-100 mb-0 text-dark bg-warning bg-opacity-10 border-warning"
+                        >
+                          <h6 class="fw-semibold">
+                            <i class="bi bi-info-circle me-2"></i>
+                            About Entitlements
+                          </h6>
+
+                          <p class="small mb-0">
+                            Entitlements are delivered to the sponsor after purchase. You can manage
+                            them from the sponsor details page.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12 mb-3">
+                <div class="card border rounded-3">
+                  <div class="card-body">
+                    @if (supportsRaffleBenefits) {
+                      <h5 class="sub-title ps-maintitle mt-20">Included raffle tickets</h5>
+                      <p>Choose the prize and ticket bundle included with each sponsorship package. Entries are issued after payment.</p>
+                      @if (raffleLoading()) { <p role="status">Loading prizes and bundles…</p> }
+                      @if (raffleError()) {
+                        <p role="alert">{{ raffleError() }}</p>
+                        <button ejs-button type="button" (click)="loadRaffleOptions()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">Retry</button>
+                      } @else if (!raffleLoading()) {
+                        @if (!rafflePrizes().length) { <p>No available raffle prizes for this event. You can add a configured bundle, but an open prize with available quantity is required before saving an allocation.</p> }
+                        @if (!raffleBundles().length) { <p role="alert">This event needs an available raffle ticket bundle before a sponsorship package can be saved. Configure bundles in the event's raffle settings.</p> }
+                        @for (allocation of raffleAllocations.controls; track allocation; let i = $index) {
+                          <div class="row g-3 mb-3" [formGroup]="allocation">
+                            <div class="col-md-4"><label [for]="'raffle-prize-' + i">Prize</label>
+                              <ejs-dropdownlist [id]="'raffle-prize-' + i" formControlName="prize_id" [dataSource]="rafflePrizes()" [fields]="prizeFields" placeholder="Select prize" [allowFiltering]="true" />
+                            </div>
+                            <div class="col-md-4"><label [for]="'raffle-bundle-' + i">Ticket bundle</label>
+                              <ejs-dropdownlist [id]="'raffle-bundle-' + i" formControlName="bundle_id" [dataSource]="raffleBundles()" [fields]="bundleFields" placeholder="Select bundle" />
+                            </div>
+                            <div class="col-md-4"><label [for]="'raffle-quantity-' + i">Bundles per package</label>
+                              <ejs-numerictextbox [id]="'raffle-quantity-' + i" formControlName="bundle_quantity" [min]="1" [decimals]="0" format="n0" />
+                            </div>
+                            <div class="col-12">{{ raffleEntryCount(i) }} raffle entries per package
+                              <button ejs-button type="button" cssClass="e-danger platform-action-secondary" [disabled]="busy()" (click)="raffleAllocations.removeAt(i)" [attr.aria-label]="'Remove raffle allocation ' + (i + 1)"><i class="bi bi-trash2" aria-hidden="true"></i></button>
+                            </div>
+                          </div>
+                        }
+                        <button ejs-button type="button" class="btn custom-btn platform-action-forward" [disabled]="!canAddRaffleBundle()" (click)="addRaffleBundle()" iconCss="bi bi-plus-lg">Add raffle bundle</button>
+                      }
+                    }
+                    <h5 class="sub-title ps-maintitle mt-20">Package Benefits</h5>
+
+                    <p class="text-muted small">
+                      List the benefits included with this sponsorship package.
+                    </p>
+
+                    <div class="row g-3">
+                      <div class="col-lg-8 col-12">
+                        <div formArrayName="benefits">
+                          @for (
+                            benefit of form.controls.benefits.controls;
+                            track benefit;
+                            let i = $index
+                          ) {
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                              <span class="text-muted">
+                                <i class="bi bi-grip-vertical"></i>
+                              </span>
+                              @if (packageId) {
+                                <button
+                                  ejs-button
+                                  type="button"
+                                  class="benefit-move platform-action-secondary"
+                                  [disabled]="busy() || i === 0"
+                                  [attr.aria-label]="'Move benefit ' + (i + 1) + ' up'"
+                                  (click)="moveBenefit(i, -1)"
+                                >
+                                  <i class="bi bi-arrow-up" aria-hidden="true"></i>
+                                </button>
+                                <button
+                                  ejs-button
+                                  type="button"
+                                  class="benefit-move platform-action-secondary"
+                                  [disabled]="busy() || i === form.controls.benefits.length - 1"
+                                  [attr.aria-label]="'Move benefit ' + (i + 1) + ' down'"
+                                  (click)="moveBenefit(i, 1)"
+                                >
+                                  <i class="bi bi-arrow-down" aria-hidden="true"></i>
+                                </button>
+                              }
+                              <ejs-textbox
+                                type="text"
+                                [id]="'benefit_' + i"
+                                class="e-control flex-grow-1"
+                                [htmlAttributes]="{ 'aria-label': 'Benefit ' + (i + 1) }"
+                                [formControlName]="i"
+                                [placeholder]="benefitPlaceholders[i] || 'Enter package benefit'"
+                              >
+                              </ejs-textbox>
+                              <button
+                                ejs-button
+                                [disabled]="busy() || form.controls.benefits.length <= 1"
+                                type="button"
+                                class="btn custom-btn pinkBtn p-2 platform-action-secondary"
+                                [attr.aria-label]="'Remove benefit ' + (i + 1)"
+                                [attr.title]="'Remove benefit ' + (i + 1)"
+                                (click)="removeBenefit(i)"
+                              >
+                                <i class="bi bi-trash2-fill"></i>
+                              </button>
+                            </div>
+                          }
+                        </div>
+
+                        <button
+                          ejs-button
+                          [disabled]="busy()"
+                          type="button"
+                          class="btn custom-btn py-2 mt-2 platform-action-forward"
+                          (click)="addBenefit()"
+                        >
+                          <i class="bi bi-plus-lg me-1"></i>
+                          Add Benefit
+                        </button>
+                      </div>
+
+                      <div class="col-lg-4 col-12">
+                        <div
+                          class="alert alert-light border h-100 mb-0 text-dark bg-warning bg-opacity-10 border-warning"
+                        >
+                          <h6 class="fw-semibold">
+                            <i class="bi bi-lightbulb me-2"></i>
+                            Tips
+                          </h6>
+
+                          <ul class="small mb-0 ps-3">
+                            <li>Be clear and specific about the recognition.</li>
+                            <li>List the most valuable benefits first.</li>
+                            <li>You can reorder benefits after saving.</li>
+                          </ul>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12 mb-3">
+                <div class="card border rounded-3">
+                  <div class="card-body">
+                    <h5 class="sub-title ps-maintitle mt-20">Additional Information Collection</h5>
+
+                    <p class="text-muted small">
+                      Select information you would like to collect from sponsors during checkout.
+                    </p>
+
+                    <div class="row g-3">
+                      <div class="col-xl-3 col-lg-4 col-md-6 col-12 collection-field">
+                        <div class="form-check second-checknock">
+                          <ejs-checkbox
+                            id="organizationName"
+                            name="collect_organization_name"
+                            label="Organization / Company Name"
+                            formControlName="collect_organization_name"
+                          ></ejs-checkbox>
+                        </div>
+                      </div>
+
+                      <div class="col-xl-3 col-lg-4 col-md-6 col-12 collection-field">
+                        <div class="form-check second-checknock">
+                          <ejs-checkbox
+                            id="contactPerson"
+                            name="collect_contact_person_name"
+                            label="Contact Person Name"
+                            formControlName="collect_contact_person_name"
+                          ></ejs-checkbox>
+                        </div>
+                      </div>
+
+                      <div class="col-xl-3 col-lg-4 col-md-6 col-12 collection-field">
+                        <div class="form-check second-checknock">
+                          <ejs-checkbox
+                            id="emailAddress"
+                            name="collect_email_address"
+                            label="Email Address"
+                            formControlName="collect_email_address"
+                          ></ejs-checkbox>
+                        </div>
+                      </div>
+
+                      <div class="col-xl-3 col-lg-4 col-md-6 col-12 collection-field">
+                        <div class="form-check second-checknock">
+                          <ejs-checkbox
+                            id="phoneNumber"
+                            name="collect_phone_number"
+                            label="Phone Number"
+                            formControlName="collect_phone_number"
+                          ></ejs-checkbox>
+                        </div>
+                      </div>
+
+                      <div class="col-xl-3 col-lg-4 col-md-6 col-12 collection-field">
+                        <div class="form-check second-checknock">
+                          <ejs-checkbox
+                            id="uploadLogo"
+                            name="collect_upload_logo"
+                            label="Upload Logo"
+                            formControlName="collect_upload_logo"
+                          ></ejs-checkbox>
+                        </div>
+                      </div>
+
+                      <div class="col-xl-3 col-lg-4 col-md-6 col-12 collection-field">
+                        <div class="form-check second-checknock">
+                          <ejs-checkbox
+                            id="additionalNotes"
+                            name="collect_additional_notes"
+                            label="Additional Notes"
+                            formControlName="collect_additional_notes"
+                          ></ejs-checkbox>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+} @else {
+  <div class="form-group col-12 innter-tbl-box p-3 sponsorship-list-surface">
+    <div class="tabel-data table-preview-box">
+      <div
+        class="table-top-btns d-flex justify-content-start flex-wrap gap-3"
+        [class.package-event-toolbar]="!!eventSelector"
+      >
+        @if (eventSelector) {
+          <ng-container [ngTemplateOutlet]="eventSelector" />
+        } @else {
+          <div class="form-search-grid">
+            <div class="input-search-box position-relative">
+              <ejs-textbox
+                #packageSearch
+                placeholder="Search..."
+                aria-label="Search sponsorship packages"
+                (input)="searchPackages(packageGrid, $event)"
+                [showClearButton]="true"
+              />
+              <button
+                ejs-button
+                type="button"
+                class="btn btn-search-icon platform-action-secondary"
+                aria-label="Search sponsorship packages"
+                (click)="packageGrid.search(searchTerm())"
+              >
+                <i class="bi bi-search" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+        }
+        <button
+          ejs-button
+          type="button"
+          class="btn custom-btn addstoreBtn py-2 mb-3 platform-action-forward"
+          [disabled]="busy() || !eventId"
+          (click)="startNew()"
+         iconCss="bi bi-plus-lg">
+          Add Sponsorship Package
+        </button>
+      </div>
+      <div
+        class="package-grid table-responsive w-100 mt-3"
+        tabindex="0"
+        role="region"
+        aria-label="Sponsorship packages, scroll horizontally for all columns"
+      >
+        <ejs-grid
+          #packageGrid
+          class="campaign-sync-grid table table-striped table-bordered w-100"
+          [dataSource]="packages()"
+          [allowPaging]="true"
+          [allowSorting]="true"
+          [allowSelection]="false"
+          [enableHover]="false"
+          [pageSettings]="pageSettings"
+          [searchSettings]="searchSettings"
+          width="100%"
+        >
+          <e-columns>
+            <e-column
+              field="name"
+              headerText="Package Name"
+              width="130"
+              clipMode="EllipsisWithTooltip"
+              textAlign="Left"
+              headerTextAlign="Center"
+            />
+            <e-column
+              field="description"
+              headerText="Description"
+              width="160"
+              clipMode="EllipsisWithTooltip"
+              textAlign="Left"
+              headerTextAlign="Center"
+            />
+            <e-column
+              field="price"
+              headerText="Price"
+              format="C2"
+              width="90"
+              textAlign="Right"
+              headerTextAlign="Center"
+            />
+            <e-column
+              field="included_admissions"
+              headerText="Included Admissions"
+              width="130"
+              textAlign="Right"
+              headerTextAlign="Right"
+            />
+            <e-column
+              field="available"
+              headerText="Available"
+              width="90"
+              textAlign="Left"
+              headerTextAlign="Left"
+            >
+              <ng-template #template let-data>
+                <span>
+                  {{ data.available ? 'Available' : 'Not offered; edit the package to enable availability' }}
+                </span>
+              </ng-template>
+            </e-column>
+            <e-column
+              field="display_order"
+              headerText="Display Order"
+              width="160"
+              textAlign="Right"
+              headerTextAlign="Right"
+            >
+              <ng-template #template let-data>
+                <ejs-numerictextbox
+                  [htmlAttributes]="{ 'aria-label': 'Display order for ' + data.name }"
+                  [value]="data.display_order"
+                  [min]="1"
+                  [max]="packages().length"
+                  [decimals]="0"
+                  format="n0"
+                  [enabled]="!busy()"
+                  (change)="reorder(data, $event.value)"
+                />
+              </ng-template>
+            </e-column>
+            <e-column headerText="Action" width="90" textAlign="Center" headerTextAlign="Center">
+              <ng-template #template let-data>
+                @if (!data.default) {
+                  <div class="package-actions">
+                    <button
+                      ejs-button
+                      type="button"
+                      class="platform-grid-icon-action btn-apply editbtn platform-action-secondary"
+                      title="Edit Sponsorship Package"
+                      aria-label="Edit Sponsorship Package"
+                      [disabled]="busy()"
+                      (click)="edit(data)"
+                    >
+                      <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                    </button>
+                    <button
+                      ejs-button
+                      type="button"
+                      class="platform-grid-icon-action btn btn-apply deleteBtnList btn-trash-action p-0 platform-action-stop"
+                      title="Delete Sponsorship Package"
+                      aria-label="Delete Sponsorship Package"
+                      [disabled]="busy()"
+                      (click)="remove(data)"
+                    >
+                      <i class="bi bi-trash2" aria-hidden="true"></i>
+                    </button>
+                  </div>
+                }</ng-template
+            ></e-column>
+          </e-columns>
+        </ejs-grid>
+      </div>
+    </div>
+  </div>
+}

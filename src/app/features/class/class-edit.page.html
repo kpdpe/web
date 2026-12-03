@@ -1,0 +1,450 @@
+<app-account-workspace-header />
+
+<main
+  class="inside-body-content campaign-admin web-campaign-page web-campaign-edit-page class-admin-page"
+>
+  <section class="features-hero-section purple-block-background">
+    <article class="container-new topheader-feature-relative">
+      <div class="row">
+        <div class="col-lg-6 col-md-6 col-sm-6 col-12 align-self-center">
+          <div class="features-content position-relative">
+            <h1 class="banner-title mb-4 text-white">
+              {{ classId ? 'Edit' : 'Add' }}
+              <span class="light-text">Class</span>
+            </h1>
+            <nav aria-label="breadcrumb">
+              <ol class="breadcrumb breadcrumb-header">
+                <li class="breadcrumb-item">
+                  <a routerLink="/dashboard">Management Console</a>
+                </li>
+                <li class="breadcrumb-item">
+                  <a [routerLink]="supportContext ? ['/operations/classes/support'] : supportRoute('/class')"
+              [queryParams]="supportContext ? { organization: supportContext.value.organization.organization_id, record: supportContext.value.record?.record_id, type: 'class' } : null">Class Management</a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">
+                  {{ classId ? 'Edit Class' : 'Add Class' }}
+                </li>
+              </ol>
+            </nav>
+          </div>
+        </div>
+        <div class="col-lg-6 col-md-6 col-sm-6 col-12 align-self-center">
+          <div
+            class="fetaures-side-hero-image text-end position-relative d-flex justify-content-end"
+          >
+            <div class="button-video-icon-box d-flex flex-wrap flex-column align-items-center">
+              <img
+                src="/assets/images/new-ui-image/time-management.png"
+                alt=""
+                aria-hidden="true"
+                class="img-fluid topFeatures-icon-images w-100 campaign-guide-image class-guide-image"
+              />
+              @if (!supportContext) { <app-module-guide module="class" /> }
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="terms-sections-list pb-0 pt-4">
+    <article class="container-new">
+      @if (supportContext) { <app-campaign-support-banner /> }
+      <div class="data-entries-store-lists">
+        <div class="action-buttons-top-table">
+          <div class="table-top-btns d-flex justify-content-end flex-wrap">
+            <a
+              ejs-button
+              [routerLink]="supportContext ? ['/operations/classes/support'] : supportRoute('/class')"
+              [queryParams]="supportContext ? { organization: supportContext.value.organization.organization_id, record: supportContext.value.record?.record_id, type: 'class' } : null"
+              class="ga-back-button btn custom-btn lightBtn py-2 me-lg-3 me-md-3 me-sm-3 me-0 mb-3 align-self-center platform-action-back"
+               iconCss="bi bi-arrow-left">Go Back</a>
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="terms-sections-list pt-3">
+    <article class="container-new">
+      @if (statusMessage()) {
+      <p class="home-config-status" [ngClass]="statusType()">{{ statusMessage() }}</p>
+      }
+      <div
+        class="d-flex align-items-start flex-lg-nowrap flex-md-nowrap flex-sm-wrap flex-wrap w-100 accounts-tabs"
+      >
+        <app-class-navigation
+          active="classes"
+          [editingClass]="true"
+          [downloadsAvailable]="!!classId"
+          [downloadsActive]="showDownloads()"
+          (informationRequested)="showDownloads.set(false)"
+          (downloadsRequested)="showDownloads.set(true)"
+        />
+
+        <section
+          class="tab-content flex-auto w-lg-auto w-md-auto w-sm-100 w-100 profileSetting-list-Content"
+        >
+          <section class="tab-pane fade show active px-lg-3 px-md-3 px-sm-0 px-0">
+            @if (showDownloads() && classId) {
+            <app-channel-downloads
+              channel="class"
+              [downloadId]="classId"
+              [assetUrl]="downloadAssetUrl()"
+              [open]="downloadOpen()"
+            />
+            }
+            <div class="profile-settings" [hidden]="showDownloads()">
+              @if (!classId && !supportContext?.creationChannel) {
+                <app-channel-guided-creation channel="workshop" (expertChange)="guidedExpert.set($event)" />
+              }
+              @if (classId || guidedExpert()) {
+              @if (classId) { <h2 class="platform-section-title-bar">Information</h2> }
+              <div class="tabel-data table-preview-box class-form-card" [formGroup]="classForm">
+                <form class="edit-store-form-update">
+                  <div class="form-row row w-100 m-0 channel-information-form-row">
+                    <div class="platform-information-grid channel-information-grid">
+                      <section
+                        class="platform-information-section platform-information-details"
+                        aria-label="Class Details"
+                      >
+                        <h2>Class Details</h2>
+                        <div class="row">
+                          
+                          <div class="form-group mb-2 col-sm-12">
+                            <app-campaign-selector
+                              [control]="classForm.controls.campaign_id"
+                              [organizationId]="campaignOrganizationId"
+                              [chooseDefault]="!classId"
+                            />
+                          </div>
+                          <div class="form-group mb-2 col-sm-12">
+                            <label class="form-lable-update">Name</label>
+                            <ejs-textbox
+                              formControlName="name"
+                              placeholder="Name"
+                              [ngClass]="{ 'is-invalid': showFieldError('name') }"
+                            ></ejs-textbox>
+                            @if (showFieldError('name')) {
+                            <small class="e-error">Name is required</small>
+                            }
+                          </div>
+
+                          <div class="form-group mb-2 col-sm-6">
+                            <label class="form-lable-update">Start Date</label>
+                            <ejs-datepicker
+                              formControlName="start_date"
+                              [strictMode]="true"
+                              placeholder="Select Start Date"
+                            ></ejs-datepicker>
+                            @if (showFieldError('start_date')) {
+                              <small class="e-error" role="alert">Start Date is required</small>
+                            }
+                          </div>
+                          <div class="form-group mb-2 col-sm-6">
+                            <label class="form-lable-update">Start Time</label>
+                            <ejs-timepicker
+                              formControlName="class_start_time"
+                              placeholder="Select Start Time"
+                              [step]="15"
+                            ></ejs-timepicker>
+                            @if (showFieldError('class_start_time')) {
+                              <small class="e-error" role="alert">Start Time is required</small>
+                            }
+                          </div>
+                          <div class="form-group mb-2 col-sm-6">
+                            <label class="form-lable-update">End Date</label>
+                            <ejs-datepicker
+                              formControlName="class_end_date"
+                              [strictMode]="true"
+                              placeholder="Select End Date"
+                            ></ejs-datepicker>
+                          </div>
+                          <div class="form-group mb-2 col-sm-6">
+                            <label class="form-lable-update">End Time</label>
+                            <ejs-timepicker
+                              formControlName="class_end_time"
+                              placeholder="Select End Time"
+                              [step]="15"
+                            ></ejs-timepicker>
+                            @if (showFieldError('class_end_time')) {
+                              <small class="e-error" role="alert">End Time is required</small>
+                            }
+                          </div>
+                          <div class="form-group mb-2 col-sm-12">
+                            <label class="form-lable-update">Recurrence</label>
+                            <ejs-dropdownlist
+                              [fields]="recurrenceFields"
+                              [dataSource]="recurrenceOptions"
+                              formControlName="recurrence"
+                              placeholder="Select Recurrence"
+                              popupHeight="300px"
+                              [zIndex]="1100"
+                              [allowFiltering]="true"
+                            ></ejs-dropdownlist>
+                          </div>
+                          @if ( classForm.controls.recurrence.value === 'weekly' ||
+                          classForm.controls.recurrence.value === 'daily' ) {
+                          <div class="form-group mb-2 col-sm-12">
+                            <label class="form-lable-update">Select Days</label>
+                            <div class="class-day-selector">
+                              @for (day of dayOptions; track day) {
+                              <button
+                                ejs-button
+                                type="button"
+                                class="class-day-button platform-action-secondary"
+                                [ngClass]="{ active: selectedDays().includes(day) }"
+                                (click)="toggleDay(day)"
+                               iconCss="bi bi-calendar-event">
+                                {{ day.slice(0, 3) }}
+                              </button>
+                              }
+                            </div>
+                          </div>
+                          } @if (classForm.controls.recurrence.value === 'monthly') {
+                          <div class="form-group mb-2 col-sm-12">
+                            <label class="form-lable-update">Monthly Repeat</label>
+                            <div class="class-radio-stack">
+                              <ejs-radiobutton
+                                label="Repeat on this day of the month"
+                                name="repeat_option"
+                                value="repeat_1"
+                                formControlName="repeat_option"
+                              ></ejs-radiobutton>
+                              <ejs-radiobutton
+                                label="Repeat on this weekday position"
+                                name="repeat_option"
+                                value="repeat_2"
+                                formControlName="repeat_option"
+                              ></ejs-radiobutton>
+                              <ejs-radiobutton
+                                label="Repeat on last weekday of month"
+                                name="repeat_option"
+                                value="repeat_3"
+                                formControlName="repeat_option"
+                              ></ejs-radiobutton>
+                              <ejs-radiobutton
+                                label="Repeat on last day of month"
+                                name="repeat_option"
+                                value="repeat_4"
+                                formControlName="repeat_option"
+                              ></ejs-radiobutton>
+                            </div>
+                          </div>
+                          } @if (classForm.controls.recurrence.value !== 'onetime') {
+                          <div class="form-group mb-2 col-sm-6">
+                            <label class="form-lable-update">Recurring End Date</label>
+                            <ejs-datepicker
+                              formControlName="recurring_end_datetime"
+                              [strictMode]="true"
+                              placeholder="Select End Date"
+                            ></ejs-datepicker>
+                          </div>
+                          } @if (classForm.controls.recurrence.value !== 'onetime') {
+                          <div class="form-group mb-2 col-sm-6">
+                            <label class="form-lable-update">Interval</label>
+                            <ejs-numerictextbox
+                              formControlName="interval"
+                              [min]="1"
+                              [decimals]="0"
+                              format="###"
+                              placeholder="Interval"
+                            ></ejs-numerictextbox>
+                          </div>
+                          }
+
+                          <div class="form-group mb-2 col-sm-12">
+                            <label class="form-lable-update">Instructor</label>
+                            <ejs-textbox
+                              formControlName="instructor"
+                              placeholder="Instructor"
+                            ></ejs-textbox>
+                          </div>
+                          <div class="form-group mb-2 col-sm-12">
+                            <label class="form-lable-update">Maximum Capacity</label>
+                            <ejs-numerictextbox
+                              formControlName="max_capacity"
+                              [min]="1"
+                              [decimals]="0"
+                              format="###"
+                              placeholder="Maximum Capacity"
+                            ></ejs-numerictextbox>
+                            @if (showFieldError('max_capacity')) {
+                              <small class="e-error" role="alert">Maximum Capacity is required and must be at least 1</small>
+                            }
+                          </div>
+                          <div class="form-group mb-2 col-sm-12">
+                            <label class="form-lable-update">Price</label>
+                            <ejs-numerictextbox
+                              formControlName="price"
+                              [min]="0.01"
+                              [decimals]="2"
+                              format="c2"
+                              placeholder="Price"
+                            ></ejs-numerictextbox>
+                            @if (showFieldError('price')) {
+                              <small class="e-error" role="alert">Price is required and must be at least $0.01</small>
+                            }
+                          </div>
+                        </div>
+                        <div class="form-group mb-2 col-sm-12 platform-information-description">
+                          <label class="form-lable-update">Description</label>
+                          <ejs-textbox
+                            cssClass="class-description-input"
+                            [multiline]="true"
+                            formControlName="description"
+                            placeholder="Description"
+                            [ngClass]="{ 'is-invalid': showFieldError('description') }"
+                          ></ejs-textbox>
+                          @if (showFieldError('description')) {
+                          <small class="e-error">Description is required</small>
+                          }
+                        </div>
+                      </section>
+                      <div class="platform-information-column">
+                        <section
+                          class="platform-information-section"
+                          aria-label="Media &amp; Visibility"
+                        >
+                          <h2>Media &amp; Visibility</h2>
+                          <div class="row">
+                            <app-image-field
+                              #selectFile
+                              wrapperClass="form-group mb-2 col-sm-12"
+                              label="Logo"
+                              imageAlt="Logo"
+                              uploadClass="class-upload-box"
+                              [previewUrl]="previewUrl()"
+                              (selected)="clickUpload($event)"
+                              (removed)="removeImage($event)"
+                            />
+                            <div class="form-group mb-2 col-sm-12">
+                              <label class="form-lable-update">Video Link</label>
+                              <ejs-textbox
+                                formControlName="video_url"
+                                placeholder="Paste your YouTube video link"
+                              ></ejs-textbox>
+                            </div>
+
+                            <div
+                              class="form-group mb-2 col-sm-12 d-flex align-items-center justify-content-between"
+                            >
+                              <label class="form-lable-update mb-0"
+                                >Make available on Web Page</label
+                              >
+                              <ejs-switch formControlName="open"></ejs-switch>
+                            </div>
+                            <div
+                              class="form-group mb-2 col-sm-12 d-flex align-items-center justify-content-between"
+                            >
+                              <label class="form-lable-update mb-0"
+                                >Additional Information Required</label
+                              >
+                              <ejs-switch formControlName="required_additional_info"></ejs-switch>
+                            </div>
+                            @if (classForm.controls.required_additional_info.value) {
+                            <div
+                              class="form-group mb-2 col-sm-12 d-flex align-items-center justify-content-between"
+                            >
+                              <label class="form-lable-update mb-0"
+                                >Transportation Pick Up Notification Required</label
+                              >
+                              <ejs-switch
+                                formControlName="required_transportation_info"
+                                (change)="loadTransportationOptions()"
+                              ></ejs-switch>
+                            </div>
+                            }
+                          </div>
+                        </section>
+                        <app-location-fields [form]="classForm" />
+                      </div>
+                    </div>
+
+
+                    @if (classForm.controls.required_additional_info.value && classForm.controls.required_transportation_info.value) {
+                      <section class="platform-information-section" aria-label="Transportation Information">
+                        <h2>Transportation Information</h2>
+                        @if (transportationError()) { <p role="alert" class="e-error">{{ transportationError() }}</p> }
+                        <div class="row">
+                          <div class="form-group col-12 col-sm-6">
+                            <label for="class-transport-service">Transportation Service</label>
+                            <ejs-dropdownlist id="class-transport-service" formControlName="transportation_service"
+                              [dataSource]="transportationServices()" [fields]="{ text: 'company', value: 'transportation_service_id' }"
+                              placeholder="Select Transportation Service" [allowFiltering]="true" />
+                            @if (showTransportationFieldError('transportation_service')) {
+                              <small class="e-error" role="alert">Transportation Service is required</small>
+                            }
+                          </div>
+                          <div class="form-group col-12 col-sm-6">
+                            <label for="class-transport-staff">Staff Admin to Notify in event of an issue</label>
+                            <ejs-dropdownlist id="class-transport-staff" formControlName="transportation_staff"
+                              [dataSource]="transportationStaff()" [fields]="{ text: 'name', value: 'id' }"
+                              placeholder="Select Staff Admin" [allowFiltering]="true" />
+                            @if (showTransportationFieldError('transportation_staff')) {
+                              <small class="e-error" role="alert">Staff Admin is required</small>
+                            }
+                          </div>
+                          <div class="form-group col-12 col-sm-6">
+                            <label for="class-notification-date">Notification Offset Date</label>
+                            <ejs-datepicker id="class-notification-date" formControlName="notification_date"
+                              placeholder="Select Notification Offset Date" [strictMode]="true" />
+                            @if (showTransportationFieldError('notification_date')) {
+                              <small class="e-error" role="alert">Notification Offset Date is required</small>
+                            }
+                          </div>
+                          <div class="form-group col-12 col-sm-6">
+                            <label for="class-notification-time">Notification Offset Time</label>
+                            <ejs-timepicker id="class-notification-time" formControlName="notification_time"
+                              placeholder="Select Notification Offset Time" />
+                            @if (showTransportationFieldError('notification_time')) {
+                              <small class="e-error" role="alert">Notification Offset Time is required</small>
+                            }
+                          </div>
+                          <div class="form-group col-12">
+                            <label for="class-transport-disclaimer">Disclaimer</label>
+                            <ejs-textbox id="class-transport-disclaimer" formControlName="transportation_disclaimer"
+                              [multiline]="true" placeholder="Enter Transportation Disclaimer" />
+                          </div>
+                        </div>
+                      </section>
+                    }
+                    <app-registration-additional-info
+                      [hidden]="!classForm.controls.required_additional_info.value"
+                      [enabled]="classForm.controls.required_additional_info.value"
+                      source="class"
+                      [moduleId]="classId"
+                    />
+                    <div
+                      class="table-top-btns d-flex justify-content-end flex-lg-nowrap flex-wrap mt-4 col-sm-12"
+                    >
+                      <button
+                        ejs-button
+                        type="button"
+                        class="btn custom-btn greenBtn py-2 me-2 platform-action-forward"
+                        [disabled]="saving()"
+                        (click)="saveClass()"
+                       iconCss="bi bi-save">
+                        Save Class
+                      </button>
+                      <button
+                        ejs-button
+                        type="button"
+                        class="btn custom-btn pinkBtn py-2 platform-action-stop"
+                        [routerLink]="supportContext ? ['/operations/classes/support'] : supportRoute('/class')"
+              [queryParams]="supportContext ? { organization: supportContext.value.organization.organization_id, record: supportContext.value.record?.record_id, type: 'class' } : null"
+                       iconCss="bi bi-x-lg">
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+              }
+            </div>
+          </section>
+        </section>
+      </div>
+    </article>
+  </section>
+</main>

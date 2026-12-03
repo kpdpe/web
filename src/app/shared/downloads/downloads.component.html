@@ -1,0 +1,92 @@
+@if (showHeading) {
+  <h2 class="platform-section-title-bar">Downloads</h2>
+}
+<app-channel-download-notice channel="campaign" activity="donations" [message]="notice" />
+<div class="home-config-downloads-layout">
+  <div>
+    <h2>Download QR Code/Scan &amp; Give</h2>
+    <div class="home-config-download-list">
+      <app-download-card
+        image="/assets/home-page-configuration/download-poster-ftr.png"
+        title="Poster Download"
+        [description]="generalFund ? 'Download the latest General Fund poster.' : 'Download the latest campaign poster.'"
+        buttonLabel="Download Poster"
+        [busy]="busy"
+        (downloadRequested)="
+          downloadRequested.emit({ eventType: 'campaign_poster', resultType: 'poster' })
+        "
+      />
+      <app-download-card
+        image="/assets/home-page-configuration/download-qr-code.png"
+        title="QR Code Download"
+        description="Create Scan To Donate experiences anywhere."
+        buttonLabel="Download QR Code"
+        [busy]="busy"
+        (downloadRequested)="
+          downloadRequested.emit({ eventType: 'campaign_qrcode', resultType: 'qrcode' })
+        "
+      />
+      @if (generalFund) {
+        <app-download-card
+          image="/assets/home-page-configuration/contactQR.png"
+          title="Contact QRCode"
+          description="It will enable you to quickly add contacts."
+          buttonLabel="Download QR Code"
+          [busy]="busy"
+          (downloadRequested)="
+            downloadRequested.emit({ eventType: 'contact_qrcode', resultType: 'qrcode' })
+          "
+        />
+      }
+      @if (generalFund) {
+        <app-download-card
+          image="/assets/home-page-configuration/general-fund-block.png"
+          title="HTML General Fund Block"
+          description="Place on your page to iframe White Label General Fund Page."
+          buttonLabel="Download General Fund Iframe"
+          [busy]="busy"
+          (downloadRequested)="
+            downloadRequested.emit({ eventType: 'donate_block', resultType: 'iframe' })
+          "
+        />
+      }
+    </div>
+  </div>
+  <div>
+    <h2>Intake Customizations</h2>
+    <div class="home-config-download-list">
+      <app-download-card
+        image="/assets/home-page-configuration/donate-button-download.png"
+        title="HTML Button"
+        description="Copy or download the button code for the customized donation page."
+        buttonLabel="Download Button"
+        [busy]="busy"
+        (downloadRequested)="
+          downloadRequested.emit({ eventType: 'donate_button', resultType: 'donate_button' })
+        "
+      />
+      <app-download-card
+        image="/assets/home-page-configuration/donwload-html.png"
+        title="HTML Donation Page"
+        description="Copy or download the iframe code for the donation page."
+        buttonLabel="Download iFrame Donation Page"
+        [busy]="busy"
+        (downloadRequested)="
+          downloadRequested.emit({ eventType: 'donate_page', resultType: 'iframe' })
+        "
+      />
+      @if (generalFund) {
+        <app-download-card
+          image="/assets/home-page-configuration/download-contact.png"
+          title="HTML Contact Block"
+          description="Place on your page to iframe the contact experience."
+          buttonLabel="Download Contact Iframe"
+          [busy]="busy"
+          (downloadRequested)="
+            downloadRequested.emit({ eventType: 'contact_block', resultType: 'iframe' })
+          "
+        />
+      }
+    </div>
+  </div>
+</div>

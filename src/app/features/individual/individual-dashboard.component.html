@@ -1,0 +1,58 @@
+<app-individual-dashboard-navigation />
+
+<main class="inside-body-content individual-web-page individual-dashboard-page">
+  <app-individual-activity-summary />
+
+  <section class="giving-engagement-block" aria-labelledby="giving-engagement-title">
+    <header class="giving-engagement-heading">
+      <h2 id="giving-engagement-title">Giving &amp; Engagement</h2>
+      <p>Manage your giving, sponsorships, and rewards.</p>
+    </header>
+    <article class="individual-dashboard-grid">
+      <section class="individual-tile-panel individual-donation-panel">
+        <h2>Donation <span>Activity</span></h2>
+        <div class="individual-tile-grid two-up">
+          @for (tile of donationTiles; track tile) {
+            <a class="individual-tile" [routerLink]="tile.route">
+              <img [src]="tile.image" alt="" aria-hidden="true" />
+              <strong
+                >{{ tile.title }} <span>{{ tile.light }}</span></strong
+              >
+              <p class="individual-tile-description">{{ tile.help }}</p>
+            </a>
+          }
+        </div>
+      </section>
+
+      <section class="individual-tile-panel">
+        <h2>Support <span>Tools</span></h2>
+        <div class="individual-tile-grid">
+          @for (tile of supportTiles; track tile) {
+            <a class="individual-tile" [routerLink]="tile.route">
+              <img [src]="tile.image" alt="" aria-hidden="true" />
+              <strong
+                >{{ tile.title }} <span>{{ tile.light }}</span></strong
+              >
+              <p class="individual-tile-description">{{ tile.help }}</p>
+            </a>
+          }
+        </div>
+      </section>
+
+      <section class="individual-tile-panel">
+        <h2>Incentives</h2>
+        <div class="individual-tile-grid">
+          @for (tile of incentiveTiles; track tile) {
+            <a class="individual-tile" [routerLink]="tile.route">
+              <img [src]="tile.image" alt="" aria-hidden="true" />
+              <strong
+                >{{ tile.title }} <span>{{ tile.light }}</span></strong
+              >
+              <p class="individual-tile-description">{{ tile.help }}</p>
+            </a>
+          }
+        </div>
+      </section>
+    </article>
+  </section>
+</main>

@@ -1,0 +1,47 @@
+<section class="learning-review" aria-labelledby="learning-review-heading">
+  <app-tab-section-heading id="learning-review-heading" title="Fundraising evidence review" />
+  <div class="learning-review-body">
+    <p>Review recorded outcomes before using them in fundraising planning. This is a fundraiser-wide snapshot; its totals are not attributed to this outreach plan.</p>
+    <p><strong>Local draft:</strong> imported snapshots are not server-verified. Decisions are downloaded only; they do not update the plan, train AI, authorize outreach, or change payments.</p>
+    @if (!scope()) {
+      <p role="status">Select a campaign or General Fund plan with a known fundraiser and organization to review its evidence.</p>
+    } @else {
+      <p>Choose the learning-review JSON packet for this fundraiser. The file stays in this browser.</p>
+      <app-file-picker accept=".json" [showFileList]="false" (selected)="select($event)" />
+    }
+    @if (loading()) { <p role="status">Checking the review packet…</p> }
+    @if (error()) { <p role="alert">{{ error() }}</p> }
+    @if (notice()) { <p role="status">{{ notice() }}</p> }
+    @if (review(); as evidence) {
+      @if (scope()?.organizationTimeZone) {
+        <p>Times shown in {{ scope()?.organizationTimeZone }}. Snapshot: {{ displayDate(evidence.generatedAt) }}. Window: {{ displayDate(evidence.windowStart) }} to {{ displayDate(evidence.windowEnd) }} (end excluded).</p>
+      } @else {
+        <p role="alert">Organization time zone is unavailable. Dates are withheld; confirm the organization time zone before marking the evidence reviewed for planning.</p>
+      }
+      @if (evidence.stale) { <p role="alert">This snapshot is over 24 hours old. Refresh it before marking it reviewed for planning.</p> }
+      <dl class="learning-review-facts">
+        <div><dt>Recorded gifts</dt><dd>{{ evidence.facts.gifts | number }}</dd></div>
+        <div><dt>Gross principal</dt><dd>{{ evidence.facts.gross | currency:'USD' }}</dd></div>
+        <div><dt>Unresolved records</dt><dd>{{ evidence.facts.unresolved | number }}</dd></div>
+        <div><dt>Gifts without verified individual accounts</dt><dd>{{ evidence.facts.unidentified | number }}</dd></div>
+      </dl>
+      <p>These are recorded amounts, not verified settlements. Reach, conversion, causal uplift, and donor retention are not established. Missing account links do not mean new donors.</p>
+      <ul>@for (action of evidence.actions; track action.code) { <li>{{ action.label }}</li> }</ul>
+      <div class="learning-review-fields">
+        <fieldset class="learning-review-decisions">
+          <legend>Draft decision</legend>
+          @for (option of decisions; track option.value) {
+            <ejs-radiobutton name="learning-review-decision" [label]="option.text" [value]="option.value" [checked]="decision === option.value" (change)="decision = option.value" />
+          }
+        </fieldset>
+        <label for="learning-review-notes">Reviewer notes (optional; no donor or contact details)</label>
+        <ejs-textbox id="learning-review-notes" [multiline]="true" [htmlAttributes]="{ maxlength: '600' }" [(ngModel)]="notes" />
+      </div>
+      <div class="platform-page-actions platform-action-toolbar">
+        <button ejs-button type="button" class="platform-action-forward" (click)="downloadDraft()" [disabled]="!decision || ((evidence.stale || !scope()?.organizationTimeZone) && decision === 'reviewed_for_planning')" iconCss="bi bi-download">Download draft review</button>
+        <button ejs-button type="button" class="platform-action-stop" (click)="reset()" iconCss="bi bi-eraser">Clear review</button>
+      </div>
+    }
+  </div>
+</section>
+

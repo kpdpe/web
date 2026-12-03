@@ -1,0 +1,53 @@
+<form class="individual-form-panel individual-wallet-form" [formGroup]="form" (ngSubmit)="save()">
+  <h3>Card Information</h3>
+  @if (error()) {
+    <p class="e-error" role="alert">{{ error() }}</p>
+  }
+  @if (busy()) {
+    <p role="status">Please wait…</p>
+  }
+  <label
+    >Cardholder Name<ejs-textbox
+      cssClass="e-outline"
+      formControlName="name"
+      placeholder="Name on card"
+      [readonly]="busy()"
+  /></label>
+  @if (form.controls.name.touched && form.controls.name.invalid) {
+    <small class="e-error">Enter the cardholder name.</small>
+  }
+  <label
+    >Card Number
+    <div #numberHost class="stripe-field"></div
+  ></label>
+  <label
+    >Expiration
+    <div #expiryHost class="stripe-field"></div
+  ></label>
+  <label
+    >CVC
+    <div #cvcHost class="stripe-field"></div
+  ></label>
+  <div class="individual-actions">
+    <button
+      ejs-button
+      type="submit"
+      class="btn custom-btn addstoreBtn py-2 platform-action-forward"
+      [disabled]="busy() || !ready()"
+     iconCss="bi bi-credit-card">
+      Setup Card
+    </button>
+    @if (!ready() && !busy()) {
+      <button ejs-button type="button" (click)="initialize()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">Retry</button>
+    }
+    <button
+      ejs-button
+      type="button"
+      class="btn custom-btn lightBtn py-2 platform-action-stop"
+      [disabled]="busy()"
+      (click)="cancel()"
+     iconCss="bi bi-x-lg">
+      Cancel
+    </button>
+  </div>
+</form>

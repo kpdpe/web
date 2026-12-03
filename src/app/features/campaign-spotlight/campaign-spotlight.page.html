@@ -1,0 +1,31 @@
+<main class="spotlight-page">
+  <section class="spotlight-banner"><h1>Nonprofit Spotlight</h1></section>
+  @if (loading()) {
+    <p class="spotlight-status" role="status">Loading Nonprofit Spotlight…</p>
+  }
+  @if (error()) {
+    <div class="spotlight-status" role="alert">
+      <p>{{ error() }}</p>
+      <button ejs-button type="button" (click)="load()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">Try Again</button>
+    </div>
+  }
+  @for (section of sections(); track section.category) {
+    <section
+      class="spotlight-section"
+      [class.spotlight-causes]="section.category === 'cause'"
+      [attr.aria-label]="section.title"
+    >
+      <div class="container">
+        <h2>{{ section.title }}</h2>
+        <div class="spotlight-tiles">
+          @for (item of section.items; track item.spotlight_item_id || $index) {
+            <app-spotlight-tile [item]="item" [category]="section.category" />
+          }
+        </div>
+      </div>
+    </section>
+  }
+  @if (!loading() && !error() && sections().length === 0) {
+    <p class="spotlight-status">No spotlights are available yet.</p>
+  }
+</main>

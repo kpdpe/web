@@ -1,0 +1,20 @@
+@if (!support) { <app-account-workspace-header /> }
+<main class="inside-body-content campaign-admin web-campaign-page crm-admin-page sms-send-page">
+  <section class="terms-sections-list web-campaign-list-section">
+    <article class="container-new">
+      <div class="platform-page-actions">
+        <a ejs-button [routerLink]="crmPath('/crm/sms')" class="ga-back-button btn custom-btn platform-action-back" iconCss="bi bi-arrow-left">Go Back</a>
+      </div>
+      <div class="tab-content flex-auto profileSetting-list-Content crm-send-email-content">
+        <div class="profile-settings">
+          <div class="crm-data-imp-box bg-light p-3 border-solid crm-edit-form">
+            <div class="tabel-data table-preview-box crm-form-card crm-send-email-card">
+              <div class="crm-send-email-title-row"><h2>Send SMS</h2></div>
+              <app-sms-campaigns [standaloneComposer]="true" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+</main>

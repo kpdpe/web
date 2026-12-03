@@ -1,0 +1,1 @@
+{"extends":"./tsconfig.app.json","files":["src/app/features/operations/platform-account.page.ts","src/app/features/operations/support/support-landing.page.ts"],"include":["src/**/*.d.ts"]}

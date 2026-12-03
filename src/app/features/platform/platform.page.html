@@ -1,0 +1,93 @@
+<section class="page-hero compact">
+  <p class="eyebrow">Platform</p>
+  <h1>From fundraising idea to launch—all in one place.</h1>
+  <p class="lede">
+    Tell GiveAnywhere what you want to accomplish. We help organize the campaign, giving experience,
+    outreach, and next steps. Your team reviews everything before it goes live.
+  </p>
+</section>
+
+<section class="section-block operating-loop" aria-labelledby="intent-outcome-title">
+  <div class="section-heading">
+    <p class="eyebrow">Guided fundraising help</p>
+    <h2 id="intent-outcome-title">A clear path that keeps your team in control.</h2>
+    <p>
+      Turn a goal into a practical plan, review every detail, launch when you are ready, and use the
+      results to improve what comes next.
+    </p>
+  </div>
+  <figure class="fundraising-storyboard">
+    <img
+      src="/assets/marketing/guided-fundraising-storyboard.jpg"
+      width="1536"
+      height="1024"
+      loading="lazy"
+      alt="A nonprofit team sets its goal, shares the fundraising details, receives recommendations, reviews and approves a campaign, measures results, and improves its next fundraiser."
+    />
+    <figcaption class="sr-only">
+      The GiveAnywhere guided fundraising journey progresses through setting a goal, sharing the
+      fundraising details, getting recommendations, reviewing and approving the fundraiser,
+      measuring results, and improving what comes next.
+    </figcaption>
+  </figure>
+
+  <div class="loop-details">
+    @for (step of loopSteps; track step.title; let index = $index) {
+      <article>
+        <span>{{ index + 1 }}</span>
+        <strong>{{ step.title }}</strong>
+        <p>{{ step.text }}</p>
+      </article>
+    }
+  </div>
+</section>
+
+<section class="section-block">
+  <div class="section-heading">
+    <p class="eyebrow">Tangible examples</p>
+    <h2>Plain-language goals become practical fundraising paths.</h2>
+  </div>
+  <div class="example-grid">
+    @for (example of examples; track example.intent) {
+      <article>
+        <p>{{ example.intent }}</p>
+        <h3>{{ example.recommendation }}</h3>
+        <span>{{ example.output }}</span>
+      </article>
+    }
+  </div>
+</section>
+
+<section id="raise-money" class="section-block split">
+  <div>
+    <p class="eyebrow">Raise money</p>
+    <h2>Bring every fundraising path into one experience.</h2>
+    <p>
+      Create campaigns, giving pages, events, sponsorships, auctions, raffles, classes, workshops,
+      and stores without stitching together separate systems.
+    </p>
+  </div>
+  <div class="capability-grid">
+    @for (capability of capabilities; track capability) {
+      <span>{{ capability }}</span>
+    }
+  </div>
+</section>
+
+@for (section of capabilitySections; track section.id) {
+  <section
+    [id]="section.id"
+    class="section-block platform-capability-section"
+    [attr.aria-labelledby]="section.id + '-title'"
+  >
+    <div class="section-heading">
+      <h2 [id]="section.id + '-title'">{{ section.title }}</h2>
+      <p>{{ section.description }}</p>
+    </div>
+    <ul>
+      @for (detail of section.details; track detail) {
+        <li>{{ detail }}</li>
+      }
+    </ul>
+  </section>
+}

@@ -1,0 +1,30 @@
+# Sponsorship order history and attendee ticket claims
+
+Local implementation; not deployed. Event `/event/sponsorshiporders` and Raffle `/raffle/packageorders` use the shared sponsorship service and component. The original Web `origin/develop` has package administration but no sponsorship purchase-order/claim implementation to port. This is a required extension backed by the existing sponsorship purchase and admission entitlement records. Domain routes, organization/staff context and global Syncfusion styling remain in place.
+
+## HTTP contracts
+
+Both routes use REST API Gateway **AWS_PROXY** integration and its existing Cognito authorizer. `requestContext.authorizer.claims.sub` identifies the actor. Body account/owner IDs never grant access. The `organizationid` path parameter must be the event owner. Organization staff must have confirmed status, belong to that organization and have `access_ticket` or `access_raffle`, respectively. These are organizer workflows; individual purchasers cannot issue tickets through these routes.
+
+- `GET /organization/{organizationid}/sponsorship/orders?event_id={id}&event_type=event|raffle&cursor={optional}` returns `{ orders: [...], next_cursor: string|null }`. Orders expose order/event IDs, package name, purchaser email, package quantity/base amount, purchase date, payment/fulfillment states, included/issued counts, claimable state, and issued `ticket_ids`. Internal processor payloads and request hashes are never returned.
+- `POST /organization/{organizationid}/sponsorship/orders/{orderid}/claims` accepts `{ event_id, event_type, claim_id, quantity }`. `claim_id` is a UUID; `quantity` is an integer from 1 through 50. The response is `{ claim_id, ticket_order_id, ticket_ids, admissions_claimed }`. Use the **same UUID and quantity** after a timeout. Reusing a UUID with another quantity returns 409.
+
+Errors: 400 malformed input/cursor, 401 missing verified identity, 403 insufficient organization/staff permission, 404 mismatched event/order, 409 insufficient/revoked/unpaid admissions or concurrent changes. Other failures preserve the UI retry identity. The browser stores unresolved claim IDs in session storage so a reload in the same tab can recover them.
+
+The list queries `SponsorshipPurchase.EventID-CreateDate-index` newest first with at most 50 evaluated records per page, then strongly reads each purchase and entitlement. It filters organization, app and runway on current records. A page can be empty with a continuation token when aliases share storage. Continue until `next_cursor` is null; the UI exposes Previous/Next. Date sorting is global/backend order, not sorting a current-page subset. The API deliberately does not expose unsupported client-side sort/search controls.
+
+## Admission issuance
+
+A single DynamoDB transaction checks the paid/complete purchase, conditionally consumes the active entitlement, and creates a durable claim receipt, prepaid `TicketOrder`, and `TicketOrderItem` containing one `EventTicket` per attendee. Tickets use the established `<item-id>_<one-based-sequence>` lookup and zero-based stored dictionary. They open through `/ticket?ticketid=...` and can be read by the existing ticket-info API. Raffle sponsorship benefits issue **admission tickets, not raffle entries**; there is no drawing-entry creation or new charge.
+
+The entitlement stores issued ticket IDs, allowing organizer retrieval after refresh. Conditional writes prevent duplicate issuance, stale counter updates and over-claiming. Payment completion retries cannot reset the entitlement. Claim receipts record the actor and timestamp. This path does not invoke payment, generate/email PDFs, or send notifications. Ticket links are available in the order dialog. Existing general ticket check-in authorization/concurrency behavior is unchanged; its handler contains an existing organization/staff authorization TODO and requires separate hardening before claiming secure end-to-end check-in.
+
+## Deployment dependencies
+
+1. Existing `SponsorshipPurchase`, `SponsorshipAdmissionEntitlement`, `TicketOrder`, `TicketOrderItem`, `Event`, and `OrganizationStaff` tables must exist. Sponsorship checkout/completion must already be deployed and populate paid/complete purchases and active entitlements. Legacy purchases in other storage are not synthesized or backfilled.
+2. Add the KEYS_ONLY `EventID-CreateDate-index` (EventID HASH, CreateDate RANGE, both strings) to the purchase table and wait for ACTIVE. `docs/order-index-update.json` is an additive update request for an existing table. Update the owning infrastructure template too; do not recreate an existing table.
+3. Build/deploy `SponsorshipPackageAPIOrders` and the updated shared service through the existing Lambda runner. Its deployment defaults are cloned from the repository's existing package Lambda. Choose the correct environment alias; purchase app/runway values must match it.
+4. `docs/order-routes.yaml` adds the two proxy routes, CORS preflight, invoke permission and narrowly scoped storage permissions. Supply the existing sponsorship parent resource ID under `/organization/{organizationid}/sponsorship`, REST API ID, Cognito authorizer ID, qualified Lambda alias ARN, and execution role name. Create an API stage deployment after review; the template does not change a stage automatically.
+5. Deploy Web2.0 after the backend/index/routes are available. Without them the pages show a load error and retry, rather than a fabricated empty history.
+
+Local tests cover tenant/role/type/environment isolation, unpaid and revoked orders, invalid quantities/cursors, allowance exhaustion, atomic transaction structure, idempotent replay, changed retry payloads, conditional contention, lost response recovery, current order projection, frontend pagination, stale-load cancellation, retry persistence, double-submit protection and errors. DynamoDB tests use an in-memory recording client; cloud transaction behavior and deployed Cognito claims still need DEV integration verification. No live records, payments, messages or deployments are changed by local tests.

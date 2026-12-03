@@ -1,0 +1,1 @@
+{"extends":"../tsconfig.spec.json","include":["../src/app/features/auth/account-access-remediation.spec.ts","../src/app/features/my-account/my-account-profile.spec.ts"],"exclude":[]}

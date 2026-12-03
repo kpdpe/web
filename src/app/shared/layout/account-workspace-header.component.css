@@ -1,0 +1,79 @@
+:host {
+  display: block;
+}
+.account-workspace-header nav {
+  max-width: 1160px;
+  min-height: 88px;
+  gap: 32px;
+  padding: 12px 24px;
+  flex-wrap: wrap;
+}
+.management-logo {
+  flex-shrink: 0;
+}
+.management-logo img {
+  width: 175px;
+  height: auto;
+}
+.account-navigation {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+}
+.management-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #542488;
+  font-size: 16px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.management-nav-link svg {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  fill: currentColor;
+  color: inherit;
+}
+.navigation-icon {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  background-color: currentColor;
+  mask: var(--navigation-icon) center/contain no-repeat;
+  -webkit-mask: var(--navigation-icon) center/contain no-repeat;
+}
+.console-icon {
+  --navigation-icon: url('/assets/management-console/mcon.png');
+}
+.assistant-icon {
+  --navigation-icon: url('/assets/management-console/ai-menu-icon.png');
+}
+.management-nav-link.active {
+  color: #00885b;
+}
+a:focus-visible {
+  outline: 2px solid #00885b;
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+app-workspace-account-menu {
+  margin-left: auto;
+}
+@media (max-width: 720px) {
+  .account-workspace-header nav {
+    gap: 12px;
+    padding: 10px 16px;
+  }
+  .account-navigation {
+    order: 3;
+    width: 100%;
+    gap: 24px;
+  }
+  .management-logo img {
+    width: 140px;
+  }
+}

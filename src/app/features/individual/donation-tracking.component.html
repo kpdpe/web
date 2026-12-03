@@ -1,0 +1,158 @@
+@if (error()) {
+  <p role="alert">{{ error() }}</p>
+}
+@if (loading()) {
+  <p role="status">Loading donations…</p>
+}
+<form
+  [formGroup]="form"
+  (ngSubmit)="applyFilter()"
+  class="donation-tracking-filters"
+>
+  <label
+    >Date Range<ejs-daterangepicker
+      [firstDayOfWeek]="1"
+      formControlName="dateRange"
+      placeholder="Select a range"
+  /></label>
+  <button ejs-button type="submit" class="btn custom-btn addstoreBtn platform-action-forward" [disabled]="loading()" iconCss="bi bi-check2-circle">Apply</button>
+  <label
+    >Year<ejs-dropdownlist popupHeight="280px" [allowFiltering]="true"
+      [dataSource]="years()"
+      placeholder="Select Year"
+      (change)="selectedYear = $event.value"
+  /></label>
+  <button
+    ejs-button
+    type="button"
+    class="btn custom-btn pinkBtn platform-action-secondary"
+    [disabled]="loading()"
+    (click)="downloadPDF()"
+  >
+    <i class="bi bi-download" aria-hidden="true"></i> {{ exportingPdf() ? "Preparing PDF…" : "Download Donations" }}
+  </button>
+</form>
+<h2 class="individual-section-title donation-tracking-total">
+  Total Donation:
+  @if (totalDonation() !== null) {
+    <span class="green-txt">{{ totalDonation() | currency:'USD' }}</span>
+  } @else if (!totalError()) {
+    <span>Loading…</span>
+  }
+</h2>
+@if (totalError()) { <p role="alert">{{ totalError() }}</p> }
+<div class="donation-tracking-toolbar">
+  <div class="donation-tracking-search">
+    <ejs-textbox placeholder="Search..." aria-label="Search donations" [showClearButton]="true"
+      (input)="searchDonations($event.value)" (change)="searchDonations($event.value)" />
+    <i class="bi bi-search" aria-hidden="true"></i>
+  </div>
+  <button ejs-button type="button" class="btn custom-btn pinkBtn platform-action-secondary"
+    [disabled]="loading()" (click)="exportDonations()">
+    <i class="bi bi-file-earmark-excel" aria-hidden="true"></i> Excel Export
+  </button>
+</div>
+<div class="table-responsive table-shield-box individual-table-wrap">
+  <ejs-grid #platformDateGrid1
+    [sortSettings]="{
+      columns: [{ field: 'transactionDate', direction: 'Descending' }],
+    }"
+    #grid
+    class="campaign-sync-grid"
+    [dataSource]="rows()"
+    [allowSorting]="true"
+    [allowPaging]="true"
+    [allowSelection]="false"
+    [pageSettings]="{ pageSize: 8 }"
+    [allowExcelExport]="true"
+  >
+    <e-columns>
+      <e-column
+        [sortComparer]="compareGridDates(platformDateGrid1, 'transactionDate')"
+        field="transactionDate"
+        headerText="Date"
+        width="120"
+        type="date"
+        format="MM/dd/yyyy"
+        textAlign="Left"
+        headerTextAlign="Left"
+      />
+      <e-column
+        field="giveMethod"
+        headerText="Currency Type"
+        width="130"
+        textAlign="Left"
+        headerTextAlign="Left"
+      />
+      <e-column
+        field="organizationname"
+        headerText="Organization"
+        width="200"
+        clipMode="EllipsisWithTooltip"
+        textAlign="Left"
+        headerTextAlign="Left"
+      />
+      <e-column
+        field="campaignName"
+        headerText="Campaign Name"
+        width="200"
+        clipMode="EllipsisWithTooltip"
+        textAlign="Left"
+        headerTextAlign="Left"
+      />
+      <e-column
+        field="amount"
+        headerText="Amount"
+        width="120"
+        format="C2"
+        textAlign="Right"
+        headerTextAlign="Right"
+      />
+      <e-column
+        field="accountType"
+        headerText="Type"
+        width="130"
+        textAlign="Left"
+        headerTextAlign="Left"
+      />
+      <e-column
+        field="statusstate"
+        headerText="Status"
+        width="130"
+        textAlign="Left"
+        headerTextAlign="Left"
+      />
+      <e-column
+        field="donationtype"
+        headerText="Donation Type"
+        width="140"
+        textAlign="Left"
+        headerTextAlign="Left"
+      />
+      <e-column
+        field="taxReceiptURL" headerText="Tax Receipt Link"
+        width="140"
+        [allowSorting]="false"
+        textAlign="Left"
+        headerTextAlign="Left"
+      >
+        <ng-template #template let-data>
+          @if (receiptUrl(data.taxReceiptURL); as url) {
+            <a
+              [href]="url"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-apply platform-action-secondary"
+              title="View Receipt"
+              aria-label="View Receipt"
+              ><i
+                class="bi bi-info-circle-fill ms-2 pdfInfoIcon"
+                aria-hidden="true"
+              ></i
+            ></a>
+          }
+        </ng-template>
+      </e-column>
+    </e-columns>
+  </ejs-grid>
+</div>

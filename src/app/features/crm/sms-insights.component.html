@@ -1,0 +1,77 @@
+<section class="platform-sms-insights" aria-label="SMS tracking insights" [attr.aria-busy]="loading()">
+  @if (!messageId()) {
+    <div class="platform-sms-insights-filters">
+      <div><label for="sms-insights-from">Sent from</label>
+        <ejs-datetimepicker id="sms-insights-from" [htmlAttributes]="{'aria-label': 'Sent from'}" [(ngModel)]="fromDate" (change)="invalidate()" /></div>
+      <div><label for="sms-insights-to">Sent before</label>
+        <ejs-datetimepicker id="sms-insights-to" [htmlAttributes]="{'aria-label': 'Sent before'}" [(ngModel)]="toDate" (change)="invalidate()" /></div>
+      <div><label for="sms-insights-campaign">SMS campaign ID (optional)</label>
+        <ejs-textbox id="sms-insights-campaign" [htmlAttributes]="{'aria-label': 'SMS campaign ID (optional)'}" [(ngModel)]="campaignFilter" [showClearButton]="true" (input)="invalidate()" /></div>
+      <div><label for="sms-insights-batch">Batch ID (optional)</label>
+        <ejs-textbox id="sms-insights-batch" [htmlAttributes]="{'aria-label': 'Batch ID (optional)'}" [(ngModel)]="batchFilter" [showClearButton]="true" (input)="invalidate()" /></div>
+    </div>
+    <p class="platform-sms-insights-note">Dates use {{ timeZone() || 'the organization time zone (not configured)' }} and the actual send time. Select up to 90 days. Queued and canceled-before-send messages are excluded.</p>
+  }
+  <div class="platform-dialog-actions">
+    <button ejs-button class="btn custom-btn purpleBtn platform-action-secondary" type="button" (click)="refresh()" [disabled]="loading()" iconCss="bi bi-arrow-clockwise">{{ loading() ? 'Loading…' : 'Refresh insights' }}</button>
+    @if (!messageId()) {
+      <button ejs-button class="btn custom-btn platform-secondary-action platform-action-secondary" type="button" (click)="exportMessages()" [disabled]="!summary() || exporting() || loading()" iconCss="bi bi-download">{{ exporting() ? 'Exporting…' : 'Export messages (CSV)' }}</button>
+    }
+  </div>
+  @if (error()) { <p role="alert" class="home-config-status error">{{ error() }}</p> }
+  @if (loading()) { <p role="status">Loading message tracking insights…</p> }
+  @if (summary(); as stats) {
+    <div class="platform-sms-insight-metrics">
+      <article class="platform-panel"><h3>Accepted messages</h3><strong>{{ stats.provider_accepted | number }}</strong><p>{{ stats.delivered | number }} currently delivered</p></article>
+      <article class="platform-panel"><h3>Click-through rate</h3><strong>{{ rate(stats.click_through_rate) }}</strong><p>{{ stats.click_through_rate.numerator | number }} of {{ stats.click_through_rate.denominator | number }} tracked messages</p></article>
+      <article class="platform-panel"><h3>Message conversion</h3><strong>{{ rate(stats.message_conversion_rate) }}</strong><p>{{ stats.message_conversion_rate.numerator | number }} of {{ stats.message_conversion_rate.denominator | number }} tracked messages</p></article>
+      <article class="platform-panel"><h3>Click-to-conversion</h3><strong>{{ rate(stats.click_to_conversion_rate) }}</strong><p>{{ stats.click_to_conversion_rate.numerator | number }} of {{ stats.click_to_conversion_rate.denominator | number }} clicked messages</p></article>
+      <article class="platform-panel"><h3>Tracking coverage</h3><strong>{{ rate(stats.tracking_coverage) }}</strong><p>{{ stats.untracked_accepted | number }} accepted messages are untracked</p></article>
+      <article class="platform-panel"><h3>Attributed donations</h3><strong>{{ stats.donations | number }}</strong><p>{{ money(stats.amount_raised_by_currency) }}</p></article>
+    </div>
+    <p class="platform-sms-insights-note">{{ stats.landing_events | number }} landing events · {{ stats.unique_browser_visitors | number }} distinct browser visitors. Browser visits are not verified people or proof that the SMS recipient donated.</p>
+    <p class="platform-sms-insights-note">Updated {{ date(asOf()) }} · outcomes before {{ date(cutoff()) }}. Later donations may follow the selected send period. Reports can change as delivery events, donations and refunds arrive. Revenue includes successful repeat gifts, separated by currency; it is not net partial-refund revenue.</p>
+    @if (!stats.provider_accepted) { <p role="status">No accepted messages in this send period. Try another period or remove a filter.</p> }
+    @if (stats.untracked_accepted) { <p role="status">Older or unlinked messages show “Not tracked,” not zero engagement. Their historical clicks and conversions cannot be reconstructed.</p> }
+    @if (messages().length) {
+      <p class="platform-sms-insights-note">{{ messages().length | number }} messages loaded{{ nextToken() ? ' · more available' : '' }}. Ordered by send time, oldest first.</p>
+      <ejs-grid [dataSource]="messages()" [allowSorting]="false" width="100%">
+        <e-columns>
+          <e-column field="sent_at_utc" headerText="Sent" width="190" textAlign="Left" headerTextAlign="Left"><ng-template #template let-row>{{ date(row.sent_at_utc) }}</ng-template></e-column>
+          <e-column field="message_id" headerText="Message ID" width="290" textAlign="Left" headerTextAlign="Left" />
+          <e-column field="delivery_status" headerText="Delivery" width="130" textAlign="Left" headerTextAlign="Left" />
+          <e-column field="tracking_status" headerText="Tracking" width="130" textAlign="Left" headerTextAlign="Left" />
+          <e-column field="landing_events" headerText="Landings" width="130" textAlign="Right" headerTextAlign="Right"><ng-template #template let-row>{{ row.landing_events === null ? 'Not tracked' : row.landing_events }}</ng-template></e-column>
+          <e-column field="clicked" headerText="Clicked" width="130" textAlign="Left" headerTextAlign="Left"><ng-template #template let-row>{{ engagement(row.clicked) }}</ng-template></e-column>
+          <e-column field="converted" headerText="Converted" width="130" textAlign="Left" headerTextAlign="Left"><ng-template #template let-row>{{ engagement(row.converted) }}</ng-template></e-column>
+          <e-column field="donations" headerText="Donations" width="130" textAlign="Right" headerTextAlign="Right"><ng-template #template let-row>{{ row.donations === null ? 'Not tracked' : row.donations }}</ng-template></e-column>
+          <e-column headerText="Revenue" width="210" textAlign="Right" headerTextAlign="Right"><ng-template #template let-row>{{ money(row.amount_raised_by_currency) }}</ng-template></e-column>
+          <e-column headerText="Details" width="110" textAlign="Center" headerTextAlign="Center"><ng-template #template let-row><button ejs-button type="button" class="platform-secondary-action platform-action-secondary" (click)="selected.set(row)" [attr.aria-label]="'View insights for message ' + row.message_id" iconCss="bi bi-eye">View</button></ng-template></e-column>
+        </e-columns>
+      </ejs-grid>
+    }
+    @if (pageError()) { <p role="alert" class="home-config-status error">{{ pageError() }}</p> }
+    @if (nextToken()) { <button ejs-button type="button" class="btn custom-btn purpleBtn platform-action-secondary" (click)="loadMore()" [disabled]="loadingMore()" iconCss="bi bi-list-ul">{{ loadingMore() ? 'Loading…' : 'Load more messages' }}</button> }
+  }
+  @if (selected(); as message) {
+    <ejs-dialog header="Message tracking insights" [visible]="true" [isModal]="true" [showCloseIcon]="true" width="650px" (close)="selected.set(null)">
+      <ng-template #content>
+        <dl class="platform-sms-insight-details">
+          <dt>Message ID</dt><dd>{{ message.message_id }}</dd>
+          <dt>SMS campaign ID</dt><dd>{{ message.text_message_campaign_id || 'Not tracked' }}</dd>
+          <dt>Batch ID</dt><dd>{{ message.batch_id || 'Single message' }}</dd>
+          <dt>Giving campaign</dt><dd>{{ message.resource_id || 'None' }}</dd>
+          <dt>Delivery</dt><dd>{{ message.delivery_status }}</dd>
+          <dt>Sent</dt><dd>{{ date(message.sent_at_utc) }}</dd>
+          <dt>Tracking</dt><dd>{{ message.tracking_status === 'tracked' ? 'Tracked' : 'Not tracked: no tracking metadata' }}</dd>
+          <dt>Browser visitors</dt><dd>{{ message.unique_browser_visitors === null ? 'Not tracked' : message.unique_browser_visitors }}</dd>
+          <dt>Clicked</dt><dd>{{ engagement(message.clicked) }}</dd>
+          <dt>Converted</dt><dd>{{ engagement(message.converted) }}</dd>
+          <dt>Donations</dt><dd>{{ message.donations === null ? 'Not tracked' : message.donations }}</dd>
+          <dt>Revenue</dt><dd>{{ money(message.amount_raised_by_currency) }}</dd>
+        </dl>
+        <button ejs-button type="button" class="btn custom-btn platform-action-stop" (click)="selected.set(null)" iconCss="bi bi-x-lg">Close</button>
+      </ng-template>
+    </ejs-dialog>
+  }
+</section>

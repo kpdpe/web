@@ -1,0 +1,29 @@
+<h3>Channel Support Cases</h3>
+@for (recordKey of [context().organization.organization_id + ':' + (context().record?.record_id || '')]; track recordKey) {
+  <app-operations-support mode="channel" [showSummary]="false" [initialFilters]="{ case_type: 'channel', organization: context().organization.organization_id, record: context().record?.record_id || '', channel: context().record?.record_type === 'general_fund' ? 'campaign' : context().record?.record_type || '' }" />
+}
+<h3>Internal Support Notes</h3>
+<p>Visible only to authorized platform operators. Do not include credentials, payment-card details, or unnecessary donor information.</p>
+<label for="campaign-support-note">{{ context().record ? 'Note for selected record' : 'Organization note' }}</label>
+<ejs-textbox id="campaign-support-note" [multiline]="true" [ngModel]="note()" (ngModelChange)="changeNote($event)" [enabled]="!saving()" [htmlAttributes]="{ maxlength: '4000' }" />
+<div class="platform-page-actions"><button ejs-button type="button" [disabled]="saving() || !note().trim() || note().length > 4000" (click)="saveNote()" iconCss="bi bi-save" class="platform-action-forward">{{ saving() ? 'Saving…' : 'Save Internal Note' }}</button></div>
+@if (saved()) { <p role="status">{{ saved() }}</p> }
+@if (error()) { <p role="alert">{{ error() }}</p> }
+<h3>Recent Activity &amp; Audit History</h3>
+<p>Organization-wide history, newest first. Times are UTC. Notes are retained with their original operator identity.</p>
+<div class="platform-page-actions">
+  <button ejs-button type="button" [disabled]="loading()" (click)="reload()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">Refresh History</button>
+  <button ejs-button type="button" [disabled]="loading() || page() === 0" (click)="move(false)" iconCss="bi bi-arrow-left" class="platform-action-secondary">Newer</button>
+  <button ejs-button type="button" [disabled]="loading() || !nextCursor()" (click)="move(true)" iconCss="bi bi-arrow-right" class="platform-action-secondary">Older</button>
+</div>
+@if (loading()) { <p role="status">Loading internal activity…</p> }
+@for (item of items(); track item.operation_id) {
+  <article class="platform-information-section">
+    <p><strong>{{ item.action === 'support_note' ? 'Support note' : item.action }}</strong> · {{ item.result }} · {{ item.timestamp | date:'medium':'UTC' }} UTC</p>
+    <p>Operator: {{ item.operator_id }} @if (item.record_id) { · {{ item.record_type }}: {{ item.record_id }} }</p>
+    @if (item.note) { <p class="platform-support-note">{{ item.note }}</p> }
+    @if (item.before || item.after) {
+      <details><summary>Recorded changes</summary><pre>{{ { before: item.before, after: item.after } | json }}</pre></details>
+    }
+  </article>
+} @empty { @if (!loading() && !error()) { <p>No internal activity on this page.</p> } }

@@ -1,0 +1,113 @@
+<app-account-workspace-header />
+<main class="inside-body-content campaign-admin web-campaign-page event-admin-page">
+  <app-event-workspace-banner
+    [sponsorship]="true"
+    [eventId]="eventId()"
+    [editing]="packageEditor.editing()"
+    [packageId]="packageEditor.packageId"
+    (managePackages)="$event.preventDefault(); packageEditor.cancel()"
+  />
+  <section class="terms-sections-list">
+    <article class="container-new">
+      <div class="package-page-actions">
+        @if (packageEditor.editing()) {
+          <button ejs-button type="button" class="ga-back-button btn custom-btn lightBtn package-back-button platform-action-back"
+            [disabled]="packageEditor.busy()" (click)="packageEditor.cancel()" iconCss="bi bi-arrow-left">
+            Go Back
+          </button>
+        } @else {
+          <a ejs-button [routerLink]="moduleType === 'auction' ? '/auction' : moduleType === 'raffle' ? '/raffle' : '/event'"
+            class="ga-back-button btn custom-btn lightBtn package-back-button platform-action-back" iconCss="bi bi-arrow-left">Go Back</a>
+        }
+      </div>
+      <div
+        class="d-flex align-items-start flex-lg-nowrap flex-md-nowrap flex-sm-wrap flex-wrap w-100 accounts-tabs"
+      >
+        <aside
+          class="nav flex-lg-column flex-md-column flex-sm-row flex-row nav-pills me-0 w-auto sub-menu-list p-0 web-campaign-submenu event-sidebar"
+          aria-label="Event sections"
+        >
+          <div class="web-menu-section-heading">
+            {{ moduleType === 'auction' ? 'Auction' : moduleType === 'raffle' ? 'Raffle' : 'Event' }}
+          </div>
+          <a ejs-button routerLink="/event" class="web-campaign-menu-item platform-action-secondary">
+            <img src="/assets/images/new-ui-image/event-sideimage.png" alt="" aria-hidden="true" />
+            <span>
+              {{ moduleType === 'auction' ? 'Auctions' : moduleType === 'raffle' ? 'Raffles' : 'Events' }}
+            </span>
+          </a>
+          <a
+            ejs-button
+            [routerLink]="sponsorshipRoute"
+            class="web-campaign-menu-item active platform-action-secondary"
+            aria-current="page"
+            ><i class="bi bi-heart-fill event-packages-tab-icon" aria-hidden="true"></i
+            ><span>Sponsorships</span></a>
+          <div class="web-menu-section-heading">Ticketing</div>
+          @if (eventId()) {
+            <a
+              ejs-button
+              [routerLink]="['/event', eventId(), 'tickettypes']"
+              class="web-campaign-menu-item platform-action-secondary"
+            >
+              <img src="/assets/images/new-ui-image/ticket-types.png" alt="" aria-hidden="true" />
+              <span>Ticket Types</span>
+            </a>
+          }
+          <a ejs-button routerLink="/event/attributes" class="web-campaign-menu-item platform-action-secondary">
+            <img
+              src="/assets/images/new-ui-image/ticket-attr-image.png"
+              alt=""
+              aria-hidden="true"
+            />
+            <span>Attributes</span>
+          </a>
+          <a ejs-button routerLink="/event/pricecategory" class="web-campaign-menu-item platform-action-secondary">
+            <img src="/assets/images/new-ui-image/price-cat-image.png" alt="" aria-hidden="true" />
+            <span>Price Categories</span>
+          </a>
+          <a ejs-button routerLink="/event/promocodes" class="web-campaign-menu-item platform-action-secondary">
+            <img src="/assets/images/new-ui-image/coupon.png" alt="" aria-hidden="true" />
+            <span>Promo Codes</span>
+          </a>
+          <app-event-order-navigation [eventId]="eventId()" />
+        </aside>
+        <section class="tab-content flex-auto profileSetting-list-Content">
+          <div class="profile-settings">
+            @if (error()) {
+              <p role="alert">{{ error() }}</p>
+            }
+            <ng-template #eventSelector>
+              <div class="package-event-selector">
+                <label for="package-event">
+                  {{ moduleType === 'auction' ? 'Auction' : moduleType === 'raffle' ? 'Raffle' : 'Event' }}
+                </label>
+                <ejs-dropdownlist
+                  id="package-event"
+                  [dataSource]="events()"
+                  [fields]="{ text: 'name', value: 'event_id' }"
+                  [value]="eventId()"
+                  (change)="selectEvent($event.value)"
+                  [enabled]="!packageEditor.busy()"
+                  [placeholder]="
+                  moduleType === 'auction' ? 'Select an auction' : moduleType === 'raffle' ? 'Select a raffle' : 'Select an event'"
+                  popupHeight="300px"
+                  [zIndex]="1100"
+                  [allowFiltering]="true"
+                />
+              </div>
+            </ng-template>
+            <app-sponsorship-packages
+              #packageEditor
+              [eventId]="eventId()"
+              [eventType]="moduleType === 'event' ? 'ticket' : moduleType"
+              [initialPackageId]="packageId"
+              [initialAdd]="initialAdd"
+              [eventSelector]="eventSelector"
+            />
+          </div>
+        </section>
+      </div>
+    </article>
+  </section>
+</main>

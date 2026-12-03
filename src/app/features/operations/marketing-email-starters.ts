@@ -1,0 +1,8 @@
+export const marketingEmailStarters = [
+  { id: 'promotional', name: 'Promotional', headline: 'Discover more value for your mission', introduction: 'Explore an opportunity designed to help your organization make more of its fundraising efforts. See the details and find out how to get started.', button_text: 'Explore the offer' },
+  { id: 'newsletter', name: 'Newsletter', headline: 'Your latest GiveAnywhere update', introduction: 'Here’s what’s new at GiveAnywhere, along with ideas and resources to support your mission. Explore this edition for the latest updates.', button_text: 'Read the newsletter' },
+  { id: 'introduction', name: 'Introduction', headline: 'Meet GiveAnywhere', introduction: 'We’d like to introduce GiveAnywhere and share how it can support your organization’s fundraising and donor engagement. Take a look at what’s possible for your team.', button_text: 'Discover GiveAnywhere' },
+  { id: 'product_update', name: 'Product update', headline: 'Discover what’s new', introduction: 'We’ve made updates to help your team work more easily and connect with supporters. Explore what’s changed and how you can use it.', button_text: 'See what’s new' },
+  { id: 'invitation', name: 'Invitation', headline: 'You’re invited', introduction: 'We’d love for you to join us. Visit the page below for the details and next steps.', button_text: 'View invitation' },
+  { id: 'follow_up', name: 'Follow-up', headline: 'Let’s continue the conversation', introduction: 'I’m following up with information that may be useful to your team. Explore the details below, and please reply if you have any questions.', button_text: 'Explore the details' },
+];

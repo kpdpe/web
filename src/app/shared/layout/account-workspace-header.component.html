@@ -1,0 +1,61 @@
+<header class="management-shell-header account-workspace-header">
+  <nav aria-label="Account navigation">
+    <a class="management-logo" [routerLink]="home()"
+      ><img src="/assets/giveanywhere-logo.png" alt="GiveAnywhere"
+    /></a>
+    <div class="account-navigation">
+      @if (individual()) {
+        <a
+          class="management-nav-link"
+          routerLink="/individualdashboard"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          ariaCurrentWhenActive="page"
+          ><svg viewBox="0 0 28 28" aria-hidden="true">
+            <circle cx="12" cy="8" r="5" />
+            <path
+              d="M1 26v-4a11 9 0 0 1 22 0v4ZM21 5a5 5 0 0 1 0 10 7 7 0 0 0 0-10m3 12c4 2 4 6 4 9h-3v-4Z"
+            /></svg
+          >Management Console</a
+        >
+        <a
+          class="management-nav-link"
+          routerLink="/individualdashboard/sponsortracking"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          ><svg viewBox="0 0 28 28" aria-hidden="true">
+            <path d="m1 12 6-8 5 2-6 10Zm26 0-6-8-5 2 6 10ZM9 8l5-3 6 3-1 4-5-3-5 5-3-2Z" />
+            <path
+              d="m7 15 9 9 5-6-6-6m-9 5 4 4m0-8 9 9"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            /></svg
+          >Sponsorships</a
+        >
+      } @else {
+        <a
+          class="management-nav-link"
+          routerLink="/dashboard"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          ariaCurrentWhenActive="page"
+          ><span class="navigation-icon console-icon" aria-hidden="true"></span>Management
+          Console</a
+        >
+        <!--@if(!isProduction())  {-->      
+          <a
+            class="management-nav-link"
+            routerLink="/ai-assistant"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            ><span class="navigation-icon assistant-icon" aria-hidden="true"></span>AI Assistant</a
+          >
+        <!--}-->
+      }
+    </div>
+    <app-workspace-account-menu [accountContext]="individual() ? 'individual' : 'auto'" />
+  </nav>
+</header>

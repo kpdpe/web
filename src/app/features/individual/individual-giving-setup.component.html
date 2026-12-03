@@ -1,0 +1,277 @@
+<app-individual-feature-shell
+  [title]="editing ? 'Edit' : 'Set Up'"
+  [titleLight]="form.controls.type.value === 'recurring' ? 'Recurring Donation' : 'Pledge Donation'"
+  [active]="form.controls.type.value === 'recurring' ? 'recurringdonations' : 'pledgedonation'"
+  heroImage="/assets/individual-dashboard/pledge-donate-sm.png"
+>
+  <div class="platform-page-actions"><button
+        ejs-button
+        type="button"
+        class="ga-back-button btn custom-btn lightBtn py-2 platform-action-back"
+        (click)="cancel()"
+       iconCss="bi bi-arrow-left">
+        Go Back
+      </button></div>
+  <form class="pledge-edit-page" [formGroup]="form" (ngSubmit)="save()">
+    <div class="individual-actions">
+      
+      @if (needsPaymentSource()) {
+      <a
+        ejs-button
+        class="btn custom-btn greenBtn py-2 platform-action-secondary"
+        routerLink="/individualdashboard/settings"
+        [queryParams]="paymentSourceQuery"
+         iconCss="bi bi-plus-lg">New Payment Source</a>
+      }
+      <button
+        ejs-button
+        type="submit"
+        class="btn custom-btn addstoreBtn py-2 platform-action-forward"
+        [disabled]="busy() || !detailsReady()"
+       iconCss="bi bi-save">
+        {{
+          form.controls.type.value === 'recurring'
+            ? 'Save Recurring Donation'
+            : 'Save Pledge Donation'
+        }}
+      </button>
+    </div>
+    @if (busy()) {
+      <p role="status">Please wait…</p>
+    }
+    @if (error()) {
+      <p role="alert">{{ error() }}</p>
+    }
+    <div class="pledge-edit-layout">
+      <aside class="platform-panel pledge-edit-summary">
+        @if (campaignDetails(); as campaign) {
+          <h2 class="individual-section-title">{{ campaign['owner_name'] }}</h2>
+          @if (campaign['image_url']) {
+            <img [src]="campaign['image_url']" alt="Campaign" />
+          }
+          <h3>{{ campaign['campaign'] }}</h3>
+          @if (campaign['show_details']) {
+            <p>
+              {{
+                (campaign['goal_amount'] || 0) - (campaign['received_amount'] || 0) | currency
+              }}
+              remaining
+            </p>
+            <progress
+              [value]="campaign['received_amount'] || 0"
+              [max]="campaign['goal_amount'] || 1"
+              aria-label="Campaign funding progress"
+            ></progress>
+            <p>{{ campaign['received_amount'] || 0 | currency }} raised</p>
+            <p>
+              {{ campaign['percent_goal'] || 0 | number: '1.0-2' }}% of
+              {{ campaign['goal_amount'] || 0 | currency }} goal
+            </p>
+          }
+          <h3>Description</h3>
+          <p>{{ campaign['description'] }}</p>
+        } @else {
+          <h2 class="individual-section-title">{{ campaigns()[0]?.name || 'Campaign' }}</h2>
+          <p>Choose an eligible campaign to see its details.</p>
+        }
+      </aside>
+      <section class="pledge-edit-content">
+        <p>You may edit or cancel your gift at any time prior to the transaction date.</p>
+        <section class="platform-panel pledge-edit-contribution">
+          <h2 class="individual-section-title">Contribution Information</h2>
+          <div class="individual-form-panel">
+            @if (selectingOrganization()) {
+              <label
+                >Nonprofit name
+                <ejs-textbox
+                  [formControl]="organizationSearch"
+                  placeholder="Search nonprofit by name"
+                />
+              </label>
+              <button ejs-button type="button" [disabled]="busy()" (click)="searchOrganizations()" iconCss="bi bi-search" class="platform-action-secondary">
+                Search
+              </button>
+              <label
+                >Organization
+                <ejs-dropdownlist
+                  [dataSource]="organizations()"
+                  [fields]="{ text: 'organizationName', value: 'organizationId' }"
+                  [allowFiltering]="true"
+                  popupHeight="280px"
+                  (change)="selectOrganization($event.value)"
+                />
+              </label>
+            }
+            <label
+              >Campaign
+              <ejs-dropdownlist
+                popupHeight="280px"
+                formControlName="campaign"
+                [dataSource]="campaigns()"
+                [fields]="{ text: 'name', value: 'id' }"
+                [readonly]="editing"
+                (change)="selectCampaign($event.value)"
+                [allowFiltering]="true"
+              />
+            </label>
+            <label
+              >{{ form.controls.type.value === 'recurring' ? 'Start Date' : 'Pledge Due Date' }}
+              <ejs-datepicker
+                formControlName="date"
+                [readonly]="editing && form.controls.type.value === 'recurring'"
+                format="MM/dd/yyyy"
+                [firstDayOfWeek]="1"
+                [strictMode]="true"
+                placeholder="Select date"
+              />
+              @if (form.controls.date.touched && form.controls.date.invalid) {
+                <small role="alert">Donation date is required.</small>
+              }
+            </label>
+            <label
+              >Amount
+              <ejs-numerictextbox
+                formControlName="amount"
+                format="c2"
+                currency="USD"
+                [decimals]="2"
+                placeholder="Enter Amount"
+              />
+              @if (form.controls.amount.touched && form.controls.amount.invalid) {
+                <small role="alert">Enter an amount of at least $1.</small>
+              }
+            </label>
+            @if (form.controls.type.value === 'recurring') {
+              <label
+                >End Date (optional)
+                <ejs-datepicker formControlName="endDate" [strictMode]="true" format="MM/dd/yyyy" />
+              </label>
+              <label
+                >Frequency
+                <ejs-dropdownlist
+                  formControlName="frequency"
+                  [dataSource]="frequencies"
+                  [fields]="{ text: 'name', value: 'value' }"
+                  popupHeight="280px"
+                  [allowFiltering]="true"
+                />
+              </label>
+              <label
+                >Tip Percent
+                <ejs-numerictextbox formControlName="tipPercent" [min]="0" [max]="100" />
+              </label>
+              <ejs-checkbox label="Cover processing fees" formControlName="coverFees" />
+              @if (processingFee() !== null) {
+                <p>Processing fee estimate: {{ processingFee() | currency }}</p>
+              }
+              @if (processingFee() === null) {
+                <p>A processing fee estimate could not be calculated. Check your donation amount and payment selection, then retry.</p>
+              }
+              @if (feeDetails()?.['note']; as note) {
+                <p>{{ note }}</p>
+              }
+            }
+          </div>
+        </section>
+        @if (form.controls.type.value === 'pledge') {
+          <div class="pledge-edit-options">
+            <ejs-radiobutton
+              formControlName="emailLink"
+              [value]="true"
+              name="pledgePaymentMode"
+              label="I Will Manually Make My Pledge Donation from my dashboard or Email payment link"
+            />
+            <ejs-radiobutton
+              formControlName="emailLink"
+              [value]="false"
+              name="pledgePaymentMode"
+              label="Automatically Deduct My Pledge Balance on the Pledge Due Date"
+            />
+          </div>
+        }
+        @if (needsPaymentSource()) {
+        <section class="platform-panel">
+          <h2 class="individual-section-title">Payment Sources</h2>
+          @if (form.controls.paymentSource.touched && form.controls.paymentSource.invalid) {
+            <p role="alert">Please select a ready payment source or add a new payment source.</p>
+          }
+          <div class="table-responsive table-shield-box">
+            <ejs-grid [dataSource]="walletRows()" [allowSelection]="false">
+              <e-columns>
+                <e-column
+                  headerText="Select"
+                  width="85"
+                  textAlign="Center"
+                  headerTextAlign="Center"
+                >
+                  <ng-template #template let-data>
+                    <ejs-radiobutton
+                      formControlName="paymentSource"
+                      [value]="data.id"
+                      name="pledgePaymentSource"
+                      [disabled]="!data.ready || !data.id"
+                      [attr.aria-label]="'Select ' + data.name + ' ' + data.account"
+                    />
+                  </ng-template>
+                </e-column>
+                <e-column
+                  field="name"
+                  headerText="Nick Name"
+                  width="150"
+                  textAlign="Left"
+                  headerTextAlign="Left"
+                />
+                <e-column
+                  field="account"
+                  headerText="Account"
+                  width="160"
+                  textAlign="Left"
+                  headerTextAlign="Left"
+                />
+                <e-column
+                  field="accountType"
+                  headerText="Account Type"
+                  width="150"
+                  textAlign="Left"
+                  headerTextAlign="Left"
+                />
+                <e-column
+                  field="status"
+                  headerText="Status"
+                  width="110"
+                  textAlign="Left"
+                  headerTextAlign="Left"
+                />
+              </e-columns>
+            </ejs-grid>
+          </div>
+          <p>Only payment sources in the ready state can be selected.</p>
+        </section>
+        }
+      </section>
+    </div>
+    <details class="platform-panel pledge-edit-help">
+      <summary>
+        Video Hints —
+        {{
+          form.controls.type.value === 'recurring'
+            ? 'Recurring Donations'
+            : 'Future Pledge Donations'
+        }}
+      </summary>
+      <p>
+        Select your contribution amount, date and a ready payment source. Review your choices before
+        saving.
+      </p>
+      <video
+        controls
+        preload="none"
+        [src]="
+          form.controls.type.value === 'recurring'
+            ? 'https://resources.gogiveanywhere.com/videos/guide-me/Recurring%20Donation.mp4'
+            : 'https://resources.gogiveanywhere.com/videos/guide-me/Pledge%20Donation.mp4'
+        "
+      ></video>
+    </details>
+  </form>
+</app-individual-feature-shell>

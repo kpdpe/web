@@ -1,0 +1,74 @@
+export function normalizeCommissionPage(page) {
+    if (!page ||
+        !Array.isArray(page.commissions) ||
+        !Array.isArray(page.policies) ||
+        typeof page.next_cursor !== 'string' ||
+        page.lookback_days !== 180 ||
+        !Number.isFinite(Date.parse(page.as_of))) {
+        throw new Error('Invalid platform commission response.');
+    }
+    const number = (value) => {
+        if ((typeof value !== 'number' && typeof value !== 'string') ||
+            value === '' ||
+            !Number.isFinite(Number(value)))
+            throw new Error('Invalid commission amount.');
+        return Number(value);
+    };
+    const date = (value) => {
+        if (value == null)
+            return null;
+        if (typeof value !== 'string' || !Number.isFinite(Date.parse(value)))
+            throw new Error('Invalid commission date.');
+        return new Date(value);
+    };
+    const statuses = [
+        'Pending',
+        'Available',
+        'Payable',
+        'Paid',
+        'Redeemed',
+        'Eligible',
+        'Approved',
+        'Reversed',
+        'Cancelled',
+    ];
+    const rows = page.commissions.map((row) => {
+        const earnedAt = date(row['earned_at']);
+        if (!earnedAt || !row['id'] || !row['referrer_id'] || !row['organization_id'])
+            throw new Error('Incomplete commission record.');
+        return {
+            id: String(row['id']),
+            referrerId: String(row['referrer_id']),
+            referrer: String(row['referrer'] || row['referrer_id']),
+            organizationId: String(row['organization_id']),
+            organization: String(row['organization'] || row['organization_id']),
+            referrerType: String(row['referrer_type'] || 'Unknown'),
+            programId: String(row['program_id'] || ''),
+            program: String(row['program'] || row['program_id'] || 'Unassigned'),
+            source: String(row['source'] || 'Unknown'),
+            currency: /^[A-Z]{3}$/.test(String(row['currency'])) ? String(row['currency']) : 'XXX',
+            grossRevenue: number(row['gross_revenue']),
+            rate: number(row['rate']),
+            commission: number(row['commission']),
+            status: statuses.find((status) => status.toLowerCase() === row['status']) ?? 'Unknown',
+            earnedAt,
+            releaseAt: date(row['release_at']),
+            paidAt: date(row['paid_at']),
+            attention: null,
+            verificationHold: row['verification_hold'] === true,
+            payoutFailed: row['payout_failed'] === true,
+            nearingRelease: row['nearing_release'] === true,
+            redemptionId: String(row['redemption_id'] || ''),
+            eligibilityReason: String(row['eligibility_reason'] || ''),
+        };
+    });
+    let timeZone = page.time_zone || '';
+    try {
+        if (timeZone)
+            new Intl.DateTimeFormat('en-US', { timeZone });
+    }
+    catch {
+        timeZone = '';
+    }
+    return { rows, policies: page.policies, asOf: new Date(page.as_of), timeZone };
+}

@@ -1,0 +1,17 @@
+<app-individual-dashboard-navigation />
+
+<main class="inside-body-content campaign-admin web-campaign-page individual-web-page">
+  <app-management-banner
+    [heading]="title"
+    [suffix]="titleLight"
+    [image]="heroImage"
+    [parentUrl]="isIndividual() ? '/individualdashboard' : '/dashboard'"
+    [parentLabel]="isIndividual() ? 'My Account' : 'Management Console'"
+  />
+
+  <section class="data-section individual-feature-section">
+    <article class="container-new">
+      <ng-content></ng-content>
+    </article>
+  </section>
+</main>

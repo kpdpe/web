@@ -1,0 +1,52 @@
+<app-account-workspace-header />
+<main class="inside-body-content platform-page platform-dashboard campaign-admin web-campaign-page">
+  <app-management-banner [showGuide]="false" />
+  <section class="terms-sections-list">
+    <article class="container-new">
+      <div class="platform-page-actions"><a routerLink="/dashboard" class="ga-back-button btn custom-btn lightBtn platform-action-back"><i class="bi bi-arrow-left" aria-hidden="true"></i> Go Back</a></div>
+      <ejs-tab [selectedItem]="view()" (selected)="selectView($event.selectedIndex)">
+        <e-tabitems>
+          @for (tab of tabs; track tab.path) { <e-tabitem [header]="tab" /> }
+        </e-tabitems>
+      </ejs-tab>
+      <section class="platform-panel" aria-live="polite">
+        <h2 class="platform-section-title-bar">{{ view() === 1 ? 'All Campaigns & General Funds' : tabs[view()].text }}</h2>
+        <div class="platform-channel-section-body">
+          @if (view() === 2) {
+            <app-campaign-organization-lookup [organizationId]="organization()" (selected)="chooseOrganization($event)" />
+            @if (supportLoading()) { <p role="status">Verifying organization access…</p> }
+            @if (supportError()) { <p class="alert alert-danger" role="alert">{{ supportError() }}</p> }
+            @if (support(); as context) {
+              <div class="platform-channel-context">
+                <strong>Supporting: {{ context.organization.name }} ({{ context.organization.organization_id }})</strong>
+                <p>Operator: {{ context.operator_id }} · Organization status: {{ context.organization.status_state }}</p>
+              </div>
+              @if (context.record; as record) {
+                <app-campaign-support-actions [context]="context" />
+                <p><strong>{{ record.name }}</strong> · {{ record.record_type === 'general_fund' ? 'General Fund' : 'Campaign' }} · {{ record.status_state }}</p>
+              }
+              <app-campaign-inventory [organizationId]="context.organization.organization_id" (selectRecord)="supportRecord($event)" />
+              <app-campaign-support-history [context]="context" />
+            } @else if (!supportLoading() && !supportError()) {
+              <p>Select an organization to begin support.</p>
+            }
+          } @else if (view() === 1) {
+            <app-campaign-organization-lookup [organizationId]="organization()" (selected)="chooseOrganization($event)" />
+            <app-campaign-inventory [organizationId]="organization()" (selectRecord)="supportRecord($event)" />
+          } @else {
+            <app-campaign-overview [organizationId]="organization()">
+              <app-campaign-organization-lookup class="platform-campaign-filter" [compact]="true"
+                [organizationId]="organization()" [organizationName]="support()?.organization?.name || ''"
+                (selected)="chooseOrganization($event)" />
+            </app-campaign-overview>
+            <section class="platform-dashboard-workspace" aria-label="Campaign records">
+              <h3>Campaigns &amp; General Funds workspace</h3>
+              <app-campaign-inventory [organizationId]="organization()" (selectRecord)="supportRecord($event)" />
+            </section>
+          }
+        </div>
+      </section>
+    </article>
+  </section>
+</main>
+

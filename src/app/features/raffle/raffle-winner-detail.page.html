@@ -1,0 +1,169 @@
+<app-account-workspace-header />
+
+<main
+  class="inside-body-content campaign-admin web-campaign-page web-campaign-edit-page raffle-admin-page"
+>
+  <section class="features-hero-section purple-block-background">
+    <article class="container-new topheader-feature-relative">
+      <div class="features-content position-relative">
+        <h1 class="banner-title mb-4 text-white">Winner <span class="light-text">Details</span></h1>
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb breadcrumb-header">
+            <li class="breadcrumb-item"><a routerLink="/dashboard">Management Console</a></li>
+            <li class="breadcrumb-item"><a [routerLink]="supportRoute('/raffle')">Raffle Management</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Winner Details</li>
+          </ol>
+        </nav>
+      </div>
+    </article>
+  </section>
+
+  <section class="terms-sections-list pt-4">
+    <article class="container-new">
+      @if (supportContext) { <app-campaign-support-banner /> }
+      @if (statusMessage()) {
+        <p class="home-config-status" [class.error]="statusType() === 'error'">
+          {{ statusMessage() }}
+        </p>
+      }
+      <div class="platform-page-actions"><a
+                      ejs-button
+                      [routerLink]="supportRoute(['/raffle/winners', raffleId])"
+                      class="ga-back-button btn custom-btn lightBtn py-2 mb-3 align-self-center platform-action-back"
+                       iconCss="bi bi-arrow-left">Go Back</a></div>
+      <div
+        class="d-flex align-items-start flex-lg-nowrap flex-md-nowrap flex-sm-wrap flex-wrap w-100 accounts-tabs"
+      >
+        @if (supportContext) { <aside app-channel-support-navigation></aside> } @else {<aside
+          class="nav flex-lg-column flex-md-column flex-sm-row flex-row nav-pills me-0 w-auto sub-menu-list p-0 web-campaign-submenu raffle-sidebar"
+        >
+          <div class="web-menu-section-heading">Raffle</div>
+          <button
+            ejs-button
+            type="button"
+            class="web-campaign-menu-item platform-action-secondary"
+            [routerLink]="supportRoute(['/raffle/edit', raffleId])"
+          >
+            <img
+              src="/assets/images/new-ui-image/general-information.png"
+              alt=""
+              aria-hidden="true"
+            /><span>Information</span>
+          </button>
+          <button
+            ejs-button
+            type="button"
+            class="web-campaign-menu-item platform-action-secondary"
+            [routerLink]="supportRoute(['/raffle', raffleId, 'prizes'])"
+          >
+            <img src="/assets/images/new-ui-image/trophy.png" alt="" aria-hidden="true" /><span
+              >Raffle Prizes</span
+            >
+          </button>
+          <button
+            ejs-button
+            type="button"
+            class="web-campaign-menu-item platform-action-secondary"
+            [routerLink]="supportRoute(['/raffle/drawing', raffleId])"
+          >
+            <img src="/assets/images/new-ui-image/drawing.png" alt="" aria-hidden="true" /><span
+              >Raffle Drawing</span
+            >
+          </button>
+          <div class="web-menu-section-heading">Activity</div>
+          <button
+            ejs-button
+            type="button"
+            class="web-campaign-menu-item active platform-action-secondary"
+            [routerLink]="supportRoute(['/raffle/winners', raffleId])"
+          >
+            <img src="/assets/images/new-ui-image/winners.png" alt="" aria-hidden="true" /><span
+              >Raffle Winners</span
+            >
+          </button>
+        </aside>}
+        <section class="tab-content flex-auto profileSetting-list-Content">
+          <div class="profile-settings">
+            
+            <h2 class="platform-section-title-bar">Winner Details</h2>
+            <div class="crm-data-imp-box bg-light p-3 border-solid">
+              <div class="data-entries-store-lists right-side-form">
+                <div class="action-buttons-top-table">
+                  <div class="table-top-btns d-flex justify-content-end flex-wrap">
+                    <a class="lightBtnText boldtext py-2 mb-3 px-0 me-auto align-self-center"
+                      >Winner Details</a
+                    >
+                    
+                  </div>
+                </div>
+              </div>
+              <div class="tabel-data table-preview-box raffle-form-card raffle-winner-card">
+                <form [formGroup]="winnerForm" (ngSubmit)="saveWinner()" class="home-config-form">
+                  <label>First Name <ejs-textbox formControlName="first_name"></ejs-textbox></label>
+                  <label>Last Name <ejs-textbox formControlName="last_name"></ejs-textbox></label>
+                  <label
+                    >Email <ejs-textbox formControlName="email" type="email"></ejs-textbox
+                  ></label>
+                  <label
+                    >Phone <ejs-textbox formControlName="phone" type="tel"></ejs-textbox
+                  ></label>
+                  <label
+                    >Status
+                    <ejs-dropdownlist
+                      [dataSource]="winnerStatuses"
+                      [fields]="winnerStatusFields"
+                      formControlName="status"
+                      [allowFiltering]="true"
+                      popupHeight="300px"
+                      [zIndex]="1100"
+                    ></ejs-dropdownlist
+                  ></label>
+                  <button ejs-button type="submit" [disabled]="saving() || winnerForm.invalid" iconCss="bi bi-save" class="platform-action-forward">
+                    {{ saving() ? 'Saving…' : 'Update Winner' }}
+                  </button>
+                </form>
+                <div class="row">
+                  <div class="col-lg-6 col-md-6 col-sm-12 col-12">
+                    <dl class="raffle-detail-list">
+                      <dt>Ticket Number</dt>
+                      <dd>{{ winner().ticket_number || '-' }}</dd>
+                      <dt>Name</dt>
+                      <dd>{{ winnerName() || '-' }}</dd>
+                      <dt>Email</dt>
+                      <dd>{{ winner().winner_contact_info?.email || '-' }}</dd>
+                      <dt>Phone</dt>
+                      <dd>{{ winner().winner_contact_info?.phone || '-' }}</dd>
+                    </dl>
+                  </div>
+                  <div class="col-lg-6 col-md-6 col-sm-12 col-12">
+                    <dl class="raffle-detail-list">
+                      <dt>Prize</dt>
+                      <dd>{{ winner().prizeDetails?.name || winner().prize_name || '-' }}</dd>
+                      <dt>Prize Value</dt>
+                      <dd>
+                        {{
+                          winner().prizeDetails?.prize_value
+                            ? (winner().prizeDetails?.prize_value | currency: 'USD')
+                            : '-'
+                        }}
+                      </dd>
+                      <dt>Status</dt>
+                      <dd>{{ winner().status_state || '-' }}</dd>
+                    </dl>
+                    @if (winner().prizeDetails?.image_url) {
+                      <img
+                        [src]="winner().prizeDetails?.image_url"
+                        class="raffle-winner-prize-image"
+                        alt="Prize"
+                      />
+                    }
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </article>
+  </section>
+</main>

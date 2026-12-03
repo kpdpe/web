@@ -1,0 +1,1 @@
+{"extends":"./tsconfig.spec.json","include":["src/**/*.d.ts","src/app/shared/ui/readable-controls.directive.spec.ts"],"exclude":[]}

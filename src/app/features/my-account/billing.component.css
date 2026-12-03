@@ -1,0 +1,202 @@
+:host {
+  display: block;
+}
+.solidbg {
+  background: #502488;
+  color: white;
+}
+.billing-hero {
+  padding: 54px 24px 45px;
+  text-align: center;
+}
+.billing-hero h1 {
+  font-size: clamp(28px, 3.5vw, 44px);
+  line-height: 1.25;
+  margin: 0 0 16px;
+  font-weight: 700;
+}
+.billing-hero h1 span {
+  font-weight: 300;
+}
+.billing-hero p {
+  font-size: 18px;
+  line-height: 1.6;
+}
+.banner-switch-btn {
+  display: inline-flex;
+  gap: 4px;
+  padding: 5px;
+  background: #fff;
+  border-radius: 8px;
+}
+.banner-switch-btn button {
+  color: #502488;
+  background: white;
+  border: 0;
+  padding: 12px 26px;
+}
+.banner-switch-btn button.selected {
+  color: white;
+  background: #502488;
+}
+.billing-content {
+  padding: 32px 20px 56px;
+}
+.billing-toolbar {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+.current-plan {
+  text-transform: capitalize;
+}
+.billing-message {
+  padding: 14px;
+  background: #f3ecfa;
+  border-radius: 6px;
+}
+.billing-message.error {
+  background: #fff0f0;
+  color: #912631;
+}
+.billing-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 30px;
+}
+.price-list-card {
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fff;
+  min-width: 0;
+}
+.most-popular {
+  border: 2px solid #502488;
+  box-shadow: 0 7px 24px #50248818;
+}
+.price-listcard-header {
+  padding: 28px 22px 24px;
+  text-align: center;
+  background: #f8f8f8;
+}
+.price-listcard-header h2 {
+  color: #252525;
+  font-size: 27px;
+  margin: 0 0 18px;
+}
+.cardOffer-price {
+  color: #502488;
+  font-size: clamp(28px, 3vw, 40px);
+  font-weight: 700;
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+}
+.cardOffer-price small {
+  font-size: 15px;
+  font-weight: 400;
+}
+.start-plan .cardOffer-price {
+  color: #288c3a;
+}
+.impact-plan .cardOffer-price {
+  color: #b85d00;
+}
+.plan-tagline {
+  display: block;
+  margin: 16px 0 10px;
+}
+.cardOffer-para {
+  min-height: 64px;
+  line-height: 1.5;
+}
+.upgrade-button {
+  width: 100%;
+  white-space: normal;
+  min-height: 44px;
+  color: #502488;
+  background: #eee5f6;
+  border-color: transparent;
+  font-weight: 600;
+}
+.start-plan .upgrade-button {
+  background: #ecffef;
+  color: #287a34;
+}
+.impact-plan .upgrade-button {
+  background: #fff0df;
+  color: #985100;
+}
+.promo-button {
+  margin-top: 14px;
+  color: #502488;
+  background: transparent;
+  border: 0;
+  text-decoration: underline;
+}
+.price-list-card-body {
+  padding: 0 22px;
+}
+dl {
+  margin: 0;
+}
+dl div {
+  padding: 15px 0;
+  border-top: 1px solid #ececec;
+}
+dt {
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+dd {
+  margin: 0;
+  line-height: 1.5;
+  color: #515151;
+}
+.applied-code-successfully {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  margin-top: 16px;
+}
+.prommoDisct {
+  color: #256d28;
+  background: #e9f8e8;
+  padding: 10px;
+}
+.billing-note {
+  line-height: 1.7;
+  margin-top: 26px;
+  color: #555;
+}
+.promo-form label {
+  display: block;
+  margin-bottom: 10px;
+}
+.dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+.dialog-actions button:first-child {
+  background: #502488;
+  color: white;
+}
+button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+@media (max-width: 800px) {
+  .billing-cards {
+    grid-template-columns: 1fr;
+  }
+  .billing-hero {
+    padding: 36px 18px;
+  }
+  .cardOffer-para {
+    min-height: 0;
+  }
+}

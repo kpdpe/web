@@ -1,0 +1,96 @@
+<article class="spotlight-tile">
+  <div class="spotlight-tile-media">
+    @if (showVideo() && videoUrl() !== 'about:blank') {
+      <iframe
+        [src]="trustedVideo()"
+        [title]="(title() || 'Spotlight') + ' video'"
+        allowfullscreen
+      ></iframe>
+    } @else {
+      <img
+        [src]="item().image_url"
+        [alt]="title() || item().organization_name || 'Spotlight'"
+        loading="lazy"
+        decoding="async"
+      />
+    }
+    @if (videoUrl() !== 'about:blank') {
+      <button
+        ejs-button
+        type="button"
+        class="spotlight-media-toggle platform-action-secondary"
+        (click)="toggleMedia()"
+        [attr.aria-label]="showVideo() ? 'Show image' : 'Play video'"
+        [attr.aria-pressed]="showVideo()"
+      >
+        <i [class]="showVideo() ? 'bi bi-image' : 'bi bi-youtube'" aria-hidden="true"></i>
+      </button>
+    }
+  </div>
+  <div class="spotlight-tile-content">
+    @if (item().organization_category || item().location) {
+      <!-- Metadata comes from the campaign response, never source demo values. -->
+      <div class="spotlight-static-addon">
+        <div class="static-meta">
+          @if (item().organization_category) {
+            <span class="static-meta-badge"
+              ><i class="bi bi-building" aria-hidden="true"></i>
+              {{ item().organization_category }}</span
+            >
+          }
+          @if (item().location) {
+            <span class="static-meta-badge"
+              ><i class="bi bi-geo-alt" aria-hidden="true"></i> {{ item().location }}</span
+            >
+          }
+        </div>
+      </div>
+    }
+    <p class="spotlight-organization">{{ item().organization_name }}</p>
+    <h3>{{ title() }}</h3>
+    @if (item().description?.trim()) {
+      <p class="spotlight-description">{{ item().description }}</p>
+    }
+    <div class="spotlight-static-addon">
+      <div class="static-campaign">
+        <div class="static-campaign-icon"><i class="bi bi-bullseye" aria-hidden="true"></i></div>
+        <div>
+          <div class="static-campaign-title">{{ item().campaign_name }}</div>
+          <div class="static-supporters">
+            {{ item().donation_count != null ? item().donation_count + ' donations' : '' }}
+          </div>
+        </div>
+      </div>
+      @if (item().has_target_goal && item().goal_amount != null) {
+        <div
+          class="static-donation-progress"
+          role="progressbar"
+          aria-label="Fundraising goal"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          [attr.aria-valuenow]="progress()"
+        >
+          <div class="static-donation-fill" [style.width.%]="progress()"></div>
+        </div>
+      }
+      @if (item().received_amount != null) {
+        <div class="static-raised">
+          <strong>{{ item().received_amount | currency: 'USD' : 'symbol' : '1.2-2' }}</strong>
+          @if (item().has_target_goal && item().goal_amount != null) {
+            <span>raised of {{ item().goal_amount | currency: 'USD' : 'symbol' : '1.2-2' }}</span>
+          } @else {
+            <span>raised</span>
+          }
+        </div>
+      }
+    </div>
+    <div class="spotlight-tile-actions">
+      @if (item().donate_now_url?.trim()) {
+        <a [href]="item().donate_now_url?.trim()" class="spotlight-donate">Donate Now</a>
+      }
+      @if (item().learn_more_url?.trim()) {
+        <a [href]="item().learn_more_url?.trim()">Learn More</a>
+      }
+    </div>
+  </div>
+</article>

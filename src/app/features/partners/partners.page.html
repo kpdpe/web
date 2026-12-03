@@ -1,0 +1,65 @@
+<section class="page-hero compact">
+  <p class="eyebrow">Partners</p>
+  <h1>You bring the trusted nonprofit relationships.</h1>
+  <p class="lede">
+    We provide the fundraising platform, onboarding, and ongoing support so you can help more
+    nonprofits launch with confidence.
+  </p>
+  <div class="button-row">
+    <a routerLink="/contact" [queryParams]="query.queryParams()" class="button platform-action-secondary"
+      ><i class="bi bi-people" aria-hidden="true"></i> Request Partner Info</a>
+    <a routerLink="/pricing" [queryParams]="query.queryParams()" class="button secondary platform-action-secondary"
+      ><i class="bi bi-credit-card" aria-hidden="true"></i> Review Pricing</a>
+  </div>
+</section>
+
+<nav class="section-block button-row" aria-label="Partnership information">
+  <a
+    routerLink="/partners/partnership-program"
+    [queryParams]="query.queryParams()"
+    class="button secondary platform-action-secondary"
+    ><i class="bi bi-people" aria-hidden="true"></i> Partnership Programs</a>
+  <a routerLink="/partners/whypartner" [queryParams]="query.queryParams()" class="button secondary platform-action-secondary"
+    ><i class="bi bi-people" aria-hidden="true"></i> Why Partner</a>
+  <a routerLink="/partners/become-partner" [queryParams]="query.queryParams()" class="button platform-action-primary"
+    ><i class="bi bi-people" aria-hidden="true"></i> Become a Partner</a>
+</nav>
+
+<section class="section-block partner-promise-grid">
+  @for (item of partnerPromise; track item.title) {
+    <article>
+      <span>{{ item.kicker }}</span>
+      <h2>{{ item.title }}</h2>
+      <p>{{ item.text }}</p>
+    </article>
+  }
+</section>
+
+<section class="section-block split">
+  <div>
+    <p class="eyebrow">How referrals work</p>
+    <h2>Partners introduce nonprofits. GiveAnywhere supports the platform path.</h2>
+    <p>
+      GiveAnywhere provides platform education, onboarding support, customer guidance, and a
+      connected fundraising foundation. Partners bring trusted relationships, fundraising context,
+      local knowledge, or services that help nonprofits succeed.
+    </p>
+  </div>
+  <div class="step-grid compact">
+    @for (step of partnerSteps; track step.title; let index = $index) {
+      <article>
+        <span>{{ index + 1 }}</span>
+        <h3>{{ step.title }}</h3>
+        <p>{{ step.text }}</p>
+      </article>
+    }
+  </div>
+</section>
+
+<section class="final-cta">
+  <p class="eyebrow">Partner with GiveAnywhere</p>
+  <h2>Help more nonprofits launch and learn faster.</h2>
+  <p>Commission and commercial details are provided during partner review and agreement.</p>
+  <a routerLink="/contact" [queryParams]="query.queryParams()" class="button platform-action-forward"
+    ><i class="bi bi-check2-circle" aria-hidden="true"></i> Apply or Request Details</a>
+</section>

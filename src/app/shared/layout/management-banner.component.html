@@ -1,0 +1,53 @@
+  <section class="features-hero-section purple-block-background">
+    <article class="container-new topheader-feature-relative">
+      <div class="row">
+        <div class="col-lg-6 col-md-6 col-sm-6 col-12 align-self-center">
+          <div class="features-content position-relative">
+            <h1 class="banner-title mb-4 text-white">
+              {{ heading() }} <span class="light-text">{{ suffix() }}</span>
+            </h1>
+            <nav aria-label="breadcrumb">
+              <ol class="breadcrumb breadcrumb-header">
+                <li class="breadcrumb-item">
+                  <a [routerLink]="parentUrl()">{{ parentLabel() }}</a>
+                </li>
+                @if (sectionLabel()) { <li class="breadcrumb-item">{{ sectionLabel() }}</li> }
+                <li class="breadcrumb-item active" aria-current="page">{{ title() }}</li>
+              </ol>
+            </nav>
+            @if (subtitle()) { <p class="text-white">{{ subtitle() }}</p> }
+          </div>
+        </div>
+        <div class="col-lg-6 col-md-6 col-sm-6 col-12 align-self-center">
+          <div
+            class="fetaures-side-hero-image text-end position-relative d-flex justify-content-end"
+          >
+            <div class="button-video-icon-box d-flex flex-wrap flex-column align-items-center">
+              @if (icon()) {
+                <i [class]="icon()" class="management-banner-symbol" aria-hidden="true"></i>
+              } @else {
+              <img
+                [src]="image()"
+                alt=""
+                class="img-fluid topFeatures-icon-images w-100 campaign-guide-image"
+              />
+              }
+              <ng-content select="app-crm-guide" />
+              @if (showGuide()) {
+
+              <button
+                ejs-button
+                type="button"
+                class="web-guide-me platform-guide-trigger platform-action-secondary"
+                (click)="guideRequested.emit()"
+              >
+                <i class="bi bi-camera-video-fill" aria-hidden="true"></i><span>Guide Me</span>
+              </button>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+

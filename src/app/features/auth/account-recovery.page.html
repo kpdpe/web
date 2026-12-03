@@ -1,0 +1,79 @@
+<section class="auth-hero">
+  <p class="eyebrow">Account Access</p>
+  <h1>{{ title }}</h1>
+  <p class="lede">{{ description }}</p>
+</section>
+
+<section class="section-block auth-layout auth-layout-single">
+  <form [formGroup]="form" (ngSubmit)="submit()" class="signup-form auth-card">
+    @if (mode !== 'username') {
+      <label
+        >Username<ejs-textbox
+          formControlName="username"
+          autocomplete="username"
+          placeholder="Username"
+        ></ejs-textbox
+      ></label>
+    }
+
+    @if (mode === 'username') {
+      <label
+        >Email<ejs-textbox
+          formControlName="email"
+          type="email"
+          autocomplete="email"
+          placeholder="you@example.org"
+        ></ejs-textbox
+      ></label>
+    }
+
+    @if (mode === 'reset') {
+      <label
+        >Verification code<ejs-textbox
+          formControlName="code"
+          autocomplete="one-time-code"
+          inputmode="numeric"
+          placeholder="Verification code"
+        ></ejs-textbox
+      ></label>
+      <label
+        >New password<app-password-field label="new password">
+          <ejs-textbox
+            formControlName="password"
+            type="password"
+            autocomplete="new-password"
+            placeholder="New password"
+            [htmlAttributes]="{ 'aria-describedby': 'reset-password-rules' }"
+          ></ejs-textbox
+        >
+        </app-password-field></label>
+      <app-password-requirements requirementsId="reset-password-rules" [password]="form.controls.password.value"></app-password-requirements>
+      <label
+        >Confirm new password<app-password-field label="confirm new password">
+          <ejs-textbox [htmlAttributes]="{ 'aria-describedby': 'reset-confirm-password-rules' }"
+            formControlName="confirmPassword"
+            type="password"
+            autocomplete="new-password"
+            placeholder="Confirm new password"
+          ></ejs-textbox
+        >
+        </app-password-field>
+        <app-password-requirements
+          requirementsId="reset-confirm-password-rules"
+          [password]="form.controls.confirmPassword.value"
+        /></label>
+    }
+
+    @if (errorMessage) {
+      <p class="form-error">{{ errorMessage }}</p>
+    }
+    @if (successMessage) {
+      <p class="form-success">{{ successMessage }}</p>
+    }
+
+    <button ejs-button class="button platform-action-forward" type="submit" [disabled]="isSubmitting" iconCss="bi bi-check2-circle">
+      {{ isSubmitting ? 'Submitting...' : submitLabel }}
+    </button>
+    <div class="auth-secondary-links"><a routerLink="/login">Return to login</a></div>
+  </form>
+</section>

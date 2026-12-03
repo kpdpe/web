@@ -1,0 +1,12 @@
+:host {
+  display: inline;
+  overflow-wrap: anywhere;
+}
+.read-more-toggle.e-btn {
+  padding: 0;
+  margin-left: 0.25em;
+  font: inherit;
+  text-transform: none;
+  color: inherit;
+  text-decoration: underline;
+}

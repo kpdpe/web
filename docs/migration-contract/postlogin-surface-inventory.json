@@ -1,0 +1,418 @@
+{
+  "scope": "Static audit of authenticated feature page templates; public marketing/auth/invitation templates excluded. Runtime state and computed-style verification require authentication.",
+  "pages": 49,
+  "files": 57,
+  "headings": 62,
+  "entries": [
+    {
+      "file": "features/ai-assistant/ai-assistant.page.html",
+      "headingCount": 0,
+      "sharedSurfaces": [],
+      "legacyBodies": 0,
+      "informationCards": false
+    },
+    {
+      "file": "features/auction/auction-edit.page.html",
+      "headingCount": 1,
+      "sharedSurfaces": [
+        "app-channel-guided-creation",
+        "app-sponsorship-packages"
+      ],
+      "legacyBodies": 0,
+      "informationCards": true
+    },
+    {
+      "file": "features/auction/auction-item-edit.page.html",
+      "headingCount": 1,
+      "sharedSurfaces": [],
+      "legacyBodies": 0,
+      "informationCards": false
+    },
+    {
+      "file": "features/auction/auction-management.page.html",
+      "headingCount": 1,
+      "sharedSurfaces": [
+        "app-sponsorship-packages",
+        "app-sponsorship-orders"
+      ],
+      "legacyBodies": 1,
+      "informationCards": false
+    },
+    {
+      "file": "features/campaign/campaign-edit.page.html",
+      "headingCount": 1,
+      "sharedSurfaces": [
+        "app-intake-editor",
+        "app-add-outside-contribution",
+        "app-teams",
+        "app-newui-downloads"
+      ],
+      "legacyBodies": 0,
+      "informationCards": true
+    },
+    {
+      "file": "features/campaign/campaign-list.page.html",
+      "headingCount": 1,
+      "sharedSurfaces": [],
+      "legacyBodies": 1,
+      "informationCards": false
+    },
+    {
+      "file": "features/class/class-edit.page.html",
+      "headingCount": 1,
+      "sharedSurfaces": [
+        "app-channel-downloads",
+        "app-channel-guided-creation"
+      ],
+      "legacyBodies": 0,
+      "informationCards": true
+    },
+    {
+      "file": "features/class/class-management.page.html",
+      "headingCount": 1,
+      "sharedSurfaces": [],
+      "legacyBodies": 1,
+      "informationCards": false
+    },
+    {
+      "file": "features/class/class-order-edit.page.html",
+      "headingCount": 1,
+      "sharedSurfaces": [],
+      "legacyBodies": 0,
+      "informationCards": false
+    },
+    {
+      "file": "features/class/class-pickup-detail.page.html",
+      "headingCount": 1,
+      "sharedSurfaces": [],
+      "legacyBodies": 0,
+      "informationCards": false
+    },
+    {
+      "file": "features/class/class-promo-code-edit.page.html",
+      "headingCount": 1,
+      "sharedSurfaces": [],
+      "legacyBodies": 1,
+      "informationCards": false
+    },
+    {
+      "file": "features/class/class-service-provider-edit.page.html",
+      "headingCount": 1,
+      "sharedSurfaces": [],
+      "legacyBodies": 0,
+      "informationCards": false
+    },
+    {
+      "file": "features/community/community.page.html",
+      "headingCount": 3,
+      "sharedSurfaces": [],
+      "legacyBodies": 4,
+      "informationCards": false
+    },
+    {
+      "file": "features/crm/crm-contact-activity.page.html",
+      "headingCount": 1,
+      "sharedSurfaces": [],
+      "legacyBodies": 1,
+      "informationCards": false
+    },
+    {
+      "file": "features/crm/crm-edit.page.html",
+      "headingCount": 1,
+      "sharedSurfaces": [],
+      "legacyBodies": 1,
+      "informationCards": false
+    },
+    {
+      "file": "features/crm/crm-management.page.html",
+      "headingCount": 2,
+      "sharedSurfaces": [],
+      "legacyBodies": 1,
+      "informationCards": false
+    },
+    {
+      "file": "features/crm/crm-outreach.page.html",
+      "headingCount": 1,
+      "sharedSurfaces": [],
+      "legacyBodies": 0,
+      "informationCards": false
+    },
+    {
+      "file": "features/event/event-auxiliary-edit.page.html",
+      "headingCount": 1,
+      "sharedSurfaces": [],
+      "legacyBodies": 1,
+      "informationCards": false
+    },
+    {
+      "file": "features/event/event-edit.page.html",
+      "headingCount": 1,
+      "sharedSurfaces": [
+        "app-channel-downloads",
+        "app-sponsorship-packages"
+      ],
+      "legacyBodies": 0,
+      "informationCards": true
+    },
+    {
+      "file": "features/event/event-management.page.html",
+      "headingCount": 1,
+      "sharedSurfaces": [
+        "app-sponsorship-orders"
+      ],
+      "legacyBodies": 1,
+      "informationCards": false
+    },
+    {
+      "file": "features/event/event-promo-code-edit.page.html",
+      "headingCount": 1,
+      "sharedSurfaces": [],
+      "legacyBodies": 1,
+      "informationCards": false
+    },
+    {
+      "file": "features/event/event-ticket-type-edit.page.html",
+      "headingCount": 1,
+      "sharedSurfaces": [],
+      "legacyBodies": 1,
+      "informationCards": false
+    },
+    {
+      "file": "features/home-page-configuration/home-page-configuration.page.html",
+      "headingCount": 5,
+      "sharedSurfaces": [
+        "app-intake-editor",
+        "app-add-outside-contribution",
+        "app-teams",
+        "app-newui-downloads"
+      ],
+      "legacyBodies": 0,
+      "informationCards": true
+    },
+    {
+      "file": "features/management/management-console.page.html",
+      "headingCount": 0,
+      "sharedSurfaces": [],
+      "legacyBodies": 0,
+      "informationCards": false
+    },
+    {
+      "file": "features/my-account/my-account.page.html",
+      "headingCount": 1,
+      "sharedSurfaces": [],
+      "legacyBodies": 1,
+      "informationCards": false
+    },
+    {
+      "file": "features/operations/marketing-emails.page.html",
+      "headingCount": 0,
+      "sharedSurfaces": [],
+      "legacyBodies": 0,
+      "informationCards": false
+    },
+    {
+      "file": "features/operations/operations.page.html",
+      "headingCount": 1,
+      "sharedSurfaces": [],
+      "legacyBodies": 0,
+      "informationCards": false
+    },
+    {
+      "file": "features/operations/referral-edit.page.html",
+      "headingCount": 2,
+      "sharedSurfaces": [],
+      "legacyBodies": 0,
+      "informationCards": false
+    },
+    {
+      "file": "features/operations/spotlight-edit.page.html",
+      "headingCount": 1,
+      "sharedSurfaces": [],
+      "legacyBodies": 0,
+      "informationCards": false
+    },
+    {
+      "file": "features/operations/support/support-landing.page.html",
+      "headingCount": 1,
+      "sharedSurfaces": [],
+      "legacyBodies": 0,
+      "informationCards": false
+    },
+    {
+      "file": "features/personalization/personalization.page.html",
+      "headingCount": 1,
+      "sharedSurfaces": [],
+      "legacyBodies": 7,
+      "informationCards": false
+    },
+    {
+      "file": "features/platform-growth/marketing.page.html",
+      "headingCount": 1,
+      "sharedSurfaces": [],
+      "legacyBodies": 0,
+      "informationCards": false
+    },
+    {
+      "file": "features/platform-growth/referrals.page.html",
+      "headingCount": 1,
+      "sharedSurfaces": [],
+      "legacyBodies": 0,
+      "informationCards": false
+    },
+    {
+      "file": "features/post-login-module/post-login-module.page.html",
+      "headingCount": 1,
+      "sharedSurfaces": [],
+      "legacyBodies": 0,
+      "informationCards": false
+    },
+    {
+      "file": "features/raffle/raffle-edit.page.html",
+      "headingCount": 1,
+      "sharedSurfaces": [
+        "app-channel-downloads",
+        "app-channel-guided-creation",
+        "app-sponsorship-packages"
+      ],
+      "legacyBodies": 0,
+      "informationCards": true
+    },
+    {
+      "file": "features/raffle/raffle-management.page.html",
+      "headingCount": 1,
+      "sharedSurfaces": [
+        "app-sponsorship-packages",
+        "app-sponsorship-orders"
+      ],
+      "legacyBodies": 1,
+      "informationCards": false
+    },
+    {
+      "file": "features/raffle/raffle-prize-edit.page.html",
+      "headingCount": 1,
+      "sharedSurfaces": [],
+      "legacyBodies": 0,
+      "informationCards": false
+    },
+    {
+      "file": "features/raffle/raffle-promo-code-edit.page.html",
+      "headingCount": 1,
+      "sharedSurfaces": [],
+      "legacyBodies": 1,
+      "informationCards": false
+    },
+    {
+      "file": "features/raffle/raffle-winner-detail.page.html",
+      "headingCount": 1,
+      "sharedSurfaces": [],
+      "legacyBodies": 1,
+      "informationCards": false
+    },
+    {
+      "file": "features/reporting/reporting.page.html",
+      "headingCount": 1,
+      "sharedSurfaces": [],
+      "legacyBodies": 1,
+      "informationCards": false
+    },
+    {
+      "file": "features/resources/resource-editor.page.html",
+      "headingCount": 0,
+      "sharedSurfaces": [],
+      "legacyBodies": 0,
+      "informationCards": false
+    },
+    {
+      "file": "features/staff-member/staff-member-edit.page.html",
+      "headingCount": 1,
+      "sharedSurfaces": [],
+      "legacyBodies": 1,
+      "informationCards": false
+    },
+    {
+      "file": "features/staff-member/staff-member-management.page.html",
+      "headingCount": 1,
+      "sharedSurfaces": [],
+      "legacyBodies": 1,
+      "informationCards": false
+    },
+    {
+      "file": "features/store/store-attribute-edit.page.html",
+      "headingCount": 1,
+      "sharedSurfaces": [],
+      "legacyBodies": 1,
+      "informationCards": false
+    },
+    {
+      "file": "features/store/store-edit.page.html",
+      "headingCount": 2,
+      "sharedSurfaces": [
+        "app-channel-guided-creation"
+      ],
+      "legacyBodies": 1,
+      "informationCards": true
+    },
+    {
+      "file": "features/store/store-item-edit.page.html",
+      "headingCount": 1,
+      "sharedSurfaces": [],
+      "legacyBodies": 1,
+      "informationCards": false
+    },
+    {
+      "file": "features/store/store-management.page.html",
+      "headingCount": 1,
+      "sharedSurfaces": [],
+      "legacyBodies": 1,
+      "informationCards": false
+    },
+    {
+      "file": "features/store/store-order-edit.page.html",
+      "headingCount": 1,
+      "sharedSurfaces": [],
+      "legacyBodies": 1,
+      "informationCards": false
+    },
+    {
+      "file": "features/store/store-promo-code-edit.page.html",
+      "headingCount": 1,
+      "sharedSurfaces": [],
+      "legacyBodies": 1,
+      "informationCards": false
+    }
+  ],
+  "shared": [
+    {
+      "file": "shared/downloads/channel-downloads.component.html",
+      "headingCount": 1
+    },
+    {
+      "file": "shared/downloads/downloads.component.html",
+      "headingCount": 1
+    },
+    {
+      "file": "shared/downloads/sponsor-downloads.component.html",
+      "headingCount": 1
+    },
+    {
+      "file": "shared/intake-editor/intake-editor.component.html",
+      "headingCount": 1
+    },
+    {
+      "file": "shared/outside-contribution/outside-contribution.component.html",
+      "headingCount": 1
+    },
+    {
+      "file": "shared/sponsorship/sponsorship-packages.component.html",
+      "headingCount": 1
+    },
+    {
+      "file": "shared/teams/teams.component.html",
+      "headingCount": 1
+    },
+    {
+      "file": "shared/ui/channel-guided-creation.component.html",
+      "headingCount": 1
+    }
+  ]
+}

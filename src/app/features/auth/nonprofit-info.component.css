@@ -1,0 +1,23 @@
+:host {
+  display: block;
+}
+.nonprofit-introduction {
+  color: var(--dark-blue);
+  padding: 2%;
+}
+.information {
+  margin-top: 5%;
+  margin-bottom: 23px;
+}
+.information h4:first-child {
+  margin-bottom: 23px;
+}
+.nonprofit-form-column {
+  padding: 2%;
+}
+.query-send-form {
+  font-family: var(--font-family);
+}
+.nonprofit-field {
+  margin-bottom: 13px;
+}

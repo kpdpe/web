@@ -1,0 +1,35 @@
+{
+  "layouts": [
+    {
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "overflow": false
+    }
+  ],
+  "errors": [],
+  "requestPaths": [
+    "GET /css",
+    "GET /dev/organization/pod-preview/storeitemattributes",
+    "GET /dev/organization/pod-preview/profile",
+    "GET /dev/store/print-on-demand/catalog",
+    "GET /dev/store/print-on-demand/catalog/shirt",
+    "GET /dev/organization/pod-preview/profile",
+    "GET /dev/organization/pod-preview/profile",
+    "PUT /dev/organization/pod-preview/profile",
+    "POST /dev/store/pod-store/print-on-demand-drafts",
+    "POST /dev/store/print-on-demand/artwork",
+    "POST /dev/store/items/draft-item/print-on-demand-publication",
+    "POST /dev/store/items/draft-item/print-on-demand-publication",
+    "GET /dev/organization/pod-preview/storeitems/draft-item",
+    "GET /css",
+    "GET /dev/organization/pod-preview/storeitemattributes",
+    "GET /dev/store/items/draft-item/print-on-demand-publication",
+    "GET /dev/store/print-on-demand/catalog",
+    "GET /dev/organization/pod-preview/profile",
+    "GET /dev/organization/pod-preview/storeitems/draft-item"
+  ],
+  "publicationAttempts": 2
+}

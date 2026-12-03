@@ -1,0 +1,10 @@
+<section class="container-new nonprofit-onboarding-form" [class.is-processing]="busy()" [attr.aria-busy]="busy()">
+  <h1>Secure onboarding</h1>
+  @if (busy()) {
+    <p role="status"><span class="onboarding-progress-spinner" aria-hidden="true"></span> Renewing your secure onboarding link…</p>
+  }
+  @if (error()) {
+    <p class="home-config-status error" role="alert">{{ error() }}</p>
+    <button ejs-button type="button" (click)="retry()" [disabled]="busy()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">Retry</button>
+  }
+</section>

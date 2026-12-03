@@ -1,0 +1,813 @@
+<app-account-workspace-header />
+
+
+<main class="inside-body-content campaign-admin web-campaign-page web-campaign-edit-page"
+  [class.campaign-publish-complete]="campaignPublished() && activeTab() === 'information'">
+  <section class="features-hero-section purple-block-background">
+    <article class="container-new topheader-feature-relative">
+      <div class="row">
+        <div class="col-lg-6 col-md-6 col-sm-6 col-12 align-self-center">
+          <div class="features-content position-relative">
+            <h1 class="banner-title mb-4 text-white">
+              {{ isEditMode() ? 'Edit' : 'Add New' }}
+              <span class="light-text">Campaign</span>
+            </h1>
+            <nav aria-label="breadcrumb">
+              <ol class="breadcrumb breadcrumb-header">
+                <li class="breadcrumb-item">
+                  <a routerLink="/dashboard">Management Console</a>
+                </li>
+                <li class="breadcrumb-item">
+                  <a [routerLink]="managementPath">Campaign Management</a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">
+                  {{ activeTabLabel() }}
+                </li>
+              </ol>
+            </nav>
+          </div>
+        </div>
+        <div class="col-lg-6 col-md-6 col-sm-6 col-12 align-self-center">
+          <div
+            class="fetaures-side-hero-image text-end position-relative d-flex justify-content-end"
+          >
+            <div class="button-video-icon-box d-flex flex-wrap flex-column align-items-center">
+              <img
+                src="/assets/management-console/campaign.webp"
+                alt=""
+                aria-hidden="true"
+                class="img-fluid topFeatures-icon-images w-100 campaign-guide-image"
+              />
+              @if (!supportContext) { <app-module-guide module="campaign" /> }
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="terms-sections-list">
+    <article class="container-new">
+      <div class="data-entries-store-lists">
+        <div class="action-buttons-top-table mb-lg-0 mb-md-0 mb-sm-3 mb-3">
+          <div class="table-top-btns d-flex justify-content-end flex-wrap">
+            <a
+              ejs-button
+              [routerLink]="managementPath"
+              class="ga-back-button btn custom-btn lightBtn py-2 me-lg-3 me-md-3 me-sm-3 me-0 mb-3 align-self-center platform-action-back"
+               iconCss="bi bi-arrow-left">GO BACK</a>
+            @if (campaignPageUrl()) {
+              <a
+                ejs-button
+                [href]="campaignPageUrl()"
+                target="_blank"
+                rel="noopener"
+                class="btn custom-btn addstoreBtn py-2 mb-3 align-self-center platform-action-primary"
+                 iconCss="bi bi-flag">GO TO CAMPAIGN PAGE</a>
+            }
+          </div>
+        </div>
+      </div>
+
+      @if (statusMessage()) {
+        <p class="home-config-status" [ngClass]="statusType()">
+          {{ statusMessage() }}
+        </p>
+      }
+      <app-download-fallback [url]="downloadFallbackUrl()" />
+      <app-campaign-support-banner />
+
+      <div
+        class="d-flex align-items-start flex-lg-nowrap flex-md-nowrap flex-sm-wrap flex-wrap w-100 accounts-tabs"
+      >
+        <aside
+          class="home-config-tabs web-campaign-submenu campaign-section-tabs"
+          aria-label="Campaign Management sections"
+        >
+          @for (section of navigationSections(); track section.heading) {
+            <div class="home-config-tab-section">
+              <h2>{{ section.heading }}</h2>
+              @for (tab of section.tabs; track tab.id) {
+                <button
+                  ejs-button
+                  type="button"
+                  class="home-config-tab-button platform-action-secondary"
+                  [ngClass]="{ active: activeTab() === tab.id }"
+                  [attr.aria-current]="activeTab() === tab.id ? 'page' : null"
+                  (click)="selectTab(tab.id)"
+                >
+                  <img [src]="tab.icon" alt="" aria-hidden="true" />
+                  <strong>{{ tab.label }}</strong>
+                </button>
+              }
+            </div>
+          }
+        </aside>
+
+        <section
+          class="tab-content flex-auto w-lg-auto w-md-auto w-sm-100 w-100 profileSetting-list-Content campaign-edit-content"
+        >
+          @if (!(campaignPublished() && activeTab() === 'information') && activeTab() !== 'intake' && activeTab() !== 'outside' && activeTab() !== 'teams') {
+            <app-tab-section-heading [title]="activeTabLabel()" />
+          }
+          @if (activeTab() === 'information') {
+            <section class="profile-settings web-campaign-create-page" [formGroup]="campaignForm">
+              @if ((!isEditMode() || campaignPublished()) && !supportContext?.creationChannel) {
+                <app-guided-creation-shell
+                  channel="campaign"
+                  [expert]="campaignForm.controls.expert_mode"
+                  [purpose]="campaignForm.controls.campaign_ai_input"
+                  [step]="currentCampaignStep()"
+                  [completed]="campaignPublished()"
+                  [editing]="guidedDetailsEditing() || guidedTierEditing()"
+                  [generating]="aiRecommendationLoading()"
+                  [publishing]="publishing()" [saving]="saving() && !publishing()" [savingOnly]="guidedSavedOnly()" [saveDisabled]="campaignForm.invalid || saving()"
+                  [publishDisabled]="campaignForm.invalid || saving() || publishImagePending()"
+                  [message]="aiRecommendationMessage()"
+                  (start)="generateAiRecommendation()"
+                  (previous)="backCampaignStep()"
+                  (publish)="saveCampaign(true)" (save)="saveCampaign(false)" (undo)="undoGuidedCampaignChanges()"
+                >
+                  <div guided-intake>
+                    @if (requestedDetails(); as details) {
+                      <app-guided-required-details [data]="details" [busy]="aiRecommendationLoading()" />
+                    }
+                  </div>
+                  <div guided-result class="ai-assistant-page">
+                    @if (campaignPublished()) {
+                      <app-campaign-published
+                        resourceType="campaign" [savedDraft]="guidedSavedOnly()" [guidedAvailable]="!guidedSavedOnly()"
+                        [busy]="downloadingAsset()"
+                        [actions]="[{ action_type: 'download_campaign_poster', label: 'Download Poster' }]"
+                        (action)="downloadAsset('campaign_poster', 'poster')"
+                        [data]="{
+                          result: {
+                            campaign_id: campaignId(),
+                            campaign_name: campaignForm.controls.name.value,
+                            hero_image_url: imagePreview(),
+                            campaign_url: publicCampaignUrl(),
+                          },
+                        }"
+                      />
+                    }
+                  </div>
+                  @if (currentCampaignStep() === 2) {
+                    <div class="ai-assistant-page">
+                      <app-campaign-recommendation-card [showPublishNotice]="true" [campaign]="guidedCampaignCard" [isDraft]="true"
+                        [imageUrl]="imagePreview()" [storyEditable]="true" [pollGeneratedImage]="false" [imageRequested]="requiresRecommendationImage()"
+                        [imageGenerationStatus]="recommendationImageStatus()" (imageReadyChange)="campaignImageMayPublish.set($event)" (imageDefaulted)="useDefaultCampaignImage()"
+                        [busy]="saving() || guidedDetailsEditing() || guidedTierEditing()"
+                        (editDetails)="openGuidedCampaignDetails()" (editTier)="openGuidedCampaignTier($event)" (addTier)="openGuidedCampaignTier(undefined, $event)"
+                        (deleteTier)="deleteGuidedCampaignTier($event)" (imageLoaded)="campaignImageLoaded($event)"
+                        (imageFailed)="campaignImageFailed()" />
+                    </div>
+                  }
+                </app-guided-creation-shell>
+              }
+              <div
+                class="campaign-flow-wrapper campaign-flow-form AIupdateformcamp"
+                (keydown.enter)="$event.preventDefault()"
+              >
+                @if (!campaignPublished() && (isEditMode() || expertModeToggle())) {
+                  <section class="campaign-step campaign-step-2">
+                    @if (!campaignPublished() && (isEditMode() || expertModeToggle())) {
+                      <div
+                        class="tabel-data table-preview-box campaign-draft-card web-create-campaign-card"
+                      >
+                        <div class="campaign-draft-header">
+                          <h2 class="section-title fs-4 my-2">
+                            {{ isEditMode() ? 'Edit Campaign' : 'Create Campaign' }}
+                          </h2>
+                        </div>
+                        <div class="platform-information-grid channel-information-grid">
+                          <section
+                            class="platform-information-section platform-information-details"
+                            aria-label="Campaign Details"
+                          >
+                            <h2>Campaign Details</h2>
+                            <div class="form-group mb-2">
+                              <label class="form-lable-update" for="campaign-name">Name</label>
+                              <ejs-textbox
+                                id="campaign-name"
+                                cssClass="web-textbox"
+                                placeholder="Name"
+                                formControlName="name"
+                                [ngClass]="{
+                                  'is-invalid': showFieldError('name'),
+                                  'is-valid': campaignForm.controls.name.valid,
+                                }"
+                              ></ejs-textbox>
+                              @if (showFieldError('name')) {
+                                <small class="e-error">Name is required</small>
+                              }
+                            </div>
+                            <div class="form-group mb-2">
+                              <label class="form-lable-update" for="campaign-tagline"
+                                >Tagline</label
+                              >
+                              <ejs-textbox
+                                id="campaign-tagline"
+                                cssClass="web-textbox"
+                                placeholder="Tagline"
+                                formControlName="tagline"
+                                [ngClass]="{
+                                  'is-invalid': showFieldError('tagline'),
+                                  'is-valid': campaignForm.controls.tagline.valid,
+                                }"
+                              ></ejs-textbox>
+                              @if (showFieldError('tagline')) {
+                                <small class="e-error">Tagline is required</small>
+                              }
+                            </div>
+                            <div class="platform-information-toggle mb-2">
+                              <ejs-switch
+                                id="checkTargetGoal"
+                                formControlName="has_target_goal"
+                              ></ejs-switch>
+                              <label class="form-check-label" for="checkTargetGoal"
+                                >Has Target Goal <span class="required-star">*</span></label
+                              >
+                            </div>
+                            <div class="input-group mb-2 campaign-goal-input">
+                              <span class="input-group-text">$</span>
+                              <ejs-numerictextbox
+                                id="target-goal"
+                                cssClass="web-numericbox"
+                                placeholder="Write your goal here..."
+                                [min]="0"
+                                format="n2"
+                                formControlName="goal_amount"
+                              ></ejs-numerictextbox>
+                            </div>
+                            @if (showFieldError('goal_amount')) {
+                              <small class="e-error d-block mb-2"
+                                >Amount goal must be a positive number</small
+                              >
+                            }
+                            <div class="platform-information-toggle mb-2">
+                              <ejs-switch
+                                id="checkTargetTimeframe"
+                                formControlName="has_target_timeframe"
+                              ></ejs-switch>
+                              <label class="form-check-label" for="checkTargetTimeframe"
+                                >Has Timeframe</label
+                              >
+                            </div>
+                            <div class="row w-100 m-0 campaign-date-row">
+                              <div
+                                class="col-lg-6 col-md-6 col-sm-6 col-12 ps-lg-0 ps-md-0 ps-sm-0 ps-2 pe-2"
+                              >
+                                <div class="form-group mb-2">
+                                  <label class="form-lable-update" for="start-date"
+                                    >Start Date</label
+                                  >
+                                  <span class="campaign-date-input-wrap">
+                                    <ejs-datepicker
+                                      id="start-date"
+                                      placeholder="mm/dd/yyyy"
+                                      format="MM/dd/yyyy"
+                                      formControlName="start_date"
+                                    />
+                                  </span>
+                                  @if (showFieldError('start_date')) {
+                                    <small class="e-error">Start Date is required</small>
+                                  }
+                                </div>
+                              </div>
+                              <div
+                                class="col-lg-6 col-md-6 col-sm-6 col-12 pe-lg-0 pe-md-0 pe-sm-0 pe-2 ps-2"
+                              >
+                                <div class="form-group mb-2">
+                                  <label class="form-lable-update" for="end-date">End Date</label>
+                                  <span class="campaign-date-input-wrap">
+                                    <ejs-datepicker
+                                      id="end-date"
+                                      placeholder="mm/dd/yyyy"
+                                      format="MM/dd/yyyy"
+                                      formControlName="end_date"
+                                    />
+                                  </span>
+                                  @if (showFieldError('end_date')) {
+                                    <small class="e-error">End Date is required</small>
+                                  }
+                                </div>
+                              </div>
+                            </div>
+                            <div class="form-group mb-2 platform-information-description">
+                              <label class="form-lable-update" for="campaign-description"
+                                >Description</label
+                              >
+                              <ejs-textbox
+                                id="campaign-description"
+                                cssClass="web-textbox"
+                                placeholder="Description"
+                                [multiline]="true"
+                                formControlName="description"
+                                [ngClass]="{
+                                  'is-invalid': showFieldError('description'),
+                                  'is-valid': campaignForm.controls.description.valid,
+                                }"
+                              ></ejs-textbox>
+                              @if (showFieldError('description')) {
+                                <small class="e-error">Description is required</small>
+                              }
+                            </div>
+                          </section>
+                          <section
+                            class="platform-information-section"
+                            aria-label="Media &amp; Visibility"
+                          >
+                            <h2>Media &amp; Visibility</h2>
+                            <div class="form-group mb-2 col-sm-12">
+                              <label class="form-lable-update">Image</label>
+                              <div
+                                class="store-logo-box position-relative text-center campaign-image-upload"
+                                (click)="fileInput.click()"
+                              >
+                                @if (imagePreview()) {
+                                  <div class="campaign-uploaded-image">
+                                    <img
+                                      [src]="imagePreview()"
+                                      (load)="campaignImageLoaded($event)"
+                                      (error)="campaignImageFailed()"
+                                      class="img-fluid uploadFileImgStoreLogo"
+                                      alt="Image"
+                                    />
+                                    <button
+                                      (keydown)="$event.stopPropagation()"
+                                      aria-label="Delete image"
+                                      ejs-button
+                                      type="button"
+                                      class="btn deleteBtnList btn-trash-action-image p-0 campaign-image-delete platform-image-delete"
+                                      title="Delete image"
+                                      (click)="$event.stopPropagation(); removeImage($event)"
+                                    >
+                                      <i class="bi bi-trash2" aria-hidden="true"></i>
+                                    </button>
+                                  </div>
+                                } @else {
+                                  <div class="campaign-upload-placeholder">
+                                    <img
+                                      src="/assets/home-page-configuration/upload_img.svg"
+                                      alt=""
+                                      aria-hidden="true"
+                                      class="campaign-upload-cloud-icon"
+                                    />
+                                    <p>Upload image or Drag image here</p>
+                                  </div>
+                                }
+                                <app-file-picker
+                                  #fileInput
+                                  accept=".jpg,.jpeg,.bmp,.gif,.png"
+                                  hidden
+                                  (selected)="uploadImage($event)"
+                                ></app-file-picker>
+                              </div>
+                            </div>
+                            <div class="form-group mb-2">
+                              <label class="form-lable-update" for="campaign-video"
+                                >YouTube Video Link</label
+                              >
+                              <ejs-textbox
+                                id="campaign-video"
+                                cssClass="web-textbox"
+                                placeholder="Paste Your Youtube Video Link"
+                                formControlName="video_url"
+                              ></ejs-textbox>
+                            </div>
+                            @if (isEditMode()) {
+                              <div
+                                class="form-group mb-2 d-flex align-items-center justify-content-between"
+                              >
+                                <label class="form-lable-update" for="show-campaign"
+                                  >Make available on Web Page</label
+                                >
+                                <ejs-switch
+                                  id="show-campaign"
+                                  formControlName="show_campaign"
+                                ></ejs-switch>
+                              </div>
+                            }
+                            <hr class="my-3 campaign-dashed-divider" />
+                            <div
+                              class="form-group mb-2 d-flex align-items-center justify-content-between"
+                            >
+                              <label class="form-lable-update" for="show-details"
+                                >Show Detail</label
+                              >
+                              <ejs-switch
+                                id="show-details"
+                                formControlName="show_details"
+                              ></ejs-switch>
+                            </div>
+                            <div
+                              class="form-group mb-2 d-flex align-items-center justify-content-between"
+                            >
+                              <label class="form-lable-update" for="social-sharing"
+                                >Enable Social Sharing</label
+                              >
+                              <ejs-switch
+                                id="social-sharing"
+                                formControlName="social_media_sharing"
+                              ></ejs-switch>
+                            </div>
+                          </section>
+                        </div>
+                        <app-campaign-giving
+                          [form]="campaignForm"
+                          [model]="givingModel"
+                          [tiers]="generatedDonationTiers"
+                          [recommendedModel]="recommendedGivingModel"
+                          [showPledge]="showPledge"
+                          [busy]="saving()"
+                          (modelChange)="selectGivingModel($event)"
+                          (amountChange)="updateGivingAmount($event)"
+                        />
+                        @if (publishImagePending()) {
+                          <div role="status" aria-live="polite" class="campaign-image-wait-notice">
+                            <span class="onboarding-progress-spinner" aria-hidden="true"></span>
+                            <div>
+                              <strong>Waiting for campaign image...</strong
+                              ><span
+                                >You can publish now. The default image will be replaced when the generated image is ready.</span
+                              >
+                            </div>
+                          </div>
+                        }
+                        <div class="campaign-draft-header-actions">
+                          @if (!isEditMode()) {
+                            <button
+                              ejs-button
+                              type="button"
+                              class="btn custom-btn greenBtn py-2 px-3 me-2 platform-action-forward"
+                              [disabled]="saving()"
+                              (click)="saveCampaign(false)"
+                             iconCss="bi bi-save">
+                              SAVE DRAFT
+                            </button>
+                          }
+                          <button
+                            ejs-button
+                            type="button"
+                            class="btn custom-btn py-2 px-3 campaign-publish-btn platform-action-forward"
+                            [disabled]="campaignForm.invalid || saving()"
+                            [attr.aria-busy]="publishing()"
+                            (click)="saveCampaign(true)"
+                           iconCss="bi bi-pencil-square">
+                            @if (publishing()) {
+                              <span
+                                class="onboarding-progress-spinner me-2"
+                                aria-hidden="true"
+                              ></span>
+                              Publishing...
+                            } @else {
+                              {{ isEditMode() ? 'Update Campaign' : 'PUBLISH' }}
+                            }
+                          </button>
+                        </div>
+                      </div>
+                    }
+                  </section>
+                }
+              </div>
+            </section>
+          }
+
+          @if (activeTab() === 'updates') {
+            <section class="profile-settings web-campaign-tab-panel">
+              <app-newui-managecampaignupdates
+                [form]="updateForm"
+                [saving]="saving()"
+                [editingId]="editingUpdateId()"
+                [showForm]="showUpdateForm()"
+                [search]="updateSearch()"
+                [rows]="filteredUpdates()"
+                [pageSettings]="pageSettings"
+                [formatDate]="sharedUpdateDate"
+                (searchChanged)="updateSearch.set($event)"
+                (toggleRequested)="toggleUpdateForm()"
+                (saveRequested)="saveUpdate()"
+                (editRequested)="editUpdate($event)"
+                (deleteRequested)="deleteUpdate($event)"
+              />
+            </section>
+          }
+
+          @if (activeTab() === 'intake') {
+            <section
+              class="profile-settings web-campaign-tab-panel personalization-admin-page platform-intake-editor"
+            >
+              <app-intake-editor context="campaign" [saveStatus]="statusMessage()"
+                [form]="intakeForm"
+                [campaignId]="campaignId()"
+                [organizationId]="organizationId()"
+                [intervals]="intakeIntervals"
+                [previewRevision]="intakePreviewRevision()"
+                [saving]="saving()"
+                [bankAccount]="intakeBankAccount()"
+                (bankAccountChange)="intakeBankAccount.set($event)"
+                (saveRequested)="saveIntake()"
+                (resetRequested)="resetIntakeDefaults()"
+              />
+            </section>
+          }
+
+          @if (activeTab() === 'outside') {
+            <section class="profile-settings web-campaign-tab-panel platform-offline-contribution">
+              <app-add-outside-contribution
+                [form]="contributionForm"
+                [sources]="outsideContributionSources"
+                [fields]="selectFields"
+                [ready]="!!campaignId()"
+                [saving]="saving()"
+                (saveRequested)="saveContribution()"
+              />
+            </section>
+          }
+
+          @if (activeTab() === 'teams') {
+            <section class="profile-settings web-campaign-tab-panel platform-team-fundraising">
+              <app-teams
+                [form]="teamForm"
+                [campaignId]="campaignId()"
+                [editingId]="editingTeamId()"
+                [showForm]="showTeamForm()"
+                [editorTab]="teamEditorTab()"
+                [search]="teamSearch()"
+                [rows]="filteredTeams()"
+                [pageSettings]="pageSettings"
+                [saving]="saving()"
+                [loading]="teamLoading()"
+                [loadFailed]="teamLoadFailed()"
+                (searchChanged)="teamSearch.set($event)"
+                (editorTabChanged)="teamEditorTab.set($event)"
+                (toggleRequested)="toggleTeamForm()"
+                (saveRequested)="saveTeam()"
+                (cancelRequested)="cancelTeamEdit()"
+                (editRequested)="editTeam($event)"
+                (deleteRequested)="deleteTeam($event)"
+                (openRequested)="openTeamHome($event)"
+              />
+            </section>
+          }
+
+          @if (activeTab() === 'downloads') {
+            <section class="profile-settings web-campaign-tab-panel">
+              <app-newui-downloads [showHeading]="false"
+                [notice]="campaignDownloadNotice()"
+                [busy]="downloadingAsset()"
+                [generalFund]="false"
+                (downloadRequested)="downloadAsset($event.eventType, $event.resultType)"
+              />
+            </section>
+          }
+        </section>
+      </div>
+    </article>
+  </section>
+  @if (downloadSnippet(); as snippet) {
+    <app-code-snippet-dialog [snippet]="snippet" (closed)="downloadSnippet.set(null)" />
+  }
+</main>
+
+
+
+@if (guidedDetailsEditing()) {
+  <ejs-dialog [visible]="true" [isModal]="true" [showCloseIcon]="!saving()" [closeOnEscape]="!saving()"
+    width="1000px" header="Edit Campaign" (close)="cancelGuidedCampaignDetails()">
+    <ng-template #content>
+      <div [formGroup]="campaignForm">
+<div class="campaign-source-recommendation">
+                      <div class="platform-information-grid channel-information-grid">
+                        <section
+                          class="platform-information-section platform-information-details"
+                          aria-label="Campaign Details"
+                        >
+                          <h2>Campaign Details</h2>
+                          <div class="form-group mb-3">
+                            <label for="recommended-name" class="form-lable-update">Name</label>
+                            <ejs-textbox
+                              id="recommended-name"
+                              placeholder="Name"
+                              formControlName="name"
+                            />
+                            @if (showFieldError('name')) {
+                              <small class="e-error">Name is required</small>
+                            }
+                          </div>
+                          <div class="form-group mb-3">
+                            <label for="recommended-tagline" class="form-lable-update"
+                              >Tagline</label
+                            >
+                            <ejs-textbox
+                              id="recommended-tagline"
+                              placeholder="Tagline"
+                              formControlName="tagline"
+                            />
+                            @if (showFieldError('tagline')) {
+                              <small class="e-error">Tagline is required</small>
+                            }
+                          </div>
+                          <div class="campaign-setting-row">
+                            <div class="campaign-setting-icon goal-icon">
+                              <i class="bi bi-bullseye" aria-hidden="true"></i>
+                            </div>
+                            <div class="campaign-setting-content">
+                              <div class="campaign-setting-top">
+                                <label for="recommended-goal-toggle">Goal</label>
+                                <ejs-switch
+                                  id="recommended-goal-toggle"
+                                  formControlName="has_target_goal"
+                                />
+                              </div>
+                              @if (campaignForm.controls.has_target_goal.value) {
+                                <div class="mt-2">
+                                  <ejs-numerictextbox
+                                    aria-label="Goal amount"
+                                    [min]="0"
+                                    format="c2"
+                                    placeholder="Enter goal amount"
+                                    formControlName="goal_amount"
+                                  />
+                                  @if (showFieldError('goal_amount')) {
+                                    <small class="e-error"
+                                      >Amount goal must be a positive number</small
+                                    >
+                                  }
+                                </div>
+                              }
+                            </div>
+                          </div>
+                          <div class="campaign-setting-row">
+                            <div class="campaign-setting-icon calendar-icon">
+                              <i class="bi bi-calendar-event" aria-hidden="true"></i>
+                            </div>
+                            <div class="campaign-setting-content">
+                              <div class="campaign-setting-top">
+                                <label for="recommended-deadline-toggle">Deadline</label>
+                                <ejs-switch
+                                  id="recommended-deadline-toggle"
+                                  formControlName="has_target_timeframe"
+                                />
+                              </div>
+                              @if (campaignForm.controls.has_target_timeframe.value) {
+                                <div class="campaign-recommendation-dates">
+                                  <div>
+                                    <label for="recommended-start">Start Date</label>
+                                    <ejs-datepicker
+                                      id="recommended-start"
+                                      placeholder="Start date"
+                                      format="MM/dd/yyyy"
+                                      formControlName="start_date"
+                                    />
+                                    @if (showFieldError('start_date')) {
+                                      <small class="e-error">Start Date is required</small>
+                                    }
+                                  </div>
+                                  <div>
+                                    <label for="recommended-end">End Date</label>
+                                    <ejs-datepicker
+                                      id="recommended-end"
+                                      placeholder="End date"
+                                      format="MM/dd/yyyy"
+                                      formControlName="end_date"
+                                    />
+                                    @if (showFieldError('end_date')) {
+                                      <small class="e-error">End Date is required</small>
+                                    }
+                                  </div>
+                                </div>
+                              }
+                            </div>
+                          </div>
+                          <div class="form-group mb-3 platform-information-description">
+                            <label for="recommended-description" class="form-lable-update"
+                              >Campaign Description</label
+                            >
+                            <ejs-textbox
+                              id="recommended-description"
+                              placeholder="Description"
+                              [multiline]="true"
+                              formControlName="description"
+                            />
+                            @if (showFieldError('description')) {
+                              <small class="e-error">Description is required</small>
+                            }
+                          </div>
+                        </section>
+                        <section
+                          class="platform-information-section"
+                          aria-label="Media &amp; Visibility"
+                        >
+                          <h2>Media &amp; Visibility</h2>
+                          <div class="form-group mb-3">
+                            <label class="form-lable-update">Image</label>
+                            <div class="campaign-recommendation-image">
+                              @if (imagePreview()) {
+                                <img
+                                  [src]="imagePreview()"
+                                  (load)="campaignImageLoaded($event)"
+                                  (error)="campaignImageFailed()"
+                                  alt="Image"
+                                />
+                              }
+                              @if (imagePreview()) {
+                                <button
+                                  (keydown)="$event.stopPropagation()"
+                                  title="Delete image"
+                                  ejs-button
+                                  type="button"
+                                  class="campaign-image-delete platform-image-delete"
+                                  aria-label="Delete campaign image"
+                                  (click)="$event.stopPropagation(); removeImage($event)"
+                                >
+                                  <i class="bi bi-trash2" aria-hidden="true"></i>
+                                </button>
+                              }
+                              <app-file-picker
+                                accept=".jpg,.jpeg,.bmp,.gif,.png"
+                                (selected)="uploadImage($event)"
+                              />
+                            </div>
+                          </div>
+                          <div class="form-group mb-3">
+                            <label for="recommended-video" class="form-lable-update"
+                              >YouTube Video Link</label
+                            >
+                            <ejs-textbox
+                              id="recommended-video"
+                              placeholder="Paste Your YouTube Video Link"
+                              formControlName="video_url"
+                            />
+                          </div>
+                          <div class="campaign-setting-row">
+                            <div class="campaign-setting-icon detail-icon">
+                              <i class="bi bi-bar-chart-line" aria-hidden="true"></i>
+                            </div>
+                            <div class="campaign-setting-content campaign-setting-top">
+                              <div>
+                                <label for="recommended-details">Show Detail</label
+                                ><small>Display amount raised and contributions.</small>
+                              </div>
+                              <ejs-switch id="recommended-details" formControlName="show_details" />
+                            </div>
+                          </div>
+                          <div class="campaign-setting-row">
+                            <div class="campaign-setting-icon social-icon">
+                              <i class="bi bi-share" aria-hidden="true"></i>
+                            </div>
+                            <div class="campaign-setting-content campaign-setting-top">
+                              <div>
+                                <label for="recommended-sharing">Enable Social Sharing</label
+                                ><small>Allow donors to share the campaign.</small>
+                              </div>
+                              <ejs-switch
+                                id="recommended-sharing"
+                                formControlName="social_media_sharing"
+                              />
+                            </div>
+                          </div>
+                        </section>
+                      </div>
+                      <app-campaign-giving
+                        [form]="campaignForm"
+                        [model]="givingModel"
+                        [tiers]="generatedDonationTiers"
+                        [recommendedModel]="recommendedGivingModel"
+                        [showPledge]="showPledge"
+                        [busy]="saving()"
+                        (modelChange)="selectGivingModel($event)"
+                        (amountChange)="updateGivingAmount($event)"
+                      />
+                      <p class="campaign-edit-note">
+                        <i class="bi bi-info-circle me-1" aria-hidden="true"></i> You can edit all
+                        campaign details before publishing.
+                      </p>
+                    </div>
+      </div>
+      <div class="platform-dialog-actions campaign-details-actions">
+        <button ejs-button type="button" class="btn custom-btn greenBtn platform-action-forward" (click)="saveGuidedCampaignDetails()" iconCss="bi bi-pencil-square">Update</button>
+        <button ejs-button type="button" class="btn custom-btn pinkBtn platform-action-stop" (click)="cancelGuidedCampaignDetails()" iconCss="bi bi-x-lg">Cancel</button>
+      </div>
+    </ng-template>
+  </ejs-dialog>
+}
+@if (guidedTierEditing()) {
+  <ejs-dialog [visible]="true" [isModal]="true" [showCloseIcon]="true" [closeOnEscape]="true"
+    width="560px" [header]="guidedTierHeading" (close)="guidedTierEditing.set(false)">
+    <ng-template #content>
+      <div class="ai-store-form" [formGroup]="guidedTierForm">
+        <label>Title<ejs-textbox formControlName="name" /></label>
+        <label>Description<ejs-textbox formControlName="description" [multiline]="true" /></label>
+        <label>Amount<ejs-numerictextbox formControlName="amount" [min]="1" [step]="1" [decimals]="0" [validateDecimalOnType]="true" format="c0" /></label>
+        @if (guidedTierForm.touched && (guidedTierForm.invalid || guidedTierForm.controls.amount.value === null)) {
+          <p role="alert">Enter a positive whole-dollar amount.</p>
+        }
+      </div>
+      <div class="ai-event-actions">
+        <button ejs-button type="button" class="btn custom-btn lightBtn platform-action-stop" (click)="guidedTierEditing.set(false)" iconCss="bi bi-x-lg">Cancel</button>
+        <button ejs-button type="button" class="btn custom-btn platform-action-forward" (click)="saveGuidedCampaignTier()" iconCss="bi bi-pencil-square">Update</button>
+      </div>
+    </ng-template>
+  </ejs-dialog>
+}

@@ -1,0 +1,67 @@
+.pledgeredline {
+  min-height: 100vh;
+}
+.inside-pledge-option {
+  display: flex;
+  flex-direction: column;
+  max-width: 890px;
+  margin: 0 auto;
+  width: 100%;
+  align-items: center;
+  padding: 80px 20px;
+  background: #f8f8f8;
+  border-top: 5px solid;
+}
+.inside-pledge-option .card {
+  background: transparent;
+  border: none;
+}
+.inside-pledge-option .btn.custom-btn {
+  background: white;
+  border-radius: 10px;
+  padding: 10px 20px;
+}
+.inside-pledge-option button.btn.custom-btn:not(.sign-in) {
+  background: #f9521d;
+  color: white;
+}
+.inside-pledge-option .btn.custom-btn:hover {
+  background: #000;
+  color: white;
+  border-color: #000;
+}
+.inside-pledge-option .banner-title {
+  font-size: 30px;
+  line-height: 40px;
+  margin-bottom: 0;
+}
+.recurring-title {
+  margin-top: 20px;
+}
+.sm-textes {
+  max-width: 660px;
+  font-size: 14px;
+  line-height: 23px;
+  font-style: italic;
+  margin: auto;
+}
+hr {
+  width: 100%;
+  border: 1px dashed;
+  max-width: 600px;
+}
+.giving-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+@media (max-width: 600px) {
+  .inside-pledge-option {
+    padding: 40px 16px;
+  }
+  .giving-actions > * {
+    width: 100%;
+  }
+}

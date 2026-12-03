@@ -1,0 +1,605 @@
+<app-account-workspace-header />
+
+<main class="inside-body-content campaign-admin web-campaign-page class-admin-page">
+  <section class="features-hero-section purple-block-background">
+    <article class="container-new topheader-feature-relative">
+      <div class="row">
+        <div class="col-lg-6 col-md-6 col-sm-6 col-12 align-self-center">
+          <div class="features-content position-relative">
+            <h1 class="banner-title mb-4 text-white">
+              Class <span class="light-text">Management</span>
+            </h1>
+            <nav aria-label="breadcrumb">
+              <ol class="breadcrumb breadcrumb-header">
+                <li class="breadcrumb-item">
+                  <a routerLink="/dashboard">Management Console</a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">Class Management</li>
+              </ol>
+            </nav>
+          </div>
+        </div>
+        <div class="col-lg-6 col-md-6 col-sm-6 col-12 align-self-center">
+          <div
+            class="fetaures-side-hero-image text-end position-relative d-flex justify-content-end"
+          >
+            <div class="button-video-icon-box d-flex flex-wrap flex-column align-items-center">
+              <img
+                src="/assets/images/new-ui-image/time-management.png"
+                alt=""
+                aria-hidden="true"
+                class="img-fluid topFeatures-icon-images w-100 campaign-guide-image class-guide-image"
+              />
+              @if (!supportContext) { <app-module-guide module="class" /> }
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="terms-sections-list web-campaign-list-section">
+    <article class="container-new">
+      @if (supportContext) { <app-campaign-support-banner /> }
+      <div class="data-entries-store-lists">
+        <div class="action-buttons-top-table">
+          <div class="table-top-btns d-flex justify-content-end flex-wrap">
+            <a
+              ejs-button
+              routerLink="/dashboard"
+              class="ga-back-button btn custom-btn lightBtn py-2 me-lg-3 me-md-3 me-sm-3 me-0 mb-3 platform-action-back"
+               iconCss="bi bi-arrow-left">Go Back</a>
+            <a
+              ejs-button
+              [href]="organizationClassUrl()"
+              target="_blank"
+              rel="noopener"
+              class="btn custom-btn addstoreBtn py-2 mb-3 platform-action-primary"
+               iconCss="bi bi-mortarboard">Go To Class Page</a>
+          </div>
+        </div>
+      </div>
+
+      @if (statusMessage()) {
+        <p class="home-config-status" [ngClass]="statusType()">
+          {{ statusMessage() }}
+        </p>
+      }
+
+      <div
+        class="d-flex align-items-start flex-lg-nowrap flex-md-nowrap flex-sm-wrap flex-wrap w-100 accounts-tabs"
+      >
+        <app-class-navigation [active]="activeTab()" />
+
+        <section class="tab-content flex-auto profileSetting-list-Content">
+          <div class="tab-pane fade show active">
+            <div class="profile-settings">
+              <app-tab-section-heading [title]="activeLabel()" />
+              <div class="crm-data-imp-box bg-light p-3 border-solid">
+                @if (activeTab() === 'scheduledpickups') {
+                  <form
+                    class="main-filter-tab section-tab-block h-100 pb-2 class-filter-form"
+                    [formGroup]="pickupFilter"
+                    (ngSubmit)="loadScheduledPickups()"
+                  >
+                    <div class="row w-100 m-0">
+                      <div class="col-lg-4 col-md-5 col-sm-12 col-12">
+                        <label class="form-lable-update"><b>Class</b></label>
+                        <ejs-dropdownlist
+                          [fields]="classFields"
+                          [dataSource]="classes()"
+                          formControlName="classId"
+                          placeholder="Select Class"
+                          (change)="loadClassSessions($event.value)"
+                          popupHeight="300px"
+                          [zIndex]="1100"
+                          [allowFiltering]="true"
+                        ></ejs-dropdownlist>
+                      </div>
+                      <div class="col-lg-4 col-md-5 col-sm-12 col-12">
+                        <label class="form-lable-update"><b>Date</b></label>
+                        <ejs-dropdownlist
+                          [fields]="sessionFields"
+                          [dataSource]="classSessions()"
+                          formControlName="sessionId"
+                          [enabled]="pickupFilter.controls.sessionId.enabled"
+                          (change)="scheduledPickups.set([])"
+                          placeholder="Select Date"
+                          popupHeight="300px"
+                          [zIndex]="1100"
+                          [allowFiltering]="true"
+                        ></ejs-dropdownlist>
+                      </div>
+                      <div class="col-lg-2 col-md-2 col-sm-12 col-12">
+                        <button
+                          ejs-button
+                          type="submit"
+                          class="btn custom-btn addstoreBtn py-2 class-filter-apply platform-action-forward"
+                          [disabled]="pickupFilter.controls.sessionId.disabled || !pickupFilter.controls.sessionId.value"
+                         iconCss="bi bi-check2-circle">
+                          Apply
+                        </button>
+                      </div>
+                    </div>
+                  </form>
+                  @if (pickupDateMessage()) {
+                    <p class="home-config-status" role="status" aria-live="polite">
+                      <i class="bi bi-info-circle" aria-hidden="true"></i>
+                      {{ pickupDateMessage() }}
+                    </p>
+                  }
+                }
+
+                <div class="tabel-data table-preview-box bg-transparent mt-3 px-2">
+                  @if (!selectedPromoCode()) {
+                    <div
+                      class="table-top-btns d-flex justify-content-start flex-wrap class-list-toolbar"
+                    >
+                      <label class="campaign-search web-search-box class-search-box">
+                        <span class="sr-only">Search {{ activeLabel() }}</span>
+                        <ejs-textbox
+                          class="searchtext"
+                          type="text"
+                          [placeholder]="'Search ' + activeLabel() + '…'"
+                          (input)="search($any($event.event))"
+                          [showClearButton]="true"
+                        ></ejs-textbox>
+                        <span aria-hidden="true"></span>
+                      </label>
+                      @if (activeTab() === 'classes') {
+                        <a
+                          ejs-button
+                          [routerLink]="supportRoute('/class/add')"
+                          class="btn custom-btn addstoreBtn py-2 ms-lg-3 ms-md-3 ms-sm-3 ms-0 mb-3 platform-action-forward"
+                           iconCss="bi bi-plus-lg">Add Class</a>
+                      }
+                      @if (activeTab() === 'promocodes') {
+                        <a
+                          ejs-button
+                          [routerLink]="supportRoute('/class/promocodes/add')"
+                          class="btn custom-btn addstoreBtn py-2 ms-lg-3 ms-md-3 ms-sm-3 ms-0 mb-3 platform-action-forward"
+                           iconCss="bi bi-plus-lg">Add Promo Code</a>
+                      }
+                      @if (activeTab() === 'transportation') {
+                        <a
+                          ejs-button
+                          [routerLink]="supportRoute('/class/transportation-service/add')"
+                          class="btn custom-btn addstoreBtn py-2 ms-lg-3 ms-md-3 ms-sm-3 ms-0 mb-3 platform-action-forward"
+                           iconCss="bi bi-plus-lg">Add Service Provider</a>
+                      }
+                      @if (activeTab() === 'scheduledpickups') {
+                        <a
+                          ejs-button
+                          [routerLink]="supportRoute('/class/transportation-service')"
+                          class="btn custom-btn lightBtn py-2 ms-lg-3 ms-md-3 ms-sm-3 ms-0 mb-3 platform-action-primary"
+                           iconCss="bi bi-people">Manage Service Providers</a>
+                      }
+                    </div>
+                  }
+
+                  @if (activeTab() === 'classes') {
+                    <div class="table-responsive table-shield-box">
+                      <ejs-grid
+                        #platformDateGrid1
+                        [sortSettings]="{
+                          columns: [{ field: 'start_date', direction: 'Descending' }],
+                        }"
+                        #grid
+                        class="campaign-sync-grid table table-striped table-bordered"
+                        [dataSource]="classes()"
+                        [allowSorting]="true"
+                        [allowPaging]="true"
+                        [pageSettings]="pageSettings"
+                        [allowSelection]="false"
+                        [enableHover]="false"
+                      >
+                        <e-columns>
+                          <e-column
+                            field="name"
+                            headerText="Name"
+                            width="220"
+                            clipMode="EllipsisWithTooltip"
+                            textAlign="Left"
+                            headerTextAlign="Left"
+                          ></e-column>
+                          <e-column
+                            field="campaign_name"
+                            headerText="Campaign Association"
+                            width="240"
+                            clipMode="EllipsisWithTooltip"
+                            textAlign="Left"
+                            headerTextAlign="Left"
+                          ></e-column>
+                          <e-column
+                            [sortComparer]="compareGridDates(platformDateGrid1, 'start_date')"
+                            field="start_date"
+                            headerText="Start Date Time"
+                            width="210"
+                            clipMode="EllipsisWithTooltip"
+                            textAlign="Left"
+                            headerTextAlign="Left"
+                          >
+                            <ng-template #template let-data>
+                              {{ classStartDateTimeText(data) }}
+                            </ng-template>
+                          </e-column>
+                          <e-column
+                            [sortComparer]="compareGridDates(platformDateGrid1, 'end_date')"
+                            field="end_date"
+                            headerText="End Date Time"
+                            width="210"
+                            clipMode="EllipsisWithTooltip"
+                            textAlign="Left"
+                            headerTextAlign="Left"
+                          >
+                            <ng-template #template let-data>
+                              {{ classEndDateTimeText(data) }}
+                            </ng-template>
+                          </e-column>
+                          <e-column
+                            headerText="Action"
+                            width="150"
+                            textAlign="Center"
+                            headerTextAlign="Center"
+                          >
+                            <ng-template #template let-data>
+                              <div class="campaign-row-actions web-grid-actions">
+                                <a
+                                  title="Edit Class"
+                                  aria-label="Edit Class"
+                                  [routerLink]="supportRoute(['/class/edit', classId(data)])"
+                                   class="platform-grid-icon-action"><i class="bi bi-pencil-square" aria-hidden="true"></i
+                                ></a>
+                                <button
+                                  ejs-button
+                                  type="button"
+                                  title="Delete Class"
+                                  aria-label="Delete Class"
+                                  (click)="deleteClass(data)"
+                                 class="platform-grid-icon-action platform-action-stop">
+                                  <i class="bi bi-trash2" aria-hidden="true"></i>
+                                </button>
+                              </div>
+                            </ng-template>
+                          </e-column>
+                        </e-columns>
+                      </ejs-grid>
+                    </div>
+                  }
+
+                  @if (activeTab() === 'enrollment') {
+                    <div class="table-responsive table-shield-box">
+                      <ejs-grid
+                        #platformDateGrid2
+                        [sortSettings]="{
+                          columns: [{ field: 'class_date_time_str', direction: 'Descending' }],
+                        }"
+                        #grid
+                        class="campaign-sync-grid table table-striped table-bordered"
+                        [dataSource]="enrollments()"
+                        [allowSorting]="true"
+                        [allowPaging]="true"
+                        [allowFiltering]="true"
+                        [filterSettings]="{ type: 'Menu' }"
+                        [pageSettings]="pageSettings"
+                        [allowSelection]="false"
+                        [enableHover]="false"
+                      >
+                        <e-columns>
+                          <e-column
+                            field="class_name"
+                            headerText="Class Name"
+                            [allowFiltering]="false"
+                            width="240"
+                            clipMode="EllipsisWithTooltip"
+                            textAlign="Left"
+                            headerTextAlign="Left"
+                          ></e-column>
+                          <e-column
+                            [sortComparer]="
+                              compareGridDates(platformDateGrid2, 'class_date_time_str')
+                            "
+                            field="class_date_time_str"
+                            headerText="Class Date Time"
+                            [allowFiltering]="false"
+                            width="210"
+                            clipMode="EllipsisWithTooltip"
+                            textAlign="Left"
+                            headerTextAlign="Left"
+                          ></e-column>
+                          <e-column
+                            field="signup_count"
+                            headerText="# Attendees"
+                            width="140"
+                            textAlign="Right"
+                            headerTextAlign="Right"
+                          ></e-column>
+                          <e-column
+                            field="available_capacity"
+                            headerText="Available Capacity"
+                            [allowFiltering]="false"
+                            width="170"
+                            textAlign="Left"
+                            headerTextAlign="Left"
+                          ></e-column>
+                          <e-column
+                            headerText="Action"
+                            [allowFiltering]="false"
+                            width="150"
+                            textAlign="Center"
+                            headerTextAlign="Center"
+                          >
+                            <ng-template #template let-data>
+                              <button
+                                ejs-button
+                                type="button"
+                                class="platform-grid-icon-action btn btn-apply editbtn p-0 platform-action-secondary"
+                                title="Check Attendees"
+                                aria-label="Check Attendees"
+                                (click)="openAttendees(data)"
+                              >
+                                <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                              </button>
+                            </ng-template>
+                          </e-column>
+                        </e-columns>
+                      </ejs-grid>
+                    </div>
+                  }
+
+                  @if (activeTab() === 'orders') {
+                    <div class="table-responsive table-shield-box">
+                      <ejs-grid
+                        #grid
+                        class="campaign-sync-grid table table-striped table-bordered"
+                        [dataSource]="orders()"
+                        [allowSorting]="true"
+                        [allowPaging]="true"
+                        [pageSettings]="pageSettings"
+                        [allowSelection]="false"
+                        [enableHover]="false"
+                      >
+                        <e-columns>
+                          <e-column
+                            field="order_number"
+                            headerText="Order Number"
+                            width="150"
+                            clipMode="EllipsisWithTooltip"
+                            textAlign="Left"
+                            headerTextAlign="Left"
+                          ></e-column>
+                          <e-column
+                            field="status_state"
+                            headerText="Status"
+                            width="130"
+                            clipMode="EllipsisWithTooltip"
+                            textAlign="Left"
+                            headerTextAlign="Left">
+                            <ng-template #template let-data>
+                              {{ displayStatus(data.status_state) }}
+                            </ng-template>
+                          </e-column>
+                          <e-column
+                            field="email"
+                            headerText="Email"
+                            width="240"
+                            clipMode="EllipsisWithTooltip"
+                            textAlign="Left"
+                            headerTextAlign="Left"
+                          ></e-column>
+                          <e-column
+                            field="notes"
+                            headerText="Note"
+                            width="260"
+                            clipMode="EllipsisWithTooltip"
+                            textAlign="Left"
+                            headerTextAlign="Left"
+                          ></e-column>
+                          <e-column
+                            headerText="Action"
+                            width="120"
+                            textAlign="Center"
+                            headerTextAlign="Center"
+                          >
+                            <ng-template #template let-data>
+                              <a
+                                title="Edit Class Order"
+                                aria-label="Edit Class Order"
+                                [routerLink]="supportRoute(['/class/orderedit', orderId(data)])"
+                                 class="platform-grid-icon-action"><i class="bi bi-pencil-square" aria-hidden="true"></i
+                              ></a>
+                            </ng-template>
+                          </e-column>
+                        </e-columns>
+                      </ejs-grid>
+                    </div>
+                  }
+
+                  @if (activeTab() === 'promocodes' && !selectedPromoCode()) {
+                    <div class="table-responsive table-shield-box">
+                      <app-promo-code-grid
+                        [rows]="promoCodes()"
+                        category="class"
+                        [pageSettings]="pageSettings"
+                        (deleteRequested)="deletePromoCode($event)"
+                        (reportRequested)="selectedPromoCode.set($event)"
+                      />
+                    </div>
+                  }
+
+                  @if (activeTab() === 'promocodes' && selectedPromoCode()) {
+                    <app-class-promo-code-usage
+                      [promoCode]="selectedPromoCode()"
+                      (closed)="selectedPromoCode.set('')"
+                    />
+                  }
+
+                  @if (activeTab() === 'transportation') {
+                    <div class="table-responsive table-shield-box">
+                      <ejs-grid
+                        #grid
+                        class="campaign-sync-grid table table-striped table-bordered"
+                        [dataSource]="transportationServices()"
+                        [allowSorting]="true"
+                        [allowPaging]="true"
+                        [pageSettings]="pageSettings"
+                        [allowSelection]="false"
+                        [enableHover]="false"
+                      >
+                        <e-columns>
+                          <e-column
+                            field="company"
+                            headerText="Company"
+                            width="240"
+                            clipMode="EllipsisWithTooltip"
+                            textAlign="Left"
+                            headerTextAlign="Left"
+                          ></e-column>
+                          <e-column
+                            field="companyEmail"
+                            headerText="Company Email"
+                            width="240"
+                            clipMode="EllipsisWithTooltip"
+                            textAlign="Left"
+                            headerTextAlign="Left"
+                          ></e-column>
+                          <e-column
+                            field="companyPhone"
+                            headerText="Company Phone"
+                            width="180"
+                            clipMode="EllipsisWithTooltip"
+                            textAlign="Left"
+                            headerTextAlign="Left"
+                          ></e-column>
+                          <e-column
+                            headerText="Action"
+                            width="150"
+                            textAlign="Center"
+                            headerTextAlign="Center"
+                          >
+                            <ng-template #template let-data>
+                              <div class="campaign-row-actions web-grid-actions">
+                                <a
+                                  title="Edit Service Provider"
+                                  aria-label="Edit Service Provider"
+                                  [routerLink]="supportRoute([
+                                    '/class/transportation-service/edit',
+                                    transportationId(data),
+                                  ])"
+                                   class="platform-grid-icon-action"><i class="bi bi-pencil-square" aria-hidden="true"></i
+                                ></a>
+                                <button
+                                  ejs-button
+                                  type="button"
+                                  title="Delete Service Provider"
+                                  aria-label="Delete Service Provider"
+                                  (click)="deleteTransportation(data)"
+                                 class="platform-grid-icon-action platform-action-stop">
+                                  <i class="bi bi-trash2" aria-hidden="true"></i>
+                                </button>
+                              </div>
+                            </ng-template>
+                          </e-column>
+                        </e-columns>
+                      </ejs-grid>
+                    </div>
+                  }
+
+                  @if (activeTab() === 'scheduledpickups') {
+                    <div class="table-responsive table-shield-box">
+                      <ejs-grid
+                        #grid
+                        class="campaign-sync-grid table table-striped table-bordered"
+                        [dataSource]="scheduledPickups()"
+                        [allowSorting]="true"
+                        [allowPaging]="true"
+                        [pageSettings]="pageSettings"
+                        [allowSelection]="false"
+                        [enableHover]="false"
+                      >
+                        <e-columns>
+                          <e-column
+                            field="contact_information_name"
+                            headerText="Contact Name"
+                            width="170"
+                            clipMode="EllipsisWithTooltip"
+                            textAlign="Left"
+                            headerTextAlign="Left"
+                          ></e-column>
+                          <e-column
+                            field="contact_information_email"
+                            headerText="Contact Email"
+                            width="220"
+                            clipMode="EllipsisWithTooltip"
+                            textAlign="Left"
+                            headerTextAlign="Left"
+                          ></e-column>
+                          <e-column
+                            field="transportation_contact_info_name"
+                            headerText="Service Company"
+                            width="210"
+                            clipMode="EllipsisWithTooltip"
+                            textAlign="Left"
+                            headerTextAlign="Left"
+                          ></e-column>
+                          <e-column
+                            field="transportation_contact_info_email"
+                            headerText="Service Email"
+                            width="220"
+                            clipMode="EllipsisWithTooltip"
+                            textAlign="Left"
+                            headerTextAlign="Left"
+                          ></e-column>
+                          <e-column
+                            field="transportation_contact_info_phone"
+                            headerText="Service Phone"
+                            width="160"
+                            clipMode="EllipsisWithTooltip"
+                            textAlign="Left"
+                            headerTextAlign="Left"
+                          ></e-column>
+                          <e-column
+                            field="status_state"
+                            headerText="Pickup Status"
+                            width="160"
+                            clipMode="EllipsisWithTooltip"
+                            textAlign="Left"
+                            headerTextAlign="Left">
+
+                            <ng-template #template let-data>
+                              {{ displayStatus(data.status_state) }}
+                            </ng-template>
+                          </e-column>
+                          <e-column
+                            headerText="Action"
+                            width="120"
+                            textAlign="Center"
+                            headerTextAlign="Center"
+                          >
+                            <ng-template #template let-data>
+                              <a
+                                title="Scheduled Pickup Details"
+                                aria-label="Scheduled Pickup Details"
+                                [routerLink]="supportRoute([
+                                  '/class/scheduled-pickups/details',
+                                  pickupFilter.controls.classId.value,
+                                  pickupSessionId(data),
+                                  pickupId(data),
+                                ])"
+                                 class="platform-grid-icon-action"><i class="bi bi-pencil-square" aria-hidden="true"></i
+                              ></a>
+                            </ng-template>
+                          </e-column>
+                        </e-columns>
+                      </ejs-grid>
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </article>
+  </section>
+</main>

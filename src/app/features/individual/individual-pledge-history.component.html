@@ -1,0 +1,79 @@
+<app-individual-feature-shell
+  title="Pledge"
+  titleLight="Payments"
+  active="pledgedonation"
+  heroImage="/assets/individual-dashboard/pledge-donate-sm.png"
+>
+  <div class="platform-page-actions"><a
+      ejs-button
+      routerLink="/individualdashboard/pledgedonation"
+      class="ga-back-button btn custom-btn lightBtn py-2 platform-action-back"
+       iconCss="bi bi-arrow-left">Go Back</a></div>
+  <div class="individual-web-actions">
+    
+  </div>
+  <div class="individual-web-card pledge-history-panel">
+    @if (receiptError()) { <p role="alert">{{ receiptError() }}</p> }
+    @if (details()) {
+    <div class="pledge-history-summary">
+      <h2>Pledge Donation History</h2>
+      <section>
+        <span>Due Date:</span
+        ><strong>{{
+          stringValue(details()?.["due_date"]) | date: "MM/dd/yyyy"
+        }}</strong>
+      </section>
+      <section>
+        <span>Balance:</span
+        ><strong>{{ numberValue(details()?.["balance"]) | currency }}</strong>
+      </section>
+      <section>
+        <span>YTD:</span
+        ><strong>{{ numberValue(details()?.["ytd"]) | currency }}</strong>
+      </section>
+    </div>
+    <div class="table-responsive table-shield-box individual-table-wrap">
+      <ejs-grid #platformDateGrid1
+        [sortSettings]="{
+          columns: [{ field: 'create_date', direction: 'Descending' }],
+        }"
+        class="campaign-sync-grid"
+        [dataSource]="rows()"
+        [allowPaging]="true"
+        [allowSorting]="true"
+        [pageSettings]="{ pageSize: 10 }"
+      >
+        <e-columns>
+          <e-column field="donationType" headerText="Donation Type" width="150" textAlign="Left" headerTextAlign="Left">
+            <ng-template #template let-data>{{ data.donationType || data.donation_type || '—' }}</ng-template>
+          </e-column>
+          <e-column headerText="Tax Receipt" width="140" textAlign="Left" headerTextAlign="Left">
+            <ng-template #template let-data>
+              @if (data.receiptUrl) { <a [href]="data.receiptUrl" target="_blank" rel="noopener">View Receipt</a> }
+              @else { <span>No receipt link was returned. Contact the organization if you need a receipt.</span> }
+            </ng-template>
+          </e-column>
+          <e-column
+            [sortComparer]="compareGridDates(platformDateGrid1, 'create_date')"
+            field="create_date"
+            headerText="Date"
+            width="160"
+            type="date"
+            format="MM/dd/yyyy"
+            textAlign="Left"
+            headerTextAlign="Left"
+          ></e-column>
+          <e-column
+            field="pledge_amount"
+            headerText="Donation"
+            width="140"
+            format="C2"
+            textAlign="Right"
+            headerTextAlign="Right"
+          ></e-column>
+        </e-columns>
+      </ejs-grid>
+    </div>
+    }
+  </div>
+</app-individual-feature-shell>

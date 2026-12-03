@@ -1,0 +1,538 @@
+<section
+  class="terms-sections-list p-0 resource-publishing"
+  [attr.aria-busy]="busy()"
+>
+  @if (localPreview) {
+  <p role="status" class="alert alert-info">
+    Local test preview. Resources and uploads are saved only on this computer.
+  </p>
+  }
+  @if (showEmailUpload()) {
+    <app-marketing-content-upload (saved)="emailDesignSaved($event)" (cancelled)="showEmailUpload.set(false)" />
+  }
+  <div class="tabel-data table-preview-box bg-transparent">
+    <div
+      class="table-top-btns d-flex justify-content-start flex-wrap operations-list-toolbar"
+    >
+      <label class="campaign-search web-search-box">
+        <span class="sr-only">Search resources</span>
+        <ejs-textbox
+          placeholder="Search resources"
+          (input)="resourceGrid.search($event.value || '')"
+          [showClearButton]="true"
+        />
+        <span aria-hidden="true"></span>
+      </label>
+      <button
+        ejs-button
+        type="button"
+        class="btn custom-btn addstoreBtn py-2 mb-3 platform-action-forward"
+        [disabled]="busy() || !allowed()"
+        (click)="newResource()"
+       iconCss="bi bi-plus-lg">
+        Add Resource
+      </button>
+      <button ejs-button type="button" class="btn custom-btn purpleBtn py-2 mb-3 platform-action-secondary" [disabled]="busy() || !allowed()" (click)="openEmailUpload()" iconCss="bi bi-upload">Upload email design</button>
+      <a routerLink="/resources" class="btn custom-btn lightBtn py-2 ms-3 mb-3 platform-action-secondary"
+        ><i class="bi bi-eye" aria-hidden="true"></i> View public Resource Center</a>
+    </div>
+    <div class="table-responsive table-shield-box">
+      <ejs-grid
+        #resourceGrid
+        [dataSource]="items()"
+        [allowSorting]="true"
+        [allowPaging]="true"
+        [pageSettings]="pageSettings"
+        [allowSelection]="false"
+        [enableHover]="false"
+        class="campaign-sync-grid table table-striped table-bordered"
+      >
+        <e-columns>
+          <e-column
+            field="title"
+            headerText="Title"
+            width="250"
+            clipMode="EllipsisWithTooltip"
+            textAlign="Left"
+            headerTextAlign="Left"
+          ></e-column>
+          <e-column
+            field="type"
+            headerText="Format"
+            width="150"
+            textAlign="Left"
+            headerTextAlign="Left"
+          ></e-column>
+          <e-column
+            field="category"
+            headerText="Category"
+            width="150"
+            textAlign="Left"
+            headerTextAlign="Left"
+          ></e-column>
+          <e-column
+            field="status"
+            headerText="Status"
+            width="120"
+            textAlign="Left"
+            headerTextAlign="Left"
+          ></e-column>
+          <e-column
+            headerText="Action"
+            width="290"
+            textAlign="Center"
+            headerTextAlign="Center"
+          >
+            <ng-template #template let-data>
+              <button
+                ejs-button
+                type="button"
+                class="platform-grid-icon-action btn-apply editbtn resource-edit-action platform-action-secondary"
+                [disabled]="busy()"
+                (click)="edit(data.content_id)"
+                [attr.aria-label]="'Edit ' + data.title"
+                title="Edit Resource"
+              >
+                <i class="bi bi-pencil-square" aria-hidden="true"></i>
+              </button>
+              @if (canPromote) {
+              <button
+                ejs-button
+                type="button"
+                class="btn-apply resource-promote-action platform-action-secondary"
+                [disabled]="busy() || !allowed() || data.status === 'archived'"
+                (click)="promote(data)"
+                [attr.aria-label]="'Promote ' + data.title + ' to Production'"
+                title="Promote to Production (creates a draft)"
+              >
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path
+                    d="M12 16V3m-5 5 5-5 5 5M4 15v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </button>
+              }
+              <button
+                ejs-button
+                type="button"
+                class="btn-apply resource-archive-action platform-action-stop"
+                [disabled]="busy() || !allowed() || data.status === 'archived'"
+                (click)="archive(data)"
+                [attr.aria-label]="'Archive ' + data.title"
+                title="Archive resource"
+              >
+                <i class="bi bi-archive" aria-hidden="true"></i>
+              </button>
+              <button
+                ejs-button
+                type="button"
+                class="platform-grid-icon-action btn-apply resource-delete-action platform-action-secondary"
+                [disabled]="busy() || !allowed()"
+                (click)="delete(data)"
+                [attr.aria-label]="'Permanently delete ' + data.title"
+                title="Permanently delete resource"
+              >
+                <i class="bi bi-trash2" aria-hidden="true"></i>
+              </button>
+            </ng-template>
+          </e-column>
+        </e-columns>
+        <ng-template #emptyRecordTemplate>No saved resources yet.</ng-template>
+      </ejs-grid>
+    </div>
+  </div>
+  <div
+    class="tabel-data table-preview-box operations-edit-panel resource-form-card mt-4"
+  >
+    @if (error()) {
+    <p role="alert" class="alert alert-danger">{{ error() }}</p>
+    } @if (notice()) {
+    <p role="status" class="alert alert-success">{{ notice() }}</p>
+    } @if (!allowed() && !busy()) {
+    <button
+      ejs-button
+      type="button"
+      class="btn custom-btn lightBtn py-2 platform-action-secondary"
+      (click)="load()"
+     iconCss="bi bi-arrow-clockwise">
+      Retry access
+    </button>
+    } @if (busy()) {
+    <p role="status">Loading…</p>
+    } @if (uploadingKind() === 'video') {
+    <button
+      ejs-button
+      type="button"
+      class="btn custom-btn lightBtn platform-action-stop"
+      (click)="cancelVideoUpload()"
+     iconCss="bi bi-x-lg">
+      Cancel video upload
+    </button>
+    } @if (allowed()) {
+    <form class="edit-store-form-update" (ngSubmit)="save()">
+      <fieldset [disabled]="busy() || !allowed()">
+        <legend>{{ draft.content_id ? 'Edit resource' : 'New draft' }}</legend>
+        <p class="status-label">
+          Status: {{ draft.status }} @if (dirty()) { · Unsaved changes }
+        </p>
+        <div class="resource-field">
+          <label class="form-lable-update" for="resource-field-1">Title</label
+          ><ejs-textbox
+            id="resource-field-1"
+            [htmlAttributes]="{ 'aria-label': 'Title' }"
+            [enabled]="!busy() && allowed()"
+            name="title"
+            required
+            maxlength="200"
+            [(ngModel)]="draft.title"
+            (ngModelChange)="changed()"
+          ></ejs-textbox>
+        </div>
+        <div class="editor-row">
+          <div class="resource-field">
+            <label class="form-lable-update" for="resource-type">Format</label>
+            <ejs-dropdownlist
+              id="resource-type"
+              [popupHeight]="dropdownHeight(formatOptions.length)"
+              [htmlAttributes]="{ 'aria-label': 'Format' }"
+              name="type"
+              [enabled]="!busy() && allowed()"
+              [dataSource]="formatOptions"
+              [fields]="optionFields"
+              [(ngModel)]="selectedFormat"
+              (ngModelChange)="changed()"
+            ></ejs-dropdownlist>
+          </div>
+          <div class="resource-field">
+            <label class="form-lable-update" for="resource-category"
+              >Category</label
+            >
+            <ejs-dropdownlist
+              id="resource-category"
+              [popupHeight]="dropdownHeight(categories().length)"
+              [htmlAttributes]="{ 'aria-label': 'Category' }"
+              name="category"
+              [enabled]="!busy() && allowed()"
+              [dataSource]="categories()"
+              [fields]="categoryFields"
+              [(ngModel)]="draft.category"
+              (ngModelChange)="changed()"
+            ></ejs-dropdownlist>
+          </div>
+        </div>
+        <div class="resource-field">
+          <label class="form-lable-update" for="resource-visibility">Where should this content appear?</label>
+          <ejs-dropdownlist
+            id="resource-visibility"
+            name="visibility"
+            [htmlAttributes]="{ 'aria-label': 'Where should this content appear?' }"
+            [popupHeight]="dropdownHeight(visibilityOptions.length)"
+            [enabled]="!busy() && allowed()"
+            [dataSource]="visibilityOptions"
+            [fields]="optionFields"
+            [(ngModel)]="draft.visibility"
+            (ngModelChange)="changed()"
+          ></ejs-dropdownlist>
+          <p>Public content appears in Resource Center listings when published. Email-only content can be used in emails without appearing on the website.</p>
+        </div>
+        @if (selectedFormat === 'article') {
+        <label class="form-lable-update" for="article-type">Article type</label>
+        <ejs-dropdownlist
+          id="article-type"
+              [popupHeight]="dropdownHeight(articleOptions.length)"
+          name="articleType"
+          [enabled]="!busy() && allowed()"
+          [dataSource]="articleOptions"
+          [fields]="optionFields"
+          [(ngModel)]="selectedArticleType"
+          (ngModelChange)="changed()"
+        ></ejs-dropdownlist>
+        }
+        @if (draft.type === 'external') {
+          <div class="resource-field">
+            <label class="form-lable-update" for="external-article-url">Article URL</label>
+            <ejs-textbox id="external-article-url" name="externalUrl"
+              [htmlAttributes]="{ 'aria-label': 'Article URL', 'aria-describedby': 'external-article-help' }"
+              [enabled]="!busy() && allowed()" maxlength="2048"
+              placeholder="https://example.com/article"
+              [(ngModel)]="draft.external_url" (ngModelChange)="changed()"></ejs-textbox>
+            <p id="external-article-help">Required. Read more opens this online article in a new tab. Article text and files are optional.</p>
+          </div>
+        }
+        <div class="resource-field">
+          <label class="form-lable-update" for="resource-field-2">Summary</label
+          ><ejs-textbox
+            id="resource-field-2"
+            [htmlAttributes]="{ 'aria-label': 'Summary' }"
+            [enabled]="!busy() && allowed()"
+            [multiline]="true"
+            name="summary"
+            rows="3"
+            maxlength="2000"
+            [(ngModel)]="draft.summary"
+            (ngModelChange)="changed()"
+          ></ejs-textbox>
+        </div>
+        <div class="resource-field">
+          <label class="form-lable-update" for="resource-field-3"
+            >Article text or introduction</label
+          ><ejs-textbox
+            id="resource-field-3"
+            [htmlAttributes]="{ 'aria-label': 'Article text or introduction' }"
+            [enabled]="!busy() && allowed()"
+            [multiline]="true"
+            name="body"
+            rows="8"
+            [(ngModel)]="draft.body"
+            (ngModelChange)="changed()"
+          ></ejs-textbox>
+        </div>
+        <div class="editor-row">
+          <div class="resource-field">
+            <label class="form-lable-update" for="resource-field-4"
+              >Author</label
+            ><ejs-textbox
+              id="resource-field-4"
+              [htmlAttributes]="{ 'aria-label': 'Author' }"
+              [enabled]="!busy() && allowed()"
+              name="author"
+              [(ngModel)]="draft.author"
+              (ngModelChange)="changed()"
+            ></ejs-textbox>
+          </div>
+          <div class="resource-field">
+            <label class="form-lable-update" for="resource-field-5">Slug</label
+            ><ejs-textbox
+              id="resource-field-5"
+              [htmlAttributes]="{ 'aria-label': 'Slug' }"
+              [enabled]="!busy() && allowed()"
+              name="slug"
+              [(ngModel)]="draft.slug"
+              (ngModelChange)="changed()"
+              placeholder="Generated from the title"
+            ></ejs-textbox>
+          </div>
+        </div>
+        <div class="resource-field">
+          <label class="form-lable-update" for="resource-field-6"
+            >Topics, separated by commas</label
+          ><ejs-textbox
+            id="resource-field-6"
+            [htmlAttributes]="{ 'aria-label': 'Topics, separated by commas' }"
+            [enabled]="!busy() && allowed()"
+            name="tags"
+            [ngModel]="draft.tags.join(', ')"
+            (ngModelChange)="setTags($event)"
+          ></ejs-textbox>
+        </div>
+        <label class="check"
+          ><ejs-checkbox
+            name="featured"
+            [(ngModel)]="draft.featured"
+            (ngModelChange)="changed()"
+          />
+          Feature this resource</label
+        >
+
+        <div class="uploads">
+          <div class="resource-field">
+            <label class="form-lable-update" for="resource-video-url"
+              >Video URL</label
+            >
+            <ejs-textbox
+              id="resource-video-url"
+              name="videoUrl"
+              [htmlAttributes]="{ 'aria-label': 'Video URL' }"
+              [enabled]="!busy() && allowed()"
+              [ngModel]="draft.video_url"
+              (ngModelChange)="setVideoUrl($event)"
+              placeholder="https://resources.gogiveanywhere.com/webinars/video.mp4"
+            />
+            <p class="text-muted">
+              Paste a direct HTTPS video link or upload an MP4 below. Use
+              browser-ready H.264/AAC video. Uploaded videos are public
+              marketing assets, even while the resource is a draft.
+            </p>
+            @if (safeVideoUrl()) {
+            <video
+              controls
+              playsinline
+              preload="metadata"
+              [src]="safeVideoUrl()"
+              [poster]="draft.hero_image_url"
+              aria-label="Resource video preview"
+              style="width: 100%; max-height: 420px"
+              (error)="
+                    videoPreviewError.set(
+                      'Unable to play this video. Check its URL, access permissions, and encoding.'
+                    )
+                  "
+            ></video>
+            } @if (videoPreviewError()) {
+            <p role="alert">{{ videoPreviewError() }}</p>
+            }
+          </div>
+          <h2>Resource files</h2>
+          <p>
+            Upload an HTML newsletter, a PDF, or both. HTML imports extract
+            embedded images automatically. Images and PDFs can be up to 3 MiB
+            each.
+          </p>
+          <p>
+            Uploaded files have shareable URLs, including files attached to
+            drafts. Use this for public marketing materials.
+          </p>
+          <div class="attachment-grid">
+            @for (attachment of attachmentTypes; track attachment.kind) {
+            <app-resource-attachment
+              [kind]="attachment.kind"
+              [title]="attachment.title"
+              [help]="attachment.help"
+              [extensions]="attachment.extensions"
+              [buttonLabel]="attachment.buttonLabel"
+              [maxBytes]="attachment.maxBytes"
+              [url]="attachmentUrl(attachment.kind)"
+              [filename]="
+                    attachment.kind === 'video'
+                      ? draft.video_filename
+                      : attachmentInfo()[attachment.kind]?.name || ''
+                  "
+              [size]="
+                    attachment.kind === 'video'
+                      ? draft.video_size_bytes
+                      : attachmentInfo()[attachment.kind]?.size
+                  "
+              [disabled]="busy() || !allowed()"
+              [resourceKey]="draft.content_id"
+              [progress]="uploadingKind() === attachment.kind ? uploadProgress() : ''"
+              [error]="uploadErrors()[attachment.kind] || ''"
+              (selectedFile)="upload($event, attachment.kind)"
+              (removed)="removeFile(attachment.kind)"
+            />
+            }
+          </div>
+          @if (draft.html_document_id || draft.pdf_url) {
+          <ejs-accordion
+            ><e-accordionitems
+              ><e-accordionitem header="Advanced: links and identifiers"
+                ><ng-template #content>
+                  @if (draft.content_id) {
+                  <div class="resource-field">
+                    <label class="form-lable-update" for="resource-crm-id"
+                      >Resource ID for CRM marketing templates</label
+                    ><ejs-textbox
+                      id="resource-crm-id"
+                      [readonly]="true"
+                      [value]="draft.content_id"
+                    ></ejs-textbox>
+                  </div>
+                  <p class="text-muted">
+                    Use “Use in an email” below to choose this content in the email builder. These identifiers are only needed for advanced CRM integrations.
+                  </p>
+                  } @if (draft.html_document_id) {
+                  <div class="resource-field">
+                    <label class="form-lable-update" for="resource-field-7"
+                      >HTML document ID for CRM templates</label
+                    ><ejs-textbox
+                      id="resource-field-7"
+                      [htmlAttributes]="{
+                              'aria-label': 'HTML document ID for CRM templates',
+                            }"
+                      [enabled]="!busy() && allowed()"
+                      [readonly]="true"
+                      [value]="draft.html_document_id"
+                    ></ejs-textbox>
+                  </div>
+                  } @if (draft.pdf_url) {
+                  <div class="resource-field">
+                    <label class="form-lable-update" for="resource-field-8"
+                      >PDF link for marketing emails</label
+                    ><ejs-textbox
+                      id="resource-field-8"
+                      [htmlAttributes]="{ 'aria-label': 'PDF link for marketing emails' }"
+                      [enabled]="!busy() && allowed()"
+                      [readonly]="true"
+                      [value]="draft.pdf_url"
+                    ></ejs-textbox>
+                  </div>
+                  }</ng-template
+                ></e-accordionitem
+              ></e-accordionitems
+            ></ejs-accordion
+          >
+          }
+        </div>
+        <div class="editor-actions">
+          @if (draft.content_id && !dirty() && draft.status !== 'archived' && (draft.visibility === 'marketing_email' || draft.status === 'published')) {
+            <a class="btn custom-btn platform-action-forward" routerLink="/operations/marketing" [queryParams]="{ resource: draft.content_id }"><i class="bi bi-envelope" aria-hidden="true"></i> Use in an email</a>
+          }
+          <button ejs-button type="submit" class="btn custom-btn greenBtn py-2 platform-action-forward" iconCss="bi bi-save">
+            {{ draft.status === 'published' ? 'Save published changes' : 'Save
+            draft' }}
+          </button>
+          @if (draft.content_id && draft.status !== 'published') {
+          <button
+            ejs-button
+            type="button"
+            class="btn custom-btn lightBtn py-2 platform-action-forward"
+            [disabled]="dirty()"
+            (click)="publish(true)"
+           iconCss="bi bi-rocket-takeoff">
+            Publish resource
+          </button>
+          } @if (draft.content_id && draft.status === 'published') {
+          <button
+            ejs-button
+            type="button"
+            class="btn custom-btn lightBtn py-2 platform-action-stop"
+            [disabled]="dirty()"
+            (click)="publish(false)"
+           iconCss="bi bi-x-circle">
+            Unpublish
+          </button>
+          <a
+            [routerLink]="['/resources/read', draft.content_id, draft.slug]"
+            class="inline-link"
+            >View published page</a
+          >
+          } @if (draft.content_id && draft.status !== 'archived') {
+          <button
+            ejs-button
+            type="button"
+            class="btn custom-btn pinkBtn py-2 platform-action-stop"
+            [disabled]="dirty()"
+            (click)="archive()"
+           iconCss="bi bi-trash2">
+            Archive
+          </button>
+          }
+        </div>
+        @if (draft.content_id && draft.status === 'published') {
+        <div class="resource-field">
+          <label class="form-lable-update" for="resource-field-9"
+            >Public resource link</label
+          ><ejs-textbox
+            id="resource-field-9"
+            [htmlAttributes]="{ 'aria-label': 'Public resource link' }"
+            [enabled]="!busy() && allowed()"
+            [readonly]="true"
+            [value]="publicLink()"
+          ></ejs-textbox>
+        </div>
+        }
+      </fieldset>
+    </form>
+    }
+  </div>
+</section>

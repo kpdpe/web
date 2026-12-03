@@ -1,0 +1,8 @@
+@for (section of sections; track section.label) {
+  <div class="web-menu-section-heading">{{ section.label }}</div>
+  @for (item of section.items; track item.path) {
+    <a class="web-campaign-menu-item" [class.active]="active(item.path)" [attr.aria-current]="active(item.path) ? 'page' : null" [routerLink]="base.concat(item.path)">
+      <i class="bi" [class]="'bi ' + item.icon" aria-hidden="true"></i><span>{{ item.label }}</span>
+    </a>
+  }
+}

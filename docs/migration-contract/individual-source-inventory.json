@@ -1,0 +1,2573 @@
+{
+  "note": "Static scope inventory, not a claim of semantic or live parity.",
+  "repositories": {
+    "source": {
+      "root": "E:/GiveAnywhere/WebApps/GoGiveAnywhere.Web",
+      "head": "373b2375986a39923e321f2529db070bb8ef11a7",
+      "files": [
+        {
+          "file": "src/app/pages/components/individual/dashboard/dashboard.component.css",
+          "sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "lines": 2,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/individual/dashboard/dashboard.component.html",
+          "sha256": "a4aca5fe6c0f050edb2656683d0e1f78d57360c507d665f7ad395646ebc0caf1",
+          "lines": 166,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/individual/dashboard/dashboard.component.spec.ts",
+          "sha256": "5b809002ece9fce51831fcf10f72ae37599347419a11f4c9578bc4211dcefe1c",
+          "lines": 24,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/individual/dashboard/dashboard.component.ts",
+          "sha256": "f1cd9afc27d043c2474075953c97b2d568e6bc36741301a74c48d83d4e6dd577",
+          "lines": 254,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/individual/donate/donate.component.css",
+          "sha256": "7e993aad9f6654a77780635596b63d66e6bd51d24b4e81c10510df7eab5cb2f6",
+          "lines": 14,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/individual/donate/donate.component.html",
+          "sha256": "a7b8835719f5cf1c44d903a47821aa6655b6673bd0bf33112235973ef80b29d2",
+          "lines": 290,
+          "controls": [
+            "<ejs-radiobutton",
+            "<ejs-dropdownlist",
+            "<ejs-textbox",
+            "<ejs-grid"
+          ],
+          "actions": [
+            "onExit();",
+            "onExit();",
+            "onFilter()",
+            "getDonateURL(campaign)",
+            "togglePanel('flush-collapseOne')"
+          ],
+          "fields": [
+            "country",
+            "state",
+            "keyword"
+          ]
+        },
+        {
+          "file": "src/app/pages/components/individual/donate/donate.component.spec.ts",
+          "sha256": "eabfe4854431c0f56f761ff19100999321aab1d509c032703a131eba7f9cb24b",
+          "lines": 24,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/individual/donate/donate.component.ts",
+          "sha256": "b1d95dc7478464f4a9941db02714642a5100a6c5d195fd9b933be206364a9d61",
+          "lines": 453,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/individual/individual-routing.module.ts",
+          "sha256": "923a9f8d93c11684f897e42addfa2b8cc1eb130c5cf45c9230e29a13f570472c",
+          "lines": 37,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/individual/individual.module.ts",
+          "sha256": "d91a026719b07f99f5bb15b695f1cd7f2f4c9051ed64649cf86bf4b332072e76",
+          "lines": 108,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/individual/manage-sponsorship/individual-team-add-edit/individual-team-add-edit.component.css",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "lines": 1,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/individual/manage-sponsorship/individual-team-add-edit/individual-team-add-edit.component.html",
+          "sha256": "f05a187117a0f3d695a3c681a53d42f90992c9dcceae79c6a1752f836527c38f",
+          "lines": 247,
+          "controls": [
+            "<ejs-textbox",
+            "<ejs-numerictextbox"
+          ],
+          "actions": [
+            "hasTargetGoalChange($any($event.target).checked)",
+            "saveTeam()",
+            "cancelTeamForm()",
+            "hasTargetGoalChange($any($event.target).checked)",
+            "saveTeam()",
+            "onExit()"
+          ],
+          "fields": [
+            "name",
+            "captain_name",
+            "captain_email",
+            "has_target_goal",
+            "goal_amount",
+            "tagline",
+            "message",
+            "name",
+            "tagline",
+            "captain_name",
+            "captain_email",
+            "has_target_goal",
+            "goal_amount",
+            "message"
+          ]
+        },
+        {
+          "file": "src/app/pages/components/individual/manage-sponsorship/individual-team-add-edit/individual-team-add-edit.component.spec.ts",
+          "sha256": "bd9aecbc82ae1d6288d4fcb0097fdc8b77023e005c43e32152f326aa9d4326d7",
+          "lines": 24,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/individual/manage-sponsorship/individual-team-add-edit/individual-team-add-edit.component.ts",
+          "sha256": "778b4d78d6f2d5d80a63fc703d400155dc97f3606e862d25f84c0eb091126914",
+          "lines": 232,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/individual/manage-sponsorship/sponsor-downloads/sponsor-downloads.component.css",
+          "sha256": "bff7006703eec058fa3511347547f8e7bc1a42c86b0bd407f51e72bb23fa8b88",
+          "lines": 10,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/individual/manage-sponsorship/sponsor-downloads/sponsor-downloads.component.html",
+          "sha256": "8aded62f4f3a71e1c72e3a66c59b8b5b0f5baf0bcce285510efea7f6d2d5a5c0",
+          "lines": 80,
+          "controls": [],
+          "actions": [
+            "downloadQrCode()",
+            "showChildModal()",
+            "hideChildModal()",
+            "onCreatePersonalPosterSubmit()"
+          ],
+          "fields": [
+            "message"
+          ]
+        },
+        {
+          "file": "src/app/pages/components/individual/manage-sponsorship/sponsor-downloads/sponsor-downloads.component.spec.ts",
+          "sha256": "547fffee2920694e1faadb9a3d22bca6b1c3fb867a420bf4c62d5bc9641196fd",
+          "lines": 24,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/individual/manage-sponsorship/sponsor-downloads/sponsor-downloads.component.ts",
+          "sha256": "0056e3d00a3a5ca8d95cc0814c450d5f455f63bd21aa1eba58bba872bf5eec3b",
+          "lines": 154,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/individual/manage-sponsorship/sponsor-form/sponsor-form.component.css",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "lines": 1,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/individual/manage-sponsorship/sponsor-form/sponsor-form.component.html",
+          "sha256": "d30d42e38c5b9e9ecadb0454f0856301511e66ec39becbc9b58457036a9d6235",
+          "lines": 186,
+          "controls": [
+            "<ejs-radiobutton",
+            "<ejs-dropdownlist",
+            "<ejs-textbox",
+            "<ejs-grid"
+          ],
+          "actions": [
+            "onFilter()",
+            "orgRowSelected($event)",
+            "addSponsorship(campaign)",
+            "removeImage()",
+            "selectFile.click()",
+            "removeImageFile() && (selectFile.value = null)",
+            "this.clickUpload($event.target, $event)",
+            "saveUserMotivationData()",
+            "onCancel()"
+          ],
+          "fields": [
+            "country",
+            "state",
+            "keyword",
+            "about_tagline",
+            "about_motivation",
+            "about_youtubelink"
+          ]
+        },
+        {
+          "file": "src/app/pages/components/individual/manage-sponsorship/sponsor-form/sponsor-form.component.spec.ts",
+          "sha256": "efbf2072a1e84d9bb1c4fbbd17d7da93cf279167cc8eeb4dda6db4312915e515",
+          "lines": 24,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/individual/manage-sponsorship/sponsor-form/sponsor-form.component.ts",
+          "sha256": "022cc10887f25cd4afe1a2e5b832e3b51c5a439a7de4b8219e6868937412ca18",
+          "lines": 629,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/individual/manage-sponsorship/sponsor-team-fundraising/sponsor-team-fundraising.component.css",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "lines": 1,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/individual/manage-sponsorship/sponsor-team-fundraising/sponsor-team-fundraising.component.html",
+          "sha256": "0b0847048da4d31fda599072d63d6e723dc4224caf4537a359577cd3b99e64b8",
+          "lines": 48,
+          "controls": [
+            "<ejs-grid"
+          ],
+          "actions": [
+            "addTeam()",
+            "goToTeamsWhiteLabel(data)",
+            "editTeam(data)",
+            "deleteTeam(data)"
+          ],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/individual/manage-sponsorship/sponsor-team-fundraising/sponsor-team-fundraising.component.spec.ts",
+          "sha256": "f8815a92c3a47ea94388f0b63e5e07bb984f47b3521ccc522cae2ff61ea1e29c",
+          "lines": 24,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/individual/manage-sponsorship/sponsor-team-fundraising/sponsor-team-fundraising.component.ts",
+          "sha256": "b69e0549bc84a33f41f23e4c50d06f57bde82c34e48a3a24cf477a34333f8c34",
+          "lines": 141,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/individual/newui-individual-pledge-donation/newui-individual-pledge-donation.component.css",
+          "sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "lines": 2,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/individual/newui-individual-pledge-donation/newui-individual-pledge-donation.component.html",
+          "sha256": "f84c93011d5664eef4b5da842a6608a64469529145f1607b8bb33c8dbb648ec6",
+          "lines": 209,
+          "controls": [
+            "<ejs-grid"
+          ],
+          "actions": [
+            "goToPledgePayment(data)",
+            "deletePledgeData(data)",
+            "togglePanel('flush-collapseOne')"
+          ],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/individual/newui-individual-pledge-donation/newui-individual-pledge-donation.component.spec.ts",
+          "sha256": "d2186405df879ffdab66e202580921877e07f850938e3884617e4c63da0467d8",
+          "lines": 24,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/individual/newui-individual-pledge-donation/newui-individual-pledge-donation.component.ts",
+          "sha256": "a12d9ff3d5e60b3fb2b660a9392a1d6f6b6d5326595ee3f91cfaaece0fcf2092",
+          "lines": 217,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/individual/newui-individual-recurring-donations/newui-individual-recurring-donations.component.css",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "lines": 1,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/individual/newui-individual-recurring-donations/newui-individual-recurring-donations.component.html",
+          "sha256": "ee3187b1d6cae6ce36884791e5a90ca5d6947e43c0fe4ab09e202f83fee72c5c",
+          "lines": 217,
+          "controls": [
+            "<ejs-grid"
+          ],
+          "actions": [
+            "deleteSchedulePayment(data)",
+            "togglePanel('flush-collapseOne')"
+          ],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/individual/newui-individual-recurring-donations/newui-individual-recurring-donations.component.spec.ts",
+          "sha256": "5849c00e041a6848ed035b9c2f2ddcc2017844d806c4a9b489e2702b25030484",
+          "lines": 24,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/individual/newui-individual-recurring-donations/newui-individual-recurring-donations.component.ts",
+          "sha256": "e627a3cce161f9171c927e491c0d15a7e87cd0372824c938b6969d2bf45c95ab",
+          "lines": 166,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/individual/newui-individual-sponsor-tracking/newui-individual-sponsor-tracking.component.css",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "lines": 1,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/individual/newui-individual-sponsor-tracking/newui-individual-sponsor-tracking.component.html",
+          "sha256": "4813912bba880cae4d1dc062e370fab38cd98a85d1ce96ed020aa2bf22e60a59",
+          "lines": 500,
+          "controls": [
+            "<ejs-textbox",
+            "<ejs-grid"
+          ],
+          "actions": [
+            "goBack()",
+            "goBack()",
+            "goBack()",
+            "goBack()",
+            "backToTeamList()",
+            "goBack()",
+            "backToTeamList()",
+            "goBack()",
+            "goBack()",
+            "removeImage()",
+            "selectFile.click()",
+            "removeImageFile() && selectFile.value = null",
+            "this.clickUpload($event.target, $event)",
+            "saveUserMotivationData()",
+            "onCancel()",
+            "addSponsorship()",
+            "navigateToSponsor(data)",
+            "editSponsorship(data)",
+            "deleteSponsorship(data)",
+            "togglePanel('flush-collapseOne')"
+          ],
+          "fields": [
+            "about_motivation"
+          ]
+        },
+        {
+          "file": "src/app/pages/components/individual/newui-individual-sponsor-tracking/newui-individual-sponsor-tracking.component.spec.ts",
+          "sha256": "9f984edddf08ff75371ba6a7cddf821257cff6bfc7a57d47150231e37cd6ebac",
+          "lines": 24,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/individual/newui-individual-sponsor-tracking/newui-individual-sponsor-tracking.component.ts",
+          "sha256": "6a49d7929c8f31bff9fc22a793fed0a430a6a67ed86ba10ae2a3e401a1bdace9",
+          "lines": 676,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/individual/newui-individual-track-donation/newui-individual-track-donation.component.css",
+          "sha256": "83a874a1d818ba0bc8246a7482e43abcf65bff333f4845309f1f44ca223fac12",
+          "lines": 6,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/individual/newui-individual-track-donation/newui-individual-track-donation.component.html",
+          "sha256": "30761321db3fd8a51c563e7ce573e61592cbc7b59f2f8830621e7ea8a20ec586",
+          "lines": 292,
+          "controls": [
+            "<ejs-daterangepicker",
+            "<ejs-dropdownlist",
+            "<ejs-grid"
+          ],
+          "actions": [
+            "onFilter()",
+            "onYearChange($event)",
+            "downloadPDF()",
+            "togglePanel('flush-collapseOne')"
+          ],
+          "fields": [
+            "dateRange"
+          ]
+        },
+        {
+          "file": "src/app/pages/components/individual/newui-individual-track-donation/newui-individual-track-donation.component.spec.ts",
+          "sha256": "b16b86a879e56fad1c567c0aed554ce72edd4e42ee1df7141acf5a8f9bb2607f",
+          "lines": 24,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/individual/newui-individual-track-donation/newui-individual-track-donation.component.ts",
+          "sha256": "338471e44d72ba05120c2300348fb8be97d7c59a0b39890c014f715517ee992c",
+          "lines": 540,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/individual/payment-sources/payment-sources.component.css",
+          "sha256": "aea52d27230b89ca1b732866afbe137a98e65100049a56b3293def8d5fe7dda0",
+          "lines": 4,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/individual/payment-sources/payment-sources.component.html",
+          "sha256": "341d2da03df7bd32815c645682eddc3fd65ffc8e1be9265aeb9e5adf30923e10",
+          "lines": 207,
+          "controls": [],
+          "actions": [
+            "onExit();",
+            "onExit();",
+            "handleAddCardClick()",
+            "handleAddBankAccountClick()",
+            "isOrganization && card.status_state?.toLocaleLowerCase() == 'ready' && selectDefaultPayment(card, 'charge_card')",
+            "selectDefaultPayment(card ,'charge_card')",
+            "isOrganization && bank.status_state?.toLocaleLowerCase() == 'ready' && selectDefaultPayment(bank, 'ach')",
+            "selectDefaultPayment(bank, 'ach')",
+            "isOrganization && paypalAc.status_state?.toLocaleLowerCase() == 'ready' && selectDefaultPayment(paypalAc, 'paypal')",
+            "selectDefaultPayment(paypalAc, 'paypal')",
+            "isOrganization && paypalAc.status_state?.toLocaleLowerCase() == 'ready' && selectDefaultPayment(paypalAc, 'paypal_commerce_paypal')",
+            "selectDefaultPayment(paypalAc, 'paypal_commerce_paypal')"
+          ],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/individual/payment-sources/payment-sources.component.spec.ts",
+          "sha256": "d1268fdcc351f9c3bc67a1ed5e2dc07dcb504fa74c257e7d297aa232fae40598",
+          "lines": 24,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/individual/payment-sources/payment-sources.component.ts",
+          "sha256": "4cd5fa764f9c2c67e68c7b99753b683a84027d1d04571d560556e1f78d5974b3",
+          "lines": 426,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/individual/white-label-support/individual-pledge-give-setup/individual-pledge-give-setup.component.css",
+          "sha256": "e63a5a15330336871c33128609a97844c39e369b89494c2fc6d3b6929b8fbbfd",
+          "lines": 2,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/individual/white-label-support/individual-pledge-give-setup/individual-pledge-give-setup.component.html",
+          "sha256": "2cfda169d4236466ae68bc451eb6494bf51c199487d230215c1b712efef226bf",
+          "lines": 496,
+          "controls": [
+            "<ejs-datepicker",
+            "<ejs-numerictextbox",
+            "<ejs-radiobutton"
+          ],
+          "actions": [
+            "onExitRecuringDonation()",
+            "savePledgeDonation()",
+            "card.status_state?.toLocaleLowerCase() == 'ready' && selectPaymentSource(card);",
+            "selectPaymentSource(card)",
+            "bank.status_state?.toLocaleLowerCase() == 'ready' && selectPaymentSource(bank);",
+            "bank.status_state?.toLocaleLowerCase() == 'ready' && selectPaymentSource(bank)",
+            "paypalAc.status_state?.toLocaleLowerCase() == 'ready' && selectPaymentSource(paypalAc);",
+            "selectPaymentSource(paypalAc)",
+            "venmoAc.status_state?.toLocaleLowerCase() == 'ready' && selectPaymentSource(venmoAc);",
+            "selectPaymentSource(venmoAc)",
+            "saveRecuringDonation()",
+            "onExitRecuringDonation()",
+            "saveRecuringDonation()",
+            "onExitRecuringDonation()",
+            "togglePanel('flush-collapseOne')"
+          ],
+          "fields": [
+            "endDate",
+            "amount",
+            "email_link",
+            "email_link",
+            "paymentSourceId",
+            "paymentSourceId",
+            "paymentSourceId",
+            "paymentSourceId",
+            "tipPercent"
+          ]
+        },
+        {
+          "file": "src/app/pages/components/individual/white-label-support/individual-pledge-give-setup/individual-pledge-give-setup.component.spec.ts",
+          "sha256": "94fb159e2b50d3fe2b8ed62e5e52ad8c85ee648f79ab59f858780260c2ade8af",
+          "lines": 24,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/individual/white-label-support/individual-pledge-give-setup/individual-pledge-give-setup.component.ts",
+          "sha256": "38a3187e40851af10edb1924438bf0308ee612c6540aa9bb1d3b0dd3627fc58f",
+          "lines": 529,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/individual/white-label-support/individual-recuring-give-setup/individual-recuring-give-setup.component.css",
+          "sha256": "e63a5a15330336871c33128609a97844c39e369b89494c2fc6d3b6929b8fbbfd",
+          "lines": 2,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/individual/white-label-support/individual-recuring-give-setup/individual-recuring-give-setup.component.html",
+          "sha256": "4825d2945c32c62ff08c5b6c79127c378ba7b99e0e85e4590727ef88dd2782b9",
+          "lines": 622,
+          "controls": [
+            "<ejs-datepicker",
+            "<ejs-numerictextbox",
+            "<ejs-dropdownlist"
+          ],
+          "actions": [
+            "onExitRecuringDonation()",
+            "saveRecuringDonation()",
+            "card.status_state?.toLocaleLowerCase() == 'ready' && selectPaymentSource(card,'charge_card');",
+            "selectPaymentSource(card,'charge_card')",
+            "bank.status_state?.toLocaleLowerCase() == 'ready' && selectPaymentSource(bank,'ach');",
+            "bank.status_state?.toLocaleLowerCase() == 'ready' && selectPaymentSource(bank,'ach')",
+            "paypalAc.status_state?.toLocaleLowerCase() == 'ready' && selectPaymentSource(paypalAc,'paypal');",
+            "paypalAc.status_state?.toLocaleLowerCase() == 'ready' && selectPaymentSource(paypalAc,'paypal')",
+            "paypalAc.status_state?.toLocaleLowerCase() == 'ready' && selectPaymentSource(paypalAc,'paypal_commerce_paypal');",
+            "paypalAc.status_state?.toLocaleLowerCase() == 'ready' && selectPaymentSource(paypalAc,'paypal_commerce_paypal')",
+            "venmoAc.status_state?.toLocaleLowerCase() == 'ready' && selectPaymentSource(venmoAc,'paypal_commerce_venmo');",
+            "venmoAc.status_state?.toLocaleLowerCase() == 'ready' && selectPaymentSource(venmoAc,'paypal_commerce_venmo')",
+            "selectPaymentSource(card)",
+            "saveRecuringDonation()",
+            "onExitRecuringDonation()",
+            "saveRecuringDonation()",
+            "onExitRecuringDonation()",
+            "togglePanel('flush-collapseOne')"
+          ],
+          "fields": [
+            "startDate",
+            "endDate",
+            "amount",
+            "amount",
+            "frequency",
+            "payer_cover_fees",
+            "paymentSourceId",
+            "paymentSourceId",
+            "paymentSourceId",
+            "paymentSourceId",
+            "paymentSourceId",
+            "paymentSourceId",
+            "tipPercent"
+          ]
+        },
+        {
+          "file": "src/app/pages/components/individual/white-label-support/individual-recuring-give-setup/individual-recuring-give-setup.component.spec.ts",
+          "sha256": "8204b2d058ea3c313eaf140b4532f02aeae303064c3819115122ef2d148a3b88",
+          "lines": 24,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/individual/white-label-support/individual-recuring-give-setup/individual-recuring-give-setup.component.ts",
+          "sha256": "fe5a07ab7f5555fef7ea2b069a92a07228d9fb1a6076ff23863649fd8ab1cf83",
+          "lines": 721,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/individual/white-label-support/white-label-support-routing.module.ts",
+          "sha256": "76b977397642eb55784be714818c85a6042efe8cd736f41e8fa7c70e765a451b",
+          "lines": 26,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/individual/white-label-support/white-label-support.module.ts",
+          "sha256": "3002f013d54cd4ce831b62ee94ede6e08db029f8ce24bec467f9871ab6ab5bbf",
+          "lines": 46,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/incentives/incentives-routing.module.ts",
+          "sha256": "b7934cc5eb29c3d8eadfbcb90c25ac1b9901e422bcba195a18f87f3b2967358f",
+          "lines": 19,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/incentives/incentives.module.ts",
+          "sha256": "b147e6040f01a513a1f69e9a61619473b019cba12df6da6ca1dcb498c214b36b",
+          "lines": 21,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/incentives/referral-program/referral-program.component.css",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "lines": 1,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/incentives/referral-program/referral-program.component.html",
+          "sha256": "8bc345a73ced9a00b197a399ebcb9e6df5c35fb781962d6fa2f1ae58b539d227",
+          "lines": 628,
+          "controls": [
+            "<ejs-grid",
+            "<ejs-dropdownlist",
+            "<ejs-datepicker"
+          ],
+          "actions": [
+            "handleGoBackClick()",
+            "handleGoBackClick()",
+            "getProgramDetails()",
+            "getProgramDetails()",
+            "copyReferralLink()",
+            "redirectToReferralPage()",
+            "emailReferralLink()",
+            "referralCredit()",
+            "redirectToReferralPage()",
+            "getProgramDetails()",
+            "navigateToRefereeHostPage(data)",
+            "showReferralCommissionPage = true",
+            "showReferralCommissionPage = false",
+            "onOnboardingRequiredClick()",
+            "collectCommissions()",
+            "onCommissionStatusChange($event)",
+            "redeemCredit()",
+            "onMonthChange($event)",
+            "onYearChange($event)",
+            "hideProgramDetailsModal()",
+            "updateProgramCode()"
+          ],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/incentives/referral-program/referral-program.component.spec.ts",
+          "sha256": "f0d7c2147ceac70c3b4634beaa2a3bdbe8f10aa1cdacc2bda61171d1524e01ba",
+          "lines": 24,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/incentives/referral-program/referral-program.component.ts",
+          "sha256": "2e2f3ec3ee4c93af5d6c045983edfea666da51b5fc6c4ba305b2c688d7430693",
+          "lines": 748,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/incentives/referral-program/referral-program.module.ts",
+          "sha256": "2777de2b765f2c2e4388215e14288b8208bef2d2239c772dbd3529cba3e35b2c",
+          "lines": 47,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/incentives/reward-eligibility/reward-eligibility.component.css",
+          "sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "lines": 2,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/incentives/reward-eligibility/reward-eligibility.component.html",
+          "sha256": "86187e8e8d505ad09590a7764f6f8efa417036ad59e15d34f5400f43aa7f87f9",
+          "lines": 84,
+          "controls": [],
+          "actions": [
+            "handleGoBackClick()"
+          ],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/incentives/reward-eligibility/reward-eligibility.component.spec.ts",
+          "sha256": "38ef5b052e1e710698adce011702def0f66ce3bd7e9ad146bca1fee31a1d4cd9",
+          "lines": 24,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/incentives/reward-eligibility/reward-eligibility.component.ts",
+          "sha256": "190f302e2e28c53736388affc4406d2e69c7d6afa0ef39a2a6dea1cf7d8d0543",
+          "lines": 29,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/newui-individual-pledge-donate-add/newui-individual-pledge-donate-add-routing.module.ts",
+          "sha256": "e346708d3e9c4c2ee5133411326870b1a05ed56229bc2c17fd407ac70543d07d",
+          "lines": 17,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/newui-individual-pledge-donate-add/newui-individual-pledge-donate-add.component.css",
+          "sha256": "ff976bed4356f665b3e454ab8bbca699b229d2fc0ec586cf6fd48ce205d89a39",
+          "lines": 2,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/newui-individual-pledge-donate-add/newui-individual-pledge-donate-add.component.html",
+          "sha256": "d748c358b836b1d7e349067babaad3460c0dce24bc56b27895e847e06e027c82",
+          "lines": 81,
+          "controls": [
+            "<ejs-datepicker",
+            "<ejs-numerictextbox"
+          ],
+          "actions": [
+            "onBack();",
+            "savePledge()",
+            "onBack()"
+          ],
+          "fields": [
+            "due_date",
+            "due_date",
+            "pledge_amount"
+          ]
+        },
+        {
+          "file": "src/app/pages/components/newui-individual-pledge-donate-add/newui-individual-pledge-donate-add.component.spec.ts",
+          "sha256": "1b08f768c12f888e62c46181393cb0cae6c3744798c1d52da887e3bd88f8deed",
+          "lines": 24,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/newui-individual-pledge-donate-add/newui-individual-pledge-donate-add.component.ts",
+          "sha256": "b2ddb1c7bbcd8596101ea87cf434e1307f8c4e38fe58fec0e32e180b9cfd2305",
+          "lines": 175,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/newui-individual-pledge-donate-add/newui-individual-pledge-donate-add.module.ts",
+          "sha256": "81bb617e1cde7a0382e16e69f2fbf0cae46c2b211c5bc647c0c68fb0e4e7ce07",
+          "lines": 89,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/newui-individual-pledge-donation-history/newui-individual-pledge-donation-history-module/newui-individual-pledge-donation-history-routing.module.ts",
+          "sha256": "9f59ee36d7a5a47db738bd53adeaccd64ca5152cd8b028f98e5cc6e9626ae39f",
+          "lines": 16,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/newui-individual-pledge-donation-history/newui-individual-pledge-donation-history-module/newui-individual-pledge-donation-history.module.ts",
+          "sha256": "011ce73c5f3cda47685b90f73d2d4f2c755658c6e8f0ffbe96fca401235b4f20",
+          "lines": 87,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/newui-individual-pledge-donation-history/newui-individual-pledge-donation-history.component.css",
+          "sha256": "9bbc46a27677e4b1389d73707f14043245c21fb0cbb395cef70139367f94ceb1",
+          "lines": 3,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/newui-individual-pledge-donation-history/newui-individual-pledge-donation-history.component.html",
+          "sha256": "860e99a637dde460c1035f216642d597ab33f3f30de5e98144aba14c604968bb",
+          "lines": 120,
+          "controls": [
+            "<ejs-numerictextbox",
+            "<ejs-grid"
+          ],
+          "actions": [
+            "returnToPledgeDonation()",
+            "savePledge()",
+            "deletePledge(data)"
+          ],
+          "fields": [
+            "amount"
+          ]
+        },
+        {
+          "file": "src/app/pages/components/newui-individual-pledge-donation-history/newui-individual-pledge-donation-history.component.spec.ts",
+          "sha256": "b15a98b15eb7410f17d9b14c4254a33e8305eee4a75f65a50ac074f493423732",
+          "lines": 24,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/newui-individual-pledge-donation-history/newui-individual-pledge-donation-history.component.ts",
+          "sha256": "6b6596180e25e247cea4396d8cb8ebbb1d32f94562db03ccde77cb9cd94064c2",
+          "lines": 185,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/newui-signup/newui-individual-signup/newui-individual-signup.component.css",
+          "sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "lines": 2,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/newui-signup/newui-individual-signup/newui-individual-signup.component.html",
+          "sha256": "bf467c0965ad435dfcd3877e735e08abb65bd532dcdd12675c49755205acbdfe",
+          "lines": 177,
+          "controls": [],
+          "actions": [
+            "onSignUp()",
+            "togglePasswordVisibility()",
+            "removeReferralProgramCode()",
+            "openReferralProgramCodeModal()",
+            "applyReferralProgramCode()",
+            "closeReferralProgramCodeModal()"
+          ],
+          "fields": [
+            "username",
+            "email",
+            "password",
+            "referral_program_code"
+          ]
+        },
+        {
+          "file": "src/app/pages/components/newui-signup/newui-individual-signup/newui-individual-signup.component.spec.ts",
+          "sha256": "f2e18dd820afb86726ed6bd54f549ba2c2acd5cbfceb6c69caf1db118db3f646",
+          "lines": 24,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/pages/components/newui-signup/newui-individual-signup/newui-individual-signup.component.ts",
+          "sha256": "de3dc3785c5b4e6cb0d92c750c64ee2369f8d115c0249e8d68d4718c6a8d8efa",
+          "lines": 177,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/components/add-card/add-card.component.css",
+          "sha256": "6026157e33269adceffba67d32c98c9fb62f4043a3acfbb2f1e5dcd7019a90c9",
+          "lines": 23,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/components/add-card/add-card.component.html",
+          "sha256": "0fa8debab031c39c2dbf561fd02ba0b20173d83704585218167cd25a81f9a65e",
+          "lines": 195,
+          "controls": [],
+          "actions": [
+            "cancel()",
+            "setupCard()",
+            "setupCard()",
+            "cancel()"
+          ],
+          "fields": [
+            "name",
+            "name"
+          ]
+        },
+        {
+          "file": "src/app/components/add-card/add-card.component.spec.ts",
+          "sha256": "7cdc5a65ada32d1bd5f2427c48ddeec1f0e1221f743b692dbde2e01b51abf397",
+          "lines": 24,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/components/add-card/add-card.component.ts",
+          "sha256": "d14ac7328cfb34a49f207d7429d7bf9457eb7cda57b9bc97a399c81a3a91db36",
+          "lines": 323,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/components/add-bank/add-bank.component.css",
+          "sha256": "c604524d0c362eccf8f22278dc9b5d75ddf1aa58ca5fda1e441c169495c65e43",
+          "lines": 2,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/components/add-bank/add-bank.component.html",
+          "sha256": "280c5ae89336139fa8a04bb29a831afb2a7cfeee4ba86c684bd922f87ff2eaa9",
+          "lines": 265,
+          "controls": [],
+          "actions": [
+            "cancel()",
+            "setupBankAccount()",
+            "setupBankAccount()",
+            "cancel()",
+            "setupBankAccount()",
+            "setupBankAccountConfirm()",
+            "cancel()",
+            "setupBankAccountConfirm()",
+            "setupBankAccountVerify()",
+            "cancel()",
+            "setupBankAccountVerify()"
+          ],
+          "fields": [
+            "name",
+            "email",
+            "name",
+            "email",
+            "account_holder_type",
+            "account_type",
+            "bank_name",
+            "last4",
+            "routing_number",
+            "descriptor_code",
+            "amount_1",
+            "amount_2"
+          ]
+        },
+        {
+          "file": "src/app/components/add-bank/add-bank.component.spec.ts",
+          "sha256": "d49bd8352f0be8fc9eab3ba34b90fd9e4bb1d37242b631ccb1fbea57a4acd8f7",
+          "lines": 24,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/components/add-bank/add-bank.component.ts",
+          "sha256": "60d832966913b92035d664705c021dba6767017514e5afd298a913d575fbbff4",
+          "lines": 397,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/components/sponsor-nonproit/sponsor-nonproit.component.css",
+          "sha256": "43c84dec2db46993fbd6a37dcbf4a63e14dffb056be8d2059e4cb3d3fdaa529f",
+          "lines": 122,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/components/sponsor-nonproit/sponsor-nonproit.component.html",
+          "sha256": "20608f823714c7998612d144b7ad00c21c396be952a9fc34eacb86a0a4b6a42a",
+          "lines": 186,
+          "controls": [
+            "<ejs-dropdownlist",
+            "<ejs-textbox",
+            "<ejs-grid"
+          ],
+          "actions": [
+            "onFilter()",
+            "sponsorNonProfit(campaign)"
+          ],
+          "fields": [
+            "country",
+            "state",
+            "keyword"
+          ]
+        },
+        {
+          "file": "src/app/components/sponsor-nonproit/sponsor-nonproit.component.spec.ts",
+          "sha256": "ad7d2a2ec875576356d38402aa6824c2a95bb884d70d1d6ec4ead1143d688d40",
+          "lines": 24,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/components/sponsor-nonproit/sponsor-nonproit.component.ts",
+          "sha256": "0c45f2f5004c833d717ca06b2763d701593293b123343f7682714ff795eab98e",
+          "lines": 422,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/components/sponsor/sponsor.component.css",
+          "sha256": "217c709d9f7d5df2e2f01d892228399953dc9595365e7a26398b338194cbc56b",
+          "lines": 162,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/components/sponsor/sponsor.component.html",
+          "sha256": "2388b1d72844d1683d7836fd4b231d411224791406cee7a34a2bce47df0b5c30",
+          "lines": 237,
+          "controls": [],
+          "actions": [
+            "downloadQrCodeImg()",
+            "showChildModal()",
+            "showChildModal()",
+            "downloadQrCodeImg()",
+            "hideChildModal()",
+            "onCreatePersonalPosterSubmit()",
+            "onCreatePersonalPosterSubmit()",
+            "hidesponsorTrackModal()",
+            "setDataForSponsorAfterLogin('signin')",
+            "setDataForSponsorAfterLogin('signup')",
+            "setDataForSponsorAfterLogin('signin')",
+            "setDataForSponsorAfterLogin('signup')",
+            "continueDownload()",
+            "continueDownload()"
+          ],
+          "fields": [
+            "message"
+          ]
+        },
+        {
+          "file": "src/app/components/sponsor/sponsor.component.spec.ts",
+          "sha256": "7038c8d46f80de71edd2e66b2fccf5180bb287fbcb9ec97f73616c1b7321be6e",
+          "lines": 24,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/components/sponsor/sponsor.component.ts",
+          "sha256": "ee433bf39a5fc5f9e9a18a9dc0eb14fd570bbb97723ccc39f29d5f17db92ad13",
+          "lines": 325,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/services/individual-dashboard.service.ts",
+          "sha256": "055b1f491bba5c15aff32c46726f87199c72c322dbbf331d41f2b961579dc4ca",
+          "lines": 315,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/services/recurring-giving.service.ts",
+          "sha256": "ae4fd8494fb8fc5032b9a5dca7661c72e41971a1f0c37ad1cb075db27a16c1ef",
+          "lines": 248,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/services/wallet.service.ts",
+          "sha256": "da625858f8792a5a479a5c8099b6f6bd58d0e7d0873aac37cb9f495da6202eef",
+          "lines": 224,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/services/account.service.ts",
+          "sha256": "b3cccf242fae590a334ed3ad4e62ca7aacff00756897732ca272408f6314d1ca",
+          "lines": 895,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/services/profile.service.ts",
+          "sha256": "cb2dbc327a774f5c7c523f65d6b8ea53ed48810813e509b253e5bb409014b915",
+          "lines": 483,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/common/api-path.ts",
+          "sha256": "1c38e2356a1ac8d5f7df763e1eeebd3baee58013680b3d7d70f92d003b345978",
+          "lines": 1433,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        }
+      ]
+    },
+    "target": {
+      "root": "E:/GiveAnywhere/WebApps/Web2.0",
+      "head": "1310960254531b0ed7ffe487bc7efedf0a6b2e3a",
+      "files": [
+        {
+          "file": "src/app/features/individual/bank-setup.component.css",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "lines": 1,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/bank-setup.component.html",
+          "sha256": "e95dfb0326765a619bc64f673d5f31eea76751e8c862495132599958857b3ebe",
+          "lines": 54,
+          "controls": [
+            "<ejs-textbox"
+          ],
+          "actions": [
+            "continue()",
+            "cancel()"
+          ],
+          "fields": [
+            "name",
+            "email"
+          ]
+        },
+        {
+          "file": "src/app/features/individual/bank-setup.component.spec.ts",
+          "sha256": "0edb93194f3382bc871987828aa5bbf84038ca06a7d85d1ef87712308702105a",
+          "lines": 184,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/bank-setup.component.ts",
+          "sha256": "7147707ed831347b61cac74fa806cdb0eefad25cfddd752fbe6deaa3972950de",
+          "lines": 215,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/card-setup.component.css",
+          "sha256": "2f13e12b7f8e74dab14f1878eaf5ce6e8aff339acb9de80057fafd01ea18fbe5",
+          "lines": 16,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/card-setup.component.html",
+          "sha256": "801dbd2f74d221bc80d5cbb431cc3f0583f38126b17c47e9481ee88f158f82d5",
+          "lines": 54,
+          "controls": [
+            "<ejs-textbox"
+          ],
+          "actions": [
+            "save()",
+            "initialize()",
+            "cancel()"
+          ],
+          "fields": [
+            "name"
+          ]
+        },
+        {
+          "file": "src/app/features/individual/card-setup.component.spec.ts",
+          "sha256": "c44470929f5918c6f9bd0d8506c83af0c5f6e1d8d100434d6079bec40284e9ed",
+          "lines": 102,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/card-setup.component.ts",
+          "sha256": "c629e6e8379761ee4f11078046712398a91c74e101944a35fa60aaf9f8d64a97",
+          "lines": 264,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/confirm-payment.component.css",
+          "sha256": "f5942d4ca1a7b348c9ffffc58dcbac9e826d3fc8a72b49db26fb5d9bfe0fc327",
+          "lines": 52,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/confirm-payment.component.html",
+          "sha256": "b39b8529dc9d77499c64b09d94a6bf00c078e175581e2f02d0e6edfe91f7db33",
+          "lines": 25,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/confirm-payment.component.spec.ts",
+          "sha256": "3c4870489ee05763d93f35599f0c1211a2474f4395b5fc6f9e1e2941d7bbdd12",
+          "lines": 105,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/confirm-payment.component.ts",
+          "sha256": "29534d0beca2fd277e1265c1033927b952e24757700e361c165ac371d9d5ef8e",
+          "lines": 74,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/donate.component.css",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "lines": 1,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/donate.component.html",
+          "sha256": "d12f277c79716992fff7a45540b013fe62b895a1e36f0ca463cbe17b8c10a214",
+          "lines": 144,
+          "controls": [
+            "<ejs-radiobutton",
+            "<ejs-dropdownlist",
+            "<ejs-textbox",
+            "<ejs-grid"
+          ],
+          "actions": [
+            "searchOrganizations()",
+            "selectOrganization($event)",
+            "donate(campaign)"
+          ],
+          "fields": [
+            "type",
+            "type",
+            "country",
+            "state",
+            "keyword"
+          ]
+        },
+        {
+          "file": "src/app/features/individual/donate.component.spec.ts",
+          "sha256": "893b9c84dadb0c11618c35805d900d39c8bcd1bb39337de6c4d3e2fbe1f50953",
+          "lines": 55,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/donate.component.ts",
+          "sha256": "150189c36ed6f1b0f935bb5392dfdcd58f07dfa9b711a4434867010605af3268",
+          "lines": 245,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/donate.service.spec.ts",
+          "sha256": "b2bcb5c597e249d9fb12493fd91fac5cf0e9171181dcffd810a36170f31e8b7f",
+          "lines": 69,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/donation-tracking.component.css",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "lines": 1,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/donation-tracking.component.html",
+          "sha256": "e94cef385679d652861d0e94df0566d92700d8181e37d81e84a089103abf7786",
+          "lines": 159,
+          "controls": [
+            "<ejs-daterangepicker",
+            "<ejs-dropdownlist",
+            "<ejs-textbox",
+            "<ejs-grid"
+          ],
+          "actions": [
+            "applyFilter()",
+            "selectedYear = $event.value",
+            "downloadPDF()",
+            "searchDonations($event.value)",
+            "exportDonations()"
+          ],
+          "fields": [
+            "dateRange"
+          ]
+        },
+        {
+          "file": "src/app/features/individual/donation-tracking.component.spec.ts",
+          "sha256": "4d3c8771d90bab7c316ffcdfd2ff782646419482b46b5671d27fef0c1936a65b",
+          "lines": 38,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/donation-tracking.component.ts",
+          "sha256": "f5ae20902f342bdfaa523bb7d6312bc945f06df97f35098a26f8672d48bd7c52",
+          "lines": 280,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/giving-setup.form.spec.ts",
+          "sha256": "94469fad4db245cb58e8ccbaabdb39dbe0dc3edf861eaa51f4bc72859170fedb",
+          "lines": 163,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/giving-setup.form.ts",
+          "sha256": "01e809eaa05f464a8487aae5404b4b737ca7c5b4d0c51f31f0ab12b6a5f46121",
+          "lines": 521,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual-activity-summary.component.css",
+          "sha256": "b0b7bdc1a9223fe73df153580418125270236d215b76eb88251686963b327add",
+          "lines": 449,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual-activity-summary.component.html",
+          "sha256": "6b38d4394ab3bcb5eff651066da3771a869b8b4bae4377a456e88d89d01b53d2",
+          "lines": 246,
+          "controls": [
+            "<ejs-dropdownlist",
+            "<ejs-chart",
+            "<ejs-accumulationchart"
+          ],
+          "actions": [
+            "changePeriod($event.value)"
+          ],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual-activity-summary.component.ts",
+          "sha256": "55a956cebf7c693fb20496ae534b33bc96d57c6e0f574f70c3d73460b776087e",
+          "lines": 129,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual-cancel-schedule-payment.component.css",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "lines": 1,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual-cancel-schedule-payment.component.html",
+          "sha256": "8368979a89addfdbdf2b22e0beb13b1be4187ed63b548a239091d6f8dd9a6e3d",
+          "lines": 13,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual-cancel-schedule-payment.component.ts",
+          "sha256": "59831941fcd20a0fc3250a8a0401755c1cb159564b6f3b7b49a4f23eb2c97cd5",
+          "lines": 13,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual-class-admission.component.css",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "lines": 1,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual-class-admission.component.html",
+          "sha256": "f637bdb8a216034232aad5e118ef8618f53926f9b5e2cc19c19494a076203ec7",
+          "lines": 48,
+          "controls": [],
+          "actions": [
+            "admit()",
+            "directions()"
+          ],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual-class-admission.component.ts",
+          "sha256": "7481820594cdca8c1d89adae3cbbaa6250d0ecea3f8ab313b34e6d0f3f749dae",
+          "lines": 55,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual-dashboard-navigation.component.css",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "lines": 1,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual-dashboard-navigation.component.html",
+          "sha256": "3cca18d371b3a050b12f7095769caca74a5cb90c6934169bb8f9cdadc01f33cc",
+          "lines": 2,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual-dashboard-navigation.component.ts",
+          "sha256": "9a7c0bb997404a835118f5d530f00a3446136c46666e04f74b454cc640cfefa7",
+          "lines": 18,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual-dashboard.component.css",
+          "sha256": "4905ab0bd89cf12c981edfd52bd4ecedbde1af4a53092837bed065735ae6b4d6",
+          "lines": 2,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual-dashboard.component.html",
+          "sha256": "643afe9f6d5b5ebfa77f2b688ad12b5f084c6294243274613c13c88be40f3023",
+          "lines": 50,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual-dashboard.component.ts",
+          "sha256": "60572bc885716351b6dc45569e0994ef461ac4f5e4397ae8511718be1bc6abcd",
+          "lines": 26,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual-feature-shell.component.css",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "lines": 1,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual-feature-shell.component.html",
+          "sha256": "43fe4a7653fad6e04d894d80dbf8be2babcd4edb4af761b47807e6543e42806c",
+          "lines": 50,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual-feature-shell.component.ts",
+          "sha256": "7ab2c470af01c7e951ee8f754a422a226d8105e85e5c4204879493547ed461fb",
+          "lines": 33,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual-giving-setup.component.css",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "lines": 1,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual-giving-setup.component.html",
+          "sha256": "9c154d95faf878edac0308721c74de22d624716e6a4dba85bb770793824d29dd",
+          "lines": 272,
+          "controls": [
+            "<ejs-textbox",
+            "<ejs-dropdownlist",
+            "<ejs-datepicker",
+            "<ejs-numerictextbox",
+            "<ejs-checkbox",
+            "<ejs-radiobutton",
+            "<ejs-grid"
+          ],
+          "actions": [
+            "save()",
+            "cancel()",
+            "searchOrganizations()",
+            "selectOrganization($event.value)"
+          ],
+          "fields": [
+            "campaign",
+            "date",
+            "amount",
+            "endDate",
+            "frequency",
+            "tipPercent",
+            "coverFees",
+            "emailLink",
+            "emailLink",
+            "paymentSource"
+          ]
+        },
+        {
+          "file": "src/app/features/individual/individual-giving-setup.component.ts",
+          "sha256": "afad8a8b784a3f934fd161d65691c4684860c5584282de3127209ce4a8e3c483",
+          "lines": 38,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual-mutation-failures.spec.ts",
+          "sha256": "5f0db7456b0add6838c3bdf44867dc5cd60e5bd1eb60ba2710d1ea6dea2c1fc9",
+          "lines": 35,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual-page-support.ts",
+          "sha256": "03018b9e301df727eee3ddafad10184860ed43ec24545dd819f0e293ac3033f5",
+          "lines": 117,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual-pledge-give-setup.component.css",
+          "sha256": "fb2b5cabf056ec025252d2b41dcb868f2f1d7e98852b54fb4c9580423a470fbd",
+          "lines": 2,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual-pledge-give-setup.component.html",
+          "sha256": "b40aaad19af4e67b148f211553bdb3c02263749b986341cffc11f3f56fa6c292",
+          "lines": 89,
+          "controls": [
+            "<ejs-dropdownlist",
+            "<ejs-datepicker",
+            "<ejs-numerictextbox",
+            "<ejs-radiobutton",
+            "<ejs-grid"
+          ],
+          "actions": [
+            "save()",
+            "cancel()"
+          ],
+          "fields": [
+            "campaign",
+            "date",
+            "amount",
+            "emailLink",
+            "emailLink",
+            "paymentSource"
+          ]
+        },
+        {
+          "file": "src/app/features/individual/individual-pledge-give-setup.component.ts",
+          "sha256": "b1551a3bf7fd3efcb9b329fc64df8601852d379b1896a0e34399968b6d483150",
+          "lines": 27,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual-pledge-history.component.css",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "lines": 1,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual-pledge-history.component.html",
+          "sha256": "8da74e1cbb0a146cae5909811fea0bf7d687cd142a0ffd3b9d94d18d3be21eb7",
+          "lines": 78,
+          "controls": [
+            "<ejs-grid"
+          ],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual-pledge-history.component.spec.ts",
+          "sha256": "b7de4bdfece38db9c5e2fe83d4bd33269776d5ff5c90f9245b7603e436cd206e",
+          "lines": 44,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual-pledge-history.component.ts",
+          "sha256": "e44d3a689ed795238df8459f6b7d1c2845d15fe78ba94bf566a03e4c33a76ed5",
+          "lines": 84,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual-pledge.service.spec.ts",
+          "sha256": "47156e5185bcf79bc5ba5ba2042ecc017d000164967db964a3ee0e9fa07f72d3",
+          "lines": 61,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual-referrals.component.css",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "lines": 1,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual-referrals.component.html",
+          "sha256": "506dc6916094b318e1c6e6a36a8d0b48dfdec46762823b13e2c09d068e26fdca",
+          "lines": 9,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual-referrals.component.ts",
+          "sha256": "8adde542436a7832b863c6f8cc868ea5fafa386e46af8a36af4e23a7488bb410",
+          "lines": 13,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual-sponsor-nonprofit.component.css",
+          "sha256": "50245b42cf5cd378cc53e72da50b6c9b05bc4748b4c5443f1697faa4e07b9c4e",
+          "lines": 8,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual-sponsor-nonprofit.component.html",
+          "sha256": "4258179d755a514345766ff8acd57792268c9473796d4643f5cfda1ff66f9ec6",
+          "lines": 152,
+          "controls": [
+            "<ejs-dropdownlist",
+            "<ejs-textbox",
+            "<ejs-grid"
+          ],
+          "actions": [
+            "searchOrganizations()",
+            "orgRowSelected($event)",
+            "sponsor(campaign)"
+          ],
+          "fields": [
+            "country",
+            "state",
+            "keyword"
+          ]
+        },
+        {
+          "file": "src/app/features/individual/individual-sponsor-nonprofit.component.spec.ts",
+          "sha256": "cc76f18bf006c30bf24cb69069b2baa4e2cd698b00a751ce772406a978162a00",
+          "lines": 125,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual-sponsor-nonprofit.component.ts",
+          "sha256": "61a5a1d07a8d7bdf7f62925438a12e6a3ffce7da3dd303f0044306d79357b1ac",
+          "lines": 208,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual-summary.model.spec.ts",
+          "sha256": "782af7af0da19d8e85b6e3d9f5400decc18472f2b8282ca3cea8ddb168619a0e",
+          "lines": 62,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual-summary.model.ts",
+          "sha256": "e48f4d7fcbf74b81d2e1159b0b6de006e17b04d9693791641a50e4162e8f731a",
+          "lines": 70,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual-team-captain.component.css",
+          "sha256": "40767269e3a3a44d2805fb94d85b67c2e8fa1fe89f98d20b51cf6e69de8d2b00",
+          "lines": 45,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual-team-captain.component.html",
+          "sha256": "f7935fd84368ace5962e438d6f9346cc32e417d202740806337ef6470adb46dc",
+          "lines": 208,
+          "controls": [
+            "<ejs-tab",
+            "<ejs-textbox",
+            "<ejs-grid",
+            "<ejs-dialog"
+          ],
+          "actions": [
+            "sendInvitations()",
+            "retry()",
+            "editMember(member)",
+            "deleteMember(member)",
+            "updateMember()",
+            "cancelEdit()"
+          ],
+          "fields": [
+            "emails",
+            "name",
+            "message"
+          ]
+        },
+        {
+          "file": "src/app/features/individual/individual-team-captain.component.spec.ts",
+          "sha256": "c05984d3f1b67a205515da2064e815588dc5f1cefaf8b130436833139c94e489",
+          "lines": 317,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual-team-captain.component.ts",
+          "sha256": "653c82191d005c66687832c3504786f4d4fda0a806a74109e13dbf7daa51ae51",
+          "lines": 299,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual-team-invite.component.css",
+          "sha256": "013886bfe8c73e49971ffbc902c829245ffcd0568bb5eaa395ea5b6add67393d",
+          "lines": 32,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual-team-invite.component.html",
+          "sha256": "77c37f71a89cff2a040613f985b70e9118ac3c0935c33b80222634d1218b9bff",
+          "lines": 138,
+          "controls": [
+            "<ejs-textbox",
+            "<ejs-dialog",
+            "<ejs-numerictextbox"
+          ],
+          "actions": [
+            "retry()",
+            "accept()",
+            "$event.stopPropagation(); removeImage()",
+            "cropX = $event.value ?? 50; updateCrop()",
+            "cropY = $event.value ?? 50; updateCrop()",
+            "cropZoom = $event.value ?? 1; updateCrop()",
+            "confirmCrop()",
+            "cancelCrop()"
+          ],
+          "fields": [
+            "name",
+            "message"
+          ]
+        },
+        {
+          "file": "src/app/features/individual/individual-team-invite.component.spec.ts",
+          "sha256": "656720fab97a7aa9d0d29be885f050fadc88d13fe8f3e21fe42e57c0f27d022b",
+          "lines": 286,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual-team-invite.component.ts",
+          "sha256": "13974605b7534458746eac6c3318c9543b612cd777da20cf2e1820f1d8bf6a01",
+          "lines": 277,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual-ticket-status.component.css",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "lines": 1,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual-ticket-status.component.html",
+          "sha256": "0364d9b200baba5b5e675a78b68303eb35f80bd4c3a4dac5e9370c61f5096376",
+          "lines": 47,
+          "controls": [],
+          "actions": [
+            "admit()",
+            "directions()"
+          ],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual-ticket-status.component.ts",
+          "sha256": "036d9b9b278c7274740e043de92535d3adb2801a9c989242dbadf3d96732d665",
+          "lines": 57,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual-verify-bank.component.css",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "lines": 1,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual-verify-bank.component.html",
+          "sha256": "f093bbb404e859d2c3d6e6d039dec00e3d070fdb196e6f8880444f4a3f3cfe78",
+          "lines": 9,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual-verify-bank.component.ts",
+          "sha256": "16bab3db55633c8b9eda79fb2c327ae65b26f0f8295780fa53f4b3329a82c31c",
+          "lines": 13,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual-wallet-bank.component.css",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "lines": 1,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual-wallet-bank.component.html",
+          "sha256": "4932e33e7975de89e99984980cb8be6a8f813ebb19cd3b3a5dca7099a19bf869",
+          "lines": 8,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual-wallet-bank.component.ts",
+          "sha256": "ddfbca0ebb4344cfaca60deedc95e17a4fc58f0b3934201d01ea3eec34943ef3",
+          "lines": 14,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual-wallet-card.component.css",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "lines": 1,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual-wallet-card.component.html",
+          "sha256": "fce1879a910e9dc2f10fe8a700f49a4b2760f73434b4d6b8dcc9386cc4c12ca1",
+          "lines": 8,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual-wallet-card.component.ts",
+          "sha256": "ed65b6b5a017f0d9c3b0e762706efa19d1566f09dcf7da5205202a4bd5a43a2c",
+          "lines": 14,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual-web-repo.pages.ts",
+          "sha256": "856fcb69afd1f23e5226af9f61b3f1ae0e70654c3f60c806da9bf4ad1ed0557f",
+          "lines": 23,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual.routes.ts",
+          "sha256": "5336253e7c6b4a604b1d0e60409dce02e2791490cdff9c33dfc157259ff1e3ba",
+          "lines": 31,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individual.service.ts",
+          "sha256": "fbeec07baa4e355f6b519d97904e4e68eb59e228e430c192f3cc0d20bcd344c3",
+          "lines": 777,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/individualdashboard.routes.ts",
+          "sha256": "1c5933b2d632a0b28992b9252c192015cf5c70dae5020e509893dc1b1f0adab9",
+          "lines": 73,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/legacy-pledge-add.routes.ts",
+          "sha256": "a6aec9324e29100ce080e6ed71aa54c005398294f6a5cb3f9fd68443055fe467",
+          "lines": 18,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/legacy-pledge-link.component.css",
+          "sha256": "65a1b88156a39363de01c9c6b1ddbf2b7a34367aa1d295dad94ded08b73ae806",
+          "lines": 4,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/legacy-pledge-link.component.html",
+          "sha256": "3985f3228538bdf49e819226415e0e47fd014dc261a1bf355af98657fc41df45",
+          "lines": 11,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/legacy-pledge-link.component.ts",
+          "sha256": "69e01ab48c400166d7d67d9fe1b096810fcf70783232b9e408f39b684a36524c",
+          "lines": 13,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/legacy-pledge.routes.ts",
+          "sha256": "a57262493782f3ec17a93800b4a874b023c094e7eda011c4795c38cb0ffdde6d",
+          "lines": 32,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/newui-individual-pledge-donation.component.css",
+          "sha256": "2d58c86f35f77736b919b22b118257e8dad702fc8f7d94b80949fd7df48afd82",
+          "lines": 42,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/newui-individual-pledge-donation.component.html",
+          "sha256": "437515a70e2f6d0b49824163fb0d05d06ef26529780cb50ce05491de51ab2ce1",
+          "lines": 180,
+          "controls": [
+            "<ejs-dialog",
+            "<ejs-grid"
+          ],
+          "actions": [
+            "confirmDelete()",
+            "pendingDelete.set(null)",
+            "pendingDelete.set(data)"
+          ],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/newui-individual-pledge-donation.component.ts",
+          "sha256": "2b61b36828607f40136ca05bfe589c8b2f299df5fcdc9369e2e5977cb24cf371",
+          "lines": 101,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/newui-individual-recurring-donations.component.css",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "lines": 1,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/newui-individual-recurring-donations.component.html",
+          "sha256": "c106efdb3c2fb5fc8390a384c5c20bd27d207a8c92128274980333242b22152f",
+          "lines": 167,
+          "controls": [
+            "<ejs-dialog",
+            "<ejs-grid"
+          ],
+          "actions": [
+            "load()",
+            "confirmDelete()",
+            "pendingDelete.set(null)",
+            "pendingDelete.set(data)"
+          ],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/newui-individual-recurring-donations.component.ts",
+          "sha256": "c7a1fd4167f55889cac5e8bad2454171841294ea3b67a38e3ccb9565712d5b4a",
+          "lines": 89,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/newui-individual-sponsor-tracking.component.css",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "lines": 1,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/newui-individual-sponsor-tracking.component.html",
+          "sha256": "12c79c87dd6f1123c373701b22346771888b5a80e74f0399b9de56f7d6a05dbb",
+          "lines": 109,
+          "controls": [
+            "<ejs-textbox",
+            "<ejs-uploader"
+          ],
+          "actions": [
+            "activeTab.set('motivation')",
+            "activeTab.set('campaigns')",
+            "load()",
+            "save()",
+            "$event.stopPropagation(); removeImage()"
+          ],
+          "fields": [
+            "bio"
+          ]
+        },
+        {
+          "file": "src/app/features/individual/newui-individual-sponsor-tracking.component.spec.ts",
+          "sha256": "52be6120a9ce92dbf6d9247f4b41fdd1da446ddd6dd34c3b6d8a35ac731f93e8",
+          "lines": 38,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/newui-individual-sponsor-tracking.component.ts",
+          "sha256": "673abf833cccfdfe35c6b069847e7daaa33d9080be7a35740f99974a50550d38",
+          "lines": 120,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/newui-individual-track-donation.component.css",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "lines": 1,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/newui-individual-track-donation.component.html",
+          "sha256": "d833eee6c9c6dfb88b19b3c21ea757bb51cd93153c05894ca03b9e9c7059d484",
+          "lines": 17,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/newui-individual-track-donation.component.ts",
+          "sha256": "1baff46464f42bf1014524292dda39c613b4aa6b978713e523cba8c9adbaa1ba",
+          "lines": 17,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/payment-sources.component.css",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "lines": 1,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/payment-sources.component.html",
+          "sha256": "bdb4adf6695bb9821f83adc0edb2c58cf1770d920d2f459128f3c2b3e65a05f1",
+          "lines": 112,
+          "controls": [
+            "<ejs-grid"
+          ],
+          "actions": [
+            "load()",
+            "selectDefault(data)"
+          ],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/payment-sources.component.ts",
+          "sha256": "697686db1a217e7b0b39f9c761dca3fb4a596d464ef132567a00bea82e4b136f",
+          "lines": 83,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/recurring-donation.model.ts",
+          "sha256": "137f42ae0d23b8494823086013b9b5525121a2d6a9cb2e68f00e4f7be73ad5f1",
+          "lines": 59,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/recurring-donation.spec.ts",
+          "sha256": "674669f5a3ef1e8ca7b15f5376f74bc0ed4d75223c42df0ae0a304770da7d40f",
+          "lines": 108,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/reward-eligibility.component.css",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "lines": 1,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/reward-eligibility.component.html",
+          "sha256": "6bce16b69f044bee06dad3a2a8a795b025936454e4126d6590920d69b09b6ba1",
+          "lines": 25,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/reward-eligibility.component.ts",
+          "sha256": "1c411ee75784dda1a84c8cc87bbf5df8339a183942d80bdfac18708b8d430178",
+          "lines": 24,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/sponsor-team-fundraising.component.css",
+          "sha256": "27c743734218e2a54ae6ae7aa5d1b2cea0cac7eb1715f09fd591a16e55a39db8",
+          "lines": 24,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/sponsor-team-fundraising.component.html",
+          "sha256": "7479d08f31e78141adc841f240e899365e0df554f5e7b28d166c3913499ab3f8",
+          "lines": 205,
+          "controls": [
+            "<ejs-tab",
+            "<ejs-textbox",
+            "<ejs-checkbox",
+            "<ejs-numerictextbox",
+            "<ejs-grid"
+          ],
+          "actions": [
+            "save()",
+            "closeEditor()",
+            "add()",
+            "load()",
+            "edit(row)",
+            "edit(row, true)",
+            "delete(row)"
+          ],
+          "fields": [
+            "name",
+            "tagline",
+            "has_target_goal",
+            "goal_amount",
+            "message"
+          ]
+        },
+        {
+          "file": "src/app/features/individual/sponsor-team-fundraising.component.spec.ts",
+          "sha256": "9422d0a8b92b1322d9d7c0fb0377529a018728afcfa7a4eb2c290a78140a8c17",
+          "lines": 221,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/sponsor-team-fundraising.component.ts",
+          "sha256": "437bf39240d6b8796580ed3d21ee0c7c542f9c4d52e19f3a2bab295e50016400",
+          "lines": 327,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/sponsorship-tracking.component.css",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "lines": 1,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/sponsorship-tracking.component.html",
+          "sha256": "79bb67a262393430f9ebac158b1046e4a38acc5dd2f74b9c75e3265685aa086b",
+          "lines": 219,
+          "controls": [
+            "<ejs-textbox",
+            "<ejs-uploader",
+            "<ejs-dialog",
+            "<ejs-grid"
+          ],
+          "actions": [
+            "teamSponsor.set(null)",
+            "save()",
+            "teamSponsor.set(sponsor)",
+            "$event.stopPropagation(); removeImage()",
+            "selected.set(null)",
+            "confirmDelete()",
+            "pendingDelete.set(null)",
+            "searchSponsors($event.value)",
+            "teamSponsor.set(row)",
+            "edit(row)",
+            "pendingDelete.set(row)"
+          ],
+          "fields": [
+            "tagline",
+            "reason",
+            "campaign_video_url"
+          ]
+        },
+        {
+          "file": "src/app/features/individual/sponsorship-tracking.component.spec.ts",
+          "sha256": "d7a11ba2a2f0e2666f2e7711352e30370194ddc97a6ec53c5a7f8ce072cc9292",
+          "lines": 131,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/sponsorship-tracking.component.ts",
+          "sha256": "d3b87ef016ba1742fc296040adfbd3d676b191747837fb227a28ea12b33c5e72",
+          "lines": 221,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/team-host-integration.spec.ts",
+          "sha256": "91a015298a962e212e81587e7bbda73fbf7db72405cae73b869f86b94821a08e",
+          "lines": 155,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/teams-general-information.component.css",
+          "sha256": "c140fccbb36d46deebee277759472e14974bd3e43d3c8bfda099cf743648af5d",
+          "lines": 20,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/teams-general-information.component.html",
+          "sha256": "06b058429d81125f6cc9a540bedbd2ff954f7705e7dcdd9162ab86a0260f6556",
+          "lines": 49,
+          "controls": [
+            "<ejs-textbox"
+          ],
+          "actions": [
+            "load()",
+            "save()"
+          ],
+          "fields": [
+            "tagline",
+            "message"
+          ]
+        },
+        {
+          "file": "src/app/features/individual/teams-general-information.component.ts",
+          "sha256": "448ce6583ee593eb5bdff7a2fa53e17b7b6bb9ce47f2a95285a891d1cb388053",
+          "lines": 110,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/verify-bank-account.component.css",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "lines": 1,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/verify-bank-account.component.html",
+          "sha256": "626a93a8b0ab6f0aa66ee87d9600063ab6391fabd9a83ec38cf49f1113c33977",
+          "lines": 69,
+          "controls": [
+            "<ejs-textbox",
+            "<ejs-numerictextbox"
+          ],
+          "actions": [
+            "verify()",
+            "cancel()"
+          ],
+          "fields": [
+            "descriptorCode",
+            "amount1",
+            "amount2"
+          ]
+        },
+        {
+          "file": "src/app/features/individual/verify-bank-account.component.spec.ts",
+          "sha256": "dc22d73c8f1dd1d1c72173953591bf83433c21782eda14879f0c7ec832a805d4",
+          "lines": 165,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/verify-bank-account.component.ts",
+          "sha256": "05e2fb2e91b72e2a74d3a68ab9e75bdba1dc7f71eb637edb4eaa285b75bbdf53",
+          "lines": 209,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/individual/wallet.service.spec.ts",
+          "sha256": "af2004040b3f9e6503fbb1d417c743d5a7674d9598527580c10626499e9f9e91",
+          "lines": 87,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/incentives/incentives.routes.ts",
+          "sha256": "0a2e13f727820c0b31c668f207f097232e9fc387d8d73b68089e2a0cd13c879f",
+          "lines": 27,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/auth/signup.page.ts",
+          "sha256": "72825771c6f0778117b6e0a551279496322dd96ea58138c9de1f895c71fd1cc7",
+          "lines": 346,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/auth/signup.page.html",
+          "sha256": "3d1650256a37b9ec0f55b3587d5bc6bfb114d54ffa59c58191d583368b0a1911",
+          "lines": 316,
+          "controls": [
+            "<ejs-textbox",
+            "<ejs-dialog"
+          ],
+          "actions": [
+            "onSubmit()",
+            "showPassword = !showPassword",
+            "signupForm.controls.promoCode.setValue('')",
+            "openCodeDialog('promoCode')",
+            "signupForm.controls.referralCode.setValue('')",
+            "openCodeDialog('referralCode')",
+            "signupForm.controls.referralProgramCode.setValue('')",
+            "openCodeDialog('referralProgramCode')",
+            "applyCode()",
+            "closeCodeDialog()"
+          ],
+          "fields": [
+            "email",
+            "username",
+            "password",
+            "ein",
+            "code"
+          ]
+        },
+        {
+          "file": "src/app/features/auth/signup.routes.ts",
+          "sha256": "29f72fd71a08533f164025b699a5f4046041c58ebbe7d67493b1d81f4af2c6b0",
+          "lines": 36,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/core/auth/auth.service.ts",
+          "sha256": "dc477b863f778273d05434ef8e6862c078d82bd9508f116a74ce31f0b6517562",
+          "lines": 310,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/my-account/referral-dashboard.component.ts",
+          "sha256": "752e3eef58cd10d90b4bffc26f075499f8dc97b5929cd5856e770a4b2a870941",
+          "lines": 177,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/my-account/referral-dashboard.component.html",
+          "sha256": "35726ae22c8ff838129c0548d445fb238faa970e302b16d7410f8fa2fe6c136d",
+          "lines": 390,
+          "controls": [
+            "<ejs-tab",
+            "<ejs-dropdownlist",
+            "<ejs-datepicker",
+            "<ejs-grid",
+            "<ejs-dialog",
+            "<ejs-textbox"
+          ],
+          "actions": [
+            "reload()",
+            "copyLink()",
+            "details()",
+            "emailOpen.set(true)",
+            "loadCommissions()",
+            "verificationOpen.set(true)",
+            "collect()",
+            "redeem()",
+            "loadRedemptions()",
+            "loadRedemptions()",
+            "verify()"
+          ],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/my-account/referral-dashboard.model.ts",
+          "sha256": "43ede6b0cc471455ea0522ee90405c38a1c279fe7bdea1ea05655e634c4182bc",
+          "lines": 166,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/features/my-account/my-account.service.ts",
+          "sha256": "d9bf07dbd9d69739477920035301e77787b232745f94627a1ea36bbb43a60993",
+          "lines": 416,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        },
+        {
+          "file": "src/app/shared/sponsorship/sponsorship.service.ts",
+          "sha256": "6a9c7fc09f9b49eeb2a421abbad77c74455036ee766e36afd5d1a7586873c8bd",
+          "lines": 112,
+          "controls": [],
+          "actions": [],
+          "fields": []
+        }
+      ]
+    }
+  }
+}

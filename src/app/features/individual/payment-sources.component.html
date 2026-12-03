@@ -1,0 +1,114 @@
+<app-individual-feature-shell
+  title="Donation"
+  titleLight="Wallet"
+  active="settings"
+  heroImage="/assets/individual-dashboard/wallet.png"
+>
+  <div class="individual-actions">
+    @if (isOrganization) {
+      <a
+        ejs-button
+        [routerLink]="returnToBanking ? '/account/bankingactivities' : '/account/subscription'"
+        class="btn custom-btn addstoreBtn py-2 ga-back-button platform-action-back"
+        iconCss="bi bi-arrow-left"
+      >
+        {{ returnToBanking ? 'Back to Payment Activities' : 'Back to Subscription' }}
+      </a>
+    }
+    <a
+      ejs-button
+      routerLink="/addcard"
+      queryParamsHandling="preserve"
+      class="btn custom-btn addstoreBtn py-2 platform-action-forward"
+       iconCss="bi bi-plus-lg">Add Card</a>
+    <a
+      ejs-button
+      routerLink="/addbank"
+      queryParamsHandling="preserve"
+      class="btn custom-btn greenBtn py-2 platform-action-forward"
+       iconCss="bi bi-plus-lg">Add Bank</a>
+  </div>
+  @if (busy()) {
+    <p role="status">Please wait…</p>
+  }
+  @if (error()) {
+    <p role="alert">{{ error() }}</p>
+    <button ejs-button type="button" [disabled]="busy()" (click)="load()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">
+      Retry loading
+    </button>
+  }
+  <div class="table-responsive table-shield-box individual-table-wrap donation-wallet-table">
+    <ejs-grid
+      [dataSource]="rows()"
+      [allowPaging]="true"
+      [allowSorting]="true"
+      [pageSettings]="{ pageSize: 20 }"
+    >
+      <e-columns>
+        @if (isOrganization) {
+          <e-column
+            headerText="Default"
+            width="140"
+            [allowSorting]="false"
+            textAlign="Left"
+            headerTextAlign="Left"
+          >
+            <ng-template #template let-data>
+              <ejs-radiobutton
+                name="wallet-default-payment-source"
+                [value]="paymentSourceKey(data)"
+                [checked]="selectedPaymentSource() === paymentSourceKey(data)"
+                [disabled]="busy() || data.status?.toLowerCase() !== 'ready' || data.payment_source_type === 'paypal_commerce_venmo'"
+                [htmlAttributes]="{ 'aria-label': 'Use ' + data.fundType + ' ending ' + data.account + ' as default payment method' }"
+                (change)="selectDefault(data)"
+              />
+            </ng-template>
+          </e-column>
+        }
+        <e-column
+          field="fundType"
+          headerText="Fund Type"
+          width="180"
+          textAlign="Left"
+          headerTextAlign="Left"
+        />
+        <e-column
+          field="account"
+          headerText="Account"
+          width="220"
+          textAlign="Left"
+          headerTextAlign="Left"
+        />
+        <e-column
+          field="accountType"
+          headerText="Account Type"
+          width="160"
+          textAlign="Left"
+          headerTextAlign="Left"
+        />
+        <e-column
+          field="status"
+          headerText="Status"
+          width="140"
+          textAlign="Left"
+          headerTextAlign="Left"
+        >
+          <ng-template #template let-data>
+            @if (
+              data.payment_source_type === "ach" &&
+              data.status?.toLowerCase() === "pending"
+            ) {
+              <a ejs-button class="individual-status-pill platform-action-stop" [routerLink]="['/verifybankaccount', data.payment_method_id]"
+                 iconCss="bi bi-shield-check">Verify</a>
+            } @else {
+              <span class="individual-status-pill">{{ data.status }}</span>
+            }
+          </ng-template>
+        </e-column>
+      </e-columns>
+    </ejs-grid>
+  </div>
+</app-individual-feature-shell>
+
+
+

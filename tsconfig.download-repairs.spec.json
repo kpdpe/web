@@ -1,0 +1,33 @@
+{
+  "extends": "./tsconfig.spec.json",
+  "include": [
+    "src/app/shared/intake-editor/intake-form.spec.ts",
+    "src/app/shared/promo-codes/promo-code-editor.component.spec.ts",
+    "src/app/shared/promo-codes/promo-code-list.spec.ts",
+    "src/app/shared/promo-codes/class-promo-code-usage.component.spec.ts",
+    "src/app/shared/promo-code-grid/promo-code-grid.component.spec.ts",
+    "src/app/core/api/api-error.spec.ts",
+    "src/app/core/api/api-response.spec.ts",
+    "src/app/features/campaign/campaign-remediation.spec.ts",
+    "src/app/features/home-page-configuration/home-page-parity.spec.ts",
+    "src/app/features/store/store-parity.spec.ts",
+    "src/app/shared/teams/listed-admin-components.spec.ts",
+    "src/app/features/campaign/campaign-downloads.spec.ts",
+    "src/app/features/home-page-configuration/home-page-downloads.spec.ts",
+    "src/app/features/individual/individual-team-captain.component.spec.ts",
+    "src/app/features/individual/individual-team-invite.component.spec.ts",
+    "src/app/features/individual/team-host-integration.spec.ts",
+    "src/app/shared/downloads/download-response.spec.ts",
+    "src/app/shared/downloads/sponsor-downloads.component.spec.ts",
+    "src/app/shared/campaign-selector/campaign-selector.component.spec.ts",
+    "src/app/shared/downloads/asset-download.service.spec.ts",
+    "src/app/shared/sponsorship/sponsor-download.service.spec.ts",
+    "src/app/features/sponsor/sponsor.component.spec.ts",
+    "src/app/features/individual/sponsor-team-fundraising.component.spec.ts",
+    "src/app/features/individual/sponsorship-tracking.component.spec.ts",
+    "src/app/features/event/four-module-parity.spec.ts",
+    "src/app/features/auth/signup-onboarding.spec.ts",
+    "src/app/features/ai-assistant/campaign-published.component.spec.ts"
+  ],
+  "exclude": []
+}

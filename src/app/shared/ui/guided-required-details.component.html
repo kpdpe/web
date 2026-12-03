@@ -1,0 +1,37 @@
+<section class="campaign-cause-card guided-required-details" [formGroup]="form" aria-label="More details">
+  <h3>More details</h3>
+  <p>Confirm the requested information, then select Start Recommendation again to continue.</p>
+  <div class="guided-required-details-grid">
+    @for (field of fields; track field.name) {
+      <div>
+        <label [for]="'guided-detail-' + field.name">{{ field.label || field.name }}{{ field.required ? ' *' : '' }}</label>
+        @switch (kind(field)) {
+          @case ('select') {
+            <ejs-dropdownlist [id]="'guided-detail-' + field.name" [formControlName]="field.name" [dataSource]="field.options || []" [fields]="optionFields" [enabled]="!busy" />
+          }
+          @case ('multiselect') {
+            <ejs-multiselect [id]="'guided-detail-' + field.name" [formControlName]="field.name" [dataSource]="field.options || []" [fields]="optionFields" [enabled]="!busy" />
+          }
+          @case ('number') {
+            <ejs-numerictextbox [id]="'guided-detail-' + field.name" [formControlName]="field.name" [enabled]="!busy" />
+          }
+          @case ('date') {
+            <ejs-datepicker [id]="'guided-detail-' + field.name" [formControlName]="field.name" [enabled]="!busy" />
+          }
+          @case ('datetime') {
+            <ejs-datetimepicker [id]="'guided-detail-' + field.name" [formControlName]="field.name" [enabled]="!busy" />
+          }
+          @case ('boolean') {
+            <ejs-switch [id]="'guided-detail-' + field.name" [formControlName]="field.name" [disabled]="busy" [ariaLabel]="field.label || field.name" />
+          }
+          @default {
+            <ejs-textbox [id]="'guided-detail-' + field.name" [formControlName]="field.name" [multiline]="['textarea', 'long_text'].includes(kind(field))" [enabled]="!busy" />
+          }
+        }
+        @if (form.controls[field.name].invalid && form.controls[field.name].touched) {
+          <p class="ai-field-error" role="alert">Enter a valid {{ field.label || field.name }}.</p>
+        }
+      </div>
+    }
+  </div>
+</section>

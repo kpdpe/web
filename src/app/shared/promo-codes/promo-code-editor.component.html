@@ -1,0 +1,133 @@
+<form class="edit-store-form-update" [formGroup]="form" (ngSubmit)="saveRequested.emit()">
+  <div class="form-row row w-100 m-0">
+    <div class="form-group mb-2 col-lg-6 col-md-10 col-sm-12 col-12">
+      <div class="row">
+        <div class="form-group mb-2 col-sm-12">
+          <label class="form-lable-update">{{ itemsLabel }}</label>
+          <ejs-multiselect
+            formControlName="applicableItems"
+            [ngClass]="{ 'is-invalid': showFieldError('applicableItems') }"
+            [dataSource]="items"
+            [fields]="itemFields"
+            [placeholder]="selectPlaceholder"
+            [mode]="'CheckBox'"
+            [showSelectAll]="true"
+            [showDropDownIcon]="true"
+            [allowFiltering]="true"
+            [filterBarPlaceholder]="searchPlaceholder"
+            popupHeight="300px"
+            [zIndex]="1100"
+          ></ejs-multiselect>
+          @if (showFieldError('applicableItems')) {
+            <small class="e-error">{{ itemsLabel }} is required</small>
+          }
+        </div>
+        <div class="form-group mb-2 col-sm-12">
+          <label class="form-lable-update">Description</label>
+          <ejs-textbox
+            [multiline]="true"
+            formControlName="description"
+            placeholder="About Your Promo Code"
+            [ngClass]="{ 'is-invalid': showFieldError('description') }"
+          ></ejs-textbox>
+          @if (showFieldError('description')) {
+            <small class="e-error">Description is required</small>
+          }
+        </div>
+        <div class="form-group mb-2 row w-100 m-0 mt-2 col-sm-12">
+          <div class="col-lg-6 col-md-6 col-sm-6 col-12 ps-0 pe-lg-2 pe-md-2 pe-sm-2 pe-0">
+            <label class="form-lable-update">Start Date</label>
+            <ejs-datepicker
+              formControlName="start_date"
+              [ngClass]="{ 'is-invalid': showFieldError('start_date') }"
+              [strictMode]="true"
+              placeholder="Select Start Date"
+            ></ejs-datepicker>
+            @if (showFieldError('start_date')) {
+              <small class="e-error">Start Date is required</small>
+            }
+          </div>
+          <div class="col-lg-6 col-md-6 col-sm-6 col-12 pe-0 ps-lg-2 ps-md-2 ps-sm-2 ps-0">
+            <label class="form-lable-update">End Date</label>
+            <ejs-datepicker
+              formControlName="end_date"
+              [strictMode]="true"
+              placeholder="Select End Date"
+            ></ejs-datepicker>
+          </div>
+        </div>
+        <div
+          class="form-group mb-2 mt-2 col-sm-12 col-12 d-flex align-items-center justify-content-between"
+        >
+          <label class="form-lable-update mb-0">Activate Code</label>
+          <ejs-switch formControlName="activate_code"></ejs-switch>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group mb-2 col-lg-6 col-md-10 col-sm-12 col-12">
+      <div class="row">
+        <div class="form-group mb-2 col-sm-12">
+          <label class="form-lable-update">Promo Code</label>
+          <ejs-textbox
+            formControlName="promocode"
+            placeholder="Enter Promo Code"
+            [ngClass]="{ 'is-invalid': showFieldError('promocode') }"
+          ></ejs-textbox>
+          @if (showFieldError('promocode')) {
+            <small class="e-error">Promo Code is required</small>
+          }
+        </div>
+        <div class="form-group mb-2 col-sm-12">
+          <label class="form-lable-update">Type</label>
+          <ejs-dropdownlist
+            formControlName="type"
+            placeholder="Select Type"
+            [dataSource]="types"
+            [ngClass]="{ 'is-invalid': showFieldError('type') }"
+            popupHeight="300px"
+            [zIndex]="1100"
+            [allowFiltering]="true"
+          ></ejs-dropdownlist>
+          @if (showFieldError('type')) {
+            <small class="e-error">Type is required</small>
+          }
+        </div>
+        <div class="form-group mb-2 col-sm-12">
+          <label class="form-lable-update">Range</label>
+          <ejs-numerictextbox
+            formControlName="type_value"
+            format="n2"
+            [decimals]="2"
+            placeholder="Enter Range"
+            [min]="0"
+            [max]="form.controls.type.value === '% Discount' ? 100 : maximumAmount"
+            [ngClass]="{ 'is-invalid': showFieldError('type_value') }"
+          ></ejs-numerictextbox>
+          @if (showFieldError('type_value')) {
+            <small class="e-error">Range is required</small>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="table-top-btns d-flex justify-content-end flex-lg-nowrap flex-wrap mt-4 col-sm-12">
+      <button
+        ejs-button
+        type="submit"
+        class="btn custom-btn greenBtn py-2 me-2 platform-action-forward"
+        [disabled]="saving || !ready"
+       iconCss="bi bi-save">
+        Save Promo Code
+      </button>
+      <button
+        ejs-button
+        type="button"
+        class="btn custom-btn pinkBtn py-2 platform-action-stop"
+        [routerLink]="cancelLink"
+       iconCss="bi bi-x-lg">
+        Cancel
+      </button>
+    </div>
+  </div>
+</form>

@@ -1,0 +1,15 @@
+{{ displayedContent() }}
+@if (canExpand()) {
+  <button
+    ejs-button
+    type="button"
+    cssClass="e-flat platform-action-secondary"
+    class="read-more-toggle"
+    [class.link-readmore]="!expanded()"
+    [class.link-readless]="expanded()"
+    [attr.aria-expanded]="expanded()"
+    (click)="toggleContent()"
+   iconCss="bi bi-chevron-expand">
+    {{ expanded() ? 'Read Less' : 'Read More' }}
+  </button>
+}

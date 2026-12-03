@@ -1,0 +1,28 @@
+{
+  "extends": "./tsconfig.spec.json",
+  "include": [
+    "src/**/*.d.ts",
+    "src/app/features/operations/platform-campaign.spec.ts",
+    "src/app/features/platform-growth/platform-growth.guard.spec.ts",
+    "src/app/features/campaign/campaign-remediation.spec.ts",
+    "src/app/features/operations/platform-campaign-page.spec.ts",
+    "src/app/features/operations/support/support.service.spec.ts",
+    "src/app/shared/search/search.component.spec.ts",
+    "src/app/features/operations/platform-channel.spec.ts",
+    "src/app/features/operations/platform-account.spec.ts",
+    "src/app/features/operations/platform-giving.spec.ts",
+    "src/app/features/operations/business-development.spec.ts",
+    "src/app/features/operations/partner-management.spec.ts",
+    "src/app/features/operations/campaign-management-routing.spec.ts",
+    "src/app/features/operations/campaign-support.spec.ts",
+    "src/app/features/operations/campaign-inventory.spec.ts",
+    "src/app/features/operations/campaign-support-editor.spec.ts",
+    "src/app/features/home-page-configuration/home-page-parity.spec.ts",
+    "src/app/features/home-page-configuration/home-page-downloads.spec.ts",
+    "src/app/shared/poster/general-fund-poster.spec.ts",
+    "src/app/shared/poster/poster-model.spec.ts",
+    "src/app/features/operations/campaign-support-actions.spec.ts",
+    "src/app/features/operations/campaign-overview.spec.ts",
+    "src/app/features/operations/campaign-support-history.spec.ts"
+  ]
+}

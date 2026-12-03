@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.spec.json",
+  "include": [
+    "src/**/*.d.ts",
+    "src/app/features/my-account/onboarding-origin.spec.ts",
+    "src/app/features/auth/onboarding-refresh.component.spec.ts"
+  ],
+  "exclude": []
+}

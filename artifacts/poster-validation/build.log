@@ -1,0 +1,42 @@
+> Building...
+√ Building...
+Initial chunk files | Names                     |  Raw size
+styles.css          | styles                    |   2.61 MB | 
+chunk-PDWS3JJL.js   | -                         | 938.57 kB | 
+chunk-ZCMCDMXU.js   | -                         | 518.14 kB | 
+chunk-EKRWAVEL.js   | -                         | 445.56 kB | 
+main.js             | main                      |  68.27 kB | 
+chunk-ZAWRIE6S.js   | -                         |  10.91 kB | 
+chunk-LDBRH2JK.js   | -                         |   7.58 kB | 
+chunk-4BSPDNHB.js   | -                         |   6.93 kB | 
+chunk-YGWOM2OA.js   | -                         |   3.27 kB | 
+chunk-QPVFRLLA.js   | -                         |   3.00 kB | 
+chunk-FDMHZOCR.js   | -                         |   2.73 kB | 
+chunk-DEALXYE7.js   | -                         |   1.92 kB | 
+chunk-R3U7TPJ7.js   | -                         |   1.90 kB | 
+chunk-BV3SFZGR.js   | -                         |   1.86 kB | 
+
+                    | Initial total             |   4.62 MB
+
+Lazy chunk files    | Names                     |  Raw size
+chunk-LWX7W7LH.js   | crm-edit-page             |   7.40 MB | 
+chunk-OGDCJNCW.js   | -                         |   3.89 MB | 
+chunk-ISGYHWR2.js   | -                         |   2.52 MB | 
+chunk-K7L4EHL2.js   | -                         |   1.08 MB | 
+chunk-GT7WIUG7.js   | -                         |   1.04 MB | 
+chunk-BZ2XYEZA.js   | -                         |   1.02 MB | 
+chunk-CBU2A6OL.js   | -                         | 977.10 kB | 
+chunk-MG467U5F.js   | -                         | 657.08 kB | 
+chunk-N6MKIOUF.js   | -                         | 618.52 kB | 
+chunk-ZXCJZCCX.js   | individual-web-repo-pages | 464.29 kB | 
+chunk-JI7AOHNY.js   | ai-assistant-page         | 463.97 kB | 
+chunk-W2VFHWRX.js   | html2canvas               | 399.54 kB | 
+chunk-AOVIJPGO.js   | index-es                  | 380.41 kB | 
+chunk-ZBQW6KED.js   | -                         | 290.67 kB | 
+chunk-VTTL34ES.js   | reporting-page            | 269.60 kB | 
+...and 266 more lazy chunks files. Use "--verbose" to show all the files.
+
+Application bundle generation complete. [27.025 seconds] - 2026-10-11T16:16:21.381Z
+
+Output location: E:\GiveAnywhere\WebApps\Web2.0\dist\NewWeb
+

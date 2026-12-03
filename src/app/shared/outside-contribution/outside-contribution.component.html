@@ -1,0 +1,49 @@
+<h2 class="platform-section-title-bar">Record Offline Donations</h2>
+<form [formGroup]="form" (ngSubmit)="saveRequested.emit()">
+  <div class="form-group mb-2">
+    <label class="form-lable-update">Source</label>
+    <ejs-dropdownlist
+      [dataSource]="sources"
+      [fields]="fields"
+      formControlName="source"
+      placeholder="Select the source"
+      popupHeight="220px"
+    ></ejs-dropdownlist>
+  </div>
+  <div class="form-group mb-2">
+    <label class="form-lable-update">Amount</label>
+    <ejs-numerictextbox
+      format="c2"
+      currency="USD"
+      decimals="2"
+      [min]="0.01"
+      formControlName="amount"
+    ></ejs-numerictextbox>
+  </div>
+  <div class="form-group mb-2">
+    <label class="form-lable-update">Name</label>
+    <ejs-textbox formControlName="giver_name" placeholder="Name of the contributor"></ejs-textbox>
+  </div>
+  <div class="form-group mb-2">
+    <label class="form-lable-update">Email</label>
+    <ejs-textbox formControlName="giver_email" placeholder="Email of the contributor"></ejs-textbox>
+    @if (form.controls['giver_email'].touched && form.controls['giver_email'].errors?.['required']) {
+      <small class="e-error" role="alert">Email is required.</small>
+    } @else if (
+      (form.controls['giver_email'].dirty || form.controls['giver_email'].touched) &&
+      (form.controls['giver_email'].errors?.['email'] || form.controls['giver_email'].errors?.['pattern'])
+    ) {
+      <small class="e-error" role="alert">Please enter a valid email address.</small>
+    }
+  </div>
+  <div class="table-top-btns d-flex justify-content-start flex-lg-nowrap flex-wrap mt-4">
+    <button
+      ejs-button
+      type="submit"
+      class="btn custom-btn greenBtn py-2 me-lg-3 me-md-0 me-sm-0 me-0 mb-3 w-lg-auto w-md-auto w-50 platform-action-forward"
+      [disabled]="!ready || form.invalid || saving"
+     iconCss="bi bi-check2-circle">
+      Submit
+    </button>
+  </div>
+</form>

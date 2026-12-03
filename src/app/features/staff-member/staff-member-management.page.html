@@ -1,0 +1,254 @@
+<app-organization-workspace-header />
+<main class="inside-body-content platform-page campaign-admin staffmember-admin-page">
+  <app-management-banner
+    [heading]="platformMode ? 'Platform Staff' : 'Staff Members'"
+    [sectionLabel]="platformMode ? 'Operations' : 'Management'"
+    image="/assets/management-console/staff-member.webp"
+    subtitle="Manage staff profiles, permissions, and account access."
+    [showGuide]="false"
+  />
+  <section class="terms-sections-list">
+    <article class="container-new">
+      <div class="platform-page-actions platform-action-toolbar">
+        <a ejs-button routerLink="/dashboard" class="ga-back-button btn custom-btn lightBtn platform-action-back"
+           iconCss="bi bi-arrow-left">Go Back</a>
+        <a ejs-button [href]="organizationHomeUrl()" target="_blank" rel="noopener"
+           iconCss="bi bi-house" class="platform-action-primary">Go To Home Page</a>
+        <button
+          ejs-button
+          type="button"
+          class="platform-toolbar-icon-button platform-action-secondary"
+          [disabled]="loading()"
+          (click)="refresh()"
+        >
+          <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+          <span>Refresh</span>
+        </button>
+      </div>
+      @if (platformMode) {
+        <app-campaign-organization-lookup
+          [compact]="true"
+          [organizationId]="selectedOrganization()"
+          [organizationName]="selectedOrganizationName()"
+          (selected)="chooseOrganization($event)"
+        />
+        <p class="platform-channel-note">
+          Select an organization to manage its complete staff list or add a staff member. Without a
+          selection, counts, search, and attention checks cover only the loaded directory page.
+        </p>
+      }
+      <ejs-tab [selectedItem]="view()" (selected)="view.set($event.selectedIndex)">
+        <e-tabitems>
+          @for (tab of tabs; track tab.text) {
+            <e-tabitem [header]="tab" />
+          }
+        </e-tabitems>
+      </ejs-tab>
+      @if (saveSuccess) {
+        <p class="home-config-status success" role="status">{{ saveSuccess }}</p>
+      }
+      @if (deleteSuccess()) {
+        <p class="home-config-status success" role="status">{{ deleteSuccess() }}</p>
+      }
+      @if (statusMessage()) {
+        <p
+          class="home-config-status"
+          [class.error]="statusType() === 'error'"
+          [attr.role]="statusType() === 'error' ? 'alert' : 'status'"
+        >
+          {{ statusMessage() }}
+        </p>
+      }
+      @if (view() === 0) {
+        <div class="account-dashboard-kpis">
+          @for (card of cards(); track card.label) {
+            <div class="platform-panel account-dashboard-kpi">
+              <span [class]="card.icon" aria-hidden="true"></span>
+              <span
+                ><strong>{{ loaded() ? card.value : '—' }}</strong
+                ><span>{{ card.label }}</span></span
+              >
+            </div>
+          }
+        </div>
+        <section class="platform-panel">
+          <h2 class="platform-section-title-bar">Staff Membership Overview</h2>
+          <div class="platform-channel-section-body">
+            <p>
+              Review staff profiles and permissions for your organization. Needs Attention
+              highlights missing email addresses, incomplete names, or staff without assigned
+              permissions.
+            </p>
+            <p>
+              Counts reflect
+              {{
+                platformMode && !selectedOrganization()
+                  ? 'the loaded directory page'
+                  : 'staff records for this organization'
+              }}. Permissions do not indicate account activation or invitation status.
+            </p>
+            <button ejs-button type="button" (click)="view.set(1)" iconCss="bi bi-people" class="platform-action-primary">Browse Staff Members</button>
+          </div>
+        </section>
+      } @else {
+        <section class="platform-panel">
+          <h2 class="platform-section-title-bar">
+            {{ view() === 2 ? 'Staff Requiring Attention' : 'All Staff Members' }}
+          </h2>
+          <div class="platform-channel-section-body">
+            <div class="table-top-btns d-flex justify-content-start flex-wrap">
+              <label class="campaign-search web-search-box">
+                <span class="sr-only">Search staff members</span>
+                <ejs-textbox
+                  type="text"
+                  placeholder="Search staff members..."
+                  (input)="search($any($event.event))"
+                  [showClearButton]="true"
+                />
+                <span aria-hidden="true"></span>
+              </label>
+              <button
+                ejs-button
+                type="button"
+                class="btn custom-btn addstoreBtn platform-action-forward"
+                [disabled]="loading() || (platformMode && !selectedOrganization())"
+                (click)="addStaffMember()"
+               iconCss="bi bi-plus-lg">
+                Add Staff Member
+              </button>
+            </div>
+            <div class="table-responsive table-shield-box staffmember-grid-wrapper">
+              <ejs-grid
+                #grid
+                class="campaign-sync-grid staffmember-grid"
+                width="100%"
+                [dataSource]="visibleStaff()"
+                [allowSorting]="true"
+                [allowPaging]="!platformMode || !!selectedOrganization()"
+                [pageSettings]="pageSettings"
+                [allowSelection]="false"
+                [enableHover]="false"
+              >
+                <e-columns>
+                  @if (platformMode && !selectedOrganization()) {
+                    <e-column
+                      field="organization_name"
+                      headerText="Organization"
+                      width="220"
+                      textAlign="Left"
+                      headerTextAlign="Left"
+                      clipMode="EllipsisWithTooltip"
+                    ></e-column>
+                  }
+                  <e-column
+                    field="email"
+                    headerText="Email"
+                    width="260"
+                    clipMode="EllipsisWithTooltip"
+                    textAlign="Left"
+                    headerTextAlign="Left"
+                  ></e-column>
+                  <e-column
+                    field="first_name"
+                    headerText="First Name"
+                    width="150"
+                    clipMode="EllipsisWithTooltip"
+                    textAlign="Left"
+                    headerTextAlign="Left"
+                  ></e-column>
+                  <e-column
+                    field="last_name"
+                    headerText="Last Name"
+                    width="150"
+                    clipMode="EllipsisWithTooltip"
+                    textAlign="Left"
+                    headerTextAlign="Left"
+                  ></e-column>
+                  <e-column
+                    field="permissionSummary"
+                    headerText="Privileges"
+                    width="240"
+                    clipMode="EllipsisWithTooltip"
+                    textAlign="Left"
+                    headerTextAlign="Left"
+                  ></e-column>
+                  @if (view() === 2) {
+                    <e-column
+                      headerText="Attention"
+                      width="280"
+                      textAlign="Left"
+                      headerTextAlign="Left"
+                    >
+                      <ng-template #template let-data>{{ attentionReason(data) }}</ng-template>
+                    </e-column>
+                  }
+                  <e-column
+                    headerText="Action"
+                    width="180"
+                    textAlign="Center"
+                    headerTextAlign="Center"
+                  >
+                    <ng-template #template let-data>
+                      <div class="campaign-row-actions web-grid-actions">
+                        @if (canManageRow(data)) {
+                          <button
+                            ejs-button
+                            type="button"
+                            class="platform-grid-icon-action btn-apply editbtn platform-action-secondary"
+                            title="Edit Staff Member"
+                            aria-label="Edit Staff Member"
+                            (click)="editStaffMember(data.organization_staff_id)"
+                          >
+                            <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                          </button>
+                        }
+                        @if (canManageRow(data)) {
+                          <button
+                            ejs-button
+                            type="button"
+                            [disabled]="recoveryPending()"
+                            title="Send account recovery"
+                            aria-label="Send account recovery"
+                            (click)="sendRecovery(data)"
+                           class="platform-action-forward">
+                            <i class="bi bi-envelope" aria-hidden="true"></i>
+                          </button>
+                        }
+                        @if (canManageRow(data)) {
+                          <button
+                            ejs-button
+                            type="button"
+                            class="platform-grid-icon-action btn-apply deleteBtnList platform-action-stop"
+                            title="Delete Staff Member"
+                            aria-label="Delete Staff Member"
+                            (click)="deleteStaffMember(data.organization_staff_id)"
+                          >
+                            <i class="bi bi-trash2" aria-hidden="true"></i>
+                          </button>
+                        }
+                      </div>
+                    </ng-template>
+                  </e-column>
+                </e-columns>
+              </ejs-grid>
+              @if (platformMode && !selectedOrganization()) {
+                <div class="table-top-btns">
+                  <button
+                    ejs-button
+                    [disabled]="loading() || !canPrevious()"
+                    (click)="previousPage()"
+                   iconCss="bi bi-arrow-left" class="platform-action-back">
+                    Previous page
+                  </button>
+                  <button ejs-button [disabled]="loading() || !nextCursor()" (click)="nextPage()" iconCss="bi bi-arrow-right" class="platform-action-forward">
+                    Next page
+                  </button>
+                </div>
+              }
+            </div>
+          </div>
+        </section>
+      }
+    </article>
+  </section>
+</main>
