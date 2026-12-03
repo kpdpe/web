@@ -44,6 +44,34 @@ export interface RegistrationField {
 
 type RegistrationDateField = 'min_date' | 'max_date' | 'default_date';
 
+/**
+ * Phrases that ask donors for a government-issued identifier. The Donation
+ * Intake question guidelines forbid these ("Do not request medical
+ * information, government identifiers, payment credentials, or marketing
+ * consent."), so a question that requests one is blocked at save time with a
+ * validation message instead of being added to the draft.
+ */
+export const GOVERNMENT_ID_REQUEST_PATTERNS: readonly RegExp[] = [
+  /\bgovernment[\s-]*id/,
+  /\bgovt\.?[\s-]*id/,
+  /\bgov[\s-]*id\b/,
+  /\bgovernment[\s-]*identifier/,
+  /\bgovernment[\s-]*issued/,
+  /\bgovernment[\s-]*identification/,
+  /\bnational[\s-]*id\b/,
+  /\bsocial[\s-]*security/,
+  /\bssn\b/,
+  /\bdriver'?s[\s-]*licen[cs]e/,
+  /\bdriving[\s-]*licen[cs]e/,
+  /\bpassport/,
+  /\bstate[\s-]*id\b/,
+];
+
+export function requestsGovernmentId(text: string): boolean {
+  const normalized = text.toLowerCase().replace(/[’‘]/g, "'");
+  return GOVERNMENT_ID_REQUEST_PATTERNS.some((pattern) => pattern.test(normalized));
+}
+
 @Component({
   selector: 'app-registration-additional-info',
   imports: [
@@ -641,6 +669,16 @@ export class RegistrationAdditionalInfoComponent implements OnChanges {
       field['require_true'] = value.require_true;
       field['reg_ex'] = '';
       field['max_len'] = value.max_len ?? (value.type === 'LongText' ? 2000 : 500);
+      if (
+        requestsGovernmentId(
+          [field.label, value.help_text, value.placeholder, ...this.options().map((option) => option.list_item_text)].join('\n'),
+        )
+      ) {
+        this.fieldError.set(
+          "Do not request government ID information. Remove any request for a government ID number, Social Security number, driver's license, or passport number.",
+        );
+        return;
+      }
       const changes = this.isEditing ? this.reorderedFields(field) : [field];
       const fields = [...this.fields().filter(item => !changes.some(change => change.datafield_id === item.datafield_id)), ...changes].map(item => {
           if (item.intake_condition?.depends_on !== field.datafield_id) return item;
