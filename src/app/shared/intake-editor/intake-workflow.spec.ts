@@ -72,6 +72,18 @@ describe.each(['campaign', 'home'] as const)('shared %s intake workflow', (conte
     expect(status).toHaveBeenLastCalledWith('error', expect.stringContaining('Provide a donation'));
   });
 
+  it('blocks a government ID question already in the draft at Save and Preview', () => {
+    const { workflow, save, status } = setup(context);
+    patchIntakeSettings(workflow, { allow_custom_donation: true });
+    workflow.form.controls.additionalInformationEnabled.setValue(true);
+    workflow.form.controls.additionalInformationFields.setValue([
+      { datafield_id: 'q-1', label: 'Government Identifiers', type: 'LongText', required: false, display_order: 1 },
+    ]);
+    saveIntakeSettings(workflow);
+    expect(save).not.toHaveBeenCalled();
+    expect(status).toHaveBeenLastCalledWith('error', expect.stringContaining('government identifiers'));
+  });
+
   it('marks invalid fields touched and rejects a missing campaign id', () => {
     const { workflow, save, id } = setup(context);
     patchIntakeSettings(workflow, { allow_custom_donation: true });
