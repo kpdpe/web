@@ -831,8 +831,10 @@ export class CrmManagementPage implements OnInit, OnDestroy {
 
   goBack(): void {
     if (this.support) { void this.router.navigateByUrl('/operations/crm'); return; }
-    if (this.activeTab() === 'contacts') this.location.back();
-    else void this.router.navigateByUrl('/dashboard');
+    // Do not use Location.back() here: coming from Add Contact, history back
+    // returns to /crm/contacts/add (the Add page navigates to the grid instead
+    // of replacing it). The grid's Go Back must land on the Management Console.
+    void this.router.navigateByUrl('/dashboard');
   }
 
   addRecord(): void {
