@@ -16,7 +16,7 @@ import { DropDownListModule, MultiSelectModule } from '@syncfusion/ej2-angular-d
 import { TabModule } from '@syncfusion/ej2-angular-navigations';
 import { IntakePreviewComponent } from '../ui/intake-preview.component';
 import { IntakeBankAccountComponent, IntakeBankAccount } from '../ui/intake-bank-account.component';
-import { IntakeForm, createDonationAmount } from './intake-form';
+import { IntakeForm, createDonationAmount, intakePreviewSettings } from './intake-form';
 @Component({
   providers: [CheckBoxSelectionService],
   selector: 'app-intake-editor',
@@ -102,12 +102,7 @@ export class IntakeEditorComponent implements OnChanges, OnDestroy {
   get givingPreviewSettings(): Record<string, unknown> | null {
     if (this.lastPreviewValue !== this.form.value) {
       this.lastPreviewValue = this.form.value;
-      const value = this.form.getRawValue();
-      this.previewDraft = value.intervalConfigurations === null ? null : {
-        interval_configurations: value.intervalConfigurations, recurring_frequencies: value.recurringFrequencies,
-        default_frequency: value.defaultFrequency, recommended_frequency: this.enabledRecommendation,
-        minimum_donation_amount: value.minimumDonationAmount, allow_currencies: value.currencies,
-      };
+      this.previewDraft = intakePreviewSettings(this.form, this.enabledRecommendation);
     }
     return this.previewDraft;
   }

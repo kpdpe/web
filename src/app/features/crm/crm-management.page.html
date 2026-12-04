@@ -290,37 +290,6 @@
                       gridContext of [activeTab() + ':' + emailMarketingView() + ':' + catalogMode() + ':' + catalogEnabled()];
                       track gridContext
                     ) {
-                      @if (activeTab() === 'emailMarketing' && catalogMode()) {
-                        @if (communicationDetailError()) { <p role="alert">{{ communicationDetailError() }}</p> }
-                        @if (visibleCommunicationDetail(); as detail) {
-                          <section class="platform-panel" aria-label="Communication delivery details">
-                            <h3>{{ detail['subject'] || 'Email delivery' }}</h3>
-                            <p role="status">{{ detail['explanation'] }}</p>
-                            <p>Status: {{ detail['status_state'] }}</p>
-                            <p>{{ detail['processed_count'] }} of {{ detail['recipient_count'] }} recipients processed.</p>
-                            <dl>
-                              <dt>Accepted by email provider</dt><dd>{{ detail['accepted_count'] }}</dd>
-                              <dt>Excluded from delivery</dt><dd>{{ detail['excluded_count'] }}</dd>
-                              <dt>Outcomes needing review</dt><dd>{{ detail['needs_review_count'] }}</dd>
-                            </dl>
-                            <p>{{ detail['acceptance_description'] }}</p>
-                            <details>
-                              <summary>Activity history</summary>
-                              <ul>
-                                @for (event of communicationHistory(); track $index) {
-                                  <li>{{ communicationAuditLabel(event) }} · {{ event['timestamp'] }} · {{ event['actor_id'] }}</li>
-                                } @empty {
-                                  <li>No activity has been recorded for this older communication.</li>
-                                }
-                              </ul>
-                              @if (communicationHistoryCursor()) {
-                                <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-clock-history" (click)="loadCommunicationHistory()">Load older activity</button>
-                              }
-                            </details>
-                            <button ejs-button type="button" class="platform-action-stop" iconCss="bi bi-x-lg" (click)="closeCommunicationDetail()">Close</button>
-                          </section>
-                        }
-                      }
                       <ejs-grid
                         [sortSettings]="defaultDateSort()"
                         #grid
@@ -473,3 +442,42 @@
     </article>
   </section>
 </main>
+
+@if (communicationDetailOpen()) {
+  <ejs-dialog header="Email delivery details" [visible]="true" [isModal]="true"
+    [showCloseIcon]="true" [closeOnEscape]="true" width="760px"
+    (close)="closeCommunicationDetail()">
+    <ng-template #content>
+      @if (communicationDetailError()) { <p role="alert">{{ communicationDetailError() }}</p> }
+      @if (visibleCommunicationDetail(); as detail) {
+        <h3>{{ detail['subject'] || 'Email delivery' }}</h3>
+        <p role="status">{{ detail['explanation'] }}</p>
+        <p>Status: {{ detail['status_state'] }}</p>
+        <p>{{ detail['processed_count'] }} of {{ detail['recipient_count'] }} recipients processed.</p>
+        <dl>
+          <dt>Accepted by email provider</dt><dd>{{ detail['accepted_count'] }}</dd>
+          <dt>Excluded from delivery</dt><dd>{{ detail['excluded_count'] }}</dd>
+          <dt>Outcomes needing review</dt><dd>{{ detail['needs_review_count'] }}</dd>
+        </dl>
+        <p>{{ detail['acceptance_description'] }}</p>
+        <details>
+          <summary>Activity history</summary>
+          <ul>
+            @for (event of communicationHistory(); track $index) {
+              <li>{{ communicationAuditLabel(event) }} · {{ event['timestamp'] }} · {{ event['actor_id'] }}</li>
+            } @empty {
+              <li>No activity has been recorded for this older communication.</li>
+            }
+          </ul>
+          @if (communicationHistoryCursor()) {
+            <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-clock-history" (click)="loadCommunicationHistory()">Load older activity</button>
+          }
+        </details>
+
+      } @else if (!communicationDetailError()) {
+        <p role="status">Loading email delivery details…</p>
+      }
+      <button ejs-button type="button" class="platform-action-stop" iconCss="bi bi-x-lg" (click)="closeCommunicationDetail()">Close</button>
+    </ng-template>
+  </ejs-dialog>
+}

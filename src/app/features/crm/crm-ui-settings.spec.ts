@@ -469,12 +469,14 @@ describe('Communication draft management', () => {
     crm.sendEmail.mockReturnValue(of({ communication_id: 'sent', status_state: 'sent', recipient_count: 10,
       accepted_count: 8, processed_count: 10, excluded_count: 2, delivery_confirmed_count: null }));
     await page.viewCommunication({ communication_id: 'sent' });
+    expect(page.communicationDetailOpen()).toBe(true);
     expect(page.visibleCommunicationDetail()?.['accepted_count']).toBe(8);
     expect(page.visibleCommunicationDetail()?.['delivery_confirmed_count']).toBeNull();
     vi.mocked((page as any).organizationId).mockReturnValue('another-org');
     expect(page.visibleCommunicationDetail()).toBeNull();
     page.closeCommunicationDetail();
     expect(page.communicationDetail()).toBeNull();
+    expect(page.communicationDetailOpen()).toBe(false);
   });
   it('falls back to the existing schedule view when the backend does not support All Emails', () => {
     const { page, crm } = create();

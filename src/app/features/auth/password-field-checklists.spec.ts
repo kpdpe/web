@@ -71,12 +71,13 @@ describe('Password rules only when choosing a password', () => {
           continue;
         }
         const rules = () => Array.from(root.querySelectorAll('#' + id + ' li'));
-        expect(rules()).toHaveLength(5);
-        for (const [password, met] of [['abc', 1], ['abcdefgh', 2], ['Abcdefgh', 3], ['Abcdefg1', 4], ['Abcdef1!', 5], ['', 0]] as const) {
+        expect(rules()).toHaveLength(0);
+        for (const [password, met] of [['abc', 1], ['abcdefgh', 2], ['Abcdefgh', 3], ['Abcdefg1', 4], ['Abcdef1!', 5], ['abc', 1], ['', 0]] as const) {
           input.value = password;
           input.dispatchEvent(new Event('input', { bubbles: true }));
           await fixture.whenStable();
-          expect(rules().filter(rule => rule.classList.contains('rule-met'))).toHaveLength(met);
+          expect(rules()).toHaveLength(password.length > 0 && met < 5 ? 5 : 0);
+        expect(rules().filter(rule => rule.classList.contains('rule-met'))).toHaveLength(met < 5 ? met : 0);
           for (const other of ids.filter(other => other !== id)) {
             expect(root.querySelectorAll('#' + other + ' .rule-met')).toHaveLength(0);
           }

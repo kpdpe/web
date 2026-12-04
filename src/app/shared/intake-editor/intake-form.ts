@@ -100,7 +100,13 @@ export function patchIntakeForm(
     currencies: Array.isArray(settings['allow_currencies']) ? settings['allow_currencies'] as string[] : ['USD'],
     intervalConfigurations: Array.isArray(settings['interval_configurations'])
       ? (structuredClone(settings['interval_configurations']) as DonationIntervalConfiguration[]).map(configuration => ({
-        ...configuration, amounts: [...configuration.amounts].sort((left, right) => left.display_order - right.display_order),
+        ...configuration,
+        amounts: [...configuration.amounts].sort((left, right) => left.display_order - right.display_order),
+        allow_custom_amount: configuration.allow_custom_amount === undefined
+          ? settings['allow_custom_donation'] === undefined
+            ? true
+            : booleanValue(settings['allow_custom_donation'])
+          : booleanValue(configuration.allow_custom_amount),
       }))
       : Number(settings['maximum_predefined_amounts']) > 0 &&
         (!Array.isArray(settings['allow_currencies']) ||
@@ -219,6 +225,21 @@ export function intakePayload(
     allow_ach_payment: value.allowAchPayment,
     allow_venmo_payment: value.allowVenmoPayment,
     allow_paypal_payment: value.allowPaypalPayment,
+  };
+}
+
+export function intakePreviewSettings(form: IntakeForm,recommendedFrequency: string,): Record<string, unknown> {
+  const value = form.getRawValue();
+  const brandingSettings = { use_organization_branding: value.useOrganizationBranding === true,};
+  if (value.intervalConfigurations === null) return brandingSettings;
+  return {
+    ...brandingSettings,
+    interval_configurations: value.intervalConfigurations,
+    recurring_frequencies: value.recurringFrequencies,
+    default_frequency: value.defaultFrequency,
+    recommended_frequency: recommendedFrequency,
+    minimum_donation_amount: value.minimumDonationAmount,
+    allow_currencies: value.currencies,
   };
 }
 export function hasInvalidIntakeOptions(form: IntakeForm): boolean {

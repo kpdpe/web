@@ -114,6 +114,7 @@ import { AuthSessionService } from '../../core/auth/auth-session.service';
 import { TabSectionHeadingComponent } from '../../shared/ui/tab-section-heading/tab-section-heading.component';
 import {
   Campaign,
+  CampaignCallToActionButtons,
   CampaignDetails,
   CampaignService,
   CampaignTeam,
@@ -237,7 +238,7 @@ export class CampaignEditPage implements OnInit {
   private savedGivingIntake: Record<string, unknown> | null = null;
   private campaignGivingLoaded = false;
   private givingEdited = false;
-  private hasSavedGivingModel = false;
+  private givingModelEstablished = false;
   private hasSavedDonationTiers = false;
   recommendedGivingModel = '';
   get givingModel(): GivingModel {
@@ -1050,9 +1051,10 @@ export class CampaignEditPage implements OnInit {
       : [];
     const oneTime = frequencies.includes('onetime');
     const recurring = frequencies.some(value => value && value !== 'onetime');
-    if (!this.hasSavedGivingModel && (oneTime || recurring)) {
+    if (!this.givingModelEstablished && (oneTime || recurring)) {
       this.generatedGivingModel = oneTime && recurring ? 'both' : oneTime ? 'one_time' : 'recurring';
       this.campaignForm.patchValue({ give_now: oneTime, recurring_donation: recurring });
+      this.givingModelEstablished = true;
     }
     const amounts = settings['predefined_amounts'];
     const intervalConfigurations = settings['interval_configurations'];
@@ -1121,9 +1123,12 @@ export class CampaignEditPage implements OnInit {
             downloadScope
           : '',
     );
-    this.hasSavedGivingModel = ['one_time', 'recurring', 'both'].includes(campaign.giving_model ?? '');
+    const savedGivingModel = campaign.giving_model;
+    const hasExplicitGivingModel = isGivingModel(savedGivingModel);
+    const givingModelFromButtons = campaign.call_to_action_buttons ? modelFromCallToActionButtons(campaign.call_to_action_buttons) : null;
+    this.givingModelEstablished = hasExplicitGivingModel || givingModelFromButtons !== null;
     this.hasSavedDonationTiers = !!campaign.donation_tiers?.length;
-    this.generatedGivingModel = campaign.giving_model ?? null;
+    this.generatedGivingModel = hasExplicitGivingModel ? savedGivingModel : givingModelFromButtons;
     this.generatedDonationTiers = campaign.donation_tiers ?? [];
     const buttons = campaign.call_to_action_buttons ?? defaultCallToActionButtons();
     this.campaignForm.patchValue({
@@ -1362,6 +1367,17 @@ function defaultCallToActionButtons() {
     pledge_future_donation: true,
     sponsor: true,
   };
+}
+
+function modelFromCallToActionButtons(buttons: CampaignCallToActionButtons): GivingModel | null {
+  if (buttons.give_now === true && buttons.recurring_donation === true) return 'both';
+  if (buttons.give_now === true && buttons.recurring_donation === false) return 'one_time';
+  if (buttons.give_now === false && buttons.recurring_donation === true) return 'recurring';
+  return null;
+}
+
+function isGivingModel(value: string | null | undefined): value is GivingModel {
+  return value === 'one_time' || value === 'recurring' || value === 'both';
 }
 
 function isCampaignTabId(value: unknown): value is CampaignTabId {

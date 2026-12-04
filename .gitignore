@@ -10,6 +10,7 @@
 /src/environments/*.js
 src/vendor/syncfusion/*.txt
 src/vendor/syncfusion/*.css
+/migration
 
 # Node
 /node_modules

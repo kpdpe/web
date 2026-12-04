@@ -30,6 +30,7 @@ import { TextBoxModule } from '@syncfusion/ej2-angular-inputs';
 
 import { Component, OnInit, OnDestroy, ViewChild, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { DialogModule } from '@syncfusion/ej2-angular-popups';
 import { ButtonModule } from '@syncfusion/ej2-angular-buttons';
 import {
   type Column,
@@ -85,6 +86,7 @@ type CrmMenuItem = {
     AccountWorkspaceHeaderComponent,
     TextBoxModule,
     ButtonModule,
+    DialogModule,
     GridModule,
     RouterLink,
     TabModule,
@@ -280,6 +282,7 @@ export class CrmManagementPage implements OnInit, OnDestroy {
 
   readonly catalogMode = signal(false);
   readonly communicationDetail = signal<Record<string, unknown> | null>(null);
+  readonly communicationDetailOpen = signal(false);
   readonly communicationDetailError = signal('');
   readonly communicationHistory = signal<readonly Record<string, unknown>[]>([]);
   readonly communicationHistoryCursor = signal('');
@@ -292,6 +295,7 @@ export class CrmManagementPage implements OnInit, OnDestroy {
       ? this.communicationDetail() : null;
   }
   closeCommunicationDetail(): void {
+    this.communicationDetailOpen.set(false);
     ++this.detailGeneration;
     clearTimeout(this.detailTimer);
     this.communicationDetail.set(null); this.communicationDetailError.set('');
@@ -301,6 +305,7 @@ export class CrmManagementPage implements OnInit, OnDestroy {
     this.closeCommunicationDetail();
     const id = stringValue(row['communication_id']);
     if (!id) return;
+    this.communicationDetailOpen.set(true);
     const generation = this.detailGeneration;
     const organization = this.organizationId(), actor = this.sessions.session()?.accountId || '';
     this.detailOrganization = organization; this.detailActor = actor;

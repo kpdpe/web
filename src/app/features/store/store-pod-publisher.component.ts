@@ -1,7 +1,9 @@
+import { podErrorMessage } from './store-pod-errors';
+import { validationErrorMessage } from '../../core/api/api-error';
 import { MyAccountService } from '../my-account/my-account.service';
 import { AssetDownloadService } from '../../shared/downloads/asset-download.service';
 import { objectFromApi as unwrapApi, assertApiSuccess } from '../../core/api/api-response';
-import { organizationLogoArtwork } from './store-pod-logo';
+import { organizationLogoArtwork, uploadedArtwork } from './store-pod-logo';
 import { Component, DestroyRef, EventEmitter, Input, OnInit, Output, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable, Subscription, firstValueFrom, timeout } from 'rxjs';
@@ -178,8 +180,13 @@ export class StorePodPublisherComponent implements OnInit {
     });
   }
 
+  canSavePrintLogo(): boolean {
+    return this.canUseOrganizationLogo && this.current() && !this.loading() && !this.busy() &&
+      !this.locked() && !!this.artworkBase64;
+  }
+
   async savePrintLogo(): Promise<void> {
-    if (!this.canUseOrganizationLogo || !this.canPublish()) return;
+    if (!this.canSavePrintLogo()) return;
     this.busy.set(true);
     this.error.set('');
     try {
@@ -196,8 +203,11 @@ export class StorePodPublisherComponent implements OnInit {
       }));
       assertApiSuccess(response);
       if (this.current()) this.message.set('Print logo saved for future merchandise. Your website logo is unchanged.');
-    } catch {
-      if (this.current()) this.error.set('The print logo could not be saved. Your artwork is still selected; retry saving it.');
+    } catch (error) {
+      if (this.current()) {
+        this.error.set(validationErrorMessage(error,
+          'The print logo could not be saved. Your artwork is still selected; retry saving it.'));
+      }
     } finally {
       if (this.current()) this.busy.set(false);
     }
@@ -233,14 +243,20 @@ export class StorePodPublisherComponent implements OnInit {
     }
   }
 
-  selectArtwork(file: File): void {
+  async selectArtwork(file: File): Promise<void> {
     if (!this.current() || this.locked() || this.busy() || !this.product()) return;
     this.removeArtwork();
-    if (!/\.png$/i.test(file.name) || file.size > 3 * 1024 * 1024 || file.size === 0) {
-      this.error.set('Choose a PNG image up to 3 MiB.');
+    this.error.set('');
+    const revision = this.imageRevision;
+    try {
+      file = await uploadedArtwork(file);
+    } catch (error) {
+      if (this.current() && revision === this.imageRevision) {
+        this.error.set(error instanceof Error ? error.message : 'The artwork could not be prepared. Choose another image.');
+      }
       return;
     }
-    const revision = this.imageRevision;
+    if (!this.current() || revision !== this.imageRevision || !this.product()) return;
     readImageFile(file, image => {
       const decoded = new Image();
       decoded.onload = () => {
@@ -253,7 +269,7 @@ export class StorePodPublisherComponent implements OnInit {
         this.error.set('');
       };
       decoded.onerror = () => {
-        if (this.current() && revision === this.imageRevision) this.error.set('This image could not be read. Choose a valid PNG.');
+        if (this.current() && revision === this.imageRevision) this.error.set('This image could not be read. Choose a valid JPG, PNG or WebP image.');
       };
       decoded.src = image.dataUrl;
     }, { error: message => { if (this.current() && revision === this.imageRevision) this.error.set(message); } });
@@ -287,6 +303,7 @@ export class StorePodPublisherComponent implements OnInit {
     if (!this.canPublish()) return;
     this.busy.set(true);
     this.error.set('');
+    this.message.set('');
     this.lockedChange.emit(true);
     try {
       // Validate and save a private draft before any supplier-side mutation.
@@ -301,9 +318,9 @@ export class StorePodPublisherComponent implements OnInit {
       };
       await this.sendPublication();
     } catch (error) {
-      if (this.current()) this.error.set(this.locked()
+      if (this.current()) this.error.set(podErrorMessage(error, this.locked()
         ? 'Publishing did not complete. Retry to continue this item; do not create another copy.'
-        : error instanceof Error ? error.message : 'Check the item details and retry.');
+        : 'The item draft could not be saved. Retry publishing.'));
     } finally {
       if (this.current()) {
         this.busy.set(false);
@@ -323,8 +340,9 @@ export class StorePodPublisherComponent implements OnInit {
         this.publicationRequest = { template_id: this.templateId(), variant_id: this.variantId(), artwork_id: artwork.artwork_id };
       }
       await this.sendPublication();
-    } catch {
-      if (this.current()) this.error.set('This publication needs another check. Retry later or contact GiveAnywhere support.');
+    } catch (error) {
+      if (this.current()) this.error.set(podErrorMessage(error,
+        'This publication needs another check. Retry later or contact GiveAnywhere support.'));
     } finally {
       if (this.current()) this.busy.set(false);
     }

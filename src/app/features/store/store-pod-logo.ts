@@ -34,3 +34,23 @@ export async function organizationLogoArtwork(blob: Blob): Promise<File> {
     bitmap.close();
   }
 }
+
+/** Normalize direct uploads to the PNG contract used by the artwork API. */
+export async function uploadedArtwork(file: File): Promise<File> {
+  if (!file.size) throw new Error('The selected artwork is empty. Choose another image.');
+  if (file.size > maximumArtworkBytes) throw new Error('The selected artwork exceeds 3 MiB. Choose a smaller image.');
+  const extension = file.name.split('.').pop()?.toLowerCase();
+  const formats: Record<string, string> = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp' };
+  const type = file.type.toLowerCase() || formats[extension ?? ''];
+  if (!formats[extension ?? ''] || !Object.values(formats).includes(type)) {
+    throw new Error('Choose a JPG, PNG or WebP image.');
+  }
+  try {
+    return await organizationLogoArtwork(new Blob([file], { type }));
+  } catch (error) {
+    if (error instanceof Error && error.message.includes('exceeds 3 MiB')) {
+      throw new Error('The artwork exceeds 3 MiB after conversion to PNG. Choose a smaller PNG image.');
+    }
+    throw new Error('This image could not be read or converted. Choose a valid JPG, PNG or WebP image.');
+  }
+}

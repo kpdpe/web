@@ -36,13 +36,14 @@ describe('Password reset validation errors', () => {
     await fixture.whenStable();
     const input = fixture.nativeElement.querySelector('input[formControlName="password"]') as HTMLInputElement;
     const rules = () => Array.from(fixture.nativeElement.querySelectorAll('#reset-password-rules li')) as HTMLElement[];
-    expect(rules()).toHaveLength(5);
+    expect(rules()).toHaveLength(0);
     expect(rules().filter(rule => rule.classList.contains('rule-met'))).toHaveLength(0);
-    for (const [password, met] of [['abcdefgh', 2], ['Abcdefgh', 3], ['Abcdefg1', 4], ['Abcdef1!', 5], ['', 0]] as const) {
+    for (const [password, met] of [['abcdefgh', 2], ['Abcdefgh', 3], ['Abcdefg1', 4], ['Abcdef1!', 5], ['abc', 1], ['', 0]] as const) {
       input.value = password;
       input.dispatchEvent(new Event('input', { bubbles: true }));
       await fixture.whenStable();
-      expect(rules().filter(rule => rule.classList.contains('rule-met'))).toHaveLength(met);
+      expect(rules()).toHaveLength(password.length > 0 && met < 5 ? 5 : 0);
+        expect(rules().filter(rule => rule.classList.contains('rule-met'))).toHaveLength(met < 5 ? met : 0);
     }
     TestBed.inject(HttpTestingController).expectNone(r => r.method === 'PUT');
   });

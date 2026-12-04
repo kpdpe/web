@@ -44,13 +44,13 @@
           </section>
         }
         @if (!selected.variants.length) { <p>No available variants. Choose another product.</p> }
-        <p>Print placement: {{ selected.placement }}. Minimum artwork: {{ selected.minimum_width }} × {{ selected.minimum_height }} pixels. PNG only, up to 3 MiB.</p>
+        <p>Print placement: {{ selected.placement }}. Minimum artwork: {{ selected.minimum_width }} × {{ selected.minimum_height }} pixels. JPG, PNG or WebP, up to 3 MiB. JPG and WebP are converted to PNG; the converted file must also fit within 3 MiB.</p>
         <p>The item photo above is for your storefront. Upload the separate print-ready artwork below.</p>
-        <app-image-field [disabled]="busy() || locked() || contextChanged()" label="Print artwork" imageAlt="Selected print artwork" [allowDrop]="true"
+        <app-image-field [disabled]="busy() || locked() || contextChanged()" accept=".jpg,.jpeg,.png,.webp" label="Print artwork" imageAlt="Selected print artwork" [allowDrop]="true"
           [previewUrl]="artworkPreview()" (selected)="selectArtwork($event)" (removed)="removeArtwork($event)" />
         @if (artworkDimensions()) { <p>{{ artworkDimensions() }}</p> }
         @if (canUseOrganizationLogo && artworkPreview()) {
-          <button ejs-button type="button" class="btn custom-btn platform-action-forward" [disabled]="!canPublish()"
+          <button ejs-button type="button" class="btn custom-btn platform-action-forward" [disabled]="!canSavePrintLogo()"
             (click)="savePrintLogo()" iconCss="bi bi-save">Save as Organization Print Logo</button>
           <p>Optional: keep this artwork for future merchandise. Your website logo stays unchanged.</p>
         }
