@@ -362,6 +362,7 @@ export class RaffleManagementPage implements OnInit {
       reload: () => this.loadRaffles(),
       success: 'Raffle deleted successfully.',
       failure: 'Unable to delete raffle.',
+      useValidationErrorMessage: true,
       current: () => session === this.sessions.session(),
     });
   }
@@ -380,6 +381,7 @@ export class RaffleManagementPage implements OnInit {
       reload: () => this.loadPrizes(raffleId),
       success: 'Raffle prize deleted successfully.',
       failure: 'Unable to delete raffle prize.',
+      useValidationErrorMessage: true,
       current: () => session === this.sessions.session(),
     });
   }
@@ -396,6 +398,7 @@ export class RaffleManagementPage implements OnInit {
       reload: () => this.loadPromoCodes(),
       success: 'Promo code deleted successfully.',
       failure: 'Unable to delete promo code.',
+      useValidationErrorMessage: true,
       current: () => session === this.sessions.session(),
     });
   }
