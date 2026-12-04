@@ -24,6 +24,7 @@ import {
   SortService,
 } from '@syncfusion/ej2-angular-grids';
 import { appEnvironment } from '../../core/config/app-environment';
+import { validationErrorMessage } from '../../core/api/api-error';
 import { AuthSessionService } from '../../core/auth/auth-session.service';
 import { Campaign, CampaignService } from './campaign.service';
 
@@ -130,7 +131,7 @@ export class CampaignListPage {
       this.loadCampaigns();
     } catch (error) {
       if (session === this.sessions.session()) {
-        this.setStatus('error', errorMessage(error, 'Unable to delete campaign.'));
+        this.setStatus('error', validationErrorMessage(error, 'Unable to delete campaign.'));
       }
     } finally {
       this.deletingCampaign.set(false);
