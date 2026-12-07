@@ -21,6 +21,7 @@ export interface AcceptedEmailImport {
 }
 
 @Component({
+  host: { 'data-crm-error-scope': '' },
   selector: 'app-email-html-import',
   imports: [ButtonModule, TextBoxModule, UploaderModule, DropDownListModule, DialogModule, EmailPreviewPipe],
   templateUrl: './email-html-import.component.html',

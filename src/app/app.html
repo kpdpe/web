@@ -6,7 +6,7 @@
     <app-organization-workspace-header />
   }
 }
-<main appReadableControls id="main-content" [class.platform-page]="isWorkspaceRoute()" tabindex="-1">
+<main appCrmErrorExperience appReadableControls id="main-content" [class.platform-page]="isWorkspaceRoute()" tabindex="-1">
   <router-outlet />
 </main>
 @if (isWorkspaceRoute() && isAccountMenuOpen()) {

@@ -50,6 +50,7 @@ const topicAliases: Record<string, string> = {
 };
 
 @Component({
+  host: { 'data-crm-error-scope': '' },
   selector: 'app-crm-guide',
   imports: [ButtonModule, GuideDialogComponent],
   templateUrl: './crm-guide.component.html',

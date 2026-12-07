@@ -1,12 +1,10 @@
 import { AssetDownloadService } from '../../shared/downloads/asset-download.service';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { StoreItemEditPage } from './store-item-edit.page';
 import { StoreService } from './store.service';
 import { AuthSessionService } from '../../core/auth/auth-session.service';
-
-vi.mock('../../shared/ui/confirm-action', () => ({ confirmAction: vi.fn(async () => true) }));
 
 describe('Store item redesign compatibility', () => {
   const session = { accountId: 'org', organizationId: 'org', accountType: 'organization' };
@@ -37,6 +35,26 @@ describe('Store item redesign compatibility', () => {
     expect(page.inventoryCounts()).toEqual({ small: 12 });
   });
 
+  it('preserves separate listing text and images when switching workflows', async () => {
+    page.storeForm.patchValue({ name: 'Inventory shirt', description: 'Already printed', price: 25 });
+    page.storeForm.controls.name.markAsDirty();
+    page.previewUrl.set('https://example.com/inventory.png');
+    await page.chooseFulfillment(true);
+    expect(page.storeForm.controls.name.value).toBe('');
+    expect(page.storeForm.controls.name.dirty).toBe(false);
+    page.storeForm.patchValue({ name: 'Custom mug', description: 'Made to order', price: 30 });
+    page.previewUrl.set('https://example.com/mug.png');
+    await page.chooseFulfillment(false);
+    expect(page.storeForm.controls.name.value).toBe('Inventory shirt');
+    expect(page.storeForm.controls.name.dirty).toBe(true);
+    expect(page.previewUrl()).toBe('https://example.com/inventory.png');
+    page.acceptPodPreview('https://example.com/generated-mug.png');
+    expect(page.previewUrl()).toBe('https://example.com/inventory.png');
+    await page.chooseFulfillment(true);
+    expect(page.storeForm.controls.name.value).toBe('Custom mug');
+    expect(page.previewUrl()).toBe('https://example.com/generated-mug.png');
+  });
+
   it('saves a partial private draft without creating a public item', async () => {
     page.storeForm.controls.name.setValue('Unfinished shirt');
     await page.saveEditorDraft();
@@ -45,6 +63,45 @@ describe('Store item redesign compatibility', () => {
     expect(state.form.name).toBe('Unfinished shirt');
     expect(state.podEnabled).toBe(false);
     expect(service.saveOrganizationStoreItem).not.toHaveBeenCalled();
+  });
+
+  it('leaves stale creation drafts behind after confirmed publication', async () => {
+    page.podDraftId = 'pending-item';
+    page.storeForm.controls.name.setValue('Published mug');
+    page.storeForm.markAsDirty();
+    page.podPublisher = { busy: () => true, templateId: () => 'mug' } as any;
+    page.podPublished('published-item');
+    expect(page.storeItemId).toBe('published-item');
+    expect(page.podDraftId).toBe('');
+    expect(page.storeForm.pristine).toBe(true);
+    expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith(
+      ['/store', 'store', 'item', 'edit', 'published-item'], { replaceUrl: true });
+    expect(service.saveOrganizationStoreItem).not.toHaveBeenCalled();
+    expect(await page.canLeave()).toBe(true);
+  });
+
+  it('ignores a draft response that arrives after publication', async () => {
+    const response = new Subject<any>();
+    service.getItemEditorDraft = vi.fn(() => response);
+    const restoring = (page as any).restoreEditorDraft('old-draft');
+    page.storeForm.controls.name.setValue('Published mug');
+    page.podPublished('published-item');
+    const status = vi.spyOn(page as any, 'setStatus');
+    response.next({ state: { version: 1, itemId: '', form: { name: 'Stale draft' } } });
+    await restoring;
+    expect(page.storeForm.controls.name.value).toBe('Published mug');
+    expect(status).not.toHaveBeenCalled();
+  });
+
+  it('ignores a stale draft failure after publication', async () => {
+    const response = new Subject<any>();
+    service.getItemEditorDraft = vi.fn(() => response);
+    const restoring = (page as any).restoreEditorDraft('old-draft');
+    page.podPublished('published-item');
+    const status = vi.spyOn(page as any, 'setStatus');
+    response.error(new Error('Draft unavailable'));
+    await restoring;
+    expect(status).not.toHaveBeenCalled();
   });
 
   it('creates on-hand items through the existing endpoint and preserves variant inventory', () => {

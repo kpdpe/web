@@ -321,8 +321,14 @@
                             <div class="form-group mb-2 col-sm-12">
                               <label class="form-lable-update">Image</label>
                               <div
-                                class="store-logo-box position-relative text-center campaign-image-upload"
-                                (click)="fileInput.click()"
+                                class="store-logo-box position-relative text-center campaign-image-upload platform-image-control"
+                                [class.platform-image-preview-only]="!!imagePreview()"
+                                [attr.role]="imagePreview() ? null : 'button'"
+                                [attr.tabindex]="imagePreview() ? null : 0"
+                                [attr.aria-label]="imagePreview() ? null : 'Upload campaign image'"
+                                (click)="openImagePicker()"
+                                (keydown.enter)="!imagePreview() && openImagePicker()"
+                                (keydown.space)="!imagePreview() && $event.preventDefault(); !imagePreview() && openImagePicker()"
                               >
                                 @if (imagePreview()) {
                                   <div class="campaign-uploaded-image">
@@ -502,6 +508,7 @@
                 [campaignId]="campaignId()"
                 [organizationId]="organizationId()"
                 [intervals]="intakeIntervals"
+                [loaded]="intakeLoaded()"
                 [previewRevision]="intakePreviewRevision()"
                 [saving]="saving()"
                 [bankAccount]="intakeBankAccount()"
@@ -702,7 +709,10 @@
                           <h2>Media &amp; Visibility</h2>
                           <div class="form-group mb-3">
                             <label class="form-lable-update">Image</label>
-                            <div class="campaign-recommendation-image">
+                            <div
+                              class="campaign-recommendation-image platform-image-control"
+                              [class.platform-image-preview-only]="!!imagePreview()"
+                            >
                               @if (imagePreview()) {
                                 <img
                                   [src]="imagePreview()"
@@ -724,10 +734,12 @@
                                   <i class="bi bi-trash2" aria-hidden="true"></i>
                                 </button>
                               }
-                              <app-file-picker
-                                accept=".jpg,.jpeg,.bmp,.gif,.png"
-                                (selected)="uploadImage($event)"
-                              />
+                              @if (!imagePreview()) {
+                                <app-file-picker
+                                  accept=".jpg,.jpeg,.bmp,.gif,.png"
+                                  (selected)="uploadImage($event)"
+                                />
+                              }
                             </div>
                           </div>
                           <div class="form-group mb-3">

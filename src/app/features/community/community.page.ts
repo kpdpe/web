@@ -67,6 +67,7 @@ type CommunityMenuItem = {
 })
 export class CommunityPage implements OnInit {
   @ViewChild('memberGrid') readonly memberGrid?: GridComponent;
+  @ViewChild('imageFile') private readonly imageFile?: FilePickerComponent;
 
   private readonly fb = inject(FormBuilder);
   private readonly sessions = inject(AuthSessionService);
@@ -254,12 +255,24 @@ export class CommunityPage implements OnInit {
 
   selectImage(file: File): void {
     if (!file) return;
+    if (this.imagePreview()) {
+      this.setStatus('info', 'Delete the current community image before uploading a replacement.');
+      return;
+    }
     const previewReader = new FileReader();
     previewReader.onload = () => this.imagePreview.set(stringValue(previewReader.result));
     previewReader.readAsDataURL(file);
     const binaryReader = new FileReader();
     binaryReader.onload = () => this.imageBase64.set(btoa(String(binaryReader.result ?? '')));
     binaryReader.readAsBinaryString(file);
+  }
+
+  openImagePicker(): void {
+    if (this.imagePreview()) {
+      this.setStatus('info', 'Delete the current community image before uploading a replacement.');
+      return;
+    }
+    this.imageFile?.click();
   }
 
   removeImage(event?: Event): void {

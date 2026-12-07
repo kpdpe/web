@@ -4,7 +4,7 @@
     Choose a video already hosted on GiveAnywhere. Your video is sent to TikTok only after you
     confirm below.
   </p>
-  <ejs-textbox
+  <ejs-textbox appCrmFieldError
     placeholder="HTTPS video URL"
     [(ngModel)]="videoUrl"
     [enabled]="!busy() && !postId()"
@@ -33,7 +33,7 @@
           "
         ></video>
       }
-      <ejs-dropdownlist
+      <ejs-dropdownlist appCrmFieldError
         [dataSource]="modes"
         [fields]="privacyFields"
         [(ngModel)]="inbox"
@@ -48,14 +48,14 @@
       }
       @if (!inbox) {
         <div>
-          <ejs-textbox
+          <ejs-textbox appCrmFieldError
             [(ngModel)]="caption"
             [multiline]="true"
             placeholder="Caption"
             [enabled]="!busy() && !postId()"
             [htmlAttributes]="{ maxlength: '2200' }"
           ></ejs-textbox>
-          <ejs-dropdownlist
+          <ejs-dropdownlist appCrmFieldError
             [dataSource]="privacyOptions"
             [fields]="privacyFields"
             [(ngModel)]="privacy"
@@ -63,23 +63,23 @@
             [enabled]="!busy() && !postId()"
           ></ejs-dropdownlist>
           <p>Allow viewers to:</p>
-          <ejs-checkbox
+          <ejs-checkbox appCrmFieldError
             label="Comment"
             [(ngModel)]="comments"
             [disabled]="!!creator()?.['comment_disabled'] || busy() || !!postId()"
           ></ejs-checkbox>
-          <ejs-checkbox
+          <ejs-checkbox appCrmFieldError
             label="Duet"
             [(ngModel)]="duet"
             [disabled]="!!creator()?.['duet_disabled'] || busy() || !!postId()"
           ></ejs-checkbox>
-          <ejs-checkbox
+          <ejs-checkbox appCrmFieldError
             label="Stitch"
             [(ngModel)]="stitch"
             [disabled]="!!creator()?.['stitch_disabled'] || busy() || !!postId()"
           ></ejs-checkbox>
           <p>
-            <ejs-checkbox
+            <ejs-checkbox appCrmFieldError
               label="Disclose commercial content"
               [(ngModel)]="commercial"
               [disabled]="busy() || !!postId()"
@@ -87,12 +87,12 @@
           </p>
           @if (commercial) {
             <div>
-              <ejs-checkbox
+              <ejs-checkbox appCrmFieldError
                 label="Your brand — promotional content"
                 [(ngModel)]="yourBrand"
                 [disabled]="busy() || !!postId()"
               ></ejs-checkbox>
-              <ejs-checkbox
+              <ejs-checkbox appCrmFieldError
                 label="Branded content — paid partnership"
                 [(ngModel)]="brandedContent"
                 [disabled]="busy() || !!postId()"
@@ -101,7 +101,7 @@
             </div>
           }
           <p>
-            <ejs-checkbox
+            <ejs-checkbox appCrmFieldError
               label="AI-generated content"
               [(ngModel)]="aigc"
               [disabled]="busy() || !!postId()"
@@ -130,7 +130,7 @@
         }
         .
       </p>
-      <ejs-checkbox
+      <ejs-checkbox appCrmFieldError
         label="I have reviewed this video and consent to sending it to TikTok with these settings."
         [(ngModel)]="consent"
         [disabled]="busy() || !!postId()"
@@ -148,7 +148,7 @@
       </p>
     </div>
   }
-  <p role="status" aria-live="polite">{{ message() }}</p>
+  <p [attr.role]="messageIsError() ? 'alert' : 'status'" [class.crm-inline-error]="messageIsError()" [attr.data-crm-background-error]="statusBackground() ? '' : null">{{ message() }}</p>
   @if (postId()) {
     <button ejs-button type="button" (click)="checkStatus()" [disabled]="busy()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">
       Check status

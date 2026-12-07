@@ -233,7 +233,7 @@
 </main>
 @if (composer()) {
   <ejs-dialog
-    cssClass="platform-dialog-form"
+    cssClass="platform-dialog-form platform-dialog-accent-header"
     [header]="'Send SMS to ' + name()"
     [visible]="true"
     [isModal]="true"
@@ -243,9 +243,7 @@
     (close)="composer.set(false)"
   >
     <ng-template #content>
-      @if (error()) {
-        <p role="alert">{{ error() }}</p>
-      }
+
       <label for="contact-sms-phone">To Mobile Number</label
       ><ejs-textbox
         id="contact-sms-phone"
@@ -254,7 +252,7 @@
       />
       <app-sms-tracking-campaign [value]="trackingCampaignId" (valueChange)="changeTrackingCampaign($event)" [disabled]="busy()" />
       <label for="contact-sms-body">Message</label
-      ><ejs-textbox
+      ><ejs-textbox appCrmFieldError
         id="contact-sms-body"
         [(ngModel)]="body"
         [multiline]="true"
@@ -263,7 +261,7 @@
       />
       <p>{{ segmentInfo(body) }}</p>
       <label for="contact-sms-schedule">Schedule for later</label
-      ><ejs-switch
+      ><ejs-switch appCrmFieldError
         id="contact-sms-schedule"
         [(ngModel)]="schedule"
         [disabled]="busy()"
@@ -274,11 +272,14 @@
             timeZone() || "organization time zone missing; configure it before scheduling"
           }})</label
         >
-        <ejs-datetimepicker
+        <ejs-datetimepicker appCrmFieldError
           id="contact-sms-time"
           [(ngModel)]="scheduledAt"
           [enabled]="!busy() && !!timeZone()"
         />
+      }
+      @if (error()) {
+        <p role="alert">{{ error() }}</p>
       }
       <div class="platform-dialog-actions">
         <button
@@ -303,7 +304,7 @@
 }
 @if (detail(); as message) {
   <ejs-dialog
-    cssClass="platform-dialog-form"
+    cssClass="platform-dialog-form platform-dialog-accent-header"
     header="SMS Message Details"
     [visible]="true"
     [isModal]="true"
@@ -341,9 +342,11 @@
         </p>
       }
       <p><strong>Provider:</strong> {{ message["provider"] || "—" }}</p>
-      <button ejs-button class="btn custom-btn platform-primary-action platform-action-stop" (click)="detail.set(null)" iconCss="bi bi-x-lg">
-        Close
-      </button>
+      <div class="platform-dialog-actions">
+        <button ejs-button class="btn custom-btn platform-primary-action platform-action-stop" (click)="detail.set(null)" iconCss="bi bi-x-lg">
+          Close
+        </button>
+      </div>
     </ng-template>
   </ejs-dialog>
 }

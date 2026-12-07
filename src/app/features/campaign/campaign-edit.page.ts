@@ -797,6 +797,10 @@ export class CampaignEditPage implements OnInit {
 
   uploadImage(file: File): void {
     if (!file) return;
+    if (this.imagePreview()) {
+      this.setStatus('info', 'Delete the current campaign image before uploading a replacement.');
+      return;
+    }
     this.imageRevision++;
     const reader = new FileReader();
     reader.onload = () => {
@@ -809,6 +813,14 @@ export class CampaignEditPage implements OnInit {
       });
     };
     reader.readAsDataURL(file);
+  }
+
+  openImagePicker(): void {
+    if (this.imagePreview()) {
+      this.setStatus('info', 'Delete the current campaign image before uploading a replacement.');
+      return;
+    }
+    this.fileInput?.click();
   }
 
   removeImage(event?: Event): void {

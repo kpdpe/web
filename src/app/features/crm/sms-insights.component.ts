@@ -1,3 +1,4 @@
+import { CrmFieldErrorDirective } from '../../shared/forms/crm-field-error.directive';
 import { organizationTimeZone, smsDisplayTime, smsPickerTime, smsWallClockUtc } from './sms-time';
 import { Component, DestroyRef, effect, inject, input, signal, untracked } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
@@ -16,8 +17,9 @@ import { SmsInsightMessage, SmsInsightSummary, SmsInsightsQuery, SmsInsightsResp
   smsEngagementLabel, smsInsightsQuery, smsMessagesCsv, smsMoneyLabel, smsRateLabel } from './sms-insights.model';
 
 @Component({
+  host: { 'data-crm-error-scope': '' },
   selector: 'app-sms-insights',
-  imports: [FormsModule, DecimalPipe, ButtonModule, DateTimePickerModule, TextBoxModule, GridModule, DialogModule],
+  imports: [CrmFieldErrorDirective, FormsModule, DecimalPipe, ButtonModule, DateTimePickerModule, TextBoxModule, GridModule, DialogModule],
   templateUrl: './sms-insights.component.html',
   styleUrl: './sms-insights.component.css',
 })

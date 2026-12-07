@@ -1,3 +1,4 @@
+import { CrmFieldErrorDirective } from '../../shared/forms/crm-field-error.directive';
 import { TabSectionHeadingComponent } from '../../shared/ui/tab-section-heading/tab-section-heading.component';
 import { CRM_SUPPORT_CONTEXT } from '../../core/auth/crm-support-context';
 import { CrmFeedbackComponent } from './crm-feedback.component';
@@ -31,8 +32,9 @@ import { CrmOutreachService } from './crm-outreach.service';
 type OutreachChannel = 'social' | 'sms';
 
 @Component({
+  host: { 'data-crm-error-scope': '' },
   selector: 'app-crm-outreach-page',
-  imports: [
+  imports: [CrmFieldErrorDirective,
     TabSectionHeadingComponent,
     CrmFeedbackComponent,
     SmsCampaignsComponent,
@@ -394,7 +396,7 @@ export class CrmOutreachPage implements OnInit {
   async disconnect(connection: Record<string, unknown>, platformName: string): Promise<void> {
     const id = this.organizationId();
     const connectionId = crmId(connection, 'social_connection_id', 'id');
-    if (!id || !connectionId || !(await confirmAction(`Disconnect ${platformName}?`))) return;
+    if (!id || !connectionId || !(await confirmAction(`Disconnect ${platformName}?`, { cssClass: 'platform-dialog-accent-header' }))) return;
     this.outreach.disconnectSocialConnection(id, connectionId).subscribe({
       next: () => {
         this.setStatus('info', `${platformName} disconnected.`);
@@ -542,11 +544,11 @@ export class CrmOutreachPage implements OnInit {
   }
 
   async publishExisting(post: Record<string, unknown>): Promise<void> {
-    if (!(await confirmAction('Publish this post now?'))) return;
+    if (!(await confirmAction('Publish this post now?', { cssClass: 'platform-dialog-accent-header' }))) return;
     await this.runPostAction(post, 'publish');
   }
   async cancelSocialPost(post: Record<string, unknown>): Promise<void> {
-    if (!(await confirmAction('Cancel this post?'))) return;
+    if (!(await confirmAction('Cancel this post?', { cssClass: 'platform-dialog-accent-header' }))) return;
     await this.runPostAction(post, 'cancel');
   }
   private async runPostAction(

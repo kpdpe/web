@@ -121,9 +121,10 @@
               ><div [formGroup]="form" class="personalization-theme-fields">
                 <h3>Donation Intervals</h3><p>Select the giving frequencies available to donors.</p>
                 <div class="home-config-accordion-content">
-                  <label>
-                    Donation Intervals
+                  <div>
+                    <label class="form-lable-update" for="donation-intervals">Donation Intervals</label>
                     <ejs-multiselect
+                      id="donation-intervals"
                       [dataSource]="intervalOptions"
                       [fields]="optionFields"
                       formControlName="recurringFrequencies"
@@ -132,7 +133,7 @@
                       [showSelectAll]="true"
                       placeholder="Recurring Frequencies"
                     ></ejs-multiselect>
-                  </label>
+                  </div>
                   @if (unavailableIntervals.length) {
                     <p class="e-error" role="alert">These saved intervals are not supported by the payment scheduler: {{ unavailableIntervals.join(', ') }}. Disable them before saving the new configuration.</p>
                     <button ejs-button type="button" iconCss="bi bi-x-circle" class="platform-action-stop" (click)="removeUnsupportedIntervals()">Disable unsupported intervals</button>

@@ -3,11 +3,11 @@
   <div class="platform-channel-section-body">
     <p>Organization reports use the configured organization time zone. Platform-wide reports use UTC. Rates are application measurements, not SES account reputation scores.</p>
     <div class="row">
-      <div class="col-md-4"><label>Measurement month (YYYY-MM)</label><ejs-textbox [(ngModel)]="month" placeholder="YYYY-MM"></ejs-textbox></div>
+      <div class="col-md-4"><label>Measurement month (YYYY-MM)</label><ejs-textbox appCrmFieldError [(ngModel)]="month" placeholder="YYYY-MM"></ejs-textbox></div>
       @if (platform()) {
-        <div class="col-md-4"><label>Organization ID (blank for platform)</label><ejs-textbox [(ngModel)]="organization"></ejs-textbox></div>
-        <div class="col-md-4"><label>Campaign ID</label><ejs-textbox [(ngModel)]="campaign"></ejs-textbox></div>
-        <div class="col-md-4"><label>Event type for recent issues</label><ejs-textbox [(ngModel)]="eventType" placeholder="Complaint, HardBounceâ€¦"></ejs-textbox></div>
+        <div class="col-md-4"><label>Organization ID (blank for platform)</label><ejs-textbox appCrmFieldError [(ngModel)]="organization"></ejs-textbox></div>
+        <div class="col-md-4"><label>Campaign ID</label><ejs-textbox appCrmFieldError [(ngModel)]="campaign"></ejs-textbox></div>
+        <div class="col-md-4"><label>Event type for recent issues</label><ejs-textbox appCrmFieldError [(ngModel)]="eventType" placeholder="Complaint, HardBounceâ€¦"></ejs-textbox></div>
       }
     </div>
     <button ejs-button type="button" [disabled]="busy()" (click)="load()" iconCss="bi bi-envelope" class="platform-action-secondary">Load Email Health</button>
@@ -104,7 +104,7 @@
     }
     @if (platform() && (view() === 4 || view() === 5)) {
       <h3>Sending Eligibility</h3>
-      <label>Recipient email</label><ejs-textbox [(ngModel)]="recipient" type="email"></ejs-textbox>
+      <label>Recipient email</label><ejs-textbox appCrmFieldError [(ngModel)]="recipient" type="email"></ejs-textbox>
       <button ejs-button type="button" [disabled]="busy()" (click)="checkEligibility()" iconCss="bi bi-shield-check" class="platform-action-secondary">Check Marketing Eligibility</button>
       @if (view() === 4) {
         <button ejs-button type="button" [disabled]="busy()" (click)="loadSuppressions()" iconCss="bi bi-search" class="platform-action-secondary">Find Suppression Records</button>
@@ -126,7 +126,7 @@
       @if (view() === 5) {
       <h3>Organization Marketing Control</h3>
       <p>Use the organization ID above. These controls cannot remove global complaint or bounce suppression.</p>
-      <label>Audit reason</label><ejs-textbox [(ngModel)]="reason" [multiline]="true"></ejs-textbox>
+      <label>Audit reason</label><ejs-textbox appCrmFieldError [(ngModel)]="reason" [multiline]="true"></ejs-textbox>
       <button ejs-button type="button" [disabled]="busy()" (click)="pause(true)" iconCss="bi bi-pause-circle" class="platform-action-stop">Pause Marketing</button>
       <button ejs-button type="button" [disabled]="busy()" (click)="pause(false)" iconCss="bi bi-arrow-right-circle" class="platform-action-forward">Resume Marketing</button>
       <h3>Reputation thresholds</h3>

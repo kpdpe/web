@@ -17,6 +17,7 @@ import { topLevelErrorMessage } from '../../core/api/api-error';
 
 type TemplateRow = Record<string, unknown>;
 @Component({
+  host: { 'data-crm-error-scope': '' },
   selector: 'app-email-template-library',
   imports: [EmailPreviewPipe, DatePipe, ButtonModule, NumericTextBoxModule, TextBoxModule, DropDownListModule, DialogModule, TabModule],
   templateUrl: './email-template-library.component.html',
@@ -213,7 +214,7 @@ export class EmailTemplateLibraryComponent implements OnChanges, OnDestroy {
   async lifecycle(row: TemplateRow, operation: 'publish' | 'archive' | 'unarchive' | 'restore', version = 0): Promise<void> {
     if (operation === 'archive' && !this.canRemove) return;
     if (this.busy || !this.canManage || !this.owned(row) || !row['editor_json']) return;
-    if (!await confirmAction(`${operation === 'restore' ? 'Restore version ' + version + ' into a new draft of' : operation} “${row['name']}”?`)) return;
+    if (!await confirmAction(`${operation === 'restore' ? 'Restore version ' + version + ' into a new draft of' : operation} “${row['name']}”?`, { cssClass: 'platform-dialog-accent-header' })) return;
     this.busy = true;
     this.error = '';
     try {
@@ -348,7 +349,9 @@ export class EmailTemplateLibraryComponent implements OnChanges, OnDestroy {
       const saved = objectFromApi<TemplateRow>(assertApiSuccess(response), 'email_template', 'template');
       template = { ...row, ...saved };
     }
-    if ((template['import_source'] || template['html_document_key']) && !template['editor_json']) {
+    if (template['editor_source'] !== 'system-design'
+      && (String(template['import_source'] || '').trim() || String(template['html_document_key'] || '').trim())
+      && !String(template['editor_json'] || '').trim()) {
       return String(template['message'] || '');
     }
     const response = await firstValueFrom(this.crm.previewEmailTemplateHtml(organization, {
@@ -359,6 +362,7 @@ export class EmailTemplateLibraryComponent implements OnChanges, OnDestroy {
     }));
     const result = objectFromApi<TemplateRow>(assertApiSuccess(response));
     return sanitizeTemplateBody(String(result['template_html'] || '')
+      .replaceAll('[SIGNATURE]', '')
       .replaceAll('[MESSAGE]', String(template['message'] || ''))
       .replaceAll('[ACTIONS]', String(result['action_html'] || '')));
   }

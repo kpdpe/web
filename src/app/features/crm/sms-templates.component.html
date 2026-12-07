@@ -2,17 +2,17 @@
   <h2>Reusable SMS Templates</h2>
   <p>Pre-built templates for common nonprofit communication scenarios.</p>
   <p>Templates are saved for this organization in this browser only.</p>
-  @if (message()) { <p role="status">{{ message() }}</p> }
+  @if (message() && loadFailed()) { <p [attr.role]="messageIsError() ? 'alert' : 'status'" [class.crm-inline-error]="messageIsError()">{{ message() }}</p> }
   <form [formGroup]="form" (ngSubmit)="save()">
     <h3>{{ editingIndex() === null ? 'Create New SMS Template' : 'Edit SMS Template' }}</h3>
     <div class="row g-3">
       <div class="col-12">
         <label for="sms-template-name">Template Name</label>
-        <ejs-textbox id="sms-template-name" formControlName="name" placeholder="e.g. Volunteer Reminder, Urgent Appeal" />
+        <ejs-textbox appCrmFieldError id="sms-template-name" formControlName="name" placeholder="e.g. Volunteer Reminder, Urgent Appeal" />
       </div>
       <div class="col-12">
         <label for="sms-template-body">Message Body</label>
-        <ejs-textbox id="sms-template-body" formControlName="body" [multiline]="true" placeholder="Write reusable SMS message content..." />
+        <ejs-textbox appCrmFieldError id="sms-template-body" formControlName="body" [multiline]="true" placeholder="Write reusable SMS message content..." />
       </div>
     </div>
     <div class="sms-template-personalization">
@@ -20,6 +20,7 @@
         <button ejs-button type="button" class="btn custom-btn sms-template-token platform-action-secondary" (click)="addToken(token.value)" iconCss="bi bi-code-square">{{ token.label }}</button>
       }
     </div>
+  @if (message() && !loadFailed()) { <p [attr.role]="messageIsError() ? 'alert' : 'status'" [class.crm-inline-error]="messageIsError()">{{ message() }}</p> }
     <div class="d-flex justify-content-end gap-2 mb-4">
       @if (editingIndex() !== null) {
         <button ejs-button type="button" class="btn custom-btn lightBtn platform-action-stop" (click)="cancelEdit()" iconCss="bi bi-x-lg">Cancel</button>

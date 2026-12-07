@@ -1,10 +1,11 @@
 import { ChangeDetectorRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
+import { HttpClient, provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 import { describe, expect, it, vi, afterEach } from 'vitest';
 import { of, Subject } from 'rxjs';
 import { AuthSessionService } from '../../core/auth/auth-session.service';
+import { ApiClientService } from '../../core/api/api-client.service';
 import { EmailMediaService, validEmailMedia, validateMediaFile, EmailMediaItem } from './email-media.service';
 import { EmailMediaLibraryComponent } from './email-media-library.component';
 vi.mock('@syncfusion/ej2-angular-buttons', () => new Proxy({}, { has: () => true, get: (_target, name) => name === 'then' ? undefined : class {} }));
@@ -25,7 +26,14 @@ describe('protected email media contracts', () => {
     expect(validEmailMedia({ ...item, thumbnail_url: 'data:image/svg+xml,x' })).toBe(false);
   });
   it('uses organization-scoped routes, escaped cursors and versioned archive requests', () => {
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        // Direct Vitest runs do not emit Angular constructor injection metadata.
+        { provide: ApiClientService, useFactory: (http: HttpClient) => new ApiClientService(http), deps: [HttpClient] },
+      ],
+    });
     const service = TestBed.inject(EmailMediaService); const http = TestBed.inject(HttpTestingController);
     service.list('org-a', 'token/+=').subscribe();
     http.expectOne(request => request.url.endsWith('/organization/org-a/crm/email-media?cursor=token%2F%2B%3D')).flush({ items: [] });

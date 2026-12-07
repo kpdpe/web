@@ -112,13 +112,14 @@
                       <div class="form-group mb-2">
                         <label class="form-lable-update">Main Community Image</label>
                         <div
-                          class="web-upload-panel community-image-upload"
-                          (click)="imageFile.click()"
-                          (keydown.enter)="imageFile.click()"
-                          (keydown.space)="$event.preventDefault(); imageFile.click()"
-                          aria-label="Choose community image"
-                          role="button"
-                          tabindex="0"
+                          class="web-upload-panel community-image-upload platform-image-control"
+                          [class.platform-image-preview-only]="!!imagePreview()"
+                          [attr.aria-label]="imagePreview() ? null : 'Choose community image'"
+                          [attr.role]="imagePreview() ? null : 'button'"
+                          [attr.tabindex]="imagePreview() ? null : 0"
+                          (click)="openImagePicker()"
+                          (keydown.enter)="!imagePreview() && openImagePicker()"
+                          (keydown.space)="!imagePreview() && $event.preventDefault(); !imagePreview() && openImagePicker()"
                         >
                           @if (imagePreview()) {
                             <img [src]="imagePreview()" alt="" />

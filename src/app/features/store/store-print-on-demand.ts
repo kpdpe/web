@@ -1,5 +1,6 @@
 export interface PrintOnDemandProduct {
   readonly variants: Readonly<Record<string, string>>;
+  readonly options?: Readonly<Record<string, Readonly<Record<string, string>>>>;
 }
 
 export interface PrintOnDemandMapping {

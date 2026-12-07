@@ -75,6 +75,7 @@ type CrmMenuItem = {
 };
 
 @Component({
+  host: { 'data-crm-error-scope': '' },
   selector: 'app-crm-management-page',
   imports: [EmailHealthComponent, EmailTemplateLibraryComponent, ManagementBannerComponent,
     CrmFeedbackComponent,
@@ -196,7 +197,7 @@ export class CrmManagementPage implements OnInit, OnDestroy {
     const context = this.importStorageKey;
     if (
       !(await confirmAction(
-        'Have you checked account messages and confirmed the previous import has stopped? Retrying a running import can duplicate work.',
+        'Have you checked account messages and confirmed the previous import has stopped? Retrying a running import can duplicate work.', { cssClass: 'platform-dialog-accent-header' },
       ))
     )
       return;
@@ -284,6 +285,7 @@ export class CrmManagementPage implements OnInit, OnDestroy {
   readonly communicationDetail = signal<Record<string, unknown> | null>(null);
   readonly communicationDetailOpen = signal(false);
   readonly communicationDetailError = signal('');
+  readonly communicationDetailBackgroundError = signal(false);
   readonly communicationHistory = signal<readonly Record<string, unknown>[]>([]);
   readonly communicationHistoryCursor = signal('');
   private detailOrganization = '';
@@ -299,6 +301,7 @@ export class CrmManagementPage implements OnInit, OnDestroy {
     ++this.detailGeneration;
     clearTimeout(this.detailTimer);
     this.communicationDetail.set(null); this.communicationDetailError.set('');
+    this.communicationDetailBackgroundError.set(false);
     this.communicationHistory.set([]); this.communicationHistoryCursor.set('');
   }
   async viewCommunication(row: Record<string, unknown>): Promise<void> {
@@ -309,17 +312,19 @@ export class CrmManagementPage implements OnInit, OnDestroy {
     const generation = this.detailGeneration;
     const organization = this.organizationId(), actor = this.sessions.session()?.accountId || '';
     this.detailOrganization = organization; this.detailActor = actor;
-    const refresh = async (): Promise<void> => {
+    const refresh = async (background = false): Promise<void> => {
       try {
         const result = await firstValueFrom(this.crm.sendEmail(organization, { compose: { action: 'communication-detail', communication_id: id } }));
         assertApiSuccess(result);
         if (this.destroyed || generation !== this.detailGeneration || organization !== this.organizationId() || actor !== (this.sessions.session()?.accountId || '')) return;
         const detail = objectFromApi<Record<string, unknown>>(result);
         this.communicationDetail.set(detail); this.communicationDetailError.set('');
-        if (detail['status_state'] === 'processing') this.detailTimer = setTimeout(() => void refresh(), 5000);
+        if (detail['status_state'] === 'processing') this.detailTimer = setTimeout(() => void refresh(true), 5000);
       } catch (error) {
-        if (!this.destroyed && generation === this.detailGeneration && organization === this.organizationId())
+        if (!this.destroyed && generation === this.detailGeneration && organization === this.organizationId()) {
+          this.communicationDetailBackgroundError.set(background);
           this.communicationDetailError.set(errorMessage(error, 'Unable to refresh delivery details. Reopen Details to try again.'));
+        }
       }
     };
     await refresh();
@@ -340,8 +345,10 @@ export class CrmManagementPage implements OnInit, OnDestroy {
       this.communicationHistory.update(rows => [...rows, ...(Array.isArray(result['events']) ? result['events'] : [])]);
       this.communicationHistoryCursor.set(stringValue(result['next_cursor']));
     } catch (error) {
-      if (generation === this.detailGeneration && organization === this.organizationId())
+      if (generation === this.detailGeneration && organization === this.organizationId()) {
+        this.communicationDetailBackgroundError.set(false);
         this.communicationDetailError.set(errorMessage(error, 'Unable to load activity history.'));
+      }
     }
   }
   communicationAuditLabel(event: Record<string, unknown>): string {
@@ -913,7 +920,7 @@ export class CrmManagementPage implements OnInit, OnDestroy {
       ? 'Send this scheduled email now? Its saved content will be sent to currently eligible supporters in the selected audience.'
       : action === 'pause' ? 'Pause this email? It will not start delivery while paused.'
       : 'Resume this email using its saved delivery time? If it is already due, delivery may start shortly.';
-    if (!(await confirmAction(message))) return;
+    if (!(await confirmAction(message, { cssClass: 'platform-dialog-accent-header' }))) return;
     const organization = this.organizationId();
     const id = this.recordId(row);
     if (!organization || !id) return;
@@ -944,7 +951,7 @@ export class CrmManagementPage implements OnInit, OnDestroy {
     if (!this.canDeleteRecord(row)) return;
     if (this.deletingRecord()) return;
     const cancelling = this.activeTab() === 'emailMarketing' && row['email_type'] === 'schedule';
-    if (!(await confirmAction(cancelling ? 'Cancel this scheduled email? It will not be sent if delivery has not already started.' : 'Delete this CRM record?'))) return;
+    if (!(await confirmAction(cancelling ? 'Cancel this scheduled email? It will not be sent if delivery has not already started.' : 'Delete this CRM record?', { cssClass: 'platform-dialog-accent-header' }))) return;
     const orgId = this.organizationId();
     if (!orgId) return this.setStatus('error', 'No organization context is available.');
     const tab = this.activeTab();
@@ -1168,7 +1175,7 @@ export class CrmManagementPage implements OnInit, OnDestroy {
     if (!orgId) return this.setStatus('error', 'No organization context is available.');
     this.deletingContacts.set(true);
     try {
-      if (!(await confirmAction('Are you sure you want to delete selected contacts?'))) return;
+      if (!(await confirmAction('Are you sure you want to delete selected contacts?', { cssClass: 'platform-dialog-accent-header' }))) return;
       await firstValueFrom(this.crm.deleteContacts(orgId, ids));
       this.grid?.clearSelection();
       if (this.activeTab() === 'contacts') this.load();
@@ -1191,7 +1198,7 @@ export class CrmManagementPage implements OnInit, OnDestroy {
       return { email_schedules: [...arrayFromApi<CrmEmail>(result.schedules, 'email_schedules', 'schedules', 'notifications', 'emails'), ...automatic] };
     }));
   }
-  private confirmAutomaticChange(message: string): Promise<boolean> { return confirmAction(message); }
+  private confirmAutomaticChange(message: string): Promise<boolean> { return confirmAction(message, { cssClass: 'platform-dialog-accent-header' }); }
   async changeAutomatic(row: Record<string, unknown>): Promise<void> {
     const event = stringValue(row['automatic_event']);
     if (!event || this.scheduleActionBusy() || (this.support && !this.support.canSendEmail)) return;

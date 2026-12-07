@@ -1,13 +1,13 @@
-<ejs-dialog header="Organization media library" [visible]="true" [isModal]="true" width="850px" [showCloseIcon]="!uploading && !archiving" [closeOnEscape]="!uploading && !archiving" (close)="closed.emit()">
+<ejs-dialog cssClass="platform-dialog-accent-header" header="Organization media library" [visible]="true" [isModal]="true" width="850px" [showCloseIcon]="!uploading && !archiving" [closeOnEscape]="!uploading && !archiving" (close)="closed.emit()">
   <ng-template #content>
     <p>Upload public-facing email images only. Images used in sent emails must remain accessible to recipients.</p>
     <app-image-field label="Upload an image" uploadText="Choose image" accept=".png,.jpg,.jpeg" [previewUrl]="preview" [disabled]="!allowed || uploading" helperText="PNG/JPEG, up to 3 MiB, 6,000 pixels per side and 12 megapixels. Images are optimized and metadata removed." (selected)="chooseFile($event)" (removed)="clearFile()"></app-image-field>
     @if (preview) {
-      <label>Image name<ejs-textbox [(ngModel)]="name" [ngModelOptions]="{standalone: true}" [enabled]="!uploading" [htmlAttributes]="{ maxlength: '120' }"></ejs-textbox></label>
+      <label>Image name<ejs-textbox appCrmFieldError [(ngModel)]="name" [ngModelOptions]="{standalone: true}" [enabled]="!uploading" [htmlAttributes]="{ maxlength: '120' }"></ejs-textbox></label>
       <button ejs-button type="button" [disabled]="!allowed || uploading || !name.trim()" (click)="upload()" iconCss="bi bi-upload" class="platform-action-secondary">{{ uploading ? 'Uploading…' : 'Upload image' }}</button>
     }
     @if (uploadError) { <p role="alert">{{ uploadError }}</p> }
-    <label>Filter this page<ejs-textbox [(ngModel)]="filter" [ngModelOptions]="{standalone: true}" [showClearButton]="true"></ejs-textbox></label>
+    <label>Filter this page<ejs-textbox appCrmFieldError [(ngModel)]="filter" [ngModelOptions]="{standalone: true}" [showClearButton]="true"></ejs-textbox></label>
     @if (error) { <p role="alert">{{ error }}</p> }
     @if (loading) { <p role="status">Loading images…</p> }
     <div class="email-media-library-grid">

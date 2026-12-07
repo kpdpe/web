@@ -14,6 +14,7 @@ export interface PodVariant {
 }
 
 export interface PodProduct {
+  category_id?: string;
   description?: string;
   template_id: string;
   name: string;
@@ -49,6 +50,27 @@ export interface PodPublishRequest {
   template_id: string;
   variant_id: string;
   artwork_id: string;
+  variant_ids?: string[];
+  preview_id?: string;
+  image_index?: number;
+  quote_id?: string;
+  country_code?: string;
+  state_code?: string;
+  postal_code?: string;
+}
+
+export interface PodCategory {
+  category_id: string; parent_id: string; name: string; description: string; image_url: string;
+  featured: boolean; enabled: boolean; display_order: number; product_count: number;
+  direct_product_count?: number;
+  search_keywords?: string[];
+}
+export interface PodDiscovery { products: PodProduct[]; categories: PodCategory[]; stale: boolean; total?: number; has_more?: boolean; }
+export interface PodPreview { preview_id: string; status: string; images: string[]; poll_after_seconds: number; }
+export interface PodQuote {
+  quote_id: string; currency: string; selling_price: number; platform_fee: number; processing_fee: number;
+  payer_cover_available: boolean; expires_at: string;
+  variants: { variant_id: string; fulfillment_cost: number; shipping_cost: number; estimated_proceeds: number }[];
 }
 
 export function podProduct(value: unknown): PodProduct {

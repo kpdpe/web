@@ -46,10 +46,10 @@
       <div class="team-editor-fields">
         @if (!externalIdentity) {
           <div class="form-group mb-2 required-optional mt-2 col-12 team-goal-field">
-            <label class="form-lable-update d-flex align-items-center"
+            <div class="form-lable-update d-flex align-items-center"
               ><span>Target Goal</span
-              ><ejs-switch class="ms-2" formControlName="has_target_goal"></ejs-switch
-            ></label>
+              ><ejs-switch class="ms-2" formControlName="has_target_goal" ariaLabel="Target Goal"></ejs-switch
+            ></div>
             <ejs-numerictextbox
               id="team-goal-amount"
               width="100%"

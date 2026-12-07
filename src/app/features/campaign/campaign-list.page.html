@@ -72,7 +72,13 @@
                   </div>
 
                   @if (statusMessage()) {
-                    <p class="home-config-status" [class.error]="statusType() === 'error'">
+                    <p
+                      class="home-config-status"
+                      [class.success]="statusType() === 'success'"
+                      [class.error]="statusType() === 'error'"
+                      role="status"
+                      aria-live="polite"
+                    >
                       {{ statusMessage() }}
                     </p>
                   }

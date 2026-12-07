@@ -1,0 +1,55 @@
+{
+  "passed": true,
+  "errors": [],
+  "calls": [
+    {
+      "path": "/css",
+      "method": "GET"
+    },
+    {
+      "path": "/dev-api/organization/test-org/storeitemattributes",
+      "method": "GET"
+    },
+    {
+      "path": "/dev-api/organization/test-org/profile",
+      "method": "GET"
+    },
+    {
+      "path": "/dev-api/store/print-on-demand/catalog",
+      "method": "GET"
+    },
+    {
+      "path": "/dev-api/store/print-on-demand/catalog/shirt",
+      "method": "GET"
+    },
+    {
+      "path": "/dev-api/store/print-on-demand/artwork",
+      "method": "POST"
+    },
+    {
+      "path": "/dev-api/store/print-on-demand/previews",
+      "method": "POST"
+    },
+    {
+      "path": "/dev-api/store/print-on-demand/previews/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "method": "GET"
+    },
+    {
+      "path": "/dev-api/store/print-on-demand/pricing",
+      "method": "POST"
+    },
+    {
+      "path": "/dev-api/store/test-store/print-on-demand-drafts",
+      "method": "POST"
+    },
+    {
+      "path": "/dev-api/store/items/private-draft-test/print-on-demand-publication",
+      "method": "POST"
+    },
+    {
+      "path": "/dev-api/organization/test-org/storeitems/private-draft-test",
+      "method": "GET"
+    }
+  ],
+  "note": "Complete mocked multioption preview, quote and publishing flow; no live provider mutations or payments."
+}

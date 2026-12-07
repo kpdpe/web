@@ -238,23 +238,23 @@
                 </span>
                 }
               </label>
-              <ejs-textbox [multiline]="true" formControlName="content"
+              <ejs-textbox appCrmFieldError [multiline]="true" formControlName="content"
                 placeholder="Write your social media post"></ejs-textbox>
             </div>
             <div class="col-lg-6 col-12">
               <label for="social-destination-url">Destination URL</label>
-              <ejs-textbox id="social-destination-url" cssClass="crm-social-url-field" formControlName="destination_url" placeholder="https://example.org/campaign"></ejs-textbox>
+              <ejs-textbox appCrmFieldError id="social-destination-url" cssClass="crm-social-url-field" formControlName="destination_url" placeholder="https://example.org/campaign"></ejs-textbox>
             </div>
             <div class="col-lg-6 col-12">
               <label for="social-image-url">Image URL {{ instagramSelected ? '(required for Instagram)' : '(optional)' }}</label>
-              <ejs-textbox id="social-image-url" cssClass="crm-social-url-field" formControlName="image_url" placeholder="https://example.org/photo.jpg"></ejs-textbox>
+              <ejs-textbox appCrmFieldError id="social-image-url" cssClass="crm-social-url-field" formControlName="image_url" placeholder="https://example.org/photo.jpg"></ejs-textbox>
               <small>Use a publicly accessible HTTPS image. Instagram requires a JPEG and a professional account. This composer supports one image per post.</small>
             </div>
             <div class="col-12" formGroupName="meta_connections">
               @for (platform of publishingPlatforms; track platform.id) {
                 @if (socialForm.controls.platforms.value.includes(platform.id)) {
                   <label [for]="'social-account-' + platform.id">{{ platform.name }} account</label>
-                  <ejs-dropdownlist [id]="'social-account-' + platform.id" [formControlName]="platform.id"
+                  <ejs-dropdownlist appCrmFieldError [id]="'social-account-' + platform.id" [formControlName]="platform.id"
                     cssClass="crm-social-account-dropdown" [dataSource]="connectionsFor(platform.id)" [fields]="platformFields" placeholder="Select a connected account"
                     (change)="onSocialAccountChange(platform.id, $event.value)"></ejs-dropdownlist>
                 }
@@ -263,7 +263,7 @@
             @if (socialForm.controls.platforms.value.includes('facebook')) {
               <div class="col-lg-6 col-12">
                 <label for="social-facebook-page">Facebook Page</label>
-                <ejs-dropdownlist id="social-facebook-page" formControlName="facebook_page_id" [dataSource]="facebookPages()"
+                <ejs-dropdownlist appCrmFieldError id="social-facebook-page" formControlName="facebook_page_id" [dataSource]="facebookPages()"
                   [fields]="platformFields" placeholder="Select a Page"></ejs-dropdownlist>
                 <button ejs-button type="button" [disabled]="facebookPagesBusy() || socialBusy()" (click)="loadFacebookPages()" iconCss="bi bi-list-ul" class="platform-action-secondary">Load Pages</button>
               </div>
@@ -296,16 +296,16 @@
             }
             <div class="col-lg-4 col-12">
               <label>Resource Type (optional)</label>
-              <ejs-textbox cssClass="crm-social-url-field" formControlName="resource_type" placeholder="e.g. campaign" />
+              <ejs-textbox appCrmFieldError cssClass="crm-social-url-field" formControlName="resource_type" placeholder="e.g. campaign" />
             </div>
             <div class="col-lg-4 col-12">
-              <label>Resource ID (optional)</label><ejs-textbox formControlName="resource_id" />
+              <label>Resource ID (optional)</label><ejs-textbox appCrmFieldError formControlName="resource_id" />
             </div>
             <div class="col-lg-4 col-12">
-              <label>Outreach Item ID (optional)</label><ejs-textbox formControlName="outreach_item_id" />
+              <label>Outreach Item ID (optional)</label><ejs-textbox appCrmFieldError formControlName="outreach_item_id" />
             </div>
             <div class="col-lg-6 col-12">
-              <label>Platforms</label><ejs-multiselect [dataSource]="publishingPlatforms" [fields]="platformFields"
+              <label>Platforms</label><ejs-multiselect appCrmFieldError [dataSource]="publishingPlatforms" [fields]="platformFields"
                 formControlName="platforms" placeholder="Select connected platforms"></ejs-multiselect>
               @if (tiktokConnection) {
               <small class="crm-tiktok-platform-hint">
@@ -320,7 +320,7 @@
             @if (socialForm.controls.scheduled.value) {
             <div class="col-lg-6 col-12">
               <label>Publish Date and Time</label>
-              <ejs-datetimepicker formControlName="scheduled_at"
+              <ejs-datetimepicker appCrmFieldError formControlName="scheduled_at"
                 placeholder="Select date and time"></ejs-datetimepicker>
             </div>
             }
@@ -442,7 +442,7 @@
     }
   </section>
   @if (details()) {
-  <ejs-dialog [header]="detailsTitle()" [visible]="true" [isModal]="true" [showCloseIcon]="true" width="850px"
+  <ejs-dialog cssClass="platform-dialog-accent-header" [header]="detailsTitle()" [visible]="true" [isModal]="true" [showCloseIcon]="true" width="850px"
     (close)="details.set(null)">
     <ng-template #content>
       <p>{{ details()?.['content'] }}</p>

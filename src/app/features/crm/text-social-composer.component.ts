@@ -1,3 +1,4 @@
+import { CrmFieldErrorDirective } from '../../shared/forms/crm-field-error.directive';
 import { Component, Input, OnChanges, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule, CheckBoxModule } from '@syncfusion/ej2-angular-buttons';
@@ -9,8 +10,9 @@ import { normalizeSocialPost } from './social-post.model';
 import { validationErrorMessage } from '../../core/api/api-error';
 
 @Component({
+  host: { 'data-crm-error-scope': '' },
   selector: 'app-text-social-composer',
-  imports: [FormsModule, ButtonModule, CheckBoxModule, TextBoxModule, DropDownListModule],
+  imports: [CrmFieldErrorDirective, FormsModule, ButtonModule, CheckBoxModule, TextBoxModule, DropDownListModule],
   templateUrl: './text-social-composer.component.html',
   styleUrl: './text-social-composer.component.css',
 })
@@ -22,6 +24,7 @@ export class TextSocialComposerComponent implements OnChanges {
   private revision = 0;
   readonly busy = signal(false);
   readonly message = signal('');
+  readonly messageIsError = signal(false);
   readonly postId = signal('');
   readonly pages = signal<{ id: string; name: string }[]>([]);
   readonly pageFields = { text: 'name', value: 'id' };
@@ -57,6 +60,7 @@ export class TextSocialComposerComponent implements OnChanges {
   }
 
   async loadPages(): Promise<void> {
+    this.messageIsError.set(false);
     if (this.busy()) return;
     const revision = this.revision;
     this.busy.set(true);
@@ -80,20 +84,25 @@ export class TextSocialComposerComponent implements OnChanges {
   }
 
   async publish(): Promise<void> {
+    this.messageIsError.set(false);
     if (this.busy() || this.postId()) return;
     if (!String(this.connection['social_connection_id'] || '').trim()) {
+      this.messageIsError.set(true);
       this.message.set('Select a connected account before publishing.');
       return;
     }
     if (this.platform === 'x' && this.content.trim().length > this.X_CHAR_LIMIT) {
+      this.messageIsError.set(true);
       this.message.set(`X posts cannot exceed ${this.X_CHAR_LIMIT} characters. Your post is ${this.content.trim().length} characters long.`);
       return;
     }
     if (this.platform === 'linkedin' && this.content.trim().length > this.LINKEDIN_CHAR_LIMIT) {
+      this.messageIsError.set(true);
       this.message.set(`LinkedIn posts cannot exceed ${this.LINKEDIN_CHAR_LIMIT} characters. Your post is ${this.content.trim().length} characters long.`);
       return;
     }
     if (!this.content.trim() || !this.consent || (this.platform === 'linkedin' && !this.pages().some((page) => page.id === this.pageUrn))) {
+      this.messageIsError.set(true);
       this.message.set('Enter your post, select its destination, and confirm before publishing.');
       return;
     }
@@ -129,6 +138,7 @@ export class TextSocialComposerComponent implements OnChanges {
       this.postId.set(id);
       const published = normalizeSocialPost(await firstValueFrom(this.outreach.publishSocialPost(organizationId, id)));
       if (revision !== this.revision) return;
+      this.messageIsError.set(published['status'] !== 'published');
       this.message.set(published['status'] === 'published' ? `${this.title} confirmed your post was published.` : 'Publication was not confirmed. Check status before creating another post.');
     } catch (error) {
       if (revision === this.revision) this.showError(error);
@@ -138,6 +148,7 @@ export class TextSocialComposerComponent implements OnChanges {
   }
 
   async checkStatus(): Promise<void> {
+    this.messageIsError.set(false);
     if (this.busy() || !this.postId()) return;
     const revision = this.revision;
     this.busy.set(true);
@@ -152,6 +163,7 @@ export class TextSocialComposerComponent implements OnChanges {
   }
 
   private showError(error: unknown): void {
+    this.messageIsError.set(true);
     this.message.set(validationErrorMessage(
       error,
       `Unable to complete the ${this.title} request. Check the post status before trying again.`,

@@ -18,6 +18,30 @@ export const intervalLabels: Record<string, string> = {
   '1st and 16th': '1st and 16th', annually: 'Annually', daily: 'Daily', quarterly: 'Quarterly',
 };
 
+/** Compare persisted values, independent of JSON property and collection order. */
+export function intervalConfigurationsMatch(expected: unknown, actual: unknown): boolean {
+  const canonical = (value: unknown): string | null => {
+    if (!Array.isArray(value)) return null;
+    const configurations = [];
+    for (const configuration of value) {
+      if (!configuration || typeof configuration.interval !== 'string' || !Array.isArray(configuration.amounts)) return null;
+      if (configuration.amounts.some((amount: unknown) => !amount || typeof amount !== 'object')) return null;
+      configurations.push({
+        interval: configuration.interval,
+        allow_custom_amount: configuration.allow_custom_amount ?? true,
+        default_amount_id: configuration.default_amount_id ?? null,
+        recommended_amount_id: configuration.recommended_amount_id ?? null,
+        amounts: configuration.amounts.map((amount: DonationAmountConfiguration) => ({
+          id: amount.id, amount: amount.amount, description: amount.description ?? '', display_order: amount.display_order,
+        })).sort((left: DonationAmountConfiguration, right: DonationAmountConfiguration) => String(left.id).localeCompare(String(right.id))),
+      });
+    }
+    return JSON.stringify(configurations.sort((left, right) => left.interval.localeCompare(right.interval)));
+  };
+  const submitted = canonical(expected);
+  return submitted !== null && submitted === canonical(actual);
+}
+
 export function copyInterval(source: DonationIntervalConfiguration, interval: string): DonationIntervalConfiguration {
   const ids = new Map(source.amounts.map(amount => [amount.id, crypto.randomUUID()]));
   return {

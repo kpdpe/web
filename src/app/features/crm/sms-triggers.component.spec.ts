@@ -6,6 +6,11 @@ import { AuthSessionService } from '../../core/auth/auth-session.service';
 import { CrmService } from './crm.service';
 import { SmsTriggersComponent } from './sms-triggers.component';
 
+// These state tests do not render Syncfusion widgets; isolate their CommonJS modules.
+vi.mock('@syncfusion/ej2-angular-buttons', () => new Proxy({}, { has: () => true, get: (_target, name) => name === 'then' ? undefined : class {} }));
+vi.mock('@syncfusion/ej2-angular-dropdowns', () => new Proxy({}, { has: () => true, get: (_target, name) => name === 'then' ? undefined : class {} }));
+vi.mock('@syncfusion/ej2-angular-inputs', () => new Proxy({}, { has: () => true, get: (_target, name) => name === 'then' ? undefined : class {} }));
+
 describe('SMS trigger settings', () => {
   let component: SmsTriggersComponent;
   let organizationId = 'org';

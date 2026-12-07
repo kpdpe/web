@@ -1,11 +1,11 @@
 <section class="sms-donor-engagement">
   <div class="platform-section-body">
 
-    @if (error()) {
+    @if (error() && view() !== 'compose') {
       <p role="alert" class="home-config-status error">{{ error() }}</p>
     }
 
-    @if (trackingPreviewError()) { <p role="alert" class="home-config-status error">{{ trackingPreviewError() }}</p> }
+
     @if (notice()) {
       <p role="status" class="home-config-status">{{ notice() }}</p>
     }
@@ -91,7 +91,7 @@
 
               <label for="sms-compose-body">SMS message</label>
 
-              <ejs-textbox
+              <ejs-textbox appCrmFieldError
                 id="sms-compose-body"
                 [(ngModel)]="body"
                 [multiline]="true"
@@ -143,6 +143,7 @@
                 <div class="platform-sms-preview">{{ trackedPreview() || preview() }}</div>
                 @if (trackingCampaignId) {
                   <button ejs-button type="button" class="btn custom-btn platform-secondary-action platform-action-secondary" [disabled]="busy() || trackingPreviewLoading() || !body.trim()" (click)="previewTracking()" iconCss="bi bi-eye">{{ trackingPreviewLoading() ? 'Calculating…' : 'Preview tracked message' }}</button>
+    @if (trackingPreviewError()) { <p role="alert" class="home-config-status error">{{ trackingPreviewError() }}</p> }
                   <p>The preview link is a placeholder, not a live donation link. Each sent message receives its own unique link.</p>
                   @if (trackedCredits() !== null) { <p>Estimated credits including tracked links: {{ trackedCredits() | number }}</p> }
                 }
@@ -154,7 +155,7 @@
               <div class="sms-recipient-selection">
               <label for="sms-audience-type" class="form-lable-update">Recipients</label>
               <p class="crm-email-audience-note">Choose who should receive this SMS.</p>
-              <ejs-dropdownlist
+              <ejs-dropdownlist appCrmFieldError
                 id="sms-audience-type"
                 [dataSource]="smsRecipientTypes"
                 [fields]="{ text: 'label', value: 'value' }"
@@ -172,7 +173,7 @@
               }
               <label for="sms-groups" class="form-lable-update">Contact groups</label>
 
-              <ejs-multiselect
+              <ejs-multiselect appCrmFieldError
                 id="sms-groups"
                 [dataSource]="groups"
                 [fields]="fields"
@@ -559,7 +560,7 @@
                   }})</label
                 >
 
-                <ejs-datetimepicker
+                <ejs-datetimepicker appCrmFieldError
                   id="sms-delivery-time"
                   [(ngModel)]="scheduledAt"
                   [enabled]="!busy()"
@@ -569,6 +570,7 @@
 
             <p class="small text-muted">Only eligible contacts with SMS consent receive messages. Duplicate contacts and phone numbers are counted once.</p>
 
+            @if (error()) { <p role="alert" class="home-config-status error">{{ error() }}</p> }
             <div class="platform-composer-actions">
               <button
                 ejs-button
@@ -810,7 +812,7 @@
 </section>
 
 @if (detail()) {
-  <ejs-dialog
+  <ejs-dialog cssClass="platform-dialog-accent-header"
     header="SMS Delivery Details"
     [visible]="true"
     [isModal]="true"
@@ -848,7 +850,7 @@
 }
 
 @if (historyContact(); as contact) {
-  <ejs-dialog
+  <ejs-dialog cssClass="platform-dialog-accent-header"
     [header]="'SMS History — ' + contactName(contact)"
     [visible]="true"
     [isModal]="true"
@@ -912,7 +914,7 @@
 }
 
 @if (rescheduleTarget()) {
-  <ejs-dialog
+  <ejs-dialog cssClass="platform-dialog-accent-header"
     header="Edit / Reschedule SMS"
     [visible]="true"
     [isModal]="true"
@@ -928,7 +930,7 @@
 
       <label for="sms-reschedule-body">Message</label>
 
-      <ejs-textbox
+      <ejs-textbox appCrmFieldError
         id="sms-reschedule-body"
         [(ngModel)]="rescheduleBody"
         [multiline]="true"
@@ -941,7 +943,7 @@
         }})</label
       >
 
-      <ejs-datetimepicker id="sms-reschedule-time" [(ngModel)]="rescheduleAt" [enabled]="!busy()" />
+      <ejs-datetimepicker appCrmFieldError id="sms-reschedule-time" [(ngModel)]="rescheduleAt" [enabled]="!busy()" />
 
       <div class="d-flex justify-content-end gap-2 mt-3">
         @if (!support) { <button
@@ -962,7 +964,7 @@
 }
 
 @if (saveTemplateDialog()) {
-  <ejs-dialog
+  <ejs-dialog cssClass="platform-dialog-accent-header"
     header="Save SMS Template"
     [visible]="true"
     [isModal]="true"
@@ -977,7 +979,7 @@
 
       <label for="sms-save-template-name">Template Name</label>
 
-      <ejs-textbox id="sms-save-template-name" [(ngModel)]="templateName" />
+      <ejs-textbox appCrmFieldError id="sms-save-template-name" [(ngModel)]="templateName" />
 
       <button ejs-button class="btn custom-btn mt-3 platform-action-forward" (click)="saveDraftTemplate()" iconCss="bi bi-save">
         Save Template
@@ -987,7 +989,7 @@
 }
 
 @if (showSendSummaryDialog() && sendResult()) {
-  <ejs-dialog
+  <ejs-dialog cssClass="platform-dialog-accent-header"
     header="SMS Send Complete"
     [visible]="true"
     [isModal]="true"
@@ -1074,7 +1076,7 @@
 }
 
 @if (showCreditTopupDialog()) {
-  <ejs-dialog
+  <ejs-dialog cssClass="platform-dialog-accent-header"
     header="SMS Credits"
     [visible]="true"
     [isModal]="true"

@@ -61,6 +61,48 @@ describe('campaign measurement confirmation', () => {
 });
 
 describe.each(['campaign', 'home'] as const)('shared %s intake workflow', (context) => {
+  it.each([false, true])('confirms reordered saved JSON with custom amounts %s', (custom) => {
+    const { workflow, load, save, status } = setup(context);
+    const configuration = {
+      interval: 'onetime', amounts: [{ id: 'amount-1', amount: 2, description: '', display_order: 0 }],
+      default_amount_id: 'amount-1', recommended_amount_id: null,
+      ...(custom ? {} : { allow_custom_amount: false }),
+    };
+    patchIntakeSettings(workflow, { allow_custom_donation: true, maximum_predefined_amounts: 20, interval_configurations: [configuration] });
+    load.mockReturnValue(of({ interval_configurations: [{
+      allow_custom_amount: custom, recommended_amount_id: null, default_amount_id: 'amount-1',
+      amounts: [{ display_order: 0, description: '', amount: 2, id: 'amount-1' }], interval: 'onetime',
+    }] }));
+    saveIntakeSettings(workflow);
+    expect(save).toHaveBeenCalledWith('campaign-1', expect.objectContaining({
+      interval_configurations: [expect.objectContaining({ allow_custom_amount: custom })],
+    }));
+    expect(status).toHaveBeenLastCalledWith('success', 'Intake page settings updated.');
+    expect(workflow.previewRevision()).toBe(1);
+  });
+
+  it.each(['missing', 'amount', 'custom', 'order', 'default', 'description'])('preserves drafts on a real interval mismatch: %s', (difference) => {
+    const { workflow, load, status } = setup(context);
+    const configuration = {
+      interval: 'onetime', amounts: [{ id: 'amount-1', amount: 2, description: '', display_order: 0 }],
+      default_amount_id: 'amount-1', recommended_amount_id: null, allow_custom_amount: false,
+    };
+    patchIntakeSettings(workflow, { allow_custom_donation: true, maximum_predefined_amounts: 20, interval_configurations: [configuration] });
+    const saved = structuredClone(configuration);
+    if (difference === 'amount') saved.amounts[0].amount = 3;
+    if (difference === 'custom') saved.allow_custom_amount = true;
+    if (difference === 'order') saved.amounts[0].display_order = 1;
+    if (difference === 'default') saved.default_amount_id = 'other';
+    if (difference === 'description') saved.amounts[0].description = 'changed';
+    load.mockReturnValue(of(difference === 'missing' ? {} : { interval_configurations: [saved] }));
+    saveIntakeSettings(workflow);
+    expect(status).toHaveBeenLastCalledWith('error', expect.stringContaining('interval-specific amounts'));
+    expect(workflow.previewRevision()).toBe(0);
+    expect(workflow.form.controls.intervalConfigurations.value).toEqual([configuration]);
+    expect(workflow.saving()).toBe(false);
+  });
+
+
   it('requires loaded settings and valid donation options before saving', () => {
     const { workflow, save, status } = setup(context);
     saveIntakeSettings(workflow);

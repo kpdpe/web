@@ -104,7 +104,7 @@
   }
 </section>
 @if (previewVisible) {
-  <ejs-dialog header="Email preview" [visible]="true" [isModal]="true" [showCloseIcon]="true" width="760px" (close)="previewVisible = false; previewHtml = ''">
+  <ejs-dialog cssClass="platform-dialog-accent-header" header="Email preview" [visible]="true" [isModal]="true" [showCloseIcon]="true" width="760px" (close)="previewVisible = false; previewHtml = ''">
     <ng-template #content>
       <div class="email-preview-devices" role="group" aria-label="Preview size">
         <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-display" [attr.aria-pressed]="previewDevice === 'desktop'" (click)="previewDevice = 'desktop'">Desktop</button>
@@ -123,7 +123,7 @@
 }
 
 @if (historyRow) {
-  <ejs-dialog [visible]="true" [isModal]="true" [showCloseIcon]="true" width="850px" header="Published version history" (close)="historyRow = null">
+  <ejs-dialog cssClass="platform-dialog-accent-header" [visible]="true" [isModal]="true" [showCloseIcon]="true" width="850px" header="Published version history" (close)="historyRow = null">
     @if (error) { <p role="alert">{{ error }}</p> }
     <label>Version<ejs-numerictextbox [value]="historyVersion" [min]="1" [max]="historyMaximum" [decimals]="0" [step]="1" [enabled]="!busy" (change)="historyVersion = $event.value || 1; historySnapshot = null; historyHtml = ''"></ejs-numerictextbox></label>
     <button ejs-button type="button" [disabled]="busy" (click)="loadHistory()" iconCss="bi bi-eye" class="platform-action-secondary">View version</button>
@@ -137,7 +137,7 @@
 }
 
 @if (creationOpen) {
-  <ejs-dialog header="Create Email Template" cssClass="email-create-dialog" [visible]="true" [isModal]="true" [showCloseIcon]="true" width="960px" (close)="creationClosed.emit()">
+  <ejs-dialog header="Create Email Template" cssClass="email-create-dialog platform-dialog-accent-header" [visible]="true" [isModal]="true" [showCloseIcon]="true" width="960px" (close)="creationClosed.emit()">
     <ng-template #content>
       <p>How would you like to get started?</p>
       <div class="email-template-create-choices">
@@ -161,7 +161,7 @@
 }
 
 @if (unifiedLibrary && removeRow) {
-  <ejs-dialog header="Remove Email Template?" [visible]="true" [isModal]="true" [showCloseIcon]="!busy" [closeOnEscape]="!busy" width="520px" (close)="removeRow = null">
+  <ejs-dialog cssClass="platform-dialog-accent-header" header="Remove Email Template?" [visible]="true" [isModal]="true" [showCloseIcon]="!busy" [closeOnEscape]="!busy" width="520px" (close)="removeRow = null">
     <ng-template #content>
       <p>You are about to remove “{{ removeRow['name'] }}” from this template library.</p>
       <p>This template will no longer be available for creating new emails. Existing emails created from this template will not be affected.</p>

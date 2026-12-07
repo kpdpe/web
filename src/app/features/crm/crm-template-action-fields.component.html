@@ -1,7 +1,7 @@
 <div class="email-builder-property-fields" [formGroup]="action">
                         @if (action.controls.trackable.value) {
                           <label
-                            >Action Type<ejs-dropdownlist
+                            >Action Type<ejs-dropdownlist appCrmFieldError
                               [dataSource]="options"
                               [fields]="actionFields"
                               [enabled]="!disabled" formControlName="action_id"
@@ -17,7 +17,7 @@
                           }
                         } @else {
                           <label
-                            >Name<ejs-textbox
+                            >Name<ejs-textbox appCrmFieldError
                               [enabled]="!disabled" formControlName="name"
                               placeholder="Name"
                             ></ejs-textbox
@@ -31,7 +31,7 @@
                         }
                         @if (!flyer) {
                           <label
-                            >Tag Line<ejs-textbox
+                            >Tag Line<ejs-textbox appCrmFieldError
                               [enabled]="!disabled" formControlName="description"
                               [multiline]="true"
                               placeholder="Description"
@@ -46,7 +46,7 @@
                           }
                         }
                         <label
-                          >Button Text<ejs-textbox
+                          >Button Text<ejs-textbox appCrmFieldError
                             [enabled]="!disabled" formControlName="action_label"
                             placeholder="Action Label"
                           ></ejs-textbox
@@ -59,7 +59,7 @@
                           <small class="e-error" role="alert">Button text is required.</small>
                         }
                         <label
-                          >Button URL<ejs-textbox
+                          >Button URL<ejs-textbox appCrmFieldError
                             [enabled]="!disabled" formControlName="action_url"
                             placeholder="Action URL"
                             [readonly]="action.controls.trackable.value || disabled"

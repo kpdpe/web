@@ -109,7 +109,7 @@
         <h3>What would you like to accomplish?</h3>
         <p>Describe your email goal, or choose one of the suggestions below.</p>
         <label
-          >Your email goal<ejs-textbox
+          >Your email goal<ejs-textbox appCrmFieldError
             [(ngModel)]="objective"
             [ngModelOptions]="{ standalone: true }"
             [multiline]="true"
@@ -143,7 +143,7 @@
         </div>
         @if (goal === "other" && !objective.trim()) {
           <label
-            >What would you like your email to accomplish?<ejs-textbox
+            >What would you like your email to accomplish?<ejs-textbox appCrmFieldError
                 [enabled]="!busy"
               [(ngModel)]="topic"
               [ngModelOptions]="{ standalone: true }"
@@ -176,7 +176,7 @@
             <label
               >Select
               {{ resourceKind === "class" ? "class or workshop" : resourceKind
-              }}<ejs-dropdownlist
+              }}<ejs-dropdownlist appCrmFieldError
                 [dataSource]="resources"
                 [fields]="{ text: 'name', value: 'id' }"
                 [ngModel]="resourceId"
@@ -211,7 +211,7 @@
                 goal === "other"
                   ? "What would you like to accomplish?"
                   : "What would you like supporters to know? (optional)"
-              }}<ejs-textbox
+              }}<ejs-textbox appCrmFieldError
                 [multiline]="true"
                 [(ngModel)]="topic"
                 [ngModelOptions]="{ standalone: true }"
@@ -222,7 +222,7 @@
           }
           @if (!contentFields.length) {
           <label
-            >{{ detailLabel }} (optional)<ejs-textbox
+            >{{ detailLabel }} (optional)<ejs-textbox appCrmFieldError
               [multiline]="true"
               [(ngModel)]="detail"
               [ngModelOptions]="{ standalone: true }"
@@ -236,7 +236,7 @@
                 goal === "thanks"
                   ? "Next engagement opportunity (optional)"
                   : "Primary call to action (optional)"
-              }}<ejs-textbox
+              }}<ejs-textbox appCrmFieldError
                 [(ngModel)]="ctaPreference"
                 [ngModelOptions]="{ standalone: true }"
                 [enabled]="!busy"
@@ -246,7 +246,7 @@
           }
           }
           <label
-            >Audience (optional)<ejs-dropdownlist
+            >Audience (optional)<ejs-dropdownlist appCrmFieldError
               [dataSource]="audiences"
               [fields]="{ text: 'name', value: 'id' }"
               [(ngModel)]="audienceId"
@@ -255,7 +255,7 @@
             ></ejs-dropdownlist
           ></label>
           @if (audienceError) {
-            <p role="status">{{ audienceError }}</p>
+            <p role="alert">{{ audienceError }}</p>
           }
           <p class="email-ai-note">
             Audience helps tailor the wording. This does not select recipients
@@ -295,10 +295,10 @@
             <p role="status">Loading selected details…</p>
           }
           @if (resourceContextError) {
-            <p role="status">{{ resourceContextError }}</p>
+            <p role="alert">{{ resourceContextError }}</p>
           }
           @if (contextError) {
-            <p role="status">{{ contextError }}</p>
+            <p role="alert">{{ contextError }}</p>
           }
           <p class="email-ai-note">
             Saved organization and selected campaign or event details are loaded
@@ -321,7 +321,7 @@
         @if (moreOptions && !contentFields.length) {
           <div class="email-ai-fields">
             <label
-              >Additional instructions<ejs-textbox
+              >Additional instructions<ejs-textbox appCrmFieldError
                 [(ngModel)]="instruction"
                 [ngModelOptions]="{ standalone: true }"
                 [multiline]="true"
@@ -330,7 +330,7 @@
               ></ejs-textbox
             ></label>
             <label
-              >Email length<ejs-dropdownlist
+              >Email length<ejs-dropdownlist appCrmFieldError
                 [dataSource]="lengths"
                 [(ngModel)]="emailLength"
                 [ngModelOptions]="{ standalone: true }"
@@ -338,7 +338,7 @@
               ></ejs-dropdownlist
             ></label>
             <label
-              >Points to emphasize<ejs-textbox
+              >Points to emphasize<ejs-textbox appCrmFieldError
                 [(ngModel)]="emphasis"
                 [ngModelOptions]="{ standalone: true }"
                 [enabled]="!busy"
@@ -371,7 +371,7 @@
           draft.mode === "refine"
         ) {
           <label
-            >Subject<ejs-textbox
+            >Subject<ejs-textbox appCrmFieldError
               [(ngModel)]="draft.subject"
               [ngModelOptions]="{ standalone: true }"
               [enabled]="!busy && !revision"
@@ -383,7 +383,7 @@
         }
         @if (draft.mode === "generate" || draft.mode === "refine") {
           <label
-            >Preview Text<ejs-textbox
+            >Preview Text<ejs-textbox appCrmFieldError
               [(ngModel)]="draft.document.previewText"
               [ngModelOptions]="{ standalone: true }"
               [enabled]="!busy && !revision"
@@ -488,7 +488,7 @@
         branding stay in place.
       </p>
       <label
-        >Change scope<ejs-dropdownlist
+        >Change scope<ejs-dropdownlist appCrmFieldError
           [dataSource]="refinementScopes"
           [fields]="{ text: 'name', value: 'id' }"
           [(ngModel)]="refinementScope"
@@ -502,7 +502,7 @@
         (proposal?.mode === "generate" || proposal?.mode === "refine")
       ) {
         <label
-          >Part to improve<ejs-dropdownlist
+          >Part to improve<ejs-dropdownlist appCrmFieldError
             [dataSource]="reviewBlocks"
             [fields]="{ text: 'type', value: 'id' }"
             [(ngModel)]="selectedReviewBlock"
@@ -517,7 +517,7 @@
         </p>
       }
       <label
-        >Tone<ejs-dropdownlist
+        >Tone<ejs-dropdownlist appCrmFieldError
           [dataSource]="styles"
           [(ngModel)]="tone"
           [ngModelOptions]="{ standalone: true }"
@@ -617,7 +617,7 @@
         </button>
       </div>
       <label
-        >What would you like to change?<ejs-textbox
+        >What would you like to change?<ejs-textbox appCrmFieldError
           [multiline]="true"
           [(ngModel)]="instruction"
           [ngModelOptions]="{ standalone: true }"
@@ -751,7 +751,7 @@
 @if (guidedCreation) {
   <ejs-dialog
     header="Create with AI"
-    cssClass="email-ai-guided-dialog"
+    cssClass="email-ai-guided-dialog platform-dialog-accent-header"
     [visible]="true"
     [isModal]="true"
     [showCloseIcon]="!busy"
@@ -768,7 +768,7 @@
 }
 
 @if (discardRequested) {
-  <ejs-dialog
+  <ejs-dialog cssClass="platform-dialog-accent-header"
     header="Discard this AI draft?"
     [visible]="true"
     [isModal]="true"
@@ -798,10 +798,10 @@
               <label [attr.for]="'email-content-' + $index">
                 {{ field.goalLabels[goal] || field.label }}{{ field.required ? ' *' : ' (optional)' }}
                 @if (field.inputType === 'select') {
-                  <ejs-dropdownlist [id]="'email-content-' + $index" [dataSource]="field.options"
+                  <ejs-dropdownlist appCrmFieldError [id]="'email-content-' + $index" [dataSource]="field.options"
                     [(ngModel)]="contentValues[field.token]" [ngModelOptions]="{ standalone: true }" [enabled]="!busy" />
                 } @else {
-                  <ejs-textbox [id]="'email-content-' + $index" [multiline]="field.inputType === 'multiline'"
+                  <ejs-textbox appCrmFieldError [id]="'email-content-' + $index" [multiline]="field.inputType === 'multiline'"
                     [(ngModel)]="contentValues[field.token]" [ngModelOptions]="{ standalone: true }" [enabled]="!busy"
                     [htmlAttributes]="{ maxlength: '' + field.maxLength, 'aria-required': '' + field.required }" />
                 }

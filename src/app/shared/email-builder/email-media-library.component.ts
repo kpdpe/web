@@ -1,3 +1,4 @@
+import { CrmFieldErrorDirective } from '../forms/crm-field-error.directive';
 import { Component, ChangeDetectorRef, DestroyRef, EventEmitter, Input, OnInit, Output, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -10,7 +11,8 @@ import { ImageFieldComponent } from '../image-field/image-field.component';
 import { confirmAction } from '../ui/confirm-action';
 import { EmailMediaItem, EmailMediaService, validEmailMedia, validateMediaFile } from './email-media.service';
 
-@Component({ selector: 'app-email-media-library', imports: [FormsModule, ButtonModule, TextBoxModule, DialogModule, ImageFieldComponent],
+@Component({
+  host: { 'data-crm-error-scope': '' }, selector: 'app-email-media-library', imports: [CrmFieldErrorDirective, FormsModule, ButtonModule, TextBoxModule, DialogModule, ImageFieldComponent],
   templateUrl: './email-media-library.component.html', styleUrl: './email-media-library.component.css' })
 export class EmailMediaLibraryComponent implements OnInit {
   @Input() disabled = false;
@@ -84,7 +86,7 @@ export class EmailMediaLibraryComponent implements OnInit {
   choose(item: EmailMediaItem): void { if (this.allowed && validEmailMedia(item)) { this.selected.emit(item); this.closed.emit(); } }
   async archive(item: EmailMediaItem): Promise<void> {
     if (!this.allowed || this.archiving || this.uploading || !validEmailMedia(item)) return;
-    if (!await confirmAction('Archive ' + item.name + '? It will be hidden from this library. Existing emails keep their image.')) return;
+    if (!await confirmAction('Archive ' + item.name + '? It will be hidden from this library. Existing emails keep their image.', { cssClass: 'platform-dialog-accent-header' })) return;
     if (!this.allowed || this.archiving) return;
     this.archiving = item.id; this.error = '';
     this.service.archive(this.organization, item).pipe(takeUntilDestroyed(this.destroy)).subscribe({

@@ -13,7 +13,7 @@
   <button ejs-button type="button" class="btn custom-btn lightBtn platform-action-secondary" [disabled]="loading()" (click)="load()" iconCss="bi bi-arrow-clockwise">Retry</button>
 }
 @if (dialog()) {
-  <ejs-dialog header="Manage SMS Senders" [visible]="true" [isModal]="true" width="560px"
+  <ejs-dialog cssClass="platform-dialog-accent-header" header="Manage SMS Senders" [visible]="true" [isModal]="true" width="560px"
     [showCloseIcon]="!saving()" [closeOnEscape]="!saving()" (close)="dialog.set(false)">
     <ng-template #content>
       <p>Save signatures to append to SMS messages. No sending-number verification is required.</p>
@@ -23,7 +23,7 @@
       }
       <label for="sms-new-signature">New signature</label>
       <div class="sms-signature-add">
-        <ejs-textbox id="sms-new-signature" [(ngModel)]="draft" [enabled]="loaded() && !saving()"
+        <ejs-textbox appCrmFieldError id="sms-new-signature" [(ngModel)]="draft" [enabled]="loaded() && !saving()"
           placeholder="e.g. HurtDemo Team" [htmlAttributes]="{ maxlength: '100' }" />
         <button ejs-button type="button" class="btn custom-btn greenBtn platform-action-forward" [disabled]="!loaded() || saving() || !draft.trim()"
           (click)="add()"><i class="bi bi-plus-lg" aria-hidden="true"></i> Add</button>

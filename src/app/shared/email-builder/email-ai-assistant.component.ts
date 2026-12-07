@@ -1,3 +1,4 @@
+import { CrmFieldErrorDirective } from '../forms/crm-field-error.directive';
 import { CRM_SUPPORT_CONTEXT } from "../../core/auth/crm-support-context";
 import { EmailPersonalizeField, readPersonalizeFields, activePersonalizeFields, personalizeValues, personalizeError } from "./email-content-dictionary";
 import { EmailPreviewPipe } from "../ui/email-preview.pipe";
@@ -107,8 +108,9 @@ export const EMAIL_GOALS = [
 ] as const;
 
 @Component({
+  host: { 'data-crm-error-scope': '' },
   selector: "app-email-ai-assistant",
-  imports: [
+  imports: [CrmFieldErrorDirective,
     EmailPreviewPipe,
     NgTemplateOutlet,
     DialogModule,

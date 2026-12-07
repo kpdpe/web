@@ -8,6 +8,7 @@ import { DialogModule } from '@syncfusion/ej2-angular-popups';
 import { ContactChoice, contactChoices, matchingContacts, updateContactSelection } from './contact-selection';
 
 @Component({
+  host: { 'data-crm-error-scope': '' },
   selector: 'app-bulk-contact-picker',
   imports: [DecimalPipe, ButtonModule, CheckBoxModule, TextBoxModule, DropDownListModule, DialogModule],
   templateUrl: './bulk-contact-picker.component.html',

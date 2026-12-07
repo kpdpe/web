@@ -1,0 +1,108 @@
+<section class="store-merchandise-discovery" aria-label="Find merchandise">
+  <h3>{{ selectedCategoryId() ? '3. Select a Product' : '2. Find a Product' }}</h3>
+  <p>Find merchandise to customize with your organization's logo, artwork, or message.</p>
+  @if (selectedCategoryId()) {
+    <nav aria-label="Catalog category path">
+      <button ejs-button type="button" class="platform-action-back" iconCss="bi bi-arrow-left" (click)="backToCategories()">Back to Categories</button>
+      <span>{{ categoryPath() }}</span>
+    </nav>
+  }
+  <div class="store-catalog-search">
+    <i class="bi bi-search" aria-hidden="true"></i>
+    <ejs-textbox [placeholder]="selectedCategoryId() ? 'Search this category...' : 'Search all products and categories...'"
+      [value]="selectedCategoryId() ? categoryQuery() : query()" [showClearButton]="true"
+      [htmlAttributes]="{ 'aria-label': 'Search products and categories', maxlength: '200' }" (input)="search($event.value || '')" />
+  </div>
+  @if (loading()) {
+    <p role="status">Finding merchandise for your organization...</p>
+    <div class="store-catalog-grid" aria-hidden="true">
+      @for (card of [1, 2, 3, 4, 5, 6]; track card) { <div class="store-catalog-skeleton"></div> }
+    </div>
+  }
+  @if (error()) {
+    <p role="alert">{{ error() }}</p>
+    <div class="store-catalog-actions">
+      <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-arrow-clockwise" (click)="loadCategories()">Retry Catalog</button>
+      <button ejs-button type="button" class="platform-action-back" iconCss="bi bi-arrow-left" (click)="inventoryRequested.emit()">Return to On-hand Inventory</button>
+    </div>
+  }
+  @if (stale()) { <p role="status">Showing a recently saved catalog. Availability and costs are checked again before publishing.</p> }
+  @if (!loading() && !selectedCategoryId() && categories().length) {
+    @if (!query().trim()) {
+      <h4>Popular Categories</h4>
+      <div class="store-catalog-grid store-featured-categories">
+        @for (category of featured(); track category.category_id) {
+          <button ejs-button type="button" class="store-catalog-card platform-action-secondary" [disabled]="disabled" (click)="selectCategory(category.category_id, category.categoryIds)">
+            @if (category.image_url.startsWith('https://')) { <img [src]="category.image_url" [alt]="category.name" loading="lazy" /> }
+            <strong>{{ category.name }}</strong><span>{{ category.description }}</span><i class="bi bi-arrow-right" aria-hidden="true"></i>
+          </button>
+        }
+      </div>
+    }
+    <div class="store-catalog-actions">
+      <h4>{{ query().trim() ? 'Search Results' : 'All Categories' }}</h4>
+      @if (!query().trim()) {
+        <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-arrows-expand" (click)="expandAll()">Expand All</button>
+        <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-arrows-collapse" (click)="collapseAll()">Collapse All</button>
+      }
+    </div>
+    @if (tree().length) {
+      @if (query().trim()) { <h5>Matching Categories</h5> }
+      <ng-container *ngTemplateOutlet="categoryRows; context: { $implicit: tree() }" />
+    }
+    <ng-template #categoryRows let-nodes>
+      <ul class="store-category-tree">
+        @for (node of nodes; track node.category_id) {
+          <li>
+            @if (node.children.length) {
+              <button ejs-button type="button" class="store-category-row platform-action-secondary"
+                [attr.aria-expanded]="isExpanded(node.category_id)" [attr.aria-controls]="'category-' + node.category_id"
+                [disabled]="!!query().trim()" (click)="toggle(node.category_id)">
+                <i class="bi bi-collection" aria-hidden="true"></i><span>{{ node.name }}</span>
+                <i [class]="isExpanded(node.category_id) ? 'bi bi-chevron-down' : 'bi bi-chevron-right'" aria-hidden="true"></i>
+              </button>
+              <div [id]="'category-' + node.category_id" [hidden]="!isExpanded(node.category_id)">
+                <button ejs-button type="button" class="store-category-row platform-action-secondary" iconCss="bi bi-arrow-right"
+                  [disabled]="disabled" (click)="selectCategory(node.category_id)">View All {{ node.name }} Products ({{ node.product_count }})</button>
+                <ng-container *ngTemplateOutlet="categoryRows; context: { $implicit: node.children }" />
+              </div>
+            } @else {
+              <button ejs-button type="button" class="store-category-row platform-action-secondary" [disabled]="disabled" (click)="selectCategory(node.category_id)">
+                <span>{{ node.name }}</span><span>{{ node.product_count }} products</span><i class="bi bi-chevron-right" aria-hidden="true"></i>
+              </button>
+            }
+          </li>
+        }
+      </ul>
+    </ng-template>
+  }
+  @if (selectedCategoryId() || query().trim().length >= 2) {
+    <h4>{{ selectedCategoryId() ? selectedCategory()?.name : 'Matching Products' }}</h4>
+    <div class="store-catalog-actions">
+      <p role="status" aria-live="polite">{{ total() }} matching products</p>
+      <ejs-dropdownlist [dataSource]="sortOptions" [fields]="{ text: 'text', value: 'value' }" [value]="sort()"
+        [htmlAttributes]="{ 'aria-label': 'Sort products' }" (change)="setSort($any($event.value))" />
+    </div>
+    @if (productsLoading()) { <p role="status">Finding matching products...</p> }
+    @if (productError()) {
+      <p role="alert">{{ productError() }}</p>
+      <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-arrow-clockwise" (click)="loadProducts()">Retry Product Search</button>
+    }
+    <div class="store-catalog-grid">
+      @for (item of results(); track item.template_id) {
+        <button ejs-button type="button" class="store-catalog-card platform-action-secondary" [disabled]="disabled" (click)="productSelected.emit(item)">
+          @if (item.image_url.startsWith('https://')) { <img [src]="item.image_url" [alt]="item.name" loading="lazy" /> }
+          <strong>{{ item.name }}</strong><span>Choose options to see fulfillment costs</span>
+          <span>Select Product <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+        </button>
+      }
+    </div>
+    @if (!productsLoading() && !productError() && !results().length) {
+      <p role="status">{{ selectedCategoryId() ? 'There are no products available in this category right now.' : tree().length ? 'No matching products. Try one of the categories above.' : "We couldn't find products or categories matching your search." }}</p>
+      <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-x-lg" (click)="search('')">Clear Search</button>
+    }
+    @if (hasMore()) {
+      <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-plus" [disabled]="productsLoading()" (click)="loadProducts(true)">Show More Products</button>
+    }
+  }
+</section>

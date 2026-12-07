@@ -124,6 +124,22 @@ describe('email template library', () => {
     library.edit(shared);
     expect(TestBed.inject(Router).navigate).not.toHaveBeenCalled();
   });
+  it('renders a lightweight system design despite whitespace import metadata', async () => {
+    library.unifiedLibrary = true;
+    library.selectionMode = true;
+    const design = { email_template_id: 'email-design-NEWS-03-dev', organization_id: '00000000-0000-0000-0000-000000000000',
+      template_kind: 'design', editor_source: 'system-design', editor_revision: 2,
+      editor_json: null, import_source: ' ', html_document_key: ' ', message: ' ' };
+    crm.previewEmailTemplateHtml.mockReturnValueOnce(of({ template_html: '<h1>Community Bulletin</h1><div>[SIGNATURE]</div>',
+      action_html: '', status: 'success', code: 200, data: null, success: true }));
+    await library.preview(design);
+    expect(crm.getEmailTemplate).not.toHaveBeenCalled();
+    expect(crm.previewEmailTemplateHtml).toHaveBeenCalledWith('org-a', expect.objectContaining({ design_preview_id: design.email_template_id }));
+    expect(library.previewVisible).toBe(true);
+    expect(library.previewHtml).toContain('Community Bulletin');
+    expect(library.previewHtml).not.toContain('[SIGNATURE]');
+    expect(library.error).toBe('');
+  });
   it('hydrates summary rows before previewing stored imported HTML and reuses the result', async () => {
     library.unifiedLibrary = true;
     library.organizationId = '00000000-0000-0000-0000-000000000000';

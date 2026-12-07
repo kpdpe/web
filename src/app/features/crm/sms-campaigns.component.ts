@@ -1,3 +1,4 @@
+import { CrmFieldErrorDirective } from '../../shared/forms/crm-field-error.directive';
 import { smsTrackingResource, smsTrackingLinkMessageId } from './sms-campaign.model';
 import { SmsInsightsComponent } from './sms-insights.component';
 import { SmsTrackingCampaignComponent } from './sms-tracking-campaign.component';
@@ -32,8 +33,9 @@ import { SmsTemplate, readSmsTemplates, writeSmsTemplates } from './sms-template
 import { SmsRecord, SmsAnalysis, SmsSendResult, DonorGroupSummary, CombinedAudienceSummary, smsAudience, smsContactId, smsContactName, smsPhone, smsExclusion, smsOptedOut, smsPayload, normalizeSmsMessage, smsSegmentInfo, analyzeSmsAudienceMessage, computeCombinedSummary, computeGroupSummary, BulkPreviewInfo, parseBulkPreviewResponse, } from './sms-campaign.model';
 
 @Component({
+  host: { 'data-crm-error-scope': '' },
   selector: 'app-sms-campaigns',
-  imports: [SmsInsightsComponent, SmsTrackingCampaignComponent, SmsSenderSelectorComponent, SmsTriggersComponent, TabSectionHeadingComponent, CrmHistoryTabsComponent, JsonPipe, DecimalPipe, FormsModule, ButtonModule, SwitchModule, DateTimePickerModule, DropDownListModule, MultiSelectModule, GridModule, TextBoxModule, TabModule, DialogModule, SmsTemplatesComponent,],
+  imports: [CrmFieldErrorDirective, SmsInsightsComponent, SmsTrackingCampaignComponent, SmsSenderSelectorComponent, SmsTriggersComponent, TabSectionHeadingComponent, CrmHistoryTabsComponent, JsonPipe, DecimalPipe, FormsModule, ButtonModule, SwitchModule, DateTimePickerModule, DropDownListModule, MultiSelectModule, GridModule, TextBoxModule, TabModule, DialogModule, SmsTemplatesComponent,],
   providers: [PageService, SortService, CheckBoxSelectionService],
   templateUrl: './sms-campaigns.component.html',
   styleUrl: './sms-campaigns.component.css',
@@ -616,7 +618,7 @@ export class SmsCampaignsComponent implements OnInit {
       const recipientCount = serverPreview ? serverPreview.eligibleRecipients : recipients.length;
       const segmentsCount = serverPreview ? serverPreview.segmentsPerRecipient : analysis.segmentsPerRecipient;
       const confirmationText = [`Ready to ${scheduled ? 'Schedule' : 'Send'} SMS Outreach?`, `Recipients: ${recipientCount.toLocaleString()} eligible contacts${serverPreview ? ' (Server Verified)' : ''}`, this.recipientType === 'all' ? 'Audience: All Contacts' : `Selected donor groups: ${this.selectedGroupIds.length}`, `Message segments: ${segmentsCount}`, `SMS credits required: ${this.creditsRequired().toLocaleString()}`, this.creditBalanceKnown() ? `Available credits: ${this.availableCredits().toLocaleString()}` : 'Available balance: checked by server', this.creditBalanceKnown() ? `Estimated credits remaining: ${this.creditsRemaining().toLocaleString()}` : '', scheduled ? `Delivery: ${this.displayTime(scheduledAt, this.timeZone())}` : '', `\nMessage preview:\n${this.trackedPreview() || payloads[0]?.body || this.body}`].filter(Boolean).join('\n');
-      if (!(await confirmAction(confirmationText))) return;
+      if (!(await confirmAction(confirmationText, { cssClass: 'platform-dialog-accent-header' }))) return;
       this.assertContext();
       if (scheduled && new Date(scheduledAt!).getTime() <= Date.now())
         throw new Error('Delivery time has passed. Select a future time.');
@@ -694,7 +696,7 @@ export class SmsCampaignsComponent implements OnInit {
     if (this.busy() || !message['id']) return;
     this.busy.set(true);
     try {
-      if (!(await confirmAction('Cancel scheduled SMS? This removes the message from the delivery queue.',))) return;
+      if (!(await confirmAction('Cancel scheduled SMS? This removes the message from the delivery queue.', { cssClass: 'platform-dialog-accent-header' },))) return;
       this.assertContext();
       await firstValueFrom(this.outreach.cancelTextMessage(this.organizationId, String(message['id'])),);
       this.notice.set('Scheduled SMS cancelled.');
@@ -735,7 +737,7 @@ export class SmsCampaignsComponent implements OnInit {
     }
     this.busy.set(true);
     try {
-      if (!(await confirmAction('Replace this scheduled SMS with the edited message and delivery time?',))) return;
+      if (!(await confirmAction('Replace this scheduled SMS with the edited message and delivery time?', { cssClass: 'platform-dialog-accent-header' },))) return;
       this.assertContext();
       if (new Date(date).getTime() <= Date.now())
         throw new Error('Delivery time has passed. Choose a future time.');
@@ -842,7 +844,7 @@ export class SmsCampaignsComponent implements OnInit {
     if (this.busy() || !smsContactId(contact) || !smsPhone(contact)) return;
     this.busy.set(true);
     try {
-      if (!(await confirmAction(optIn ? `Confirm that ${smsContactName(contact)} has explicitly agreed to receive SMS. Record this consent?` : `Record SMS opt-out for ${smsContactName(contact)}?`)))
+      if (!(await confirmAction(optIn ? `Confirm that ${smsContactName(contact)} has explicitly agreed to receive SMS. Record this consent?` : `Record SMS opt-out for ${smsContactName(contact)}?`, { cssClass: 'platform-dialog-accent-header' })))
         return;
       this.assertContext();
       const request = {

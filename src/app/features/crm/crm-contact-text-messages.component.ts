@@ -1,3 +1,4 @@
+import { CrmFieldErrorDirective } from '../../shared/forms/crm-field-error.directive';
 import { smsTrackingResource } from './sms-campaign.model';
 import { SmsInsightsComponent } from './sms-insights.component';
 import { SmsTrackingCampaignComponent } from './sms-tracking-campaign.component';
@@ -32,8 +33,9 @@ import {
 import { organizationTimeZone, smsScheduledUtc, smsDisplayTime } from './sms-time';
 
 @Component({
+  host: { 'data-crm-error-scope': '' },
   selector: 'app-crm-contact-text-messages',
-  imports: [SmsInsightsComponent, SmsTrackingCampaignComponent,
+  imports: [CrmFieldErrorDirective, SmsInsightsComponent, SmsTrackingCampaignComponent,
     FormsModule,
     RouterLink,
     ButtonModule,
@@ -213,7 +215,7 @@ export class CrmContactTextMessagesComponent implements OnInit {
         !(await confirmAction(
           optIn
             ? `Confirm that ${this.name()} agreed to receive SMS. Record this consent?`
-            : `Record SMS opt-out for ${this.name()}?`,
+            : `Record SMS opt-out for ${this.name()}?`, { cssClass: 'platform-dialog-accent-header' },
         ))
       )
         return;
@@ -283,7 +285,7 @@ export class CrmContactTextMessagesComponent implements OnInit {
       };
       if (
         !(await confirmAction(
-          `${scheduledAt ? 'Schedule' : 'Send'} SMS to ${this.name()} (${this.phone()})?\n${scheduledAt ? this.displayTime(scheduledAt, this.timeZone()) : ''}\n\n${previewBody}`,
+          `${scheduledAt ? 'Schedule' : 'Send'} SMS to ${this.name()} (${this.phone()})?\n${scheduledAt ? this.displayTime(scheduledAt, this.timeZone()) : ''}\n\n${previewBody}`, { cssClass: 'platform-dialog-accent-header' },
         ))
       )
         return;
@@ -351,7 +353,7 @@ export class CrmContactTextMessagesComponent implements OnInit {
     try {
       if (
         !(await confirmAction(
-          'Cancel this scheduled SMS? This removes it from the delivery queue.',
+          'Cancel this scheduled SMS? This removes it from the delivery queue.', { cssClass: 'platform-dialog-accent-header' },
         ))
       )
         return;

@@ -5,6 +5,7 @@ import { validationErrorMessage } from '../../core/api/api-error';
 import { IntakeBankAccount } from '../ui/intake-bank-account.component';
 import { confirmAction } from '../ui/confirm-action';
 import { recordValue } from '../forms/value-conversion';
+import { intervalConfigurationsMatch } from './donation-intervals';
 import type { RegistrationField } from '../registration-additional-info/registration-additional-info.component';
 import {
   IntakeContext,
@@ -164,7 +165,7 @@ export function saveIntakeSettings(workflow: IntakeWorkflow): void {
         if (!current()) return;
         const settings = workflow.normalize(response ?? {});
         if (submitted['interval_configurations'] !== undefined &&
-            JSON.stringify(settings['interval_configurations']) !== JSON.stringify(submitted['interval_configurations'])) {
+            !intervalConfigurationsMatch(submitted['interval_configurations'], settings['interval_configurations'])) {
           workflow.status('error', 'The server did not confirm the interval-specific amounts. Your edits are preserved. Reload the current application and retry.');
           return;
         }

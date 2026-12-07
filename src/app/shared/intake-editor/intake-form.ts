@@ -181,7 +181,9 @@ export function intakePayload(
   const value = form.getRawValue();
   return {
     ...(value.intervalConfigurations === null ? {} : {
-      interval_configurations: value.intervalConfigurations, allow_currencies: value.currencies,
+      interval_configurations: value.intervalConfigurations.map(configuration => ({
+        ...configuration, allow_custom_amount: configuration.allow_custom_amount ?? value.allowCustomDonation,
+      })), allow_currencies: value.currencies,
       configuration_revision: value.configurationRevision,
     }),
     ...(context === "campaign" ? { optimization: value.optimization === true } : {}),
@@ -228,7 +230,12 @@ export function intakePayload(
   };
 }
 
-export function intakePreviewSettings(form: IntakeForm,recommendedFrequency: string,): Record<string, unknown> {
+export function intakePreviewSettings(
+  form: IntakeForm,
+  recommendedFrequency: string,
+  hasUnsavedChanges = true,
+): Record<string, unknown> | null {
+  if (!hasUnsavedChanges) return null;
   const value = form.getRawValue();
   const brandingSettings = { use_organization_branding: value.useOrganizationBranding === true,};
   if (value.intervalConfigurations === null) return brandingSettings;

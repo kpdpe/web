@@ -1,3 +1,4 @@
+import { CrmFieldErrorDirective } from '../../shared/forms/crm-field-error.directive';
 import { Component, Input } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { TextBoxModule } from '@syncfusion/ej2-angular-inputs';
@@ -5,8 +6,9 @@ import { DropDownListModule } from '@syncfusion/ej2-angular-dropdowns';
 import { createTemplateAction, selectTemplateAction } from './crm-template-action';
 
 @Component({
+  host: { 'data-crm-error-scope': '' },
   selector: 'app-crm-template-action-fields',
-  imports: [ReactiveFormsModule, TextBoxModule, DropDownListModule],
+  imports: [CrmFieldErrorDirective, ReactiveFormsModule, TextBoxModule, DropDownListModule],
   templateUrl: './crm-template-action-fields.component.html',
   styleUrl: './crm-template-action-fields.component.css',
 })

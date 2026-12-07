@@ -1,3 +1,4 @@
+import { CrmFieldErrorDirective } from '../../shared/forms/crm-field-error.directive';
 import { Component, EventEmitter, Input, OnInit, Output, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from '@syncfusion/ej2-angular-buttons';
@@ -11,8 +12,9 @@ import { confirmAction } from '../../shared/ui/confirm-action';
 import { CrmService, objectFromApi } from './crm.service';
 
 @Component({
+  host: { 'data-crm-error-scope': '' },
   selector: 'app-sms-sender-selector',
-  imports: [FormsModule, ButtonModule, DropDownListModule, TextBoxModule, DialogModule],
+  imports: [CrmFieldErrorDirective, FormsModule, ButtonModule, DropDownListModule, TextBoxModule, DialogModule],
   templateUrl: './sms-sender-selector.component.html',
   styleUrl: './sms-sender-selector.component.css',
 })
@@ -80,7 +82,7 @@ export class SmsSenderSelectorComponent implements OnInit {
     if (this.disabled || this.saving() || !this.loaded()) return;
     this.saving.set(true); this.readyChange.emit(false); this.error.set('');
     try {
-      if (!await confirmAction('Delete this SMS signature? Already scheduled messages will keep their saved signature.')) return;
+      if (!await confirmAction('Delete this SMS signature? Already scheduled messages will keep their saved signature.', { cssClass: 'platform-dialog-accent-header' })) return;
       this.assertContext();
       this.apply(await firstValueFrom(this.crm.deleteSmsSender(this.organizationId, signature)));
     } catch (error) { this.error.set(errorMessage(error, 'Unable to delete SMS sender.')); }

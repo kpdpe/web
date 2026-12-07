@@ -1,6 +1,18 @@
-import { copyInterval, intervalErrors, legacyInterval } from './donation-intervals';
+import { copyInterval, intervalConfigurationsMatch, intervalErrors, legacyInterval } from './donation-intervals';
 
 describe('interval amount configuration', () => {
+  it('compares intervals and amounts by identity while preserving display order values', () => {
+    const first = legacyInterval({ predefined_amounts: [{ amount: 2 }, { amount: 5 }] }, 'onetime');
+    const second = copyInterval(first, 'weekly');
+    const returned = structuredClone([second, first]);
+    returned.forEach(configuration => configuration.amounts.reverse());
+    expect(intervalConfigurationsMatch([first, second], returned)).toBe(true);
+    returned[0].amounts[0].display_order = 9;
+    expect(intervalConfigurationsMatch([first, second], returned)).toBe(false);
+    expect(intervalConfigurationsMatch([first, second], [first])).toBe(false);
+    expect(intervalConfigurationsMatch([first], null)).toBe(false);
+  });
+
   it('copies relationships with fresh IDs and independent objects', () => {
     const original = legacyInterval({ predefined_amounts: [{ amount: 55, description: 'Existing text' }] }, 'onetime');
     original.recommended_amount_id = original.default_amount_id;

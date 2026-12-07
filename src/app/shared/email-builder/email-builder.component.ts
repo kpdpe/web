@@ -13,6 +13,7 @@ import { DropDownListModule } from '@syncfusion/ej2-angular-dropdowns';
 import { allEmailBlocks, emailBlockLocation, emailContainer, EmailBlock, EmailBlockType, EmailDocument, EmailDocumentHistory, EMAIL_STANDARD_BLOCKS, EMAIL_ACTION_BLOCKS, EMAIL_FUNDRAISING_BLOCKS, EMAIL_RESOURCE_KINDS, EMAIL_FONTS, EmailResourceOption, emailBlockLabel, newEmailBlock, safeEmailUrl, validateEmail } from './email-document';
 
 @Component({
+  host: { 'data-crm-error-scope': '' },
   selector: 'app-email-builder',
   imports: [EmailPreviewPipe, CrmTemplateActionFieldsComponent, EmailMediaLibraryComponent, EmailAiAssistantComponent, NgTemplateOutlet, FormsModule, ButtonModule, CheckBoxModule, TextBoxModule, NumericTextBoxModule, DropDownListModule],
   templateUrl: './email-builder.component.html',

@@ -1,5 +1,5 @@
 @if (pendingDeleteSendDraft(); as draft) {
-  <ejs-dialog header="Delete draft?" width="480px" [visible]="true" [isModal]="true" [showCloseIcon]="!deletingSendDraft()" [closeOnEscape]="!deletingSendDraft()" (close)="cancelDeleteSendDraft()">
+  <ejs-dialog cssClass="platform-dialog-accent-header" header="Delete draft?" width="480px" [visible]="true" [isModal]="true" [showCloseIcon]="!deletingSendDraft()" [closeOnEscape]="!deletingSendDraft()" (close)="cancelDeleteSendDraft()">
     <ng-template #content>
       <p>Delete “{{ draft['name'] || 'Untitled email' }}” from your drafts?</p>
       <p>Your reusable templates and sent emails will stay unchanged.</p>
@@ -12,7 +12,7 @@
   </ejs-dialog>
 }
 @if (sendDraftPickerOpen()) {
-  <ejs-dialog cssClass="email-draft-picker-dialog" header="Your email drafts" [visible]="true" [isModal]="true" [showCloseIcon]="true" [closeOnEscape]="true" (close)="sendDraftPickerOpen.set(false)" width="680px">
+  <ejs-dialog cssClass="email-draft-picker-dialog platform-dialog-accent-header" header="Your email drafts" [visible]="true" [isModal]="true" [showCloseIcon]="true" [closeOnEscape]="true" (close)="sendDraftPickerOpen.set(false)" width="680px">
     <ng-template #content>
       <p>Continue working on an existing email.</p>
       <ejs-textbox placeholder="Search loaded drafts…" [showClearButton]="true" (input)="sendDraftSearch.set($event.value || '')" [htmlAttributes]="{ 'aria-label': 'Search loaded drafts' }" />
@@ -36,7 +36,7 @@
   </ejs-dialog>
 }
 @if (originalImportOpen()) {
-  <ejs-dialog header="Original imported HTML" [visible]="true" [isModal]="true" [showCloseIcon]="false" [closeOnEscape]="true" (close)="originalImportOpen.set(false)" width="900px">
+  <ejs-dialog cssClass="platform-dialog-accent-header" header="Original imported HTML" [visible]="true" [isModal]="true" [showCloseIcon]="false" [closeOnEscape]="true" (close)="originalImportOpen.set(false)" width="900px">
     <ng-template #content><p>This read-only snapshot is preserved separately from your working template.</p><ejs-textbox [multiline]="true" [readonly]="true" [value]="originalImportHtml()"></ejs-textbox></ng-template>
     <ng-template #footerTemplate><button ejs-button type="button" class="platform-action-stop" iconCss="bi bi-x-lg" (click)="originalImportOpen.set(false)">Close</button></ng-template>
   </ejs-dialog>
@@ -198,7 +198,7 @@
                     [message]="recordLoading() ? 'Loading saved details…' : 'Saving your changes…'"
                   />
                 }
-                @if (statusMessage()) {
+                @if (statusMessage() && (statusType() !== 'error' || recordLoadError() || editType() === 'fromEmail')) {
                   <app-crm-feedback [message]="statusMessage()" [tone]="statusType()" />
                 }
 
@@ -217,7 +217,7 @@
                     @for (field of contactFields; track field) {
                       <div class="col-lg-6 col-md-6 col-12">
                         <label class="form-lable-update">{{ field.label }}</label>
-                        <ejs-textbox
+                        <ejs-textbox appCrmFieldError
                           [formControlName]="field.name"
                           [placeholder]="field.label"
                         ></ejs-textbox>
@@ -225,14 +225,14 @@
                     }
                     <div class="col-lg-6 col-md-6 col-12">
                       <label class="form-lable-update">Date Of Birth</label>
-                      <ejs-datepicker
+                      <ejs-datepicker appCrmFieldError
                         formControlName="dob"
                         placeholder="MM/DD/YYYY"
                       ></ejs-datepicker>
                     </div>
                     <div class="col-lg-6 col-md-6 col-12">
                       <label class="form-lable-update">Contact Type</label>
-                      <ejs-dropdownlist
+                      <ejs-dropdownlist appCrmFieldError
                         [dataSource]="contactTypes"
                         formControlName="contacttype"
                         placeholder="Select Contact Type"
@@ -240,7 +240,7 @@
                     </div>
                     <div class="col-lg-6 col-md-6 col-12">
                       <label class="form-lable-update">Contact Groups</label>
-                      <ejs-multiselect
+                      <ejs-multiselect appCrmFieldError
                         [dataSource]="groupOptions()"
                         [fields]="optionFields"
                         formControlName="contactgroup"
@@ -250,15 +250,15 @@
                     <div class="col-lg-6 col-md-6 col-12 crm-switch-stack">
                       <div>
                         <label class="form-lable-update">Email Opt In</label
-                        ><ejs-switch formControlName="emailoptin"></ejs-switch>
+                        ><ejs-switch appCrmFieldError formControlName="emailoptin"></ejs-switch>
                       </div>
                       <div>
                         <label class="form-lable-update">Phone Opt In</label
-                        ><ejs-switch formControlName="phoneoptin"></ejs-switch>
+                        ><ejs-switch appCrmFieldError formControlName="phoneoptin"></ejs-switch>
                       </div>
                       <div>
                         <label class="form-lable-update">Mail Opt In</label
-                        ><ejs-switch formControlName="mailoptin"></ejs-switch>
+                        ><ejs-switch appCrmFieldError formControlName="mailoptin"></ejs-switch>
                       </div>
                     </div>
                   </div>
@@ -268,15 +268,15 @@
                   <div class="row">
                     <div class="col-lg-6 col-md-6 col-12">
                       <label class="form-lable-update">Name</label>
-                      <ejs-textbox formControlName="name" placeholder="Name"></ejs-textbox>
+                      <ejs-textbox appCrmFieldError formControlName="name" placeholder="Name"></ejs-textbox>
                     </div>
                     <div class="col-lg-6 col-md-6 col-12">
                       <label class="form-lable-update">Type</label>
-                      <ejs-textbox formControlName="group_type" [readonly]="true"></ejs-textbox>
+                      <ejs-textbox appCrmFieldError formControlName="group_type" [readonly]="true"></ejs-textbox>
                     </div>
                     <div class="col-12">
                       <label class="form-lable-update">Description</label>
-                      <ejs-textbox
+                      <ejs-textbox appCrmFieldError
                         [multiline]="true"
                         formControlName="description"
                         placeholder="Description"
@@ -319,7 +319,7 @@
                       <label class="form-lable-update">{{
                         editType() === 'note' ? 'Title' : 'Name'
                       }}</label>
-                      <ejs-textbox
+                      <ejs-textbox appCrmFieldError
                         formControlName="title"
                         [placeholder]="editType() === 'note' ? 'Note title' : 'Document name'"
                       ></ejs-textbox>
@@ -352,7 +352,7 @@
                       <label class="form-lable-update">{{
                         editType() === 'note' ? 'Note' : 'Description'
                       }}</label>
-                      <ejs-textbox
+                      <ejs-textbox appCrmFieldError
                         [multiline]="true"
                         formControlName="description"
                         [placeholder]="
@@ -367,7 +367,7 @@
                   <div class="row">
                     <div class="col-lg-6 col-md-6 col-12">
                       <label class="form-lable-update">Campaign Association</label>
-                      <ejs-dropdownlist
+                      <ejs-dropdownlist appCrmFieldError
                         [dataSource]="campaignOptions()"
                         [fields]="optionFields"
                         formControlName="campaign_id"
@@ -376,14 +376,14 @@
                     </div>
                     <div class="col-lg-6 col-md-6 col-12">
                       <label class="form-lable-update">Date</label>
-                      <ejs-datepicker
+                      <ejs-datepicker appCrmFieldError
                         formControlName="due_date"
                         placeholder="MM/DD/YYYY"
                       ></ejs-datepicker>
                     </div>
                     <div class="col-lg-6 col-md-6 col-12">
                       <label class="form-lable-update">Pledge Amount</label>
-                      <ejs-numerictextbox
+                      <ejs-numerictextbox appCrmFieldError
                         format="c2"
                         [min]="0"
                         currency="USD"
@@ -393,7 +393,7 @@
                     </div>
                     <div class="col-lg-6 col-md-6 col-12">
                       <label class="form-lable-update">Donation Received</label>
-                      <ejs-numerictextbox
+                      <ejs-numerictextbox appCrmFieldError
                         format="c2"
                         [min]="0"
                         currency="USD"
@@ -409,7 +409,7 @@
                     <div class="crm-sender-column">
                       <div class="crm-sender-field">
                         <label for="sender-email" class="form-lable-update">Email</label>
-                        <ejs-textbox
+                        <ejs-textbox appCrmFieldError
                           id="sender-email"
                           formControlName="from_email_address"
                           placeholder="Enter your Email"
@@ -424,7 +424,7 @@
                       </div>
                       <div class="crm-sender-field">
                         <label for="sender-title" class="form-lable-update">Title (optional)</label>
-                        <ejs-textbox
+                        <ejs-textbox appCrmFieldError
                           id="sender-title"
                           formControlName="title"
                           placeholder="Enter your Title"
@@ -434,7 +434,7 @@
                     <div class="crm-sender-column">
                       <div class="crm-sender-field">
                         <label for="sender-first-name" class="form-lable-update">First Name (optional)</label>
-                        <ejs-textbox
+                        <ejs-textbox appCrmFieldError
                           id="sender-first-name"
                           formControlName="first_name"
                           placeholder="Enter your First Name"
@@ -442,7 +442,7 @@
                       </div>
                       <div class="crm-sender-field">
                         <label for="sender-last-name" class="form-lable-update">Last Name (optional)</label>
-                        <ejs-textbox
+                        <ejs-textbox appCrmFieldError
                           id="sender-last-name"
                           formControlName="last_name"
                           placeholder="Enter your Last Name"
@@ -560,7 +560,7 @@
                   <div class="row">
                     <div class="col-lg-6 col-md-6 col-12">
                       <label class="form-lable-update" for="template-name">Name (required)</label>
-                      <ejs-textbox
+                      <ejs-textbox appCrmFieldError
                         id="template-name"
                         formControlName="name"
                         placeholder="Template Name"
@@ -580,7 +580,7 @@
                     </div>
                     <div class="col-lg-6 col-md-6 col-12">
                       <label class="form-lable-update">Type</label>
-                      <ejs-dropdownlist
+                      <ejs-dropdownlist appCrmFieldError
                         [dataSource]="templateTypes"
                         formControlName="template_type"
                         placeholder="Select Type"
@@ -590,7 +590,7 @@
                       <label class="form-lable-update" for="template-subject"
                         >Subject (required)</label
                       >
-                      <ejs-textbox
+                      <ejs-textbox appCrmFieldError
                         id="template-subject"
                         formControlName="subject"
                         placeholder="Subject"
@@ -612,7 +612,7 @@
                       <label class="form-lable-update" for="template-description"
                         >Description (optional)</label
                       >
-                      <ejs-textbox
+                      <ejs-textbox appCrmFieldError
                         id="template-description"
                         formControlName="description"
                         [multiline]="true"
@@ -623,7 +623,7 @@
                       <label class="form-lable-update" for="template-email-type"
                         >Email purpose</label
                       >
-                      <ejs-dropdownlist
+                      <ejs-dropdownlist appCrmFieldError
                         id="template-email-type"
                         [dataSource]="emailTypes"
                         formControlName="email_type"
@@ -635,7 +635,7 @@
                         <label class="form-lable-update" for="template-resource"
                           >Resource Center newsletter</label
                         >
-                        <ejs-dropdownlist
+                        <ejs-dropdownlist appCrmFieldError
                           id="template-resource"
                           [dataSource]="resourceOptions()"
                           [fields]="resourceFields"
@@ -669,7 +669,7 @@
                         <label for="show-organization-header" class="form-lable-update">
                           Show organization logo and name
                         </label>
-                        <ejs-switch
+                        <ejs-switch appCrmFieldError
                           id="show-organization-header"
                           formControlName="show_organization_header"
                         ></ejs-switch>
@@ -716,11 +716,11 @@
                           }
                         @if (importedHtml()) {
                           <label>Template category<ejs-dropdownlist [dataSource]="emailCategories" [value]="editorCategory()" (change)="editorCategory.set($event.value); form.markAsDirty()"></ejs-dropdownlist></label>
-                          <label>HTML source<ejs-textbox [multiline]="true" formControlName="body"></ejs-textbox></label>
+                          <label>HTML source<ejs-textbox appCrmFieldError [multiline]="true" formControlName="body"></ejs-textbox></label>
 
                           <p>The original import snapshot is retained. Saving updates this template's working HTML.</p>
                         } @else {
-                        <ejs-richtexteditor appRichTextTheme
+                        <ejs-richtexteditor appCrmFieldError appRichTextTheme
                           #templateBodyEditor
                           id="template-body"
                           cssClass="crm-template-body"
@@ -794,7 +794,7 @@
                       Preview Mode.
                     </p>
                     <label
-                      >Header<ejs-textbox
+                      >Header<ejs-textbox appCrmFieldError
                         formControlName="title"
                         placeholder="Other ways to help..."
                         [readonly]="form.controls.template_type.value === 'flyer'"
@@ -874,12 +874,6 @@
                       }
                     </nav>
                     <p class="email-compose-mobile-progress">Step {{ sendWorkflowIndex() + 1 }} of 3 · {{ sendWorkflowSteps[sendWorkflowIndex()].label }}</p>
-                    @if (composeError()) {
-                      <p role="alert" class="e-error">{{ composeError() }}</p>
-                      @if (!sendTemplate()) {
-                        <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-arrow-clockwise" [disabled]="composeBusy()" (click)="initializeSendComposer()">Retry loading drafts</button>
-                      }
-                    }
                     @if (sendTemplatesError()) { <p role="alert">{{ sendTemplatesError() }}</p> }
                     @if (triggerSaveConfirmation()) {
                       <app-crm-feedback [message]="triggerSaveConfirmation()" tone="info" />
@@ -1009,20 +1003,20 @@
                           <div class="platform-audience-modes" role="group" aria-label="Who do you want to reach?">
                             @for (mode of availableEmailRecipientTypes(); track mode['id']) {
                               <div>
-                                <ejs-radiobutton name="email-audience-mode" [label]="mode['name']" [value]="mode['id']" formControlName="email_group_type" (change)="selectEmailAudienceMode(mode['id'])" />
+                                <ejs-radiobutton appCrmFieldError name="email-audience-mode" [label]="mode['name']" [value]="mode['id']" formControlName="email_group_type" (change)="selectEmailAudienceMode(mode['id'])" />
                                 <p>{{ mode['id'] === 'all' ? 'Reach everyone eligible to receive emails, including contacts without a group.' : mode['id'] === 'individual' ? 'Choose specific people from your CRM.' : 'Choose one or more contact groups.' }}</p>
                               </div>
                             }
                           </div>
                           @if (form.controls.email_group_type.value === 'individual') {
                             <label for="email-contact-search">Find contacts by name or email</label>
-                            <ejs-textbox id="email-contact-search" [formControl]="emailContactSearch" placeholder="Search contacts" [showClearButton]="true" />
+                            <ejs-textbox appCrmFieldError id="email-contact-search" [formControl]="emailContactSearch" placeholder="Search contacts" [showClearButton]="true" />
                             <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-search"
                               [disabled]="emailContactsLoading()" (click)="loadEmailContacts()">Search contacts</button>
                             <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-check2-square" (click)="selectEmailContacts()">Select loaded contacts</button>
                             <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-square" (click)="selectEmailContacts(true)">Deselect all contacts</button>
                             <label for="email-selected-contacts">Selected contacts</label>
-                            <ejs-multiselect id="email-selected-contacts" [dataSource]="emailContactOptions()" [fields]="optionFields"
+                            <ejs-multiselect appCrmFieldError id="email-selected-contacts" [dataSource]="emailContactOptions()" [fields]="optionFields"
                               formControlName="email_contact_ids" mode="Box" [showDropDownIcon]="true" placeholder="Choose individual contacts" />
                             @if (emailContactsLoading()) { <p role="status">Loading contacts…</p> }
                             @if (emailContactsError()) { <p role="alert">{{ emailContactsError() }}</p> }
@@ -1134,7 +1128,7 @@
                         <div class="platform-compose-field-heading">
                           <label for="send-email-sender" class="form-lable-update">From</label>
                         </div>
-                        <ejs-dropdownlist
+                        <ejs-dropdownlist appCrmFieldError
                           id="send-email-sender"
                           [dataSource]="verifiedEmailSenders()"
                           [fields]="optionFields"
@@ -1142,14 +1136,14 @@
                           placeholder="Select From"
                         ></ejs-dropdownlist>
                         <label for="send-email-name">Internal email name (required)</label>
-                        <ejs-textbox id="send-email-name" formControlName="name" placeholder="e.g. December Giving Appeal" [htmlAttributes]="{ 'aria-required': 'true', 'aria-describedby': 'send-email-name-error', 'aria-invalid': form.controls.name.touched && !form.controls.name.value?.trim() ? 'true' : 'false' }" />
+                        <ejs-textbox appCrmFieldError id="send-email-name" formControlName="name" placeholder="e.g. December Giving Appeal" [htmlAttributes]="{ 'aria-required': 'true', 'aria-describedby': 'send-email-name-error', 'aria-invalid': form.controls.name.touched && !form.controls.name.value?.trim() ? 'true' : 'false' }" />
                         @if (form.controls.name.touched && !form.controls.name.value?.trim()) {
                           <p id="send-email-name-error" class="text-danger" role="alert">Enter an internal email name. This name is for your records.</p>
                         }
                         <label for="send-email-subject">Email subject (required)</label>
-                        <ejs-textbox id="send-email-subject" formControlName="subject" placeholder="Enter email subject" />
+                        <ejs-textbox appCrmFieldError id="send-email-subject" formControlName="subject" placeholder="Enter email subject" />
                         <label for="send-email-preheader">Short inbox message (optional)</label>
-                        <ejs-textbox id="send-email-preheader" [formControl]="sendContent.controls.preview_text" />
+                        <ejs-textbox appCrmFieldError id="send-email-preheader" [formControl]="sendContent.controls.preview_text" />
                         </div>
                       </section>
                       <section class="email-composition-section" aria-label="Email content">
@@ -1158,7 +1152,7 @@
                       @if (emailHasEventSelection()) {
                         <div class="col-12">
                           <label for="email-channel-event" class="form-lable-update">{{ emailEventLabel() }}</label>
-                          <ejs-dropdownlist
+                          <ejs-dropdownlist appCrmFieldError
                             id="email-channel-event"
                             [dataSource]="emailEventOptions()"
                             [fields]="optionFields"
@@ -1267,17 +1261,17 @@
                         }
                       } @else if (sendTemplate()?.['import_source']) {
                         <label for="send-html-source">HTML source</label>
-                        <ejs-textbox id="send-html-source" [multiline]="true" [formControl]="sendContent.controls.message" />
+                        <ejs-textbox appCrmFieldError id="send-html-source" [multiline]="true" [formControl]="sendContent.controls.message" />
                       } @else {
                         <label id="send-body-label">Email content</label>
-                        <ejs-richtexteditor appRichTextTheme [formControl]="sendContent.controls.message" [height]="500" [toolbarSettings]="templateToolbar" [enableHtmlSanitizer]="true" [htmlAttributes]="{ 'aria-labelledby': 'send-body-label' }" />
+                        <ejs-richtexteditor appCrmFieldError appRichTextTheme [formControl]="sendContent.controls.message" [height]="500" [toolbarSettings]="templateToolbar" [enableHtmlSanitizer]="true" [htmlAttributes]="{ 'aria-labelledby': 'send-body-label' }" />
                       }
                       </section>
                     }
                     @if (sendStep() === 'customize' && (!support || support.canCreateTemplates)) {
                       <div class="email-builder-toolbar email-template-save">
                         <label for="save-send-template-name">Reusable template name</label>
-                        <div class="email-template-save-field"><ejs-textbox id="save-send-template-name" [formControl]="sendContent.controls.template_name" /></div>
+                        <div class="email-template-save-field"><ejs-textbox appCrmFieldError id="save-send-template-name" [formControl]="sendContent.controls.template_name" /></div>
                         <button ejs-button type="button" class="platform-action-forward" [iconCss]="savingSendDraft() ? 'onboarding-progress-spinner' : 'bi bi-save'" [disabled]="composeBusy() || !sendContent.controls.template_name.value.trim()" (click)="saveSendAsTemplate()">Save as Template</button>
                       </div>
                     }
@@ -1334,7 +1328,7 @@
                         <div id="email-test-content" [hidden]="!testEmailExpanded()">
                           <label for="send-test-recipient">Test recipient</label>
                           <div class="email-test-controls">
-                            <ejs-textbox id="send-test-recipient" [formControl]="sendContent.controls.test_address" placeholder="name@example.org"
+                            <ejs-textbox appCrmFieldError id="send-test-recipient" [formControl]="sendContent.controls.test_address" placeholder="name@example.org"
                               [htmlAttributes]="{ 'aria-label': 'Test recipient', 'aria-describedby': 'email-test-validation', 'aria-invalid': ((sendContent.controls.test_address.dirty || sendContent.controls.test_address.touched) && !isTestRecipientValid()).toString(), 'inputmode': 'email' }" />
                             <button ejs-button type="button" class="platform-action-secondary" [iconCss]="testEmailSending() ? 'onboarding-progress-spinner' : 'bi bi-envelope-check'" [disabled]="composeBusy() || saving() || savingSendDraft() || testEmailSending() || !isTestRecipientValid()" (click)="sendDraftTest()" [attr.aria-busy]="testEmailSending()">{{ testEmailSending() ? 'Sending test email…' : testEmailFailed() ? 'Try again' : testEmailFeedback() ? 'Send another test' : 'Send test email' }}</button>
                           </div>
@@ -1367,7 +1361,7 @@
                           <div class="email-schedule-fields"><div><label for="email-schedule-date" class="form-lable-update"
                             >Send date</label
                           >
-                          <ejs-datepicker
+                          <ejs-datepicker appCrmFieldError
                             id="email-schedule-date" [min]="earliestScheduleDate()"
                             [enabled]="!composeBusy() && !saving() && !savingSendDraft()"
                             formControlName="notify_date"
@@ -1390,8 +1384,8 @@
                                 <h4>Who should receive this email?</h4>
                                 @if (!deliveryAllowed('dynamic_audience')) { <p role="alert">Your saved audience setting is preserved, but your current plan does not allow a changing audience. Select currently selected supporters or review your plan before confirming.</p> }
                                 <div class="email-audience-preferences" role="radiogroup" aria-label="Scheduled audience">
-                                  <ejs-radiobutton name="scheduled-audience" [disabled]="composeBusy() || saving() || savingSendDraft()" label="Currently selected supporters" value="fixed" [formControl]="sendContent.controls.audience_policy" /><p>Only include supporters you have already selected.</p>
-                                  <ejs-radiobutton name="scheduled-audience" label="Include new supporters" value="dynamic" [formControl]="sendContent.controls.audience_policy" /><p>Include eligible supporters who join your selected groups before sending. The final count may increase or decrease.</p>
+                                  <ejs-radiobutton appCrmFieldError name="scheduled-audience" [disabled]="composeBusy() || saving() || savingSendDraft()" label="Currently selected supporters" value="fixed" [formControl]="sendContent.controls.audience_policy" /><p>Only include supporters you have already selected.</p>
+                                  <ejs-radiobutton appCrmFieldError name="scheduled-audience" label="Include new supporters" value="dynamic" [formControl]="sendContent.controls.audience_policy" /><p>Include eligible supporters who join your selected groups before sending. The final count may increase or decrease.</p>
                                 </div>
                               }
                             </details>
@@ -1407,7 +1401,7 @@
                         <div class="col-12">
                           <h4>Set up automatic delivery</h4><p>Choose when GiveAnywhere should send this email automatically.</p>
                           <label for="send-trigger-events">Supported events</label>
-                          <ejs-multiselect id="send-trigger-events" [dataSource]="sendableEmailTemplates()" [fields]="optionFields" formControlName="email_trigger_template_ids" placeholder="Select supported events" />
+                          <ejs-multiselect appCrmFieldError id="send-trigger-events" [dataSource]="sendableEmailTemplates()" [fields]="optionFields" formControlName="email_trigger_template_ids" placeholder="Select supported events" />
                           <p>Each selected event determines who receives the email and when. Activation does not send to your entire CRM audience.</p>
                         </div>
                       }
@@ -1421,6 +1415,15 @@
                         @if (emailMode() === 0) { <p>Your email will begin sending after you confirm.</p> }
                         @if (emailMode() === 1 && hasDynamicFundraising()) { <p>{{ sendContent.controls.fundraising_policy.value === 'frozen' ? 'Keep approved fundraising values.' : 'Update the amount raised before sending.' }}</p> }
                       </section>
+                    }
+                    @if (composeError()) {
+                      <p role="alert" class="e-error">{{ composeError() }}</p>
+                      @if (!sendTemplate()) {
+                        <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-arrow-clockwise" [disabled]="composeBusy()" (click)="initializeSendComposer()">Retry loading drafts</button>
+                      }
+                    }
+                    @if (!recordLoadError() && statusType() === 'error' && statusMessage()) {
+                      <app-crm-feedback [message]="statusMessage()" tone="error" />
                     }
                     <div class="crm-send-email-actions">
                       @if (sendStep() !== 'setup' || sendCreationChoice() !== 'choose') {
@@ -1449,7 +1452,7 @@
                 }
 
                 @if (editType() !== 'email' && editType() !== 'fromEmail') {
-                  @if (editType() === 'template' && statusType() === 'error' && statusMessage()) {
+                  @if (!recordLoadError() && statusType() === 'error' && statusMessage()) {
                     <app-crm-feedback [message]="statusMessage()" [tone]="statusType()" />
                   }
                   <div class="crm-form-actions">
@@ -1474,7 +1477,7 @@
   </section>
 </main>
 @if (tokenDialogVisible()) {
-  <ejs-dialog
+  <ejs-dialog cssClass="platform-dialog-accent-header"
     header="Template Tokens"
     [visible]="true"
     [isModal]="true"
@@ -1502,7 +1505,7 @@
   </ejs-dialog>
 }
 @if (templatePreviewVisible()) {
-  <ejs-dialog
+  <ejs-dialog cssClass="platform-dialog-accent-header"
     header="Preview Email"
     [visible]="true"
     [isModal]="true"
@@ -1532,7 +1535,7 @@
 }
 
 @if (templateStartOpen()) {
-  <ejs-dialog [visible]="true" [isModal]="true" [showCloseIcon]="true" width="1180px" header="Browse Templates" (close)="templateStartOpen.set(false)">
+  <ejs-dialog cssClass="platform-dialog-accent-header" [visible]="true" [isModal]="true" [showCloseIcon]="true" width="1180px" header="Browse Templates" (close)="templateStartOpen.set(false)">
     <div class="email-design-library">
       <p>Choose a professionally designed email to customize for your organization.</p>
       <div class="email-design-filters">

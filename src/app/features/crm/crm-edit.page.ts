@@ -1,3 +1,5 @@
+import { revealCrmError } from '../../shared/ui/crm-error-experience.directive';
+import { CrmFieldErrorDirective } from '../../shared/forms/crm-field-error.directive';
 import { EmailFundraiserSummaryComponent } from '../../shared/email-builder/email-fundraiser-summary.component';
 import { FeaturedResourceConfiguration, restoreFeaturedConfiguration, applyFeaturedResource, reconcileFeaturedResources, campaignSections, fundraiserSectionLabels, fundraiserMismatch } from '../../shared/email-builder/email-featured-resource';
 import { organizationScheduleError } from '../../shared/ui/organization-schedule';
@@ -100,8 +102,9 @@ interface CrmEditMenuItem {
 }
 
 @Component({
+  host: { 'data-crm-error-scope': '' },
   selector: 'app-crm-edit-page',
-  imports: [EmailFundraiserSummaryComponent, EmailAiAssistantComponent,
+  imports: [CrmFieldErrorDirective, EmailFundraiserSummaryComponent, EmailAiAssistantComponent,
     EmailPreviewPipe, EmailTemplateLibraryComponent,
     RichTextThemeDirective,
     EmailBuilderComponent, EmailHtmlImportComponent,
@@ -463,9 +466,9 @@ export class CrmEditPage implements OnInit {
   }
 
   canLeaveEmailBuilder(): boolean | Promise<boolean> {
-    if (this.editType() === 'email' && (this.form.dirty || this.sendContent.dirty)) return confirmAction('Leave with unsaved email changes? Save Draft to keep this email.');
+    if (this.editType() === 'email' && (this.form.dirty || this.sendContent.dirty)) return confirmAction('Leave with unsaved email changes? Save Draft to keep this email.', { cssClass: 'platform-dialog-accent-header' });
     if (!this.editorDocument() || (!this.form.dirty && !this.emailAutosave?.dirty)) return true;
-    return confirmAction('Leave with unsaved email changes? Keep this page open to save or copy your draft.');
+    return confirmAction('Leave with unsaved email changes? Keep this page open to save or copy your draft.', { cssClass: 'platform-dialog-accent-header' });
   }
 
   @HostListener('window:beforeunload', ['$event'])
@@ -981,7 +984,7 @@ export class CrmEditPage implements OnInit {
 
   canLeave(): boolean | Promise<boolean> {
     if (this.editType() === 'email') return this.canLeaveEmailBuilder();
-    return !this.support || !this.form.dirty || confirmAction('Discard unsaved CRM changes?');
+    return !this.support || !this.form.dirty || confirmAction('Discard unsaved CRM changes?', { cssClass: 'platform-dialog-accent-header' });
   }
 
   isEdit(): boolean {
@@ -1354,7 +1357,7 @@ export class CrmEditPage implements OnInit {
     const actions = this.callToActionForm.controls.actions;
     const action = actions.at(index);
     const organizationId = this.organizationId();
-    if (!action || !(await confirmAction('Remove this call to action?'))) return;
+    if (!action || !(await confirmAction('Remove this call to action?', { cssClass: 'platform-dialog-accent-header' }))) return;
     if (
       this.destroyRef.destroyed ||
       this.organizationId() !== organizationId ||
@@ -2596,8 +2599,8 @@ export class CrmEditPage implements OnInit {
       if (this.destroyRef.destroyed) return;
       const host = document.getElementById(id);
       const input = host instanceof HTMLInputElement ? host : host?.querySelector<HTMLInputElement>('input');
-      input?.focus();
-      input?.scrollIntoView({ block: 'center' });
+      input?.focus({ preventScroll: true });
+      if (input) revealCrmError(input);
     });
   }
   sendAudienceLabel(): string {
@@ -2872,7 +2875,7 @@ export class CrmEditPage implements OnInit {
     try {
       const converted = legacyEmailDocument({ ...this.sendTemplate(), message: this.sendContent.controls.message.value,
         preheader: this.sendContent.controls.preview_text.value });
-      if (!await confirmAction('Switch to Designed? Existing text, links, images, and personalization will be converted where supported. Formatting and layouts may be simplified. A separate backup of your original Classic draft will be saved first.', {
+      if (!await confirmAction('Switch to Designed? Existing text, links, images, and personalization will be converted where supported. Formatting and layouts may be simplified. A separate backup of your original Classic draft will be saved first.', { cssClass: 'platform-dialog-accent-header',
         title: 'Switch to Designed email?', confirm: 'Switch to Designed',
       })) return;
       if (!await this.saveSendDraft({ background: true })) return;
@@ -3097,7 +3100,7 @@ export class CrmEditPage implements OnInit {
   }
   async resetFundraiserSections(): Promise<void> {
     if (!this.sendDocument() || this.composeBusy() || this.saving()) return;
-    if (this.fundraiserOverrides() && !await confirmAction('Reset custom fundraiser selections? All compatible sections will use the featured fundraiser.')) return;
+    if (this.fundraiserOverrides() && !await confirmAction('Reset custom fundraiser selections? All compatible sections will use the featured fundraiser.', { cssClass: 'platform-dialog-accent-header' })) return;
     const config = structuredClone(this.featuredConfiguration());
     config.assignments = Object.fromEntries(this.sendCampaignSections().map(block => [block.id, 'inherit']));
     config.acknowledgedMismatch = '';
@@ -3285,7 +3288,7 @@ export class CrmEditPage implements OnInit {
   }
   async selectSendTemplate(row: Record<string, unknown>): Promise<void> {
     if (this.composeBusy()) return;
-    if (this.sendTemplate() && (this.form.dirty || this.sendContent.dirty) && !await confirmAction('Change template? Customized content will be replaced. Your edited subject, sender, recipients, and delivery settings will be kept.')) return;
+    if (this.sendTemplate() && (this.form.dirty || this.sendContent.dirty) && !await confirmAction('Change template? Customized content will be replaced. Your edited subject, sender, recipients, and delivery settings will be kept.', { cssClass: 'platform-dialog-accent-header' })) return;
     const previous = this.sendTemplate();
     const subject = this.form.controls.subject.value || '';
     const preheader = this.sendContent.controls.preview_text.value;
@@ -3469,7 +3472,7 @@ export class CrmEditPage implements OnInit {
     finally { this.savingSendDraft.set(false); }
   }
   async openSendDraft(id: string): Promise<void> {
-    if ((this.form.dirty || this.sendContent.dirty) && !await confirmAction('Open another draft and discard unsaved changes?')) return;
+    if ((this.form.dirty || this.sendContent.dirty) && !await confirmAction('Open another draft and discard unsaved changes?', { cssClass: 'platform-dialog-accent-header' })) return;
     this.composeBusy.set(true); this.composeError.set('');
     try {
       const result = await this.composeRequest({ action: 'read', draft_id: id });
@@ -3616,7 +3619,7 @@ export class CrmEditPage implements OnInit {
       confirmed = await confirmAction(detail + '\nSubject: ' + this.form.controls.subject.value
         + '\nFrom: ' + this.selectedSenderLabel() + ' <' + this.selectedSenderAddress() + '>'
         + (this.emailMode() === 2 ? '\nEvents: ' + this.selectedTriggerLabels() : '')
-        + (this.isDynamicScheduledAudience() ? '\nYour recipient list will be updated before sending. The final count may increase or decrease.' : ''), {
+        + (this.isDynamicScheduledAudience() ? '\nYour recipient list will be updated before sending. The final count may increase or decrease.' : ''), { cssClass: 'platform-dialog-accent-header',
           title: this.emailMode() === 1 ? 'Review scheduled email' : this.emailMode() === 2 ? 'Review automatic email' : 'Review your email',
           confirm: this.emailMode() === 1 ? 'Schedule email' : this.emailMode() === 2 ? 'Activate automation' : 'Send email',
         });

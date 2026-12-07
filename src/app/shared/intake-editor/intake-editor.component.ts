@@ -42,6 +42,11 @@ import { IntakeForm, createDonationAmount, intakePreviewSettings } from './intak
 export class IntakeEditorComponent implements OnChanges, OnDestroy {
   private readonly element: ElementRef<HTMLElement> = inject(ElementRef);
   private intervalSubscription?: Subscription;
+  private hasUnsavedPreviewChanges = false;
+  private wasLoaded = false;
+  private lastPreviewLoaded: boolean | null = null;
+  private lastPreviewRevision: number | null = null;
+  private lastPreviewUnsaved = false;
   activeInterval = '';
   copySource = '';
   intervalNotice = '';
@@ -100,9 +105,14 @@ export class IntakeEditorComponent implements OnChanges, OnDestroy {
   private lastPreviewValue: unknown;
   private previewDraft: Record<string, unknown> | null = null;
   get givingPreviewSettings(): Record<string, unknown> | null {
-    if (this.lastPreviewValue !== this.form.value) {
+    const unsaved = this.loaded && this.hasUnsavedPreviewChanges;
+    if (this.lastPreviewValue !== this.form.value ||
+        this.lastPreviewLoaded !== this.loaded ||
+        this.lastPreviewUnsaved !== unsaved) {
       this.lastPreviewValue = this.form.value;
-      this.previewDraft = intakePreviewSettings(this.form, this.enabledRecommendation);
+      this.lastPreviewLoaded = this.loaded;
+      this.lastPreviewUnsaved = unsaved;
+      this.previewDraft = intakePreviewSettings(this.form, this.enabledRecommendation, unsaved);
     }
     return this.previewDraft;
   }
@@ -120,8 +130,16 @@ export class IntakeEditorComponent implements OnChanges, OnDestroy {
   amountCount(interval: string) { return this.configurations?.find(item => item.interval === interval)?.amounts.length ?? 0; }
 
   ngOnChanges(): void {
+    const savedPreviewChanged = this.loaded &&
+      (!this.wasLoaded || this.lastPreviewRevision !== this.previewRevision);
+    if (!this.loaded || savedPreviewChanged) this.hasUnsavedPreviewChanges = false;
+    this.wasLoaded = this.loaded;
+    this.lastPreviewRevision = this.previewRevision;
     this.intervalSubscription?.unsubscribe();
-    this.intervalSubscription = this.form.valueChanges.subscribe(() => this.synchronizeIntervals());
+    this.intervalSubscription = this.form.valueChanges.subscribe(() => {
+      this.synchronizeIntervals();
+      if (this.loaded) this.hasUnsavedPreviewChanges = true;
+    });
     this.synchronizeIntervals();
   }
   ngOnDestroy(): void { this.intervalSubscription?.unsubscribe(); }
@@ -255,6 +273,7 @@ export class IntakeEditorComponent implements OnChanges, OnDestroy {
   @Input() intervalFields = { text: 'text', value: 'value' };
   @Input() recommendedIntervals: { name: string; value: string }[] | null = null;
   @Input() previewRevision = 0;
+  @Input() loaded = false;
   @Input() saving = false;
   @Input() context: 'campaign' | 'home' = 'home';
   @Input() saveStatus = '';

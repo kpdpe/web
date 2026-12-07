@@ -1,7 +1,6 @@
 import { channelSupportNavigation } from '../../core/auth/channel-support-navigation';
 import { CAMPAIGN_EDITOR_CONTEXT } from '../../core/auth/campaign-editor-context';
 import { CampaignSupportBannerComponent } from '../../core/auth/campaign-support-banner.component';
-import { AssetDownloadService } from '../../shared/downloads/asset-download.service';
 import { PodProduct } from './store-pod-publishing';
 import { confirmAction } from '../../shared/ui/confirm-action';
 
@@ -74,6 +73,7 @@ import {
   StoreAttribute,
 
   StoreItem,
+  StoreListingDraft,
 
   StoreService,
 
@@ -124,6 +124,48 @@ import {
 })
 
 export class StoreItemEditPage implements OnInit {
+  sellingPriceLabel(): string {
+    const value = this.storeForm.controls.price.value;
+    return typeof value === 'number' && Number.isFinite(value)
+      ? new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(value)
+      : 'Enter a selling price';
+  }
+  private fulfillmentListings: { inventory?: StoreListingDraft; pod?: StoreListingDraft } = {};
+
+  acceptPodPreview(url: string): void {
+    if (this.podEnabled()) this.previewUrl.set(url);
+    else if (this.fulfillmentListings.pod) this.fulfillmentListings.pod.previewUrl = url;
+  }
+
+  private captureListing(): StoreListingDraft {
+    const value = this.storeForm.getRawValue();
+    return {
+      name: value.name, description: value.description, price: value.price, image_url: value.image_url,
+      previewUrl: this.previewUrl(), uploadedImage: this.uploadedImage,
+      uploadedImageType: this.uploadedImageType, deletedImage: this.deleteImage,
+      generatedImageUri: this.generatedImageUri, manualImage: this.manualImage,
+      dirtyFields: Object.entries(this.storeForm.controls).filter(([, control]) => control.dirty).map(([key]) => key),
+    };
+  }
+
+  private restoreListing(listing?: StoreListingDraft): void {
+    this.storeForm.patchValue({ name: listing?.name ?? '', description: listing?.description ?? '',
+      price: listing?.price ?? 1, image_url: listing?.image_url ?? '' });
+    for (const key of ['name', 'description', 'price', 'image_url'] as const) {
+      const control = this.storeForm.controls[key];
+      control.markAsUntouched();
+      if (listing?.dirtyFields.includes(key)) control.markAsDirty();
+      else control.markAsPristine();
+    }
+    this.previewUrl.set(listing?.previewUrl || (listing?.uploadedImage
+      ? `data:${listing.uploadedImageType};base64,${listing.uploadedImage}` : listing?.image_url ?? ''));
+    this.uploadedImage = listing?.uploadedImage ?? '';
+    this.uploadedImageType = listing?.uploadedImageType ?? 'image/png';
+    this.deleteImage = listing?.deletedImage ?? false;
+    this.generatedImageUri = listing?.generatedImageUri ?? '';
+    this.manualImage = listing?.manualImage ?? false;
+    this.catalogDetailsNote.set('');
+  }
   readonly supportContext = inject(CAMPAIGN_EDITOR_CONTEXT, { optional: true });
   readonly supportRoute = channelSupportNavigation();
 
@@ -185,10 +227,7 @@ export class StoreItemEditPage implements OnInit {
 
   private generatedImageUri = '';
 
-  private readonly catalogAssets = inject(AssetDownloadService);
   readonly catalogDetailsNote = signal('');
-  private catalogImageRevision = 0;
-  private catalogImageUrl = '';
   private manualImage = false;
   private uploadedImage = '';
 
@@ -266,9 +305,15 @@ export class StoreItemEditPage implements OnInit {
 
   readonly podLocked = signal(false);
 
-  private readonly podDraftKey = crypto.randomUUID();
+  private podDraftKey = crypto.randomUUID();
 
   podDraftId = '';
+
+  resetRejectedPodDraft(): void {
+    this.podDraftId = '';
+    this.podDraftKey = crypto.randomUUID();
+    void this.router.navigate([], { relativeTo: this.route, queryParams: { podDraft: null }, queryParamsHandling: 'merge', replaceUrl: true });
+  }
 
 
 
@@ -315,6 +360,8 @@ export class StoreItemEditPage implements OnInit {
     return this.storeService.createPodDraft(this.storeId, {
 
       draft_key: this.podDraftKey,
+      preview_id: this.podPublisher?.preview()?.preview_id,
+      image_index: this.podPublisher?.previewImageIndex() ?? 0,
 
       name: value.name,
 
@@ -379,10 +426,16 @@ export class StoreItemEditPage implements OnInit {
   podPublished(itemId: string): void {
 
     this.storeItemId = itemId;
-
-    this.loaded.set(false);
-
-    this.loadStoreItem();
+    this.podDraftId = '';
+    this.editorDraftId = '';
+    this.restoredPodDraft.set(null);
+    this.storeForm.markAsPristine();
+    this.editorChanged = false;
+    this.allowExit = true;
+    this.setStatus('success', 'Your merchandise is published.');
+    // Leave the creation route and its stale draft query parameters behind.
+    // The existing edit route loads the published item as the source of truth.
+    void this.router.navigate(this.supportRoute(['/store', this.storeId, 'item', 'edit', itemId]), { replaceUrl: true });
 
   }
 
@@ -748,7 +801,6 @@ export class StoreItemEditPage implements OnInit {
 
   clickUpload(file: File): void {
     this.manualImage = true;
-    this.catalogImageRevision++;
 
     if (this.podLocked() || this.saving()) return;
 
@@ -794,7 +846,6 @@ export class StoreItemEditPage implements OnInit {
 
   removeImage(event?: Event): void {
     this.manualImage = true;
-    this.catalogImageRevision++;
 
     if (this.podLocked()) return;
 
@@ -1213,7 +1264,6 @@ export class StoreItemEditPage implements OnInit {
   async populateCatalogDetails(selection: { product: PodProduct; variantId?: string }): Promise<void> {
     if (this.storeItemId || this.podLocked() || !this.podEnabled()) return;
     const { product, variantId } = selection;
-    const revision = ++this.catalogImageRevision;
     const controls = this.storeForm.controls;
     if (!controls.name.dirty && !this.route.snapshot.queryParamMap?.get('editorDraft')) controls.name.setValue(product.name);
     if (!controls.description.dirty && product.description && !this.route.snapshot.queryParamMap?.get('editorDraft')) controls.description.setValue(product.description);
@@ -1225,25 +1275,11 @@ export class StoreItemEditPage implements OnInit {
       this.catalogDetailsNote.set('Price starts at the estimated production cost. Increase it to cover other costs and fundraising proceeds. Selecting a size and color updates the cost unless you have edited the price.');
     }
     this.editorChanged = true;
-    if (this.manualImage || !product.image_url.startsWith('https://') || this.catalogImageUrl === product.image_url) return;
+    if (this.podPublisher?.preview()?.status === 'generated') return;
     this.uploadedImage = '';
+    this.generatedImageUri = '';
     this.previewUrl.set('');
-    const session = this.sessions.session();
-    try {
-      const blob = await firstValueFrom(this.catalogAssets.fetchBlob(product.image_url));
-      if (blob.size > 3 * 1024 * 1024 || !['image/jpeg', 'image/png', 'image/webp'].includes(blob.type)) throw new Error('Unsupported image');
-      if (revision !== this.catalogImageRevision || !session || !sessionMatches(session, this.sessions.session())) return;
-      readImageFile(new File([blob], 'catalog-image', { type: blob.type }), image => {
-        if (revision !== this.catalogImageRevision || this.manualImage || !this.podEnabled() || this.podLocked() || !sessionMatches(session, this.sessions.session())) return;
-        this.uploadedImage = image.base64;
-        this.uploadedImageType = blob.type;
-        this.previewUrl.set(image.dataUrl);
-        this.deleteImage = false;
-        this.catalogImageUrl = product.image_url;
-      }, { error: () => this.catalogDetailsNote.set('The catalog image could not be loaded. Upload a storefront image to continue.') });
-    } catch {
-      if (revision === this.catalogImageRevision) this.catalogDetailsNote.set('Product details filled in. The catalog image could not be loaded; upload a storefront image to continue.');
-    }
+    this.deleteImage = false;
   }
 
   async chooseFulfillment(enabled: boolean): Promise<void> {
@@ -1254,7 +1290,15 @@ export class StoreItemEditPage implements OnInit {
 
     this.editorChanged = true;
 
+    if (!this.storeItemId) {
+      this.fulfillmentListings[this.podEnabled() ? 'pod' : 'inventory'] = this.captureListing();
+      this.restoreListing(this.fulfillmentListings[enabled ? 'pod' : 'inventory']);
+    }
+
     this.setPodEnabled(enabled);
+    if (enabled && !this.storeItemId && this.podPublisher?.product()) {
+      await this.populateCatalogDetails({ product: this.podPublisher.product()!, variantId: this.podPublisher.variantId() });
+    }
 
   }
 
@@ -1279,10 +1323,10 @@ export class StoreItemEditPage implements OnInit {
 
 
   async canLeave(): Promise<boolean> {
-
+    if (this.allowExit) return true;
     if (this.saving() || this.podPublisher?.busy()) return false;
 
-    return this.allowExit || !(this.storeForm.dirty || this.editorChanged || this.podPublisher?.templateId()) ||
+    return !(this.storeForm.dirty || this.editorChanged || this.podPublisher?.templateId()) ||
 
       await confirmAction('Leave this item? Changes since your last saved draft will be lost.');
 
@@ -1327,6 +1371,10 @@ export class StoreItemEditPage implements OnInit {
       const state = {
 
         version: 1, itemId: this.storeItemId, form: this.storeForm.getRawValue(),
+        // Persist only the inactive listing; the active listing is already in form/image fields.
+        fulfillmentListings: Object.fromEntries(Object.entries(this.fulfillmentListings)
+          .filter(([key]) => key !== (this.podEnabled() ? 'pod' : 'inventory'))
+          .map(([key, listing]) => [key, { ...listing, previewUrl: listing.previewUrl.startsWith('data:') ? '' : listing.previewUrl }])),
 
         attributes: this.selectedAttributes(), inventory: this.inventoryCounts(),
 
@@ -1367,6 +1415,7 @@ export class StoreItemEditPage implements OnInit {
   private async restoreEditorDraft(id: string): Promise<void> {
 
     const session = this.sessions.session();
+    const requestedItemId = this.storeItemId;
 
     this.saving.set(true);
 
@@ -1374,13 +1423,14 @@ export class StoreItemEditPage implements OnInit {
 
       const result = await firstValueFrom(this.storeService.getItemEditorDraft(this.storeId, id));
 
-      if (!session || !sessionMatches(session, this.sessions.session())) return;
+      if (!session || !sessionMatches(session, this.sessions.session()) || this.storeItemId !== requestedItemId) return;
 
       const state = result.state;
 
       if (state.version !== 1 || state.itemId !== this.storeItemId) throw new Error('Draft does not match this item.');
 
       this.editorDraftId = id;
+      this.fulfillmentListings = state.fulfillmentListings ?? {};
 
       this.storeForm.patchValue(state.form);
 
@@ -1411,7 +1461,11 @@ export class StoreItemEditPage implements OnInit {
 
       this.setStatus('success', 'Private draft restored. Review the details before publishing.');
 
-    } catch { this.setStatus('error', 'Unable to restore this draft. Please retry from the saved link.'); }
+    } catch {
+      if (this.storeItemId === requestedItemId && session && sessionMatches(session, this.sessions.session())) {
+        this.setStatus('error', 'Unable to restore this draft. Please retry from the saved link.');
+      }
+    }
 
     finally { this.saving.set(false); }
 

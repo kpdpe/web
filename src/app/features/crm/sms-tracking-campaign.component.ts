@@ -8,6 +8,7 @@ import { CampaignService } from '../campaign/campaign.service';
 import { arrayFromApi } from '../../core/api/api-response';
 
 @Component({
+  host: { 'data-crm-error-scope': '' },
   selector: 'app-sms-tracking-campaign',
   imports: [DropDownListModule, ButtonModule],
   templateUrl: './sms-tracking-campaign.component.html',

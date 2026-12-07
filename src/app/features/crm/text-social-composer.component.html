@@ -27,14 +27,14 @@
       administrator role.</p>
     <button ejs-button type="button" (click)="loadPages()" [disabled]="busy() || !!postId()" iconCss="bi bi-list-ul" class="platform-action-secondary">Load LinkedIn
       Pages</button>
-    <ejs-dropdownlist [dataSource]="pages()" [fields]="pageFields" [(ngModel)]="pageUrn"
+    <ejs-dropdownlist appCrmFieldError [dataSource]="pages()" [fields]="pageFields" [(ngModel)]="pageUrn"
       (ngModelChange)="consent = false" placeholder="Choose the nonprofit Page"
       [enabled]="!busy() && !postId()"></ejs-dropdownlist>
   </div>
   }
-  <ejs-textbox [(ngModel)]="content" (ngModelChange)="consent = false" [multiline]="true"
+  <ejs-textbox appCrmFieldError [(ngModel)]="content" (ngModelChange)="consent = false" [multiline]="true"
     [placeholder]="title + ' post text'" [enabled]="!busy() && !postId()"></ejs-textbox>
-  <ejs-textbox [(ngModel)]="destinationUrl" (ngModelChange)="consent = false"
+  <ejs-textbox appCrmFieldError [(ngModel)]="destinationUrl" (ngModelChange)="consent = false"
     placeholder="Optional campaign link (https://...)" [enabled]="!busy() && !postId()"></ejs-textbox>
   @if (platform === 'x') {
   <p class="crm-x-char-info">X applies the connected account's post-length limits, including its rules for links and
@@ -53,7 +53,7 @@
   }
   <h3>Preview</h3>
   <p class="platform-social-text-preview">{{ preview }}</p>
-  <ejs-checkbox label="I have reviewed this post and its destination and want to publish it now." [(ngModel)]="consent"
+  <ejs-checkbox appCrmFieldError label="I have reviewed this post and its destination and want to publish it now." [(ngModel)]="consent"
     [disabled]="busy() || !!postId()"></ejs-checkbox>
   <p>
     <button ejs-button type="button" [isPrimary]="true" (click)="publish()"
@@ -61,7 +61,7 @@
       Publish to {{ title }}
     </button>
   </p>
-  <p role="status" aria-live="polite">{{ message() }}</p>
+  <p [attr.role]="messageIsError() ? 'alert' : 'status'" [class.crm-inline-error]="messageIsError()">{{ message() }}</p>
   @if (postId()) {
   <button ejs-button type="button" (click)="checkStatus()" [disabled]="busy()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">
     Check status

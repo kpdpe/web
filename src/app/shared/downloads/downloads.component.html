@@ -49,6 +49,17 @@
             downloadRequested.emit({ eventType: 'donate_block', resultType: 'iframe' })
           "
         />
+      } @else {
+        <app-download-card
+          image="/assets/home-page-configuration/campaign-block.png"
+          title="HTML Campaign Block"
+          description="Embed the campaign page on your website."
+          buttonLabel="Download Campaign Iframe"
+          [busy]="busy"
+          (downloadRequested)="
+            downloadRequested.emit({ eventType: 'donate_block', resultType: 'iframe' })
+          "
+        />
       }
     </div>
   </div>

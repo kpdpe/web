@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { ButtonModule } from '@syncfusion/ej2-angular-buttons';
 
 @Component({
+  host: { 'data-crm-error-scope': '' },
   selector: 'app-crm-history-tabs',
   imports: [ButtonModule],
   templateUrl: './crm-history-tabs.component.html',

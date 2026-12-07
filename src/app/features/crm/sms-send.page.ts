@@ -6,6 +6,7 @@ import { AccountWorkspaceHeaderComponent } from '../../shared/layout/account-wor
 import { SmsCampaignsComponent } from './sms-campaigns.component';
 
 @Component({
+  host: { 'data-crm-error-scope': '' },
   selector: 'app-sms-send-page',
   imports: [RouterLink, ButtonModule, AccountWorkspaceHeaderComponent, SmsCampaignsComponent],
   templateUrl: './sms-send.page.html',

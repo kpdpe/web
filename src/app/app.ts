@@ -1,3 +1,4 @@
+import { CrmErrorExperienceDirective } from './shared/ui/crm-error-experience.directive';
 import { SaveNoticeService } from './shared/ui/save-notice.service';
 import { ButtonModule } from '@syncfusion/ej2-angular-buttons';
 import { ReadableControlsDirective } from './shared/ui/readable-controls.directive';
@@ -12,7 +13,7 @@ import { SiteHeader } from './shared/layout/site-header/site-header';
 import { OrganizationWorkspaceHeaderComponent } from './shared/layout/organization-workspace-header/organization-workspace-header.component';
 
 @Component({
-  imports: [ButtonModule, ReadableControlsDirective, RouterLink, RouterOutlet, SiteFooter, SiteHeader, OrganizationWorkspaceHeaderComponent],
+  imports: [CrmErrorExperienceDirective, ButtonModule, ReadableControlsDirective, RouterLink, RouterOutlet, SiteFooter, SiteHeader, OrganizationWorkspaceHeaderComponent],
   selector: 'app-root',
   host: { '[class.public-site]': '!isWorkspaceRoute()' },
   styleUrl: './app.css',

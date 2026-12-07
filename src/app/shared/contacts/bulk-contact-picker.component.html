@@ -11,7 +11,7 @@
     }
   </div>
   @if (open()) {
-    <ejs-dialog cssClass="platform-contact-selection-dialog platform-group-selection-dialog" header="Select contact groups" width="740px" [isModal]="true" [visible]="true" [showCloseIcon]="true" [closeOnEscape]="true" (close)="close()">
+    <ejs-dialog cssClass="platform-contact-selection-dialog platform-group-selection-dialog platform-dialog-accent-header" header="Select contact groups" width="740px" [isModal]="true" [visible]="true" [showCloseIcon]="true" [closeOnEscape]="true" (close)="close()">
       <ng-template #content>
         <div class="platform-group-selection-content">
           <p>Choose the groups you want to reach. Membership counts are not eligible recipient totals.</p>
@@ -70,7 +70,7 @@
   }
 </div>
 @if (open()) {
-  <ejs-dialog cssClass="platform-contact-selection-dialog" header="Manage Contacts" width="900px" [isModal]="true" [visible]="true" [showCloseIcon]="true" [closeOnEscape]="true" (close)="close()">
+  <ejs-dialog cssClass="platform-contact-selection-dialog platform-dialog-accent-header" header="Manage Contacts" width="900px" [isModal]="true" [visible]="true" [showCloseIcon]="true" [closeOnEscape]="true" (close)="close()">
     <ng-template #content>
       <div class="platform-contact-selection">
         <p class="platform-contact-intro">Search, filter, and select contacts. Apply your selection when you are ready.</p>

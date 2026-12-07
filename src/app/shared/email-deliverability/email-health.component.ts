@@ -1,3 +1,4 @@
+import { CrmFieldErrorDirective } from '../forms/crm-field-error.directive';
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { DecimalPipe, PercentPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -32,6 +33,7 @@ interface EmailHealth extends Record<string, unknown> {
 }
 
 @Component({
+  host: { 'data-crm-error-scope': '' },
   selector: 'app-email-health',
   imports: [FormsModule, DecimalPipe, PercentPipe, ButtonModule, TextBoxModule, NumericTextBoxModule, GridModule, TabModule, ChartModule, DropDownListModule],
   providers: [PageService, SortService, LineSeriesService, CategoryService, TooltipService],
@@ -232,7 +234,7 @@ export class EmailHealthComponent {
 
   async pause(paused: boolean): Promise<void> {
     if (!this.organization.trim() || !this.reason.trim()) { this.supportResult.set('Enter an organization ID and audit reason.'); return; }
-    if (!await confirmAction((paused ? 'Pause organization marketing? ' : 'Resume organization marketing? ') + 'Global recipient suppressions remain enforced.')) return;
+    if (!await confirmAction((paused ? 'Pause organization marketing? ' : 'Resume organization marketing? ') + 'Global recipient suppressions remain enforced.', { cssClass: 'platform-dialog-accent-header' })) return;
     this.busy.set(true);
     try {
       assertApiSuccess(await this.marketing.deliverability('email_pause', { organization_id: this.organization, paused, reason: this.reason }));

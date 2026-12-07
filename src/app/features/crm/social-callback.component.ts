@@ -7,6 +7,7 @@ import { CrmOutreachService } from './crm-outreach.service';
 import { socialCallbackPlatform } from './social-post.model';
 
 @Component({
+  host: { 'data-crm-error-scope': '' },
   selector: 'app-social-callback',
   imports: [ButtonModule],
   templateUrl: './social-callback.component.html',

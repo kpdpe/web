@@ -1,6 +1,6 @@
 <section class="sms-trigger-settings">
   @if (loading()) { <p role="status">Loading SMS triggers…</p> }
-  @if (error()) {
+  @if (error() && !loaded()) {
     <div class="sms-trigger-load-error" role="alert">
     <p>{{ error() }}</p>
     @if (!loaded()) {
@@ -10,7 +10,7 @@
   }
   @if (notice()) { <p role="status">{{ notice() }}</p> }
   <label for="sms-trigger-types" class="form-lable-update">Triggers</label>
-  <ejs-multiselect id="sms-trigger-types" [dataSource]="options" [fields]="fields"
+  <ejs-multiselect appCrmFieldError id="sms-trigger-types" [dataSource]="options" [fields]="fields"
     [(ngModel)]="selected" (ngModelChange)="updateSelection()" mode="Box"
     [allowFiltering]="true" [showDropDownIcon]="true" [enabled]="loaded() && !saving()"
     placeholder="Search and select SMS triggers" />
@@ -23,7 +23,7 @@
         [fields]="{ text: 'name', value: 'name' }" [value]="rules[id].template_name"
         [enabled]="!saving()" placeholder="Choose an SMS template" (change)="chooseTemplate(id, $event.value)" />
       <label [for]="'sms-trigger-body-' + id">Message</label>
-      <ejs-textbox [id]="'sms-trigger-body-' + id" [(ngModel)]="rules[id].body"
+      <ejs-textbox appCrmFieldError [id]="'sms-trigger-body-' + id" [(ngModel)]="rules[id].body"
         [multiline]="true" [enabled]="!saving()" [htmlAttributes]="{ maxlength: '1600', rows: '4' }" />
     </div>
   }
@@ -36,6 +36,7 @@
       }
     </details>
   }
+  @if (error() && loaded()) { <p role="alert">{{ error() }}</p> }
   <div class="platform-composer-actions">
     <button ejs-button type="button" class="btn custom-btn greenBtn platform-action-forward" [disabled]="!loaded() || saving()"
       (click)="save()" iconCss="bi bi-save">{{ saving() ? 'Saving…' : 'Save Trigger' }}</button>

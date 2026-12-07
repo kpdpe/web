@@ -4,6 +4,7 @@ import { EmailResourceOption, safeEmailUrl } from './email-document';
 import { DEFAULT_CAMPAIGN_IMAGE } from '../../features/campaign/campaign-image-readiness';
 
 @Component({
+  host: { 'data-crm-error-scope': '' },
   selector: 'app-email-fundraiser-summary',
   imports: [CurrencyPipe, DecimalPipe],
   templateUrl: './email-fundraiser-summary.component.html',
