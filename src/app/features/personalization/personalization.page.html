@@ -136,15 +136,17 @@
                                 <label for="branding-theme-selection" class="form-lable-update"
                                   >Select Available Themes</label
                                 >
-                                <ejs-dropdowntree
-                                  id="branding-theme-selection"
-                                  [fields]="themeTreeFields()"
-                                  formControlName="selectedTheme"
-                                  placeholder="Select Theme"
-                                  cssClass="selector-custom-class custom-form-control personalization-theme-selector"
-                                  [showClearButton]="false"
-                                  (select)="onThemeSelect($event)"
-                                ></ejs-dropdowntree>
+                                @if (personalizationLoaded()) {
+                                  <ejs-dropdowntree
+                                    id="branding-theme-selection"
+                                    [fields]="themeTreeFields()"
+                                    formControlName="selectedTheme"
+                                    placeholder="Select Theme"
+                                    cssClass="selector-custom-class custom-form-control personalization-theme-selector"
+                                    [showClearButton]="false"
+                                    (select)="onThemeSelect($event)"
+                                  ></ejs-dropdowntree>
+                                }
                               </div>
                               <p>Choose a theme, then use the color tabs to customize it.</p>
                             </div>

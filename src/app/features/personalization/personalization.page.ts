@@ -183,6 +183,7 @@ export class PersonalizationPage implements OnInit {
   readonly optionFields = { text: 'text', value: 'value' };
   readonly activeTab = signal<PersonalizationTabId>('branding');
   readonly loading = signal(false);
+  readonly personalizationLoaded = signal(false);
   readonly errorMessage = signal('');
   readonly successMessage = signal('');
   readonly data = signal<OrganizationPersonalization>({});
@@ -497,6 +498,11 @@ export class PersonalizationPage implements OnInit {
         next: (response) => {
           this.data.set(response.organization_personalization ?? {});
           this.hydrateForms();
+          // Create the dropdown trees only after the data arrives: the
+          // Syncfusion DropDownTree builds its nodes once from the initial
+          // fields, so a tree created with the empty initial data never
+          // shows the themes loaded afterwards (GIVE-3054).
+          this.personalizationLoaded.set(true);
         },
         error: () => this.errorMessage.set('Unable to load personalization settings.'),
       });
