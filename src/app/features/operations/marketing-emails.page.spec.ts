@@ -1,3 +1,4 @@
+import { newEmailBlock } from '../../shared/email-builder/email-document';
 vi.mock('@syncfusion/ej2-angular-richtexteditor', () => new Proxy({}, { has: () => true, get: (_target, name) => name === 'then' ? undefined : class {} }));
 import { ResourcePublishingService } from '../../core/resource-center/resource-publishing.service';
 import { TestBed } from '@angular/core/testing';
@@ -34,6 +35,110 @@ describe('Platform marketing workflow', () => {
     ] });
     page = TestBed.runInInjectionContext(() => new MarketingEmailsPage());
     await new Promise(resolve => setTimeout(resolve, 0));
+  });
+  it('autosaves Classic edits with the latest revision and exposes failures for retry', async () => {
+    page.options.update(options => ({ ...options, classic_email_enabled: true }));
+    page.startClassic();
+    vi.useFakeTimers();
+    const save = vi.spyOn(TestBed.inject(MarketingEmailsService), 'saveDraft');
+    page.editHtml('<p>First revision</p>');
+    await vi.advanceTimersByTimeAsync(1600);
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(page.designerSaveStatus()).toBe('All changes saved');
+    save.mockRejectedValueOnce(new Error('Revision conflict'));
+    page.editHtml('<p>Retained revision</p>');
+    await vi.advanceTimersByTimeAsync(1600);
+    expect(page.selection.edited_html).toContain('Retained revision');
+    expect(page.designerSaveError()).toContain('Revision conflict');
+    await page.saveDraft();
+    expect(save).toHaveBeenLastCalledWith(expect.objectContaining({ editor_mode: 'CLASSIC' }), 'draft', 'revision');
+    expect(page.designerSaveError()).toBe('');
+    vi.useRealTimers();
+    TestBed.resetTestingModule();
+  });
+  it('autosaves HTML source without converting its format', async () => {
+    page.options.update(options => ({ ...options, html_import_enabled: true }));
+    await page.acceptHtmlImport({ name: 'Imported', category: 'general-outreach', source: 'html_paste', sessionId: 'marketing-preview', html: '<p>Original</p>', document: null, previewAssets: {} });
+    vi.useFakeTimers();
+    const save = vi.spyOn(TestBed.inject(MarketingEmailsService), 'saveDraft');
+    page.editImportedHtml('<p>Updated HTML</p>');
+    await vi.advanceTimersByTimeAsync(1600);
+    expect(save).toHaveBeenLastCalledWith(expect.objectContaining({ editor_mode: 'HTML', imported_html: '<p>Updated HTML</p>' }), '', '');
+    expect(page.designerSaveStatus()).toBe('All changes saved');
+    vi.useRealTimers();
+    TestBed.resetTestingModule();
+  });
+  it('requires AI capability and explicit acceptance before replacing the draft', async () => {
+    const proposal = { mode:'generate',text:'Welcome',subject:'AI subject',document:{schemaVersion:1 as const,previewText:'Preview',blocks:[newEmailBlock('text')]} };
+    await page.acceptAiProposal(proposal); expect(page.selection.subject).not.toBe('AI subject');
+    page.options.update(options => ({...options,designed_email_enabled:true,ai_enabled:true}));
+    await page.acceptAiProposal(proposal);
+    expect(page.selection.editor_mode).toBe('DESIGNED'); expect(page.selection.subject).toBe('AI subject');
+    expect(calls).toEqual([]);
+    TestBed.resetTestingModule();
+  });
+  it('starts a blank Classic email without requiring a resource', () => {
+    page.options.set({ ...page.options(), classic_email_enabled: true, senders: [{ id: 'sender', name: 'Verified sender' }] });
+    page.startClassic();
+    expect(page.selection.editor_mode).toBe('CLASSIC');
+    expect(page.selection.resource_ids).toEqual([]);
+    page.selection.subject = 'Standalone message';
+    expect(page.canContinue).toBe(false);
+    page.editHtml('<p>Hello subscribers</p><div data-marketing-block="signature"></div>');
+    expect(page.canContinue).toBe(true);
+  });
+  it('keeps imported HTML separate from Classic and legacy content', async () => {
+    page.options.set({ ...page.options(), html_import_enabled: true, senders: [{ id: 'sender', name: 'Verified sender' }] });
+    await page.acceptHtmlImport({ name: 'Imported newsletter', category: 'general-outreach', source: 'html_paste', sessionId: 'marketing-preview', html: '<p>Imported content</p>', document: null, previewAssets: {} });
+    expect(page.selection.editor_mode).toBe('HTML');
+    expect(page.selection.name).toBe('Imported newsletter');
+    expect(page.selection.edited_html).toBeUndefined();
+    page.selection.subject = 'Imported newsletter';
+    expect(page.canContinue).toBe(true);
+    page.editImportedHtml('<p>Edited HTML</p>');
+    expect(page.selection.imported_html).toBe('<p>Edited HTML</p>');
+  });
+  it('keeps the existing creation path when the designer capability is absent', () => {
+    page.chooseStartingPoint();
+    expect(page.startingPointOpen()).toBe(false);
+    expect(page.view()).toBe('compose');
+    expect(page.isDesigned).toBe(false);
+  });
+  it('persists structured content with the existing draft revision contract', async () => {
+    page.options.update(options => ({ ...options, designed_email_enabled: true, senders: [{ id: 'sender', name: 'Approved sender' }] }));
+    page.startEmail(true);
+    const service = TestBed.inject(MarketingEmailsService);
+    const save = vi.spyOn(service, 'saveDraft');
+    page.selection.subject = 'Announcement';
+    page.updateDesign({ schemaVersion: 1, previewText: 'Preview', blocks: [newEmailBlock('text')] });
+    expect(page.canContinue).toBe(true);
+    await page.saveDraft();
+    expect(save).toHaveBeenLastCalledWith(expect.objectContaining({ editor_mode: 'DESIGNED', design_document: expect.any(Object) }), '', '');
+    page.selection.name = 'Second revision';
+    page.invalidate();
+    await page.saveDraft();
+    expect(save).toHaveBeenLastCalledWith(expect.objectContaining({ name: 'Second revision' }), 'draft', 'revision');
+    expect(page.designerSaveStatus()).toBe('All changes saved');
+    TestBed.resetTestingModule();
+  });
+  it('does not submit an empty designed email', () => {
+    page.options.update(options => ({ ...options, designed_email_enabled: true, senders: [{ id: 'sender', name: 'Approved sender' }] }));
+    page.startEmail(true);
+    page.selection.subject = 'Announcement';
+    expect(page.canContinue).toBe(false);
+    TestBed.resetTestingModule();
+  });
+  it('retains local changes and the revision when a designed draft conflicts', async () => {
+    page.options.update(options => ({ ...options, designed_email_enabled: true }));
+    page.startEmail(true);
+    vi.spyOn(TestBed.inject(MarketingEmailsService), 'saveDraft').mockRejectedValue(new Error('Draft changed in another session. Reopen before saving.'));
+    page.updateDesign({ schemaVersion: 1, previewText: '', blocks: [newEmailBlock('text')] });
+    await page.saveDraft();
+    expect(page.dirty).toBe(true);
+    expect(page.revision).toBe('');
+    expect(page.selection.design_document?.blocks).toHaveLength(1);
+    expect(page.designerSaveError()).toContain('another session');
+    TestBed.resetTestingModule();
   });
   it('renders a predefined template without an associated resource and preserves its token defaults', async () => {
     page.create();

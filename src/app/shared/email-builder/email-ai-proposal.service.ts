@@ -49,10 +49,19 @@ export class EmailAiProposalService {
     const request = route === '/crm/email-editor/proposals'
       ? this.api.post<AiSessionResponse, object>('/organization/' + encodeURIComponent(organization) + route, { ...payload, account_id: organization })
       : this.ai.createSession(session, payload);
+    return this.poll(request, id => this.support ? this.api.get<AiSessionResponse>(`/organization/${encodeURIComponent(organization)}/crm/email-editor/proposals/${encodeURIComponent(id)}`) : this.ai.getSessionStatus(session, id));
+  }
+  generateMarketing(input: Record<string, string>): Observable<EmailAiProposal> {
+    const request = this.api.post<AiSessionResponse, object>('/operations/marketing/ai', {
+      action_type: 'marketing_email_proposal', message: 'Prepare a marketing email proposal', chat_type: 'chat', channel: '', action_payload: input,
+    });
+    return this.poll(request, id => this.api.get<AiSessionResponse>('/operations/marketing/ai/' + encodeURIComponent(id)));
+  }
+  private poll(request: Observable<AiSessionResponse>, status: (id: string) => Observable<AiSessionResponse>): Observable<EmailAiProposal> {
     return request.pipe(
       switchMap(created => {
         if (!created.session_id) throw new Error('AI did not start a proposal session.');
-        return timer(0, 2000).pipe(exhaustMap(() => this.support ? this.api.get<AiSessionResponse>(`/organization/${encodeURIComponent(organization)}/crm/email-editor/proposals/${encodeURIComponent(created.session_id!)}`) : this.ai.getSessionStatus(session, created.session_id!)), map(readEmailProposal),
+        return timer(0, 2000).pipe(exhaustMap(() => status(created.session_id!)), map(readEmailProposal),
           filter((proposal): proposal is EmailAiProposal => proposal !== null), take(1));
       }),
       timeout({ first: 120000 }),

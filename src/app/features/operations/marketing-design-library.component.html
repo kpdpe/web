@@ -1,0 +1,24 @@
+<ejs-dialog [header]="kind === 'block' ? 'Reusable Marketing Blocks' : 'Marketing Email Templates'" [visible]="true" [isModal]="true" width="1000px" [showCloseIcon]="!busy" [closeOnEscape]="!busy" (close)="closed.emit()">
+  <ng-template #content>
+    @if (error) { <p role="alert">{{ error }}</p> }
+    @if (message) { <p role="status">{{ message }}</p> }
+    @if (editing; as item) {
+      <div class="marketing-fields">
+        <label>Name<ejs-textbox [(ngModel)]="item.name" [enabled]="!busy" /></label>
+        <label>Description<ejs-textbox [(ngModel)]="item.description" [multiline]="true" [enabled]="!busy" /></label>
+        <label>Category<ejs-textbox [(ngModel)]="item.category" [enabled]="!busy" /></label>
+        <label>Available to<ejs-dropdownlist [dataSource]="visibilityOptions" [fields]="{ text: 'name', value: 'id' }" [(ngModel)]="item.visibility" [enabled]="!busy" /></label>
+      </div>
+      <p>Save an independent copy of this design. Source content remains linked and is checked before sending.</p>
+      <div class="marketing-actions">
+        <button ejs-button iconCss="bi bi-check2" cssClass="platform-action-forward" [disabled]="busy" (click)="save()">Save to library</button>
+        @if (item.id) { <button ejs-button iconCss="bi bi-trash2" cssClass="platform-action-stop" [disabled]="busy" (click)="remove()">Remove</button> }
+      </div>
+    } @else {
+      <app-email-template-library context="PLATFORM_MARKETING" [initialTab]="kind === 'block' ? 'My Templates' : 'Default Templates'" organizationId="platform-marketing" [templates]="rows" [selectionMode]="true" [canManage]="false" [loading]="busy" [previewProvider]="preview" (templateSelected)="choose($event)" (manageRequested)="choose($event, true)" />
+      @if (cursor) { <button ejs-button iconCss="bi bi-chevron-down" cssClass="platform-action-secondary" [disabled]="busy" (click)="load(true)">Load more saved items</button> }
+      @if (error) { <button ejs-button iconCss="bi bi-arrow-clockwise" cssClass="platform-action-secondary" [disabled]="busy" (click)="load()">Retry library</button> }
+    }
+  </ng-template>
+  <ng-template #footerTemplate><button ejs-button iconCss="bi bi-x-lg" cssClass="platform-action-stop" [disabled]="busy" (click)="closed.emit()">Close</button></ng-template>
+</ejs-dialog>

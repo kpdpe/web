@@ -28,6 +28,10 @@ export interface AcceptedEmailImport {
   styleUrl: './email-html-import.component.css',
 })
 export class EmailHtmlImportComponent implements OnChanges, OnDestroy {
+  @Input() context: 'NONPROFIT_CRM' | 'PLATFORM_MARKETING' = 'NONPROFIT_CRM';
+  @Input() commandProvider?: (command: object) => Promise<Record<string, unknown>>;
+  @Input() allowedSources: readonly string[] = ['html_paste', 'html_upload', 'zip_upload', 'url_import'];
+  @Input() maximumFileBytes = 2 * 1024 * 1024;
   @Input({ required: true }) organizationId = '';
   @Input() categories: string[] = [];
   @Input() canConvert = false;
@@ -35,12 +39,13 @@ export class EmailHtmlImportComponent implements OnChanges, OnDestroy {
   @Output() closed = new EventEmitter<void>();
   private readonly crm = inject(CrmService);
   private readonly changes = inject(ChangeDetectorRef, { optional: true });
-  readonly methods = [
+  private readonly allMethods = [
     { id: 'html_paste', title: 'Paste HTML', icon: 'bi bi-code-slash', description: 'Paste your existing HTML source code.' },
     { id: 'html_upload', title: 'Upload HTML', icon: 'bi bi-upload', description: 'Upload an .html or .htm file.' },
     { id: 'zip_upload', title: 'Import ZIP', icon: 'bi bi-file-earmark-zip', description: 'Upload HTML and supporting images.' },
     { id: 'url_import', title: 'Import from URL', icon: 'bi bi-link-45deg', description: 'Import a publicly hosted HTTPS email.' },
   ];
+  get methods() { return this.allMethods.filter(method => this.allowedSources.includes(method.id)); }
   source = 'html_paste';
   get sourceLabel(): string { return this.methods.find(method => method.id === this.source)?.title || 'HTML'; }
   name = '';
@@ -73,7 +78,7 @@ export class EmailHtmlImportComponent implements OnChanges, OnDestroy {
   ngOnChanges(): void { this.generation++; void this.discardSession(); }
   ngOnDestroy(): void { this.destroyed = true; this.generation++; void this.discardSession(); }
   choose(source: string): void {
-    if (this.busy) return;
+    if (this.busy || !this.allowedSources.includes(source)) return;
     this.source = source;
     this.fileBase64 = ''; this.filename = ''; this.fileBytes = 0;
     this.candidates = []; this.entryPath = ''; this.error = '';
@@ -82,8 +87,8 @@ export class EmailHtmlImportComponent implements OnChanges, OnDestroy {
     event.cancel = true;
     const file = event.filesData[0]?.rawFile;
     if (!(file instanceof File)) return;
-    const maximum = this.source === 'zip_upload' ? 4 * 1024 * 1024 : 2 * 1024 * 1024;
-    if (file.size > maximum) { this.error = `Choose a file of at most ${maximum / 1024 / 1024} MB.`; return; }
+    const maximum = this.source === 'zip_upload' ? 4 * 1024 * 1024 : this.maximumFileBytes;
+    if (file.size > maximum) { this.error = `Choose a file of at most ${maximum < 1024 * 1024 ? Math.floor(maximum / 1000) + ' KB' : maximum / 1024 / 1024 + ' MB'}.`; return; }
     const generation = this.generation;
     this.busy = true; this.error = '';
     try {
@@ -100,11 +105,15 @@ export class EmailHtmlImportComponent implements OnChanges, OnDestroy {
   }
   removeFile(): void { this.fileBase64 = ''; this.filename = ''; this.fileBytes = 0; this.candidates = []; this.entryPath = ''; }
   private async command(value: object, organization = this.organizationId): Promise<Record<string, unknown>> {
+    if (this.context === 'PLATFORM_MARKETING') {
+      if (!this.commandProvider) throw new Error('Marketing import is unavailable.');
+      return this.commandProvider(value);
+    }
     const response = await firstValueFrom(this.crm.previewEmailTemplateHtml(organization, { import: value }).pipe(timeout(25000)));
     return objectFromApi<Record<string, unknown>>(response);
   }
   async importPreview(): Promise<void> {
-    if (this.busy || !this.organizationId) return;
+    if (this.busy || !this.organizationId || !this.allowedSources.includes(this.source)) return;
     if (!this.name.trim() || !this.categories.includes(this.category)) { this.error = 'Enter a template name and select an existing category.'; return; }
     this.busy = true; this.error = '';
     const generation = this.generation;
@@ -151,7 +160,7 @@ export class EmailHtmlImportComponent implements OnChanges, OnDestroy {
       }
       this.jobId = '';
       this.assetCount = Array.isArray(result['assets']) ? result['assets'].length : 0;
-      this.progress = 'Import complete. Your artifacts and delivery have been verified.';
+      this.progress = this.context === 'PLATFORM_MARKETING' ? 'HTML checked. Review the sanitized preview before continuing.' : 'Import complete. Your artifacts and delivery have been verified.';
       const session = String(result['session_id'] || '');
       if (generation !== this.generation || this.destroyed) {
         if (session) await this.command({ action: 'cancel', session_id: session }, organization);

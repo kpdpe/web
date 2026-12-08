@@ -56,6 +56,30 @@ describe('protected media library behavior', () => {
     const component = TestBed.runInInjectionContext(() => new EmailMediaLibraryComponent());
     return { component, service, response, uploads, markForCheck };
   }
+  it('routes marketing lists and uploads only through its explicit adapter', () => {
+    const { component, service } = setup();
+    const adapter = { list: vi.fn(() => of({ items: [item] })), upload: vi.fn(() => of(item)), archive: vi.fn(() => of({ archived: true })) };
+    component.context = 'PLATFORM_MARKETING'; component.contextEnabled = true; component.adapter = adapter;
+    component.ngOnInit();
+    expect(adapter.list).toHaveBeenCalledWith(''); expect(service.list).not.toHaveBeenCalled();
+    (component as any).base64 = 'YWJj'; (component as any).contentType = 'image/png'; component.name = 'Marketing.png';
+    component.upload();
+    expect(adapter.upload).toHaveBeenCalledWith('Marketing.png', 'image/png', 'YWJj');
+    expect(service.upload).not.toHaveBeenCalled();
+  });
+  it('does not fall back to nonprofit media without a marketing adapter', () => {
+    const { component, service } = setup();
+    component.context = 'PLATFORM_MARKETING'; component.contextEnabled = true;
+    component.ngOnInit(); component.load();
+    expect(component.allowed).toBe(false); expect(service.list).not.toHaveBeenCalled();
+  });
+  it('discards marketing media responses when its capability is revoked', () => {
+    const { component, response } = setup();
+    component.context = 'PLATFORM_MARKETING'; component.contextEnabled = true;
+    component.adapter = { list: () => response, upload: vi.fn(), archive: vi.fn() };
+    component.ngOnInit(); component.contextEnabled = false;
+    response.next({ items: [item] }); expect(component.items).toEqual([]);
+  });
   it('makes no media request when the feature allowlist is empty', () => {
     const { component, service } = setup(); component.ngOnInit(); component.load(); component.upload();
     expect(service.list).not.toHaveBeenCalled(); expect(service.upload).not.toHaveBeenCalled(); expect(component.error).toContain('not enabled');

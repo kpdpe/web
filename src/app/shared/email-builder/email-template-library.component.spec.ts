@@ -21,6 +21,28 @@ describe('email template library', () => {
     library.organizationId = 'org-a';
     library.unifiedLibrary = false; // Explicit legacy-mode coverage below.
   });
+  it('uses only the marketing adapter and refuses every CRM mutation', async () => {
+    library.context = 'PLATFORM_MARKETING';
+    library.organizationId = 'platform-marketing';
+    library.selectionMode = true;
+    library.unifiedLibrary = true;
+    const row = { context: 'PLATFORM_MARKETING', email_template_id: 'default-0', visibility: 'system', name: 'Marketing' };
+    library.templates = [row, root];
+    library.ngOnChanges();
+    expect(library.visible).toEqual([row]);
+    library.previewProvider = vi.fn().mockResolvedValue('<p>Marketing preview</p>');
+    await library.preview(row);
+    expect(library.previewHtml).toBe('<p>Marketing preview</p>');
+    await library.duplicate(row);
+    await library.lifecycle(row, 'publish');
+    library.historyRow = root; library.historyMaximum = 2;
+    await library.loadHistory();
+    expect(crm.getEmailTemplate).not.toHaveBeenCalled();
+    expect(crm.previewEmailTemplateHtml).not.toHaveBeenCalled();
+    expect(crm.saveEmailTemplate).not.toHaveBeenCalled();
+    expect(crm.updateEmailTemplate).not.toHaveBeenCalled();
+    library.ngOnDestroy();
+  });
   it('opens the send picker on Designed with four lightweight cards and no eager preview requests', () => {
     library.unifiedLibrary = true; library.selectionMode = true;
     library.templates = Array.from({ length: 9 }, (_, i) => ({ email_template_id: 'design-' + i, name: 'Design ' + i,

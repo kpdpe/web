@@ -220,6 +220,7 @@ export class RegistrationAdditionalInfoComponent implements OnChanges {
   }
   @Input() enabled = false;
   @Input() heading = 'Attendee Information Request';
+  @Input() availableDonationFrequencies: string[] = ['onetime'];
   private readonly raffle = inject(RaffleService);
   private readonly auction = inject(AuctionService);
   private readonly store = inject(StoreService);
@@ -285,6 +286,19 @@ export class RegistrationAdditionalInfoComponent implements OnChanges {
     max_timeofday: [null as Date | null],
     default_timeofday: [null as Date | null],
   });
+
+  get eligibilityFrequencyOptions(): { text: string; value: string }[] {
+    const frequencies = new Set(this.availableDonationFrequencies.map(value =>
+      value.toLowerCase().replace(/[-_]/g, '')));
+    const supportsOneTime = frequencies.has('onetime');
+    const supportsRecurring = [...frequencies].some(value => value !== 'onetime');
+    return [
+      ...(supportsOneTime && supportsRecurring ? [{ text: 'One-time and recurring', value: 'both' }] : []),
+      ...(supportsOneTime ? [{ text: 'One-time', value: 'onetime' }] : []),
+      ...(supportsRecurring ? [{ text: 'Any recurring', value: 'recurring' }] : []),
+      ...(frequencies.has('monthly') ? [{ text: 'Monthly', value: 'monthly' }] : []),
+    ];
+  }
 
   get organizationId(): string {
     return (this.supportContext?.value.organization.organization_id ?? organizationIdFor(this.sessions.session())) || '';
@@ -361,6 +375,10 @@ export class RegistrationAdditionalInfoComponent implements OnChanges {
   openEditor(field?: RegistrationField): void {
     if (this.readOnly || this.busy() || this.loading() || !this.moduleId || (field && !this.canEdit(field))) return;
     this.editingField = field ? structuredClone(field) : null;
+    const savedEligibilityFrequency = field?.intake_condition?.frequency ?? 'both';
+    const eligibilityFrequency = this.eligibilityFrequencyOptions.some(option => option.value === savedEligibilityFrequency)
+      ? savedEligibilityFrequency
+      : this.eligibilityFrequencyOptions[0]?.value ?? 'onetime';
     this.fieldError.set('');
     this.fieldValidationError.set('');
     this.dateInputErrors.set({});
@@ -370,7 +388,7 @@ export class RegistrationAdditionalInfoComponent implements OnChanges {
       eligibility_enabled: !!field?.intake_condition,
       eligibility_minimum: field?.intake_condition?.minimum_amount ?? 0,
       eligibility_exclusive: field?.intake_condition?.exclusive_minimum ?? false,
-      eligibility_frequency: field?.intake_condition?.frequency ?? 'both',
+      eligibility_frequency: eligibilityFrequency,
       help_text: String(field?.['help_text'] ?? ''),
       placeholder: String(field?.['placeholder'] ?? ''),
       enabled: field?.['enabled'] !== false,

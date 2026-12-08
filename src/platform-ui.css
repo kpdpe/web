@@ -16178,19 +16178,22 @@ body .platform-guide-trigger .bi-camera-video-fill {
 }
 
 @media (max-width: 767px) {
-  #main-content app-management-banner .features-hero-section .row {
+  #main-content app-management-banner .features-hero-section .row,
+  #main-content .operations-admin-page .features-hero-section .row {
     display: grid !important;
     grid-template-columns: minmax(0, 1fr) !important;
     gap: 20px;
   }
 
-  #main-content app-management-banner .features-hero-section .row > div {
+  #main-content app-management-banner .features-hero-section .row > div,
+  #main-content .operations-admin-page .features-hero-section .row > div {
     width: 100% !important;
     min-width: 0;
     padding-inline: 0;
   }
 
-  #main-content app-management-banner .fetaures-side-hero-image {
+  #main-content app-management-banner .fetaures-side-hero-image,
+  #main-content .operations-admin-page .fetaures-side-hero-image {
     width: 100%;
     justify-content: flex-start !important;
   }

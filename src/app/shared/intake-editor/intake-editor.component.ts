@@ -88,7 +88,7 @@ export class IntakeEditorComponent implements OnChanges, OnDestroy {
     return this.cachedEnabledOptions;
   }
   get recommendationOptions() {
-    const options = [{ text: 'None', value: '' }, ...this.enabledOptions];
+    const options = [{ text: 'Not Selected', value: '' }, ...this.enabledOptions];
     this.cachedRecommendationOptions = this.retainOptions(this.cachedRecommendationOptions, options);
     return this.cachedRecommendationOptions;
   }
@@ -99,6 +99,16 @@ export class IntakeEditorComponent implements OnChanges, OnDestroy {
   changeRecommendedInterval(event: { value: string; isInteracted?: boolean }): void {
     // Ignore Syncfusion rebinding when a disabled saved value disappears.
     if (event.isInteracted) this.form.controls.recommendedFrequency.setValue(event.value ?? '');
+  }
+  changeDonationIntervals(event: { value?: string[]; isInteracted?: boolean }): void {
+    if (event.isInteracted === false || !Array.isArray(event.value)) return;
+    const control = this.form.controls.recurringFrequencies;
+    const selected = event.value;
+    const current = control.value ?? [];
+    const unchanged = current.length === selected.length &&
+      current.every((frequency, index) => frequency === selected[index]);
+    if (!unchanged) control.setValue(selected);
+    control.markAsDirty();
   }
   get selectedIntervalIndex() { return Math.max(0, this.enabledOptions.findIndex(item => item.value === this.activeInterval)); }
   get configurations() { return this.form.controls.intervalConfigurations.value; }
@@ -276,6 +286,7 @@ export class IntakeEditorComponent implements OnChanges, OnDestroy {
   @Input() loaded = false;
   @Input() saving = false;
   @Input() context: 'campaign' | 'home' = 'home';
+  @Input() givingModel: 'both' | 'one_time' | 'recurring' = 'both';
   @Input() saveStatus = '';
 
   @Input() bankAccount: IntakeBankAccount | null = null;
@@ -285,6 +296,16 @@ export class IntakeEditorComponent implements OnChanges, OnDestroy {
 
   selectedTabIndex = 0;
   get amountIntervals() { return this.enabledOptions; }
+  get additionalInformationFrequencies(): string[] {
+    const frequencies = this.form.controls.recurringFrequencies.value ?? [];
+    if (this.context !== 'campaign') return frequencies;
+    if (this.givingModel === 'one_time') return ['onetime'];
+    const recurringFrequencies = frequencies.filter(frequency => frequency !== 'onetime');
+    const availableRecurringFrequencies = recurringFrequencies.length ? recurringFrequencies : ['monthly'];
+    return this.givingModel === 'recurring'
+      ? availableRecurringFrequencies
+      : ['onetime', ...availableRecurringFrequencies];
+  }
   readonly amountIntervalFields = { text: 'text', value: 'value' };
 
 

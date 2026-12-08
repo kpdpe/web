@@ -24,6 +24,10 @@ type TemplateRow = Record<string, unknown>;
   styleUrl: './email-template-library.component.css',
 })
 export class EmailTemplateLibraryComponent implements OnChanges, OnDestroy {
+  @Input() context: 'NONPROFIT_CRM' | 'PLATFORM_MARKETING' = 'NONPROFIT_CRM';
+  @Input() previewProvider?: (row: TemplateRow) => Promise<string>;
+  @Output() manageRequested = new EventEmitter<TemplateRow>();
+  @Input() initialTab = '';
   @Input() unifiedLibrary = true;
   @Input() selectionMode = false;
   @Input() selectedTemplateId = '';
@@ -37,6 +41,7 @@ export class EmailTemplateLibraryComponent implements OnChanges, OnDestroy {
   }
   get displayed(): TemplateRow[] { return this.selectionMode ? this.visible.slice(0, this.pageSize) : this.visible; }
   private available(row: TemplateRow): boolean {
+    if (this.context === 'PLATFORM_MARKETING') return row['context'] === this.context && row['is_deleted'] !== true;
     return !!this.organizationId && (this.owned(row) || row['organization_id'] === '00000000-0000-0000-0000-000000000000')
       && row['is_deleted'] !== true && this.status(row) !== 'archived';
   }
@@ -68,6 +73,7 @@ export class EmailTemplateLibraryComponent implements OnChanges, OnDestroy {
   @Input() canManage = true;
   @Input() canCreateCommunication = false;
   createCommunication(row: TemplateRow): void {
+    if (this.context === 'PLATFORM_MARKETING') return;
     if (!this.canCreateCommunication || this.busy || this.loading || !this.available(row)) return;
     void this.router.navigate([this.path('/crm/email/create')], { queryParams: { template: this.id(row) } });
   }
@@ -102,12 +108,8 @@ export class EmailTemplateLibraryComponent implements OnChanges, OnDestroy {
   private readonly router = inject(Router);
   readonly filters = ['All Templates', 'My Templates', 'GiveAnywhere Templates', 'AI Generated', 'Drafts', 'Archived'];
   filter = 'My Templates';
-  readonly templateTabs = ['Classic Templates', 'Designed Templates', 'My Templates'];
-  readonly tabHeaders = [
-    { text: 'Classic Templates', iconCss: 'bi bi-file-earmark-text' },
-    { text: 'Designed Templates', iconCss: 'bi bi-layout-text-window' },
-    { text: 'My Templates', iconCss: 'bi bi-folder' },
-  ];
+  get templateTabs(): string[] { return this.context === 'PLATFORM_MARKETING' ? ['Default Templates', 'My Templates', 'Shared Platform Templates'] : ['Classic Templates', 'Designed Templates', 'My Templates']; }
+  get tabHeaders() { return this.templateTabs.map(text => ({ text, iconCss: text === 'My Templates' ? 'bi bi-folder' : 'bi bi-layout-text-window' })); }
   templateTab = 'My Templates';
   search = '';
   busy = false;
@@ -122,6 +124,7 @@ export class EmailTemplateLibraryComponent implements OnChanges, OnDestroy {
   historySnapshot: TemplateRow | null = null;
   historyHtml = '';
   openHistory(row: TemplateRow): void {
+    if (this.context === 'PLATFORM_MARKETING') return;
     this.historyRow = row;
     this.historyMaximum = Number(row['editor_published_version'] || 1);
     this.historyVersion = this.historyMaximum;
@@ -130,6 +133,7 @@ export class EmailTemplateLibraryComponent implements OnChanges, OnDestroy {
     void this.loadHistory();
   }
   async loadHistory(): Promise<void> {
+    if (this.context === 'PLATFORM_MARKETING') return;
     if (this.busy || !this.historyRow || !Number.isSafeInteger(this.historyVersion) || this.historyVersion < 1 || this.historyVersion > this.historyMaximum) return;
     const row = this.historyRow;
     const organization = this.organizationId;
@@ -151,6 +155,12 @@ export class EmailTemplateLibraryComponent implements OnChanges, OnDestroy {
   get visible(): TemplateRow[] {
     const search = this.search.toLowerCase().trim();
     return this.templates.filter(row => {
+      if (this.context === 'PLATFORM_MARKETING') {
+        const visibility = this.templateTab === 'Default Templates' ? 'system' : this.templateTab === 'Shared Platform Templates' ? 'platform' : 'private';
+        return this.available(row) && row['visibility'] === visibility
+          && (!this.category || row['editor_category'] === this.category)
+          && (!search || [row['name'], row['description'], row['editor_category']].join(' ').toLowerCase().includes(search));
+      }
       if (this.selectionMode && (!this.available(row) || this.category && String(row['editor_category'] || 'general-outreach') !== this.category)) return false;
       const owned = this.owned(row);
       const status = this.status(row);
@@ -173,10 +183,12 @@ export class EmailTemplateLibraryComponent implements OnChanges, OnDestroy {
   status(row: TemplateRow): string { return String(row['editor_status'] || (row['editor_json'] ? 'draft' : 'published')); }
   id(row: TemplateRow): string { return crmId(row, 'email_template_id', 'emailtemplateid', 'id'); }
   edit(row: TemplateRow): void {
+    if (this.context === 'PLATFORM_MARKETING') return;
     if (!this.canManage || !this.owned(row) || this.status(row) === 'archived') return;
     void this.router.navigate([this.path('/crm/email-templates/edit'), this.id(row)]);
   }
   visualCopy(row: TemplateRow): void {
+    if (this.context === 'PLATFORM_MARKETING') return;
     if (!this.canManage || this.busy) return;
     void this.router.navigate([this.path('/crm/email-templates/add')], { queryParams: { visual_from_id: this.id(row) } });
   }
@@ -189,6 +201,7 @@ export class EmailTemplateLibraryComponent implements OnChanges, OnDestroy {
     await this.duplicate(row, true);
   }
   async duplicate(row: TemplateRow, openCopy = false): Promise<void> {
+    if (this.context === 'PLATFORM_MARKETING') return;
     if (this.busy || !this.canManage) return;
     const names = new Set(this.templates.map(item => String(item['name']).toLowerCase()));
     const base = String(row['name'] || 'Email template').slice(0, 170);
@@ -212,6 +225,7 @@ export class EmailTemplateLibraryComponent implements OnChanges, OnDestroy {
     finally { this.busy = false; this.changes?.markForCheck(); }
   }
   async lifecycle(row: TemplateRow, operation: 'publish' | 'archive' | 'unarchive' | 'restore', version = 0): Promise<void> {
+    if (this.context === 'PLATFORM_MARKETING') return;
     if (operation === 'archive' && !this.canRemove) return;
     if (this.busy || !this.canManage || !this.owned(row) || !row['editor_json']) return;
     if (!await confirmAction(`${operation === 'restore' ? 'Restore version ' + version + ' into a new draft of' : operation} “${row['name']}”?`, { cssClass: 'platform-dialog-accent-header' })) return;
@@ -266,6 +280,7 @@ export class EmailTemplateLibraryComponent implements OnChanges, OnDestroy {
   }
 
   async remove(): Promise<void> {
+    if (this.context === 'PLATFORM_MARKETING') return;
     const row = this.removeRow;
     const organization = this.organizationId;
     if (!row || !this.unifiedLibrary || !this.canManage || !this.canRemove || !this.owned(row) || this.busy) return;
@@ -289,9 +304,10 @@ export class EmailTemplateLibraryComponent implements OnChanges, OnDestroy {
   ngOnChanges(): void {
     if (!this.unifiedLibrary) return;
     const organization = this.organizationId;
-    if (this.thumbnailContext !== organization) {
-      this.thumbnailContext = organization;
-      if (this.selectionMode) { this.templateTab = 'Designed Templates'; this.listView = false; }
+    const libraryContext = this.context + ':' + organization;
+    if (this.thumbnailContext !== libraryContext) {
+      this.thumbnailContext = libraryContext;
+      if (this.selectionMode) { this.templateTab = this.templateTabs.includes(this.initialTab) ? this.initialTab : this.context === 'PLATFORM_MARKETING' ? 'Default Templates' : 'Designed Templates'; this.listView = false; }
       this.previewRow = null;
       this.previewCache.clear();
       this.thumbnails = {};
@@ -326,7 +342,7 @@ export class EmailTemplateLibraryComponent implements OnChanges, OnDestroy {
   ngOnDestroy(): void { clearTimeout(this.searchTimer); this.destroyed = true; ++this.previewGeneration; }
 
   private previewContent(row: TemplateRow, organization: string): Promise<string> {
-    const key = JSON.stringify([organization, this.id(row), row['editor_revision'], row['last_update']]);
+    const key = JSON.stringify([this.context, organization, this.id(row), row['editor_revision'], row['last_update']]);
     const cached = this.unifiedLibrary ? this.previewCache.get(key) : undefined;
     if (cached) return cached;
     const pending = this.loadPreviewContent(row, organization).then(html => {
@@ -341,6 +357,10 @@ export class EmailTemplateLibraryComponent implements OnChanges, OnDestroy {
   }
 
   private async loadPreviewContent(row: TemplateRow, organization: string): Promise<string> {
+    if (this.context === 'PLATFORM_MARKETING') {
+      if (!this.available(row) || !this.previewProvider) throw new Error('Marketing preview is unavailable.');
+      return this.previewProvider(row);
+    }
     let template = row;
     // Library responses may omit HTML stored in an artifact. Read the saved detail
     // before choosing the imported/classic renderer, including older summary rows.

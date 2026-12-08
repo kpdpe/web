@@ -941,7 +941,8 @@ export class CampaignEditPage implements OnInit {
     normalize: (settings) => {
       const intake = recordFromResponse(settings, 'intake_settings');
       this.savedGivingIntake = intake;
-      this.restoreGivingFromIntake();
+      if (this.intakeLoaded()) this.givingModelEstablished = true;
+      else this.restoreGivingFromIntake();
       return intake;
     },
   };

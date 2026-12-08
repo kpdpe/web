@@ -177,7 +177,7 @@
                 <ejs-numerictextbox id="question-minimum" formControlName="eligibility_minimum" [min]="0" format="n2" />
                 <ejs-checkbox label="Donation must be above this amount" formControlName="eligibility_exclusive" />
                 <label for="question-frequency">Eligible frequency</label>
-                <ejs-dropdownlist id="question-frequency" formControlName="eligibility_frequency" [dataSource]="[{ text: 'One-time and recurring', value: 'both' }, { text: 'One-time', value: 'onetime' }, { text: 'Any recurring', value: 'recurring' }, { text: 'Monthly', value: 'monthly' }]" [fields]="{ text: 'text', value: 'value' }" />
+                <ejs-dropdownlist id="question-frequency" formControlName="eligibility_frequency" [dataSource]="eligibilityFrequencyOptions" [fields]="{ text: 'text', value: 'value' }" />
               }
             }
             <label for="question-help">Help text</label><ejs-textbox id="question-help" formControlName="help_text" />

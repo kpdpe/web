@@ -18,7 +18,9 @@
       <button ejs-button type="button" aria-label="Redo" title="Redo" [disabled]="disabled || !history.canRedo" (click)="redo()" class="platform-action-secondary"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Redo</button>
       <button ejs-button type="button" [attr.aria-pressed]="previewOnly" (click)="previewOnly = !previewOnly" [class.platform-action-back]="previewOnly" [iconCss]="previewOnly ? 'bi bi-arrow-left' : ''">{{ previewOnly ? 'Back to editing' : 'Layout preview' }}</button>
       @if (mediaEnabled) { <button ejs-button type="button" [disabled]="disabled" (click)="openMediaLibrary()" iconCss="bi bi-image" class="platform-action-secondary">Media library</button> }
+      @if (config.enableAI) {
       <button ejs-button type="button" cssClass="email-builder-ai platform-action-secondary" [disabled]="disabled" (click)="aiOpen = true"><i class="bi bi-stars" aria-hidden="true"></i> AI Assistant</button>
+      }
       @if (fullscreen) { <button ejs-button type="button" cssClass="email-builder-save platform-action-forward" [disabled]="disabled || saving" (click)="saveRequested.emit()">{{ nonprofitSaveFlow ? 'Save to My Templates' : 'Save & Continue →' }}</button> }
     </div>
   </div>
@@ -70,6 +72,14 @@
           }
         </div>
       }
+      @if (extensionBlocks.length) {
+        <strong>Marketing blocks</strong>
+        <div class="email-builder-palette">
+          @for (extension of extensionBlocks; track extension.type) {
+            <button ejs-button type="button" [disabled]="disabled" draggable="true" (dragstart)="drag($event, { extension: extension.type })" (dragend)="dragEnd()" (click)="requestExtension(extension.type)" iconCss="bi bi-plus-lg" class="platform-action-secondary">{{ extension.label }}</button>
+          }
+        </div>
+      }
       <strong>Layouts</strong>
       <div class="email-builder-palette">@for (count of columnCounts; track count) {
         <button ejs-button type="button" [disabled]="disabled" (click)="addLayout(count)" class="platform-action-secondary"><i class="bi bi-layout-split" aria-hidden="true"></i>{{ count }} {{ count === 1 ? 'Column' : 'Columns' }}</button>
@@ -100,7 +110,14 @@
               <button ejs-button type="button" aria-label="Delete selected block" [disabled]="disabled" (click)="$event.stopPropagation(); remove()" class="platform-action-stop"><i class="bi bi-trash2" aria-hidden="true"></i></button>
             </div>
           }
-          @if (block.type === 'columns') {
+          @if (isManagedBlock(block)) {
+            @for (child of block.columns?.[0]?.blocks || []; track child.id) {
+              @if (child.type === 'image' && safeUrl(child.url)) { <img [src]="child.url" [alt]="child.alt" /> }
+              @else if (child.type === 'heading') { <h3>{{ child.text }}</h3> }
+              @else if (child.type === 'button') { <span class="email-builder-button-preview">{{ child.text }}</span> }
+              @else { <p>{{ child.text }}</p> }
+            }
+          } @else if (block.type === 'columns') {
             <div class="email-builder-columns" [class.email-builder-columns-mobile]="mobile">
               @for (column of block.columns || []; track $index; let columnIndex = $index) {
                 <div class="email-builder-column" [style.flex-basis.%]="column.width" (dragover)="$event.preventDefault()" (drop)="drop($event, column.blocks.length, block.id + ':' + columnIndex)">
@@ -142,11 +159,15 @@
     <aside class="email-builder-properties" aria-label="Block properties">
       @if (selected; as block) {
         <h2><i [class]="blockIcon(block.type)" aria-hidden="true"></i> {{ label(block.type) }}</h2>
+        @if (savedBlocksEnabled) { <button ejs-button type="button" [disabled]="disabled" (click)="saveSelectedBlock()" iconCss="bi bi-bookmark-plus" class="platform-action-forward">Save reusable block</button> }
         <div class="email-builder-property-tabs" role="group" aria-label="Property section">@for (tab of propertyTabs; track tab) {
           <button ejs-button type="button" [attr.aria-pressed]="propertyTab === tab" (click)="propertyTab = tab" iconCss="bi bi-sliders" class="platform-action-secondary">{{ tab }}</button>
         }</div>
         <div class="email-builder-property-fields" [hidden]="propertyTab !== 'Content'">
-        @if (block.type === 'columns') {
+        @if (isManagedBlock(block)) {
+          <p>This section uses approved source content. Details refresh in the final preview and are checked before sending.</p>
+          <p>{{ block.resourceType === 'platform-promotion' ? 'Linked promotion' : 'Linked resource' }}: {{ block.columns?.[0]?.blocks?.[0]?.text || block.text }}</p>
+        } @else if (block.type === 'columns') {
           <label>Columns<ejs-dropdownlist [dataSource]="columnCounts" [value]="block.columns?.length || 2" [enabled]="!disabled" (change)="setColumns($event.value)"></ejs-dropdownlist></label>
           @for (column of block.columns || []; track $index; let columnIndex = $index) {
             <label>Column {{ columnIndex + 1 }} width (%)<ejs-numerictextbox [value]="column.width" [min]="10" [max]="100" [decimals]="0" [enabled]="!disabled" (change)="setColumnWidth(columnIndex, $event.value ?? column.width)"></ejs-numerictextbox></label>
@@ -183,20 +204,24 @@
             <ejs-checkbox label="Show percentage" [checked]="block.showPercentage !== false" [disabled]="disabled" (change)="patch({ showPercentage: $event.checked })"></ejs-checkbox>
           }
         }
-        @if (!block.callToAction) {
+        @if (!block.callToAction && !isManagedBlock(block)) {
+        @if (mergeFields.length) {
         <label>Insert personalization field<ejs-dropdownlist [dataSource]="mergeFields" [value]="null" [enabled]="!disabled" placeholder="Choose field" (change)="insertMergeField($event.value)"></ejs-dropdownlist></label>
+        }
         <label>Content<ejs-textbox [multiline]="true" [value]="block.text" [enabled]="!disabled" (input)="patch({ text: $event.value || '' })"></ejs-textbox></label>
         @if (imageTypes.includes(block.type) || block.type === 'button' || block.type === 'social-links') {
           <label>HTTPS URL<ejs-textbox [value]="block.url" [enabled]="!disabled" (input)="patch({ url: $event.value || '' })"></ejs-textbox></label>
         }
         }
         @if (imageTypes.includes(block.type)) {
+          @if (config.context === 'NONPROFIT_CRM') {
           <label>Organization image source<ejs-dropdownlist [dataSource]="mediaKinds" [value]="mediaKind" [enabled]="!disabled" (change)="loadMedia($event.value)"></ejs-dropdownlist></label>
           <button ejs-button type="button" [disabled]="disabled || resourcesLoading" (click)="loadMedia(mediaKind)" iconCss="bi bi-image" class="platform-action-secondary">Load existing images</button>
           @if (resourcesLoading) { <p role="status">Loading organization images…</p> }
           @else if (mediaOptions.length) {
             <label>Select an existing image<ejs-dropdownlist [dataSource]="mediaOptions" [fields]="{ text: 'name', value: 'id' }" [enabled]="!disabled" [allowFiltering]="true" (change)="chooseMedia($event.value)"></ejs-dropdownlist></label>
           } @else { <p>No images loaded from this source. Choose a source and load its images.</p> }
+          }
           @if (safeUrl(block.url)) {
             <div class="platform-image-control email-media-preview">
               <img [src]="safeUrl(block.url) ? block.url : null" [alt]="block.alt || 'Selected email image'" />
@@ -228,14 +253,14 @@
         </div>
       } @else { <h2>Make it yours</h2><p>Select a block in the canvas to edit content, style, and spacing.</p> }
   <label class="email-builder-preview-text">Preview text<ejs-textbox [value]="history.document.previewText" [enabled]="!disabled" (input)="previewText($event.value || '')"></ejs-textbox></label>
-  <p class="email-builder-render-note">Layout preview only. Save persists the structured document; the server generates email HTML.</p>
+  <p class="email-builder-render-note">{{ config.context === 'PLATFORM_MARKETING' ? 'Layout preview. Use Review Email to check the final content before sending.' : 'Layout preview only. Save persists the structured document; the server generates email HTML.' }}</p>
     </aside>
 
   </div>
 
 </section>
 
-    @if (aiOpen) {
+    @if (aiOpen && config.enableAI) {
       <app-email-ai-assistant [guidedCreation]="true" [document]="history.document" [subject]="subject" [hideTopBanner]="hideTopBanner" [blockId]="selectedId" [selectedText]="selected?.callToAction?.action_label || selected?.text || ''" (applyProposal)="applyAiProposal($event)" (closed)="aiOpen = false; guidedAi = false"></app-email-ai-assistant>
     }
 
@@ -244,6 +269,6 @@
 
 @if (mediaLibraryOpen && mediaEnabled) {
   @defer (on immediate) {
-    <app-email-media-library [disabled]="disabled" (selected)="applyLibraryMedia($event)" (closed)="mediaLibraryOpen = false"></app-email-media-library>
+    <app-email-media-library [context]="config.context" [adapter]="mediaAdapter" [contextEnabled]="mediaEnabled" [disabled]="disabled" (selected)="applyLibraryMedia($event)" (closed)="mediaLibraryOpen = false"></app-email-media-library>
   }
 }

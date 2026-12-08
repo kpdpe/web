@@ -35,3 +35,19 @@ describe('Operator template AI scope', () => {
     });
   }
 });
+
+it('uses isolated marketing proposal routes without passing a nonprofit account', async () => {
+  TestBed.resetTestingModule();
+  const paths: string[] = [];
+  TestBed.configureTestingModule({ providers: [EmailAiProposalService,
+    { provide: ApiClientService, useValue: {
+      post: (path: string, body: Record<string, unknown>) => { paths.push(path); expect(body['account_id']).toBeUndefined(); expect(body['action_type']).toBe('marketing_email_proposal'); return of({ session_id: 'marketing-proposal' }); },
+      get: (path: string) => { paths.push(path); return of({ blocks: [{ type: 'email_editor_proposal', data: { mode:'generate',body:'Review this draft',subject:'Welcome',editor_json:JSON.stringify({...blankEmail(),blocks:[newEmailBlock('text')]}) } }] }); },
+    } },
+    { provide: AiAssistantService, useValue: { createSession: () => { throw Error('Generic chat is forbidden'); }, getSessionStatus: () => { throw Error('Generic polling is forbidden'); } } },
+  ] });
+  const result = await firstValueFrom(TestBed.inject(EmailAiProposalService).generateMarketing({mode:'generate',purpose:'Welcome'}));
+  expect(result.subject).toBe('Welcome');
+  expect(paths).toEqual(['/operations/marketing/ai','/operations/marketing/ai/marketing-proposal']);
+  TestBed.resetTestingModule();
+});

@@ -1,10 +1,24 @@
+import { MarketingAiEmailComponent } from './marketing-ai-email.component';
+import { EmailAiProposal } from '../../shared/email-builder/email-ai-proposal.service';
+import { EmailHtmlImportComponent, AcceptedEmailImport } from '../../shared/email-builder/email-html-import.component';
+import { blankClassicEmailDocument, hasClassicEmailContent } from './marketing-email-document';
+import { EmailMediaLibraryComponent } from '../../shared/email-builder/email-media-library.component';
+import { EmailMediaItem, validEmailMedia } from '../../shared/email-builder/email-media.service';
+import { newEmailBlock } from '../../shared/email-builder/email-document';
+import { MarketingDesignLibraryComponent } from './marketing-design-library.component';
+import { independentMarketingDesign, marketingContentSection } from './marketing-design-content';
+import { MarketingLibraryItem, MarketingLibraryKind, MarketingDesignContentItem } from './marketing-emails.service';
+import { EmailDraftAutosave } from '../../shared/email-builder/email-draft-autosave';
+import { EmailBuilderComponent } from '../../shared/email-builder/email-builder.component';
+import { EmailDocument, blankEmail, validateEmail } from '../../shared/email-builder/email-document';
+import { MARKETING_EMAIL_CONTEXT } from '../../shared/email-builder/email-designer-context';
 import { confirmAction } from '../../shared/ui/confirm-action';
 import { MarketingEmailEditorComponent } from './marketing-email-editor.component';
 import { starterEmailDocument, prepareEmailDocument, ensureEmailBranding, synchronizeEmailArticles } from './marketing-email-document';
 import { marketingEmailStarters } from './marketing-email-starters';
 import { MarketingLinkPreviewComponent, starterHeadline, starterIntroduction, starterButton } from './marketing-link-preview.component';
 import { EmailPreviewPipe } from '../../shared/ui/email-preview.pipe';
-import { Component, HostListener, ViewChild, DestroyRef, computed, inject, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, ViewChild, DestroyRef, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MarketingContentUploadComponent } from '../resources/marketing-content-upload.component';
 import { ResourcePublishingService, EditableResource } from '../../core/resource-center/resource-publishing.service';
@@ -34,6 +48,11 @@ import {
 @Component({
   selector: 'app-marketing-emails',
   imports: [
+    EmailBuilderComponent,
+    MarketingAiEmailComponent,
+    EmailHtmlImportComponent,
+    EmailMediaLibraryComponent,
+    MarketingDesignLibraryComponent,
     MarketingEmailEditorComponent,
     MarketingLinkPreviewComponent,
     RouterLink,
@@ -55,6 +74,7 @@ import {
 })
 export class MarketingEmailsPage {
   private readonly route = inject(ActivatedRoute, { optional: true });
+  private readonly changes = inject(ChangeDetectorRef, { optional: true });
   private readonly destroyRef = inject(DestroyRef);
   @ViewChild(MarketingEmailEditorComponent) private emailEditor?: MarketingEmailEditorComponent;
   @HostListener('window:beforeunload', ['$event'])
@@ -62,9 +82,215 @@ export class MarketingEmailsPage {
     if (this.dirty && !this.submitted()) { event.preventDefault(); event.returnValue = ''; }
   }
   async canLeave(): Promise<boolean> {
-    if (this.busy()) return false;
+    if (this.busy() || this.designerSaving()) return false;
     if (this.emailEditor && !this.emailEditor.disabled) this.emailEditor.flush();
     return !this.dirty || this.submitted() || await confirmAction('Leave this email? Changes since your last save will be lost.');
+  }
+  private designerAutosave?: EmailDraftAutosave<MarketingSelection>;
+  readonly designerSaveStatus = signal('Unsaved draft');
+  readonly designerSaveError = signal('');
+  readonly designerSaving = signal(false);
+  private initializeDesignerAutosave(): void {
+    this.designerAutosave?.dispose();
+    if (!(this.isDesigned && this.supportsDesigner) && !(this.isStandalone && this.standaloneEnabled)) { this.designerAutosave = undefined; return; }
+    let id = this.draftId;
+    let revision = this.revision;
+    this.designerAutosave = new EmailDraftAutosave(this.selection, 0, async selection => {
+      const saved = await this.service.saveDraft(selection, id, revision);
+      id = saved.email_id;
+      revision = saved.revision;
+      this.draftId = id;
+      this.revision = revision;
+    }, state => {
+      this.designerSaving.set(state.saving);
+      this.designerSaveError.set(state.error);
+      this.dirty = state.dirty;
+      this.designerSaveStatus.set(state.error ? 'Unable to save — Retry' : state.saving ? 'Saving changes…' : state.dirty ? 'Unsaved changes' : id ? 'All changes saved' : 'New draft — add content to save');
+    }, selection => selection.editor_mode === 'DESIGNED' ? (selection.design_document ? validateEmail(selection.design_document) : 'Add an email design.') : null);
+  }
+  @ViewChild(EmailBuilderComponent) private designedEditor?: EmailBuilderComponent;
+  standaloneMediaOpen = false;
+  get mediaAdapter() { return this.service.media; }
+  get supportsMedia(): boolean { return this.options().media_enabled === true; }
+  insertStandaloneMedia(item: EmailMediaItem): void {
+    if (!this.supportsMedia || this.busy() || !validEmailMedia(item)) return;
+    if (this.selection.editor_mode === 'CLASSIC') this.emailEditor?.insertMedia(item);
+    else if (this.selection.editor_mode === 'HTML') {
+      const document = new DOMParser().parseFromString(this.selection.imported_html || '', 'text/html');
+      const image = document.createElement('img');
+      image.src = item.url;
+      image.alt = item.name;
+      image.width = Math.min(item.width, 600);
+      document.body.append(image);
+      this.editImportedHtml('<!doctype html>' + document.documentElement.outerHTML);
+    }
+    this.standaloneMediaOpen = false;
+  }
+  aiOpen = false;
+  get supportsAi(): boolean { return this.supportsDesigner && this.options().ai_enabled === true; }
+  get aiResources(): MarketingOption[] { return this.options().resources.filter(item => item.status === 'published' && item.visibility === 'website'); }
+  async acceptAiProposal(proposal: EmailAiProposal): Promise<void> {
+    if (!this.supportsAi || this.busy() || !await this.canLeave()) return;
+    this.startEmail(true);
+    this.selection.subject = proposal.subject;
+    this.selection.name = proposal.subject;
+    this.updateDesign(proposal.document);
+    this.aiOpen = false;
+    this.message.set('Review your draft, add a destination for its call to action, and verify every claim before sending.');
+  }
+  importOpen = false;
+  importAsBlock = false;
+  readonly importSources = ['html_paste', 'html_upload'];
+  readonly importCategories = ['general-outreach'];
+  readonly importCommand = (command: object) => this.service.importHtml(command);
+  get isStandalone(): boolean { return this.selection.editor_mode === 'CLASSIC' || this.selection.editor_mode === 'HTML'; }
+  get standaloneEnabled(): boolean { return this.selection.editor_mode === 'CLASSIC' ? this.supportsClassic : this.supportsHtmlImport; }
+  emailFormat(mode?: string): string {
+    return this.formatOptions.find(option => option.id === (mode || 'LEGACY_CONTENT'))?.name || 'Existing content';
+  }
+  get supportsClassic(): boolean { return this.options().classic_email_enabled === true; }
+  get supportsHtmlImport(): boolean { return this.options().html_import_enabled === true; }
+  startClassic(): void {
+    if (!this.supportsClassic || this.busy() || this.designerSaving()) return;
+    this.startEmail(false);
+    this.selection.editor_mode = 'CLASSIC';
+    this.selection.email_style = '';
+    this.selection.subject = '';
+    this.selection.edited_html = blankClassicEmailDocument();
+    this.initializeDesignerAutosave();
+    this.invalidate();
+  }
+  openHtmlImport(asBlock = false): void {
+    if (!this.supportsHtmlImport || this.busy()) return;
+    this.startingPointOpen.set(false);
+    this.importAsBlock = asBlock;
+    this.importOpen = true;
+  }
+  async acceptHtmlImport(imported: AcceptedEmailImport): Promise<void> {
+    if (!this.supportsHtmlImport || this.busy()) return;
+    const document = imported.document || { ...blankEmail(), blocks: [{ ...newEmailBlock('custom-html'), text: imported.html, padding: 0 }] };
+    if (this.importAsBlock) {
+      if (!this.designedEditor?.insertDocument(document)) { this.error.set('Imported content exceeds the current email limits.'); return; }
+    } else {
+      if (!await this.canLeave()) return;
+      this.startEmail(!!imported.document);
+      this.selection.name = imported.name;
+      this.selection.subject = '';
+      if (imported.document) this.updateDesign(imported.document);
+      else {
+        this.selection.editor_mode = 'HTML';
+        this.selection.email_style = '';
+        this.selection.imported_html = imported.html;
+        this.initializeDesignerAutosave();
+        this.invalidate();
+      }
+    }
+    this.importOpen = false;
+    this.changes?.markForCheck();
+  }
+  editImportedHtml(html: string): void {
+    if (this.selection.editor_mode !== 'HTML' || !this.supportsHtmlImport) return;
+    this.selection.imported_html = html;
+    this.invalidate();
+  }
+  libraryOpen = false;
+  libraryKind: MarketingLibraryKind = 'template';
+  libraryDocument?: EmailDocument;
+  contentKind = '';
+  contentSearch = '';
+  contentItems: MarketingDesignContentItem[] = [];
+  contentCursor = '';
+  contentLoading = false;
+  contentError = '';
+  private contentRequest = 0;
+  get supportsDesignLibrary(): boolean { return this.supportsDesigner && this.options().design_library_enabled === true; }
+  get designExtensions(): { type: string; label: string }[] {
+    return [
+      ...(this.options().design_content_enabled ? [{ type: 'platform-resource', label: 'Resource' }, { type: 'platform-promotion', label: 'Promotion' }, { type: 'platform-spotlight', label: 'Nonprofit spotlight' }, { type: 'platform-plan', label: 'Subscription plan' }] : []),
+      ...(this.supportsDesignLibrary ? [{ type: 'saved-block', label: 'Saved block' }] : []),
+      ...(this.supportsHtmlImport ? [{ type: 'html-import', label: 'Import HTML block' }] : []),
+    ];
+  }
+  openDesignLibrary(kind: MarketingLibraryKind = 'template', document?: EmailDocument): void {
+    if (!this.supportsDesignLibrary || this.busy()) return;
+    this.startingPointOpen.set(false);
+    this.libraryKind = kind;
+    this.libraryDocument = document ? structuredClone(document) : undefined;
+    this.libraryOpen = true;
+  }
+  async useLibraryItem(item: MarketingLibraryItem): Promise<void> {
+    if (!this.supportsDesignLibrary || this.busy()) return;
+    if (item.kind === 'block') {
+      if (!this.designedEditor?.insertDocument(item.document)) { this.message.set('This block cannot fit in the current email. Check the content limits.'); return; }
+    } else {
+      if (!await this.canLeave()) return;
+      this.startEmail(true);
+      this.selection.subject = item.subject;
+      this.updateDesign(independentMarketingDesign(item.document));
+    }
+    this.libraryOpen = false;
+    this.changes?.markForCheck();
+  }
+  openDesignContent(kind: string): void {
+    if (kind === 'html-import') { this.openHtmlImport(true); return; }
+    if (kind === 'saved-block') { this.openDesignLibrary('block'); return; }
+    if (!this.supportsDesigner || !this.options().design_content_enabled || !['platform-resource', 'platform-promotion', 'platform-spotlight', 'platform-plan'].includes(kind)) return;
+    this.contentKind = kind;
+    this.contentSearch = '';
+    this.contentItems = [];
+    this.contentCursor = '';
+    void this.loadDesignContent();
+  }
+  async loadDesignContent(more = false): Promise<void> {
+    const kind = this.contentKind;
+    if (!kind) return;
+    const request = ++this.contentRequest;
+    this.contentLoading = true;
+    this.contentError = '';
+    try {
+      const result = await this.service.designContent(kind, more ? this.contentCursor : '', this.contentSearch);
+      if (request !== this.contentRequest || kind !== this.contentKind) return;
+      this.contentItems = more ? [...this.contentItems, ...result.items] : result.items;
+      this.contentCursor = result.next_cursor || '';
+    } catch { if (request === this.contentRequest) this.contentError = 'Unable to load approved content. Retry to continue.'; }
+    finally { if (request === this.contentRequest) { this.contentLoading = false; this.changes?.markForCheck(); } }
+  }
+  insertDesignContent(item: MarketingDesignContentItem): void {
+    if (this.contentLoading || !this.contentItems.includes(item)) return;
+    if (!this.designedEditor?.insertDocument(marketingContentSection(item))) {
+      this.contentError = 'This section cannot fit in the email. Check the content limits.';
+      return;
+    }
+    this.contentKind = '';
+  }
+  readonly designerConfig = MARKETING_EMAIL_CONTEXT;
+  readonly startingPointOpen = signal(false);
+  get isDesigned(): boolean { return this.selection.editor_mode === 'DESIGNED'; }
+  get supportsDesigner(): boolean { return this.options().designed_email_enabled === true; }
+  chooseStartingPoint(): void {
+    if (this.supportsDesigner || this.supportsClassic || this.supportsHtmlImport) this.startingPointOpen.set(true);
+    else this.create();
+  }
+  startEmail(designed: boolean): void {
+    if (designed && !this.supportsDesigner) return;
+    this.startingPointOpen.set(false);
+    this.create();
+    if (designed) {
+      this.selection.email_style = '';
+      this.selection.editor_mode = 'DESIGNED';
+      this.selection.design_document = blankEmail();
+      this.selection.subject = '';
+      this.selection.name = '';
+      this.initializeDesignerAutosave();
+      this.invalidate();
+    }
+  }
+  updateDesign(document: EmailDocument): void {
+    if (!this.isDesigned || !this.supportsDesigner) return;
+    this.selection.design_document = structuredClone(document);
+    this.selection.preview_text = document.previewText;
+    this.editorValid.set(!validateEmail(document));
+    this.invalidate();
   }
   readonly editorValid = signal(true);
   readonly editorSeed = signal('');
@@ -127,6 +353,7 @@ export class MarketingEmailsPage {
     this.designHtml.set('');
     this.designError.set('');
     this.designLoading.set(false);
+    if (this.isDesigned || this.isStandalone) return;
     const key = this.contentKey();
     if (!this.isWebsiteLink && !this.selectedIds.length && this.selection.edited_html?.includes('data-marketing-content')) {
       this.selection.edited_html = synchronizeEmailArticles(this.selection.edited_html, '');
@@ -338,9 +565,13 @@ export class MarketingEmailsPage {
     { id: 'queued', name: 'Scheduled & sending' },
     { id: 'complete', name: 'Sent' },
     { id: 'needs_review', name: 'Needs attention' },
+    { id: 'canceled', name: 'Canceled' },
   ];
   selection = this.emptySelection();
   search = '';
+  emailSearch = '';
+  formatFilter = 'all';
+  readonly formatOptions = [{ id: 'all', name: 'All formats' }, { id: 'DESIGNED', name: 'Designed' }, { id: 'CLASSIC', name: 'Classic' }, { id: 'HTML', name: 'Imported HTML' }, { id: 'LEGACY_CONTENT', name: 'Existing content' }];
   draftId = '';
   revision = '';
   nextCursor: string | null = null;
@@ -375,6 +606,7 @@ export class MarketingEmailsPage {
 
   constructor() {
     this.destroyRef.onDestroy(() => {
+      this.designerAutosave?.dispose();
       clearTimeout(this.designTimer);
       this.designRequest++;
       this.destinationRequest++;
@@ -435,15 +667,21 @@ export class MarketingEmailsPage {
     }
     return [...campaigns.values()].filter(email => email.status !== 'deleted');
   }
+  countEmails(filter: string): number {
+    return this.campaignRows.filter(email => this.matchesEmailStatus(email, filter)).length;
+  }
+  private matchesEmailStatus(email: MarketingEmail, filter: string): boolean {
+    return filter === 'all' || email.status === filter ||
+      (filter === 'draft' && ['preview', 'tested'].includes(email.status)) ||
+      (filter === 'queued' && email.status === 'sending') ||
+      (filter === 'needs_review' && ['testing', 'test_needs_review'].includes(email.status));
+  }
   get filteredEmails(): MarketingEmail[] {
-    return this.campaignRows.filter(
-      (email) =>
-        this.listFilter() === 'all' ||
-        email.status === this.listFilter() ||
-        (this.listFilter() === 'needs_review' &&
-          ['testing', 'test_needs_review'].includes(email.status)) ||
-        (this.listFilter() === 'draft' && ['preview', 'tested'].includes(email.status)),
-    );
+    const query = this.emailSearch.trim().toLowerCase();
+    return this.campaignRows.filter(email =>
+      this.matchesEmailStatus(email, this.listFilter()) &&
+      (this.formatFilter === 'all' || (email.editor_mode || 'LEGACY_CONTENT') === this.formatFilter) &&
+      `${email.name} ${email.subject}`.toLowerCase().includes(query));
   }
   get canContinue(): boolean {
     return (
@@ -454,7 +692,7 @@ export class MarketingEmailsPage {
       !!this.selection.subject.trim() &&
       this.selection.subject.length <= 250 &&
       !!this.selection.sender_id &&
-      (this.selectedIds.length > 0 || !!this.selection.template_id) &&
+      (this.isDesigned ? this.supportsDesigner && !!this.selection.design_document?.blocks.length && !validateEmail(this.selection.design_document) : this.isStandalone ? (this.selection.editor_mode === 'CLASSIC' ? this.supportsClassic && hasClassicEmailContent(this.selection.edited_html || '') : this.supportsHtmlImport && !!this.selection.imported_html?.trim()) : (this.selectedIds.length > 0 || !!this.selection.template_id)) &&
       this.selectedIds.every((id) => this.options().resources.some((item) => item.id === id))
     );
   }
@@ -464,7 +702,8 @@ export class MarketingEmailsPage {
       preview: 'Draft preview',
       tested: 'Test sent',
       testing: 'Test in progress',
-      queued: 'Scheduled / sending',
+      queued: 'Scheduled / queued',
+      canceled: 'Canceled',
       complete: 'Sent',
       needs_review: 'Needs attention',
       test_needs_review: 'Test needs attention',
@@ -507,6 +746,9 @@ export class MarketingEmailsPage {
     };
   }
   create(): void {
+    if (this.designerSaving()) return;
+    this.designerAutosave?.dispose();
+    this.designerAutosave = undefined;
     this.editorSeed.set('');
     this.editorValid.set(true);
     this.selection = this.emptySelection();
@@ -546,6 +788,7 @@ export class MarketingEmailsPage {
     this.testGroup = '';
     this.groupTestRecipients.set([]);
     this.dirty = true;
+    this.designerAutosave?.change(this.selection);
   }
   toggleContent(item: MarketingOption): void {
     if (this.busy()) return;
@@ -613,7 +856,25 @@ export class MarketingEmailsPage {
   }
   async saveDraft(): Promise<void> {
     if (this.emailEditor && !this.emailEditor.disabled && !this.emailEditor.flush()) return;
+    if (!this.editorValid()) return;
+    if (this.designerAutosave) {
+      await this.run(async () => {
+        this.designerAutosave!.change(this.selection);
+        await this.designerAutosave!.flush();
+        this.message.set('Draft saved.');
+      });
+      return;
+    }
+    if (this.emailEditor && !this.emailEditor.disabled && !this.emailEditor.flush()) return;
     if (!this.editorValid() || this.designLoading()) return;
+    if (this.isDesigned && !this.supportsDesigner) {
+      this.error.set('Designed emails are unavailable. Your saved draft has been preserved.');
+      return;
+    }
+    if (this.isStandalone && !this.standaloneEnabled) {
+      this.error.set('This editor is currently unavailable. Your saved draft has been preserved.');
+      return;
+    }
     if (this.selection.edited_html && !this.supportsEditor) {
       this.error.set('The email service must be updated before saving an edited email.');
       return;
@@ -630,12 +891,18 @@ export class MarketingEmailsPage {
     if (this.emailEditor && !this.emailEditor.disabled && !this.emailEditor.flush()) return;
     if (!this.editorValid()) return;
     await this.run(async () => {
+      if (this.designerAutosave && !this.submitted()) {
+        this.designerAutosave.change(this.selection);
+        await this.designerAutosave.flush();
+      }
       if (this.dirty && !this.submitted() && this.view() !== 'detail') {
         const result = await this.service.saveDraft(this.selection, this.draftId, this.revision);
         this.draftId = result.email_id;
         this.revision = result.revision;
         this.dirty = false;
       }
+      this.designerAutosave?.dispose();
+      this.designerAutosave = undefined;
       await this.loadEmails();
       this.view.set('list');
       this.message.set('');
@@ -671,6 +938,9 @@ export class MarketingEmailsPage {
     });
   }
   async open(email: MarketingEmail, editDraft = false): Promise<void> {
+    if (this.designerSaving()) return;
+    this.designerAutosave?.dispose();
+    this.designerAutosave = undefined;
     await this.run(async () => {
       const detail = await this.service.detail(email.email_id);
       this.campaignHistory = this.emails().filter(item => this.campaignKey(item) === this.campaignKey(email));
@@ -686,6 +956,7 @@ export class MarketingEmailsPage {
       if (detail.status === 'draft' && editDraft) {
         this.draftId = detail.email_id;
         this.revision = detail.revision;
+        this.initializeDesignerAutosave();
         this.view.set('compose');
       } else {
         this.detailId = detail.email_id;
@@ -697,6 +968,7 @@ export class MarketingEmailsPage {
     });
   }
   copyEmail(): void {
+    if (this.designerSaving()) return;
     this.draftId = '';
     this.revision = '';
     this.scheduledAt = null;
@@ -705,8 +977,24 @@ export class MarketingEmailsPage {
       campaign_id: crypto.randomUUID(),
       name: `${this.selection.name || this.selection.subject} (copy)`,
     };
+    this.initializeDesignerAutosave();
     this.invalidate();
     this.view.set('compose');
+  }
+  replacementSchedule: Date | null = null;
+  async changeSchedule(cancel: boolean): Promise<void> {
+    if (this.busy() || this.status()?.status !== 'queued' || !this.detailId || !this.detailSchedule) return;
+    if (!cancel && !this.replacementSchedule) { this.error.set('Choose the new delivery time.'); return; }
+    if (cancel && !await confirmAction('Cancel this scheduled email? No delivery will start if cancellation succeeds.')) return;
+    const date = this.replacementSchedule;
+    const pad = (value: number) => String(value).padStart(2, '0');
+    const local = date ? `${date.getFullYear()}-${pad(date.getMonth()+1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}` : '';
+    await this.run(async () => {
+      const result = await this.service.changeSchedule(this.detailId, this.detailSchedule, local, cancel);
+      this.status.set(result); this.detailSchedule = result.scheduled_at;
+      this.replacementSchedule = null;
+      this.message.set(cancel ? 'Scheduled delivery canceled.' : 'Delivery time updated. The approved email content is unchanged.');
+    });
   }
   async previewAudience(): Promise<void> {
     if (
@@ -716,6 +1004,7 @@ export class MarketingEmailsPage {
       return;
     this.invalidate();
     await this.run(async () => {
+      if (this.designerAutosave) await this.designerAutosave.flush();
       this.preview.set(await this.service.preview(this.selection));
       this.view.set('review');
     });

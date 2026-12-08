@@ -132,6 +132,7 @@
                       [showDropDownIcon]="true"
                       [showSelectAll]="true"
                       placeholder="Recurring Frequencies"
+                      (change)="changeDonationIntervals($event)"
                     ></ejs-multiselect>
                   </div>
                   @if (unavailableIntervals.length) {
@@ -413,6 +414,7 @@
         </div>
         @if (form.controls.additionalInformationEnabled.value) {
           <app-registration-additional-info source="campaign" [moduleId]="campaignId" [enabled]="true" heading="Additional Information"
+            [availableDonationFrequencies]="additionalInformationFrequencies"
             [draftFields]="form.controls.additionalInformationFields.value"
             [readOnly]="saving" (givingOptionsRequested)="selectedTabIndex = 2"
             (draftFieldsChange)="form.controls.additionalInformationFields.setValue($event)" />

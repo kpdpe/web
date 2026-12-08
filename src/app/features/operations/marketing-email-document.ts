@@ -163,3 +163,13 @@ export function synchronizeEmailArticles(edited: string, fresh: string): string 
   anchor.remove();
   return current.body.innerHTML;
 }
+
+export function blankClassicEmailDocument(): string {
+  return '<div data-marketing-block="branding"></div><p><br></p><div data-marketing-block="signature"></div>';
+}
+
+export function hasClassicEmailContent(html: string): boolean {
+  const document = parse(html);
+  document.querySelectorAll('[data-marketing-block],style,script').forEach(element => element.remove());
+  return !!document.body.textContent?.replace(/\u00a0/g, ' ').trim() || !!document.querySelector('img[src]');
+}

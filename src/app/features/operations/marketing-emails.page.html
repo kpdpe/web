@@ -2,6 +2,56 @@
   <div class="alert alert-warning">You need marketing access to manage these emails.</div>
 } @else {
   <div class="marketing-panel marketing-builder" [attr.aria-busy]="busy()">
+    @if (standaloneMediaOpen && supportsMedia) {
+      <app-email-media-library context="PLATFORM_MARKETING" [adapter]="mediaAdapter" [contextEnabled]="supportsMedia" [disabled]="busy()" (selected)="insertStandaloneMedia($event)" (closed)="standaloneMediaOpen = false" />
+    }
+    @if (aiOpen && supportsAi) {
+      <app-marketing-ai-email [resources]="aiResources" (accepted)="acceptAiProposal($event)" (closed)="aiOpen = false" />
+    }
+    @if (importOpen) {
+      <app-email-html-import context="PLATFORM_MARKETING" organizationId="platform-marketing" [allowedSources]="importSources" [maximumFileBytes]="40000" [categories]="importCategories" [canConvert]="supportsDesigner" [commandProvider]="importCommand" (accepted)="acceptHtmlImport($event)" (closed)="importOpen = false" />
+    }
+    @if (libraryOpen) {
+      <app-marketing-design-library [kind]="libraryKind" [documentToSave]="libraryDocument" [subject]="selection.subject" (selected)="useLibraryItem($event)" (closed)="libraryOpen = false" />
+    }
+    @if (contentKind) {
+      <ejs-dialog [header]="'Choose ' + (contentKind === 'platform-resource' ? 'a Resource' : contentKind === 'platform-promotion' ? 'a Promotion' : contentKind === 'platform-plan' ? 'a Subscription Plan' : 'a Nonprofit Spotlight')" [visible]="true" [isModal]="true" width="800px" [showCloseIcon]="true" (close)="contentKind = ''">
+        <ng-template #content>
+          <p>Choose approved public content. Promotion availability and expiry are checked again before sending.</p>
+          <div class="marketing-actions">
+            <ejs-textbox placeholder="Search approved content" aria-label="Search approved content" [showClearButton]="true" [(ngModel)]="contentSearch" />
+            <button ejs-button iconCss="bi bi-search" cssClass="platform-action-forward" [disabled]="contentLoading" (click)="loadDesignContent()">Search</button>
+          </div>
+          @if (contentLoading) { <p role="status">Loading content…</p> }
+          @if (contentError) { <p role="alert">{{ contentError }}</p> }
+          @for (item of contentItems; track item.id) {
+            <article class="platform-panel">
+              <h3>{{ item.name }}</h3><p>{{ item.summary }}</p>
+              <button ejs-button iconCss="bi bi-plus-lg" cssClass="platform-action-forward" [disabled]="contentLoading" (click)="insertDesignContent(item)">Insert {{ item.name }}</button>
+            </article>
+          } @empty { @if (!contentLoading) { <p>No eligible items on this page. Try another search or load the next page.</p> } }
+          @if (contentCursor) { <button ejs-button iconCss="bi bi-chevron-down" cssClass="platform-action-secondary" [disabled]="contentLoading" (click)="loadDesignContent(true)">Load next page</button> }
+        </ng-template>
+        <ng-template #footerTemplate><button ejs-button iconCss="bi bi-x-lg" cssClass="platform-action-stop" (click)="contentKind = ''">Close</button></ng-template>
+      </ejs-dialog>
+    }
+    @if (startingPointOpen()) {
+      <ejs-dialog header="Create a Marketing Email" [visible]="true" [isModal]="true" width="600px" [showCloseIcon]="true" (close)="startingPointOpen.set(false)">
+        <ng-template #content>
+          <p>How would you like to get started?</p>
+          <div class="marketing-actions">
+            @if (supportsDesigner) { <button ejs-button cssClass="platform-action-forward" iconCss="bi bi-layout-text-window" (click)="startEmail(true)">Design an Email</button> }
+            @if (supportsClassic) { <button ejs-button cssClass="platform-action-secondary" iconCss="bi bi-pencil-square" (click)="startClassic()">Classic Email</button> }
+            @if (supportsHtmlImport) { <button ejs-button cssClass="platform-action-secondary" iconCss="bi bi-upload" (click)="openHtmlImport()">Import HTML</button> }
+            @if (supportsAi) { <button ejs-button cssClass="platform-action-secondary" iconCss="bi bi-stars" (click)="startingPointOpen.set(false); aiOpen = true">Create with AI</button> }
+            @if (supportsDesignLibrary) { <button ejs-button cssClass="platform-action-secondary" iconCss="bi bi-collection" (click)="openDesignLibrary()">Use a Template</button> }
+            <button ejs-button cssClass="platform-action-secondary" iconCss="bi bi-file-earmark-text" (click)="startEmail(false)">Use Existing Content</button>
+          </div>
+          <p>Design with reusable content blocks, or open the existing content and Classic editing workflow.</p>
+        </ng-template>
+        <ng-template #footerTemplate><button ejs-button cssClass="platform-action-stop" iconCss="bi bi-x-lg" (click)="startingPointOpen.set(false)">Cancel</button></ng-template>
+      </ejs-dialog>
+    }
     @if (showContentPicker()) {
       <ejs-dialog
         header="Choose content for your email"
@@ -132,11 +182,15 @@
     }
 
     @if (view() === 'list') {
-      <p>
-        Share helpful content with your subscribers. Start an email, choose what to include, and
-        we’ll guide you through sending it.
-      </p>
+      <p>Create, send and track marketing communications with your subscribers.</p>
+      <div class="marketing-actions" role="group" aria-label="Email status summaries">
+        @for (filter of filters; track filter.id) {
+          <button ejs-button cssClass="platform-action-secondary" iconCss="bi bi-envelope" [attr.aria-pressed]="listFilter() === filter.id" (click)="listFilter.set(filter.id)">{{ filter.name }} ({{ countEmails(filter.id) }})</button>
+        }
+      </div>
       <div class="marketing-actions">
+        <ejs-textbox aria-label="Search emails" placeholder="Search name or subject" [(ngModel)]="emailSearch" [showClearButton]="true" />
+        <ejs-dropdownlist aria-label="Filter editor format" [dataSource]="formatOptions" [fields]="fields" [(ngModel)]="formatFilter" />
         <ejs-dropdownlist
           aria-label="Filter emails"
           [dataSource]="filters"
@@ -149,7 +203,7 @@
           ejs-button
           cssClass="btn custom-btn platform-secondary-action platform-action-forward"
           [disabled]="busy()"
-          (click)="create()"
+          (click)="chooseStartingPoint()"
          iconCss="bi bi-plus-lg">
           Create email
         </button>
@@ -163,7 +217,7 @@
             <h3>{{ email.name || email.subject || 'Untitled email' }}</h3>
             <p>{{ email.subject }}</p>
             <span class="text-muted"
-              >{{ reason(email.status) }} · {{ email.resource_ids.length }} content items ·
+              >{{ reason(email.status) }} · {{ emailFormat(email.editor_mode) }} · {{ email.resource_ids.length }} content items ·
               {{ displayDate(email.updated_at) }}</span
             >
           </div>
@@ -197,7 +251,54 @@
           <li [attr.aria-current]="view() === 'review' ? 'step' : null">3. Review & send</li>
         </ol>
       }
-      @if (view() === 'compose') {
+      @if (view() === 'compose' && isDesigned) {
+        <div class="marketing-fields">
+          <label>Email name<ejs-textbox [(ngModel)]="selection.name" (ngModelChange)="invalidate()" [enabled]="!busy() && supportsDesigner" /></label>
+          <label>Subject<ejs-textbox [(ngModel)]="selection.subject" (ngModelChange)="invalidate()" [enabled]="!busy() && supportsDesigner" /></label>
+          <label>From address<ejs-dropdownlist [dataSource]="options().senders" [fields]="fields" [(ngModel)]="selection.sender_id" (ngModelChange)="invalidate()" [enabled]="!busy() && supportsDesigner" /></label>
+          <label>Signature<ejs-dropdownlist [dataSource]="signatureOptions()" [fields]="fields" [(ngModel)]="selection.signature_id" (ngModelChange)="invalidate()" [enabled]="!busy() && supportsDesigner" /></label>
+        </div>
+        <p role="status" aria-live="polite">{{ designerSaveStatus() }}</p>
+        @if (designerSaveError()) {
+          <p role="alert">{{ designerSaveError() }}</p>
+          <button ejs-button cssClass="platform-action-secondary" iconCss="bi bi-arrow-clockwise" [disabled]="busy() || designerSaving()" (click)="saveDraft()">Retry save</button>
+        }
+        @if (!supportsDesigner) { <p role="alert">Designed emails are currently unavailable. This draft is read-only.</p> }
+        @if (selection.design_document; as document) {
+          @if (supportsDesignLibrary) {
+            <div class="marketing-actions">
+              <button ejs-button cssClass="platform-action-forward" iconCss="bi bi-bookmark-plus" [disabled]="busy()" (click)="openDesignLibrary('template', document)">Save as template</button>
+              <button ejs-button cssClass="platform-action-secondary" iconCss="bi bi-collection" [disabled]="busy()" (click)="openDesignLibrary()">Browse templates</button>
+            </div>
+          }
+          <app-email-builder [mediaEnabled]="supportsMedia" [mediaAdapter]="mediaAdapter" [extensionBlocks]="designExtensions" (extensionRequested)="openDesignContent($event)" [savedBlocksEnabled]="supportsDesignLibrary" (saveBlockRequested)="openDesignLibrary('block', $event)" [document]="document" [config]="designerConfig" [saveStatus]="designerSaveStatus()" [saveError]="designerSaveError()" [subject]="selection.subject" [disabled]="busy() || !supportsDesigner" (documentChange)="updateDesign($event)" />
+        }
+      }
+      @if (view() === 'compose' && isStandalone) {
+        <h3>{{ selection.editor_mode === 'CLASSIC' ? 'Classic Email' : 'Imported HTML Email' }}</h3>
+        @if (!standaloneEnabled) { <p role="alert">This editor is currently unavailable. Your saved draft is read-only.</p> }
+        <div class="marketing-fields">
+          <label>Email name<ejs-textbox [(ngModel)]="selection.name" (ngModelChange)="invalidate()" [enabled]="!busy() && standaloneEnabled" /></label>
+          <label>Subject<ejs-textbox [(ngModel)]="selection.subject" (ngModelChange)="invalidate()" [enabled]="!busy() && standaloneEnabled" /></label>
+          <label>Preview text<ejs-textbox [(ngModel)]="selection.preview_text" (ngModelChange)="invalidate()" [enabled]="!busy() && standaloneEnabled" /></label>
+          <label>From address<ejs-dropdownlist [dataSource]="options().senders" [fields]="fields" [(ngModel)]="selection.sender_id" (ngModelChange)="invalidate()" [enabled]="!busy() && standaloneEnabled" /></label>
+          <label>Signature<ejs-dropdownlist [dataSource]="signatureOptions()" [fields]="fields" [(ngModel)]="selection.signature_id" (ngModelChange)="invalidate()" [enabled]="!busy() && standaloneEnabled" /></label>
+        </div>
+        <p role="status" aria-live="polite">{{ designerSaveStatus() }}</p>
+        @if (designerSaveError()) {
+          <p role="alert">{{ designerSaveError() }}</p>
+          <button ejs-button cssClass="platform-action-secondary" iconCss="bi bi-arrow-clockwise" [disabled]="busy() || designerSaving()" (click)="saveDraft()">Retry save</button>
+        }
+        @if (supportsMedia) { <button ejs-button cssClass="platform-action-secondary" iconCss="bi bi-image" [disabled]="busy() || !standaloneEnabled" (click)="standaloneMediaOpen = true">Media library</button> }
+        @if (selection.editor_mode === 'CLASSIC') {
+          <app-marketing-email-editor [html]="editorHtml" [selection]="selection" [signature]="selectedSignatureHtml" [disabled]="busy() || !supportsClassic" (htmlChange)="editHtml($event)" (validityChange)="editorValid.set($event)" />
+        } @else {
+          <p>Edit the HTML source to retain its layout. Use Review Email to check the sanitized content, branding, and signature before sending.</p>
+          <label>HTML source<ejs-textbox [multiline]="true" [value]="selection.imported_html || ''" [enabled]="!busy() && supportsHtmlImport" (input)="editImportedHtml($event.value || '')" /></label>
+          <iframe class="marketing-rendered-email" title="Imported HTML layout preview" sandbox="" referrerpolicy="no-referrer" [srcdoc]="(selection.imported_html || '') | emailPreview:true"></iframe>
+        }
+      }
+      @if (view() === 'compose' && !isDesigned && !isStandalone) {
         <div class="marketing-composition">
           <section class="marketing-builder-columns" aria-label="Email configuration">
             <article
@@ -728,6 +829,12 @@
         @if (detailSchedule) {
           <p>Scheduled: {{ displayDate(detailSchedule) }}</p>
         }
+        @if (status()?.status === 'queued' && detailSchedule) {
+          <label>New delivery time ({{ timezone }})<ejs-datetimepicker [(ngModel)]="replacementSchedule" [enabled]="!busy()" /></label>
+          <button ejs-button cssClass="platform-action-primary" iconCss="bi bi-calendar-check" [disabled]="busy() || !replacementSchedule" (click)="changeSchedule(false)">Update schedule</button>
+          <button ejs-button cssClass="platform-action-stop" iconCss="bi bi-x-lg" [disabled]="busy()" (click)="changeSchedule(true)">Cancel scheduled delivery</button>
+          <p>Only schedules that have not started can change. Editing email content requires a copy and a new test.</p>
+        }
         @if (detailHtml) {
           <iframe
             class="marketing-rendered-email"
@@ -796,7 +903,7 @@
               : 'Return to emails'
           }}
         </button>
-        @if (view() === 'audience') {
+        @if (view() === 'audience' || (view() === 'compose' && (isDesigned || isStandalone))) {
           <button
             ejs-button
             cssClass="btn custom-btn lightBtn platform-action-forward"

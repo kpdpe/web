@@ -4,6 +4,11 @@ import { ApiClientService } from '../../core/api/api-client.service';
 import { safeEmailUrl } from './email-document';
 
 export interface EmailMediaItem { id: string; name: string; url: string; thumbnail_url: string; width: number; height: number; version: number; }
+export interface EmailMediaAdapter {
+  list(cursor: string): Observable<EmailMediaPage>;
+  upload(name: string, contentType: string, image: string): Observable<EmailMediaItem>;
+  archive(item: EmailMediaItem): Observable<{ archived: boolean }>;
+}
 export interface EmailMediaPage { items: EmailMediaItem[]; cursor?: string | null; }
 export function validEmailMedia(item: EmailMediaItem): boolean {
   return !!item && /^email-media-[a-f0-9]{64}$/.test(item.id) && !!safeEmailUrl(item.url) && !!safeEmailUrl(item.thumbnail_url)

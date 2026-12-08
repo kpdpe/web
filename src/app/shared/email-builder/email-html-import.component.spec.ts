@@ -25,6 +25,28 @@ describe('Bring Your Own Design', () => {
     component.organizationId = 'org-a'; component.categories = ['general-outreach']; component.name = 'Appeal'; component.html = '<p>Imported</p>';
     crm.previewEmailTemplateHtml.mockReturnValue(of(preview));
   });
+  it('routes marketing imports exclusively through their adapter', async () => {
+    component.context = 'PLATFORM_MARKETING';
+    component.organizationId = 'platform-marketing';
+    component.allowedSources = ['html_paste', 'html_upload'];
+    component.commandProvider = vi.fn().mockResolvedValue(preview);
+    expect(component.methods.map(method => method.id)).toEqual(['html_paste', 'html_upload']);
+    component.choose('url_import');
+    expect(component.source).toBe('html_paste');
+    await component.importPreview();
+    expect(component.commandProvider).toHaveBeenCalled();
+    expect(crm.previewEmailTemplateHtml).not.toHaveBeenCalled();
+    expect(component.progress).toContain('sanitized');
+    await component.cancel();
+    expect(crm.previewEmailTemplateHtml).not.toHaveBeenCalled();
+  });
+  it('does not fall back to CRM when the marketing adapter is missing', async () => {
+    component.context = 'PLATFORM_MARKETING';
+    await component.importPreview();
+    expect(component.error).toContain('Marketing import is unavailable');
+    expect(component.preview).toBe('');
+    expect(crm.previewEmailTemplateHtml).not.toHaveBeenCalled();
+  });
   it('polls until delivery is verified before exposing a preview', async () => {
     vi.useFakeTimers();
     try {

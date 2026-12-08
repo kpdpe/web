@@ -17,7 +17,7 @@
       } @else if (source === 'url_import') {
         <label>Public HTTPS URL<ejs-textbox [value]="url" [enabled]="!busy" placeholder="https://example.org/email.html" (input)="url = $event.value || ''"></ejs-textbox></label>
       } @else {
-        <ejs-uploader [autoUpload]="false" [multiple]="false" [enabled]="!busy" [allowedExtensions]="source === 'zip_upload' ? '.zip' : '.html,.htm'" [maxFileSize]="source === 'zip_upload' ? 4194304 : 2097152" (selected)="fileSelected($event)"></ejs-uploader>
+        <ejs-uploader [autoUpload]="false" [multiple]="false" [enabled]="!busy" [allowedExtensions]="source === 'zip_upload' ? '.zip' : '.html,.htm'" [maxFileSize]="source === 'zip_upload' ? 4194304 : maximumFileBytes" (selected)="fileSelected($event)"></ejs-uploader>
         @if (filename) {
           <p>{{ filename }} · {{ fileBytes }} bytes</p>
           <button ejs-button type="button" class="platform-action-stop" iconCss="bi bi-trash2" [disabled]="busy" (click)="removeFile()">Remove file</button>
@@ -41,7 +41,7 @@
         <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-code-slash" [disabled]="busy" [attr.aria-pressed]="!converted" (click)="keepOriginal()">Keep Original HTML</button>
         @if (canConvert) { <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-grid" [disabled]="busy" [attr.aria-pressed]="!!converted" (click)="convert()">Convert to Drag &amp; Drop</button> }
       </div>
-      <p>{{ converted ? 'Review the converted design before accepting. The original HTML snapshot will be retained.' : 'Keep the imported design and edit its HTML source. The original snapshot will be retained.' }}</p>
+      <p>{{ context === 'PLATFORM_MARKETING' ? 'Review carefully before accepting. Complex layouts may remain HTML blocks; only the accepted content is saved in your email.' : converted ? 'Review the converted design before accepting. The original HTML snapshot will be retained.' : 'Keep the imported design and edit its HTML source. The original snapshot will be retained.' }}</p>
     }
   </ng-template>
   <ng-template #footerTemplate>

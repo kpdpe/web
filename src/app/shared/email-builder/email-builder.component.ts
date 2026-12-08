@@ -1,8 +1,9 @@
+import { EmailDesignerContext, NONPROFIT_EMAIL_CONTEXT } from './email-designer-context';
 import { EmailPreviewPipe } from '../ui/email-preview.pipe';
 import { createTemplateAction } from '../../features/crm/crm-template-action';
 import { CrmTemplateActionFieldsComponent } from '../../features/crm/crm-template-action-fields.component';
 import { EmailMediaLibraryComponent } from './email-media-library.component';
-import { EmailMediaItem, validEmailMedia } from './email-media.service';
+import { EmailMediaAdapter, EmailMediaItem, validEmailMedia } from './email-media.service';
 import { EmailAiAssistantComponent, EmailProposalApplication } from './email-ai-assistant.component';
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnChanges, OnDestroy, Output } from '@angular/core';
@@ -21,6 +22,43 @@ import { allEmailBlocks, emailBlockLocation, emailContainer, EmailBlock, EmailBl
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EmailBuilderComponent implements OnChanges, OnDestroy {
+  @Input() config: EmailDesignerContext = NONPROFIT_EMAIL_CONTEXT;
+  @Input() extensionBlocks: readonly { type: string; label: string }[] = [];
+  @Output() extensionRequested = new EventEmitter<string>();
+  @Input() savedBlocksEnabled = false;
+  @Output() saveBlockRequested = new EventEmitter<EmailDocument>();
+  isManagedBlock(block: EmailBlock): boolean {
+    return !!block.resourceType && !!this.config.managedResourceTypes?.includes(block.resourceType);
+  }
+  private managedContainer(container: string): boolean {
+    return this.history.document.blocks.some(block => this.isManagedBlock(block) && container.startsWith(block.id + ':'));
+  }
+  private extensionInsertIndex?: number;
+  requestExtension(type: string, index?: number): void {
+    this.extensionInsertIndex = index;
+    if (!this.disabled && this.extensionBlocks.some(block => block.type === type)) this.extensionRequested.emit(type);
+  }
+  saveSelectedBlock(): void {
+    if (!this.disabled && this.savedBlocksEnabled && this.selected) {
+      this.saveBlockRequested.emit({ schemaVersion: 1, previewText: '', blocks: [structuredClone(this.selected)] });
+    }
+  }
+  insertDocument(document: EmailDocument): boolean {
+    if (this.disabled || validateEmail(document)) return false;
+    const blocks = structuredClone(document.blocks);
+    const added = { ...document, blocks };
+    for (const block of allEmailBlocks(added)) {
+      if (!this.config.blockTypes.includes(block.type)) return false;
+      block.id = crypto.randomUUID();
+    }
+    if (validateEmail({ ...this.history.document, blocks: [...this.history.document.blocks, ...blocks] })) return false;
+    const index = this.extensionInsertIndex;
+    this.extensionInsertIndex = undefined;
+    this.history.change(draft => { draft.blocks.splice(index ?? draft.blocks.length, 0, ...blocks); });
+    this.selectedId = blocks[0]?.id || '';
+    this.emit();
+    return true;
+  }
   @Input() importPreviewAssets: Readonly<Record<string, string>> = {};
   importImagePreview(url: string): string { return this.importPreviewAssets[url] || url; }
   importHtmlPreview(html: string): string {
@@ -31,7 +69,7 @@ export class EmailBuilderComponent implements OnChanges, OnDestroy {
   @Input() actionOptions: readonly Record<string, unknown>[] = [];
   @Input() actionOptionsError = '';
   @Input() canTrackActions = false;
-  readonly actionBlocks = EMAIL_ACTION_BLOCKS;
+  get actionBlocks(): readonly EmailBlockType[] { return this.config.enableActions ? EMAIL_ACTION_BLOCKS : []; }
   readonly actionForm = createTemplateAction();
   get actionModes(): string[] {
     if (!this.selected?.callToAction && allEmailBlocks(this.history.document).filter(block => block.callToAction).length >= 3) return ['Link only'];
@@ -104,6 +142,7 @@ export class EmailBuilderComponent implements OnChanges, OnDestroy {
   }
   @Input() disabled = false;
   @Input() mediaEnabled = false;
+  @Input() mediaAdapter?: EmailMediaAdapter;
   mediaLibraryOpen = false;
   private mediaTarget = '';
   openMediaLibrary(): void {
@@ -130,6 +169,7 @@ export class EmailBuilderComponent implements OnChanges, OnDestroy {
   guidedAi = false;
   proposalError = '';
   applyAiProposal(application: EmailProposalApplication): void {
+    if (!this.config.enableAI) return;
     if (this.disabled || JSON.stringify(this.history.document) !== application.base || (application.baseSubject !== undefined && application.baseSubject !== this.subject)) { this.proposalError = 'The email changed. Regenerate the proposal before applying.'; return; }
     const proposal = application.proposal;
     if (validateEmail(proposal.document)) { this.proposalError = 'Invalid AI document.'; return; }
@@ -151,7 +191,11 @@ export class EmailBuilderComponent implements OnChanges, OnDestroy {
   @Output() documentChange = new EventEmitter<EmailDocument>();
   @Output() resourceTypeRequested = new EventEmitter<string>();
   readonly history = new EmailDocumentHistory();
-  readonly palettes = [{ name: 'Standard blocks', types: EMAIL_STANDARD_BLOCKS }, { name: 'GiveAnywhere blocks', types: EMAIL_FUNDRAISING_BLOCKS }];
+  get palettes() {
+    return [{ name: 'Standard blocks', types: EMAIL_STANDARD_BLOCKS }, { name: 'GiveAnywhere blocks', types: EMAIL_FUNDRAISING_BLOCKS }]
+      .map(palette => ({ ...palette, types: palette.types.filter(type => this.config.blockTypes.includes(type)) }))
+      .filter(palette => palette.types.length);
+  }
   readonly resourceKinds = EMAIL_RESOURCE_KINDS;
   readonly fonts = EMAIL_FONTS;
   readonly weights = [400, 600, 700];
@@ -178,7 +222,7 @@ export class EmailBuilderComponent implements OnChanges, OnDestroy {
     if (!this.disabled && this.selected && this.imageTypes.includes(this.selected.type)) this.patch({ url: '' });
   }
 
-  readonly mergeFields = ['contact.first_name', 'contact.last_name', 'organization.name', 'campaign.name', 'campaign.goal', 'event.name', 'event.date', 'donor.total_given'];
+  get mergeFields(): string[] { return [...this.config.personalizationFields]; }
   insertMergeField(field: string): void {
     if (!this.selected || !this.mergeFields.includes(field)) return;
     this.patch({ text: this.selected.text + '{{' + field + (field === 'contact.first_name' ? ' | default:"Friend"' : '') + '}}' });
@@ -189,13 +233,13 @@ export class EmailBuilderComponent implements OnChanges, OnDestroy {
   selectedId = '';
   mobile = false;
   inlineId = '';
-  private dragging: { id?: string; type?: EmailBlockType } | null = null;
+  private dragging: { id?: string; type?: EmailBlockType; extension?: string } | null = null;
   private emitted: EmailDocument | null = null;
   private loadedDocument: EmailDocument | null = null;
   readonly safeUrl = safeEmailUrl;
 
   ngOnChanges(): void {
-    if (this.startWithAi && !this.disabled && !this.initialAiOpened) {
+    if (this.config.enableAI && this.startWithAi && !this.disabled && !this.initialAiOpened) {
       this.aiOpen = true; this.guidedAi = true;
       this.initialAiOpened = true;
     }
@@ -300,8 +344,9 @@ export class EmailBuilderComponent implements OnChanges, OnDestroy {
     this.documentChange.emit(this.emitted);
   }
   add(type: EmailBlockType, index?: number, container = this.activeContainer): void {
+    if (!this.config.blockTypes.includes(type)) return;
     if (this.disabled || allEmailBlocks(this.history.document).length >= 100) return;
-    if (type === 'columns') container = '';
+    if (type === 'columns' || this.managedContainer(container)) container = '';
     const block = newEmailBlock(type);
     this.history.change(draft => { const list = emailContainer(draft, container) || draft.blocks; list.splice(index ?? list.length, 0, block); });
     this.select(block.id);
@@ -345,7 +390,7 @@ export class EmailBuilderComponent implements OnChanges, OnDestroy {
     this.emit();
   }
   setColumns(count: number): void {
-    if (this.disabled || this.selected?.type !== 'columns' || !this.columnCounts.includes(count)) return;
+    if (this.disabled || !this.selected || this.isManagedBlock(this.selected) || this.selected.type !== 'columns' || !this.columnCounts.includes(count)) return;
     const columns = structuredClone(this.selected.columns || []);
     while (columns.length < count) columns.push({ width: 0, blocks: [] });
     const removed = columns.splice(count);
@@ -355,17 +400,17 @@ export class EmailBuilderComponent implements OnChanges, OnDestroy {
     this.activeContainer = '';
   }
   setColumnWidth(index: number, width: number): void {
-    if (this.disabled || this.selected?.type !== 'columns' || !Number.isInteger(width)) return;
+    if (this.disabled || !this.selected || this.isManagedBlock(this.selected) || this.selected.type !== 'columns' || !Number.isInteger(width)) return;
     const columns = structuredClone(this.selected.columns || []);
     if (columns[index]) { columns[index].width = width; this.patch({ columns }); }
   }
   moveToContainer(container: string): void {
-    if (this.disabled) return;
+    if (this.disabled || this.managedContainer(container) || this.selected && this.isManagedBlock(this.selected) && container) return;
     const list = emailContainer(this.history.document, container);
     if (list) { this.history.move(this.selectedId, list.length, container); this.emit(); }
   }
   get containerOptions(): { name: string; id: string }[] {
-    return [{ name: 'Email body', id: '' }, ...this.history.document.blocks.flatMap((block, index) =>
+    return [{ name: 'Email body', id: '' }, ...this.history.document.blocks.filter(block => !this.isManagedBlock(block)).flatMap((block, index) =>
       (block.columns || []).map((_, column) => ({ name: 'Layout ' + (index + 1) + ', column ' + (column + 1), id: block.id + ':' + column })))];
   }
   private restoreSubject(): void {
@@ -386,7 +431,7 @@ export class EmailBuilderComponent implements OnChanges, OnDestroy {
   }
   undo(): void { this.moveHistory('undo'); }
   redo(): void { this.moveHistory('redo'); }
-  drag(event: DragEvent, value: { id?: string; type?: EmailBlockType }): void {
+  drag(event: DragEvent, value: { id?: string; type?: EmailBlockType; extension?: string }): void {
     if (this.disabled) { event.preventDefault(); return; }
     this.dragging = value;
     event.dataTransfer?.setData('text/plain', 'giveanywhere-email-block');
@@ -395,8 +440,10 @@ export class EmailBuilderComponent implements OnChanges, OnDestroy {
   drop(event: DragEvent, index: number, container = ''): void {
     event.preventDefault();
     event.stopPropagation();
-    if (this.disabled || !this.dragging) return;
-    if (this.dragging.type) this.add(this.dragging.type, index, container);
+    if (this.disabled || !this.dragging || this.managedContainer(container)) return;
+    if (this.dragging.extension) {
+      if (!container) this.requestExtension(this.dragging.extension, index);
+    } else if (this.dragging.type) this.add(this.dragging.type, index, container);
     else if (this.dragging.id) { this.history.move(this.dragging.id, index, container); this.emit(); }
     this.dragging = null;
   }

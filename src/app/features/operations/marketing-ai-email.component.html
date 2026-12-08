@@ -1,0 +1,25 @@
+<ejs-dialog header="Create a marketing email with AI" [visible]="true" [isModal]="true" width="800px" [showCloseIcon]="true" (close)="closed.emit()">
+  <ng-template #content>
+    <p>Describe your objective and audience. Published Resource Center content supplies product facts. Review every claim before using the draft; add promotions from the authoritative Promotion block afterward.</p>
+    <div class="marketing-fields">
+      <label>What should this email accomplish?<ejs-textbox [(ngModel)]="purpose" [enabled]="!busy" [multiline]="true" [htmlAttributes]="{maxlength:'500'}" /></label>
+      <label>Who is the audience?<ejs-textbox [(ngModel)]="audience" [enabled]="!busy" [htmlAttributes]="{maxlength:'500'}" /></label>
+      <label>Tone<ejs-textbox [(ngModel)]="tone" [enabled]="!busy" [htmlAttributes]="{maxlength:'500'}" /></label>
+      <label>Key message and desired action<ejs-textbox [(ngModel)]="instruction" [enabled]="!busy" [multiline]="true" [htmlAttributes]="{maxlength:'500'}" /></label>
+      <label>Published platform resource (optional)<ejs-dropdownlist [dataSource]="resources" [fields]="fields" [(ngModel)]="resourceId" [enabled]="!busy" [showClearButton]="true" [allowFiltering]="true" /></label>
+    </div>
+    @if (busy) { <p role="status" aria-live="polite">Preparing your proposal… You can close this dialog and continue editing.</p> }
+    @if (error) { <p role="alert">{{ error }}</p> }
+    @if (proposal; as draft) {
+      <h3>Review the proposal</h3><p><strong>Subject:</strong> {{ draft.subject }}</p>
+      <p><strong>Preview text:</strong> {{ draft.document.previewText }}</p>
+      @for (block of draft.document.blocks; track block.id) { <p>{{ block.text }}</p> }
+      <p>Using this proposal opens an editable Designed draft. Recipients, testing and sending remain separate steps.</p>
+    }
+  </ng-template>
+  <ng-template #footerTemplate>
+    <button ejs-button cssClass="platform-action-secondary" iconCss="bi bi-stars" [disabled]="busy || !purpose.trim()" (click)="generate()">{{ proposal ? 'Regenerate proposal' : 'Generate proposal' }}</button>
+    @if (proposal) { <button ejs-button cssClass="platform-action-forward" iconCss="bi bi-check-lg" [disabled]="busy" (click)="accept()">Use reviewed proposal</button> }
+    <button ejs-button cssClass="platform-action-stop" iconCss="bi bi-x-lg" (click)="closed.emit()">Close</button>
+  </ng-template>
+</ejs-dialog>

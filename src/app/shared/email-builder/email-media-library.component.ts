@@ -9,13 +9,16 @@ import { AuthSessionService, organizationIdFor } from '../../core/auth/auth-sess
 import { appEnvironment } from '../../core/config/app-environment';
 import { ImageFieldComponent } from '../image-field/image-field.component';
 import { confirmAction } from '../ui/confirm-action';
-import { EmailMediaItem, EmailMediaService, validEmailMedia, validateMediaFile } from './email-media.service';
+import { EmailMediaAdapter, EmailMediaItem, EmailMediaService, validEmailMedia, validateMediaFile } from './email-media.service';
 
 @Component({
   host: { 'data-crm-error-scope': '' }, selector: 'app-email-media-library', imports: [CrmFieldErrorDirective, FormsModule, ButtonModule, TextBoxModule, DialogModule, ImageFieldComponent],
   templateUrl: './email-media-library.component.html', styleUrl: './email-media-library.component.css' })
 export class EmailMediaLibraryComponent implements OnInit {
   @Input() disabled = false;
+  @Input() context: 'NONPROFIT_CRM' | 'PLATFORM_MARKETING' = 'NONPROFIT_CRM';
+  @Input() adapter?: EmailMediaAdapter;
+  @Input() contextEnabled = false;
   @Output() selected = new EventEmitter<EmailMediaItem>();
   @Output() closed = new EventEmitter<void>();
   private readonly changeDetector = inject(ChangeDetectorRef);
@@ -31,6 +34,7 @@ export class EmailMediaLibraryComponent implements OnInit {
   error = ''; uploadError = ''; preview = ''; name = '';
   get allowed(): boolean {
     const session = this.sessions.session();
+    if (this.context === 'PLATFORM_MARKETING') return !this.disabled && this.contextEnabled && !!this.adapter && !!session && session.accountId === this.actor;
     return !this.disabled && !!session && session.accountId === this.actor && organizationIdFor(session) === this.organization
       && appEnvironment.emailMediaOrganizations?.includes(this.organization) === true;
   }
@@ -39,13 +43,13 @@ export class EmailMediaLibraryComponent implements OnInit {
     const session = this.sessions.session();
     this.actor = session?.accountId || ''; this.organization = session ? organizationIdFor(session) : '';
     this.destroy.onDestroy(() => this.reader?.abort());
-    if (this.allowed) this.load(); else this.error = 'The media library is not enabled for this organization.';
+    if (this.allowed) this.load(); else this.error = this.context === 'PLATFORM_MARKETING' ? 'The marketing media library is unavailable.' : 'The media library is not enabled for this organization.';
   }
   load(next = false): void {
     if (!this.allowed || this.loading || this.uploading || this.archiving) return;
     const cursor = next ? this.cursor : '';
     this.loading = true; this.error = '';
-    this.service.list(this.organization, cursor).pipe(takeUntilDestroyed(this.destroy)).subscribe({
+    (this.context === 'PLATFORM_MARKETING' ? this.adapter!.list(cursor) : this.service.list(this.organization, cursor)).pipe(takeUntilDestroyed(this.destroy)).subscribe({
       next: page => { this.changeDetector.markForCheck();
         if (!this.allowed) { this.items = []; this.loading = false; return; }
         this.items = (page.items || []).filter(validEmailMedia); this.cursor = page.cursor || ''; this.loading = false;
@@ -74,7 +78,7 @@ export class EmailMediaLibraryComponent implements OnInit {
   upload(): void {
     if (!this.allowed || this.uploading || !this.base64 || !this.name.trim()) return;
     this.uploading = true; this.uploadError = '';
-    this.service.upload(this.organization, this.name.trim(), this.contentType, this.base64).pipe(takeUntilDestroyed(this.destroy)).subscribe({
+    (this.context === 'PLATFORM_MARKETING' ? this.adapter!.upload(this.name.trim(), this.contentType, this.base64) : this.service.upload(this.organization, this.name.trim(), this.contentType, this.base64)).pipe(takeUntilDestroyed(this.destroy)).subscribe({
       next: item => { this.changeDetector.markForCheck();
         this.uploading = false;
         if (!this.allowed) return;
@@ -89,7 +93,7 @@ export class EmailMediaLibraryComponent implements OnInit {
     if (!await confirmAction('Archive ' + item.name + '? It will be hidden from this library. Existing emails keep their image.', { cssClass: 'platform-dialog-accent-header' })) return;
     if (!this.allowed || this.archiving) return;
     this.archiving = item.id; this.error = '';
-    this.service.archive(this.organization, item).pipe(takeUntilDestroyed(this.destroy)).subscribe({
+    (this.context === 'PLATFORM_MARKETING' ? this.adapter!.archive(item) : this.service.archive(this.organization, item)).pipe(takeUntilDestroyed(this.destroy)).subscribe({
       next: () => { this.changeDetector.markForCheck(); this.archiving = ''; if (this.allowed) this.items = this.items.filter(existing => existing.id !== item.id); },
       error: () => { this.changeDetector.markForCheck(); this.archiving = ''; this.error = 'The image changed or could not be archived. Reload and retry.'; },
     });

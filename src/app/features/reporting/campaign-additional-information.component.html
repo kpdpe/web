@@ -11,12 +11,12 @@
     </div>
   </header>
 
-  @if (eligibleCampaigns().length) {
+  @if (availableCampaigns().length) {
     <div class="additional-report-campaign">
       <label for="additional-report-campaign">Campaign for this report</label>
       <ejs-dropdownlist
         id="additional-report-campaign"
-        [dataSource]="eligibleCampaigns()"
+        [dataSource]="availableCampaigns()"
         [fields]="campaignFields"
         [value]="selectedCampaignId()"
         [allowFiltering]="true"
@@ -26,8 +26,8 @@
     </div>
   }
 
-  @if (!eligibleCampaigns().length) {
-    <p class="additional-report-help">No campaigns have additional information configured.</p>
+  @if (!availableCampaigns().length) {
+    <p class="additional-report-help">No campaigns are available for this report.</p>
   }
   <div class="additional-report-status" role="status" aria-live="polite" aria-atomic="true">
     <strong>{{ statusLabel() }}</strong>
@@ -74,7 +74,7 @@
     </div>
   }
 
-  @if (eligibleCampaigns().length && phase() !== 'empty') {
+  @if (availableCampaigns().length && phase() !== 'empty') {
     <div class="additional-report-actions">
       @if (!loaded() || cursor()) {
         <button

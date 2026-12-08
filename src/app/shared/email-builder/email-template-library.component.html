@@ -60,6 +60,9 @@
               }
               @if (selectionMode) {
                 <button ejs-button type="button" [disabled]="busy || loading" [attr.aria-pressed]="selectedTemplateId === id(row)" (click)="selectForEmail(row)" iconCss="bi bi-check2" class="platform-action-forward">{{ selectedTemplateId === id(row) ? 'Selected' : 'Select' }}</button>
+                @if (context === 'PLATFORM_MARKETING' && row['can_manage']) {
+                  <button ejs-button type="button" [disabled]="busy || loading" (click)="manageRequested.emit(row)" iconCss="bi bi-pencil-square" class="platform-action-forward">Edit details</button>
+                }
               } @else if (sharedStarter(row)) {
                 <button ejs-button type="button" [disabled]="busy || !canManage" (click)="useTemplate(row)" iconCss="bi bi-layout-text-window" class="platform-action-forward platform-surface-action">Create Template Copy</button>
               } @else {

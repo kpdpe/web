@@ -1,3 +1,4 @@
+import { EmailMediaItem, validEmailMedia } from '../../shared/email-builder/email-media.service';
 import { RichTextThemeDirective } from '../../shared/ui/rich-text-theme.directive';
 import {
   Component,
@@ -136,6 +137,25 @@ export class MarketingEmailEditorComponent implements OnChanges {
     ) {
       event.preventDefault();
     }
+  }
+  insertMedia(item: EmailMediaItem): void {
+    if (this.disabled || !validEmailMedia(item)) return;
+    const image = document.createElement('img');
+    image.src = item.url;
+    image.alt = item.name;
+    image.width = Math.min(item.width, 600);
+    const panel = this.editor?.contentModule?.getEditPanel?.();
+    if (!panel || !this.editor) return;
+    // The modal takes focus away from the editor. Never reuse a stale caret inside
+    // protected branding/signature content, whose body is stripped on save.
+    const signature = panel.querySelector('[data-marketing-block="signature"]');
+    const range = panel.ownerDocument.createRange();
+    if (signature) range.setStartBefore(signature);
+    else { range.selectNodeContents(panel); range.collapse(false); }
+    range.collapse(true);
+    this.editor.selectRange(range);
+    this.editor.executeCommand('insertHTML', image.outerHTML);
+    this.changed(this.editor?.getHtml() || this.value);
   }
   insertToken(token: string | null): void {
     if (token && this.tokens.includes(token) && !this.disabled) {

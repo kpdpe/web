@@ -163,7 +163,18 @@ export function saveIntakeSettings(workflow: IntakeWorkflow): void {
     .subscribe({
       next: (response) => {
         if (!current()) return;
+        const requestedFrequencies = submitted['recurring_frequencies'];
         const settings = workflow.normalize(response ?? {});
+        const savedFrequencies = settings['recurring_frequencies'];
+        if (Array.isArray(requestedFrequencies) && Array.isArray(savedFrequencies) &&
+            (requestedFrequencies.length !== savedFrequencies.length ||
+              requestedFrequencies.some(frequency => !savedFrequencies.includes(frequency)))) {
+          workflow.status('error', 'The server did not confirm the selected giving options. Your edits are preserved. Reload and retry.');
+          return;
+        }
+        if (Array.isArray(requestedFrequencies) && !Array.isArray(savedFrequencies)) {
+          settings['recurring_frequencies'] = requestedFrequencies;
+        }
         if (submitted['interval_configurations'] !== undefined &&
             !intervalConfigurationsMatch(submitted['interval_configurations'], settings['interval_configurations'])) {
           workflow.status('error', 'The server did not confirm the interval-specific amounts. Your edits are preserved. Reload the current application and retry.');

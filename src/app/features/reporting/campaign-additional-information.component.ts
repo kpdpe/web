@@ -92,7 +92,9 @@ export class CampaignAdditionalInformationComponent {
       day: 'numeric',
     }).format(new Date(row.donation_date));
   }
-  readonly eligibleCampaigns = computed(() => this.campaigns().filter(campaign => campaign.has_additional_information === true));
+  readonly availableCampaigns = computed(() =>
+    this.campaigns().filter(campaign => Boolean(campaign.qrcode_id?.trim())),
+  );
   readonly campaignId = input.required<string>();
   readonly campaigns = input<readonly ReportCampaign[]>([]);
   private readonly reporting = inject(ReportingService);
@@ -144,8 +146,8 @@ export class CampaignAdditionalInformationComponent {
       const campaign = this.campaignId();
       this.sessions.session();
       this.reportOrganization();
-      const eligible = this.eligibleCampaigns();
-      this.reset(eligible.some(item => item.qrcode_id === campaign) ? campaign : eligible[0]?.qrcode_id || '');
+      const available = this.availableCampaigns();
+      this.reset(available.some(item => item.qrcode_id === campaign) ? campaign : available[0]?.qrcode_id || '');
     });
     this.destroyRef.onDestroy(() => {
       this.generation++;
@@ -156,7 +158,7 @@ export class CampaignAdditionalInformationComponent {
 
   selectCampaign(event: { value?: string | number | boolean | null }): void {
     const campaign = String(event.value ?? '');
-    if (!this.eligibleCampaigns().some(item => item.qrcode_id === campaign)) return;
+    if (!this.availableCampaigns().some(item => item.qrcode_id === campaign)) return;
     if (campaign !== this.selectedCampaignId()) this.reset(campaign);
   }
 

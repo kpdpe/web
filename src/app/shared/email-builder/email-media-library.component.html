@@ -1,4 +1,4 @@
-<ejs-dialog cssClass="platform-dialog-accent-header" header="Organization media library" [visible]="true" [isModal]="true" width="850px" [showCloseIcon]="!uploading && !archiving" [closeOnEscape]="!uploading && !archiving" (close)="closed.emit()">
+<ejs-dialog cssClass="platform-dialog-accent-header" [header]="context === 'PLATFORM_MARKETING' ? 'Marketing media library' : 'Organization media library'" [visible]="true" [isModal]="true" width="850px" [showCloseIcon]="!uploading && !archiving" [closeOnEscape]="!uploading && !archiving" (close)="closed.emit()">
   <ng-template #content>
     <p>Upload public-facing email images only. Images used in sent emails must remain accessible to recipients.</p>
     <app-image-field label="Upload an image" uploadText="Choose image" accept=".png,.jpg,.jpeg" [previewUrl]="preview" [disabled]="!allowed || uploading" helperText="PNG/JPEG, up to 3 MiB, 6,000 pixels per side and 12 megapixels. Images are optimized and metadata removed." (selected)="chooseFile($event)" (removed)="clearFile()"></app-image-field>
@@ -13,10 +13,12 @@
     <div class="email-media-library-grid">
       @for (item of visibleItems; track item.id) {
         <article class="platform-panel">
-          <img [src]="item.thumbnail_url" [alt]="item.name" loading="lazy" />
+          <div class="platform-image-control">
+            <img [src]="item.thumbnail_url" [alt]="item.name" loading="lazy" />
+            <button ejs-button type="button" [disabled]="!allowed || !!archiving || uploading" (click)="$event.stopPropagation(); archive(item)" iconCss="bi bi-trash2" cssClass="platform-image-delete platform-action-stop" [attr.aria-label]="'Archive ' + item.name" title="Archive image"></button>
+          </div>
           <p>{{ item.name }}</p><p>{{ item.width }} × {{ item.height }}</p>
           <button ejs-button type="button" [disabled]="!allowed || !!archiving || uploading" (click)="choose(item)" iconCss="bi bi-image" class="platform-action-secondary">Use image</button>
-          <button ejs-button type="button" [disabled]="!allowed || !!archiving || uploading" (click)="archive(item)" iconCss="bi bi-trash2" class="platform-action-stop">Archive</button>
         </article>
       } @empty { @if (!loading) { <p>No images on this page. Upload an image or continue to the next page.</p> } }
     </div>
