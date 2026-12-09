@@ -4,11 +4,10 @@ import { channelSupportNavigation } from '../../core/auth/channel-support-naviga
 import { CAMPAIGN_EDITOR_CONTEXT } from '../../core/auth/campaign-editor-context';
 import { CampaignSupportBannerComponent } from '../../core/auth/campaign-support-banner.component';
 import { organizationIdForExternalPage } from '../../core/auth/auth-session.service';
-import { validationErrorMessage } from '../../core/api/api-error';
 import { loadRecords } from '../../shared/ui/load-records';
 import { promoCodeRows } from '../../shared/promo-codes/promo-code-list';
 import { searchGrid } from '../../shared/search/grid-search';
-import { stringValue, numberValue } from '../../shared/forms/value-conversion';
+import { stringValue } from '../../shared/forms/value-conversion';
 import { CLASS_MENU_ITEMS, CLASS_MENU_SECTIONS, ClassMenuItem, ClassTab } from '../../shared/class-navigation/class-navigation';
 import { ClassNavigationComponent } from '../../shared/class-navigation/class-navigation.component';
 import { PromoCodeGridComponent } from '../../shared/promo-code-grid/promo-code-grid.component';
@@ -23,7 +22,7 @@ import { AccountWorkspaceHeaderComponent } from '../../shared/layout/account-wor
 import { confirmAction } from '../../shared/ui/confirm-action';
 import { TextBoxModule } from '@syncfusion/ej2-angular-inputs';
 import { Location, NgClass } from '@angular/common';
-import { Component, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, ViewChild, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ButtonModule } from '@syncfusion/ej2-angular-buttons';
@@ -39,7 +38,6 @@ import { AuthSessionService } from '../../core/auth/auth-session.service';
 import { TabSectionHeadingComponent } from '../../shared/ui/tab-section-heading/tab-section-heading.component';
 import {
   arrayFromApi,
-  objectFromApi,
   ClassEnrollment,
   ClassOrder,
   ClassPromoCode,
@@ -47,7 +45,6 @@ import {
   ClassService,
   ScheduledPickup,
   TransportationService,
-  dueClassOrders,
 } from './class.service';
 
 @Component({
@@ -92,8 +89,6 @@ export class ClassManagementPage implements OnInit {
   readonly classes = signal<readonly ClassRecord[]>([]);
   readonly enrollments = signal<readonly ClassEnrollment[]>([]);
   readonly orders = signal<readonly ClassOrder[]>([]);
-  readonly dueOrders = computed(() => dueClassOrders(this.orders()));
-  readonly sendingCompleteOrderEmail = signal(false);
   readonly promoCodes = signal<readonly ClassPromoCode[]>([]);
   readonly selectedPromoCode = signal('');
   readonly promoUsageIcon = PLATFORM_ICONS.revenueImpact;
@@ -311,46 +306,6 @@ export class ClassManagementPage implements OnInit {
         this.loadTransportation();
       },
       error: () => this.setStatus('Unable to delete service provider.', 'error'),
-    });
-  }
-
-  /**
-   * GIVE-2980: send the Complete Order Email to every order with an amount
-   * due. The button is enabled only when at least one such order exists, and
-   * the admin confirms before any email goes out. The backend sends at most
-   * one reminder per person and reports how many emails it sent.
-   */
-  async sendCompleteOrderEmails(): Promise<void> {
-    const organizationId = this.organizationId();
-    const due = this.dueOrders();
-    if (!organizationId || due.length === 0) {
-      this.setStatus('No orders have an amount due.', 'info');
-      return;
-    }
-    const orderWord = due.length === 1 ? 'order' : 'orders';
-    if (!(await confirmAction(
-      `Send the Complete Order Email to ${due.length} ${orderWord} with an amount due? Each person receives only one reminder.`,
-    ))) return;
-    this.sendingCompleteOrderEmail.set(true);
-    this.classService.sendCompleteOrderEmails(organizationId).subscribe({
-      next: (response) => {
-        this.sendingCompleteOrderEmail.set(false);
-        const payload = objectFromApi<{
-          sent_count?: unknown;
-          result?: { sent_count?: unknown };
-        }>(response);
-        const sent = numberValue(payload.sent_count ?? payload.result?.sent_count);
-        const count = sent > 0 ? sent : due.length;
-        this.setStatus(
-          `Complete Order Email sent to ${count} ${count === 1 ? 'order' : 'orders'}.`,
-          'success',
-        );
-        this.loadOrders();
-      },
-      error: (error: unknown) => {
-        this.sendingCompleteOrderEmail.set(false);
-        this.setStatus(validationErrorMessage(error, 'Unable to send Complete Order Email.'), 'error');
-      },
     });
   }
 

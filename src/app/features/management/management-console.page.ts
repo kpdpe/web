@@ -109,6 +109,29 @@ export class ManagementConsolePage implements OnInit {
     return this.isOrganizationType() || this.staffPrivilege('access_class');
   }
 
+  showRevenueChannels(): boolean {
+    return (
+      this.isPlatformDashboard() ||
+      this.isAllowedStoreManagement() ||
+      this.isAllowedEventManagement() ||
+      this.isAllowedRaffleManagement() ||
+      this.isAllowedAuctions() ||
+      this.isAllowedClass()
+    );
+  }
+
+  showBackOfficeTools(): boolean {
+    return (
+      this.isPlatformDashboard() ||
+      this.isAllowedReports() ||
+      this.showStaffMemberHeader() ||
+      this.isAllowedCRM() ||
+      this.isAllowedCommunity() ||
+      this.isAllowedPersonalization() ||
+      this.isAllowedOperations()
+    );
+  }
+
   showStaffMemberHeader(): boolean {
     return this.isPlatformDashboard() || this.isOrganizationType() || this.staffPrivilege('access_staff_member');
   }
@@ -147,7 +170,7 @@ export class ManagementConsolePage implements OnInit {
     return this.account?.accountType.toLowerCase() === 'organization';
   }
 
-  private isStaffMemberType(): boolean {
+  isStaffMemberType(): boolean {
     return this.account?.accountType.toLowerCase() === 'staff';
   }
 

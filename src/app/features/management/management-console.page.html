@@ -16,7 +16,7 @@
     </header>
     <section class="section-category-blocks mc-cards">
       <article class="container-fluid">
-        <div class="row dashboard-column-grid">
+        <div class="row dashboard-column-grid" [class.staff-permission-grid]="isStaffMemberType()">
           <div class="col-lg-3 col-md-12 col-sm-12 col-12 dashboard-column donation-column">
             <div class="offer-cards">
               <div class="offers-card-options">
@@ -60,6 +60,7 @@
                         </div>
                       </div>
                     </div>
+                    @if (isAllowedCampaignManagement()) {
                     <div class="col-lg-12 col-md-6 col-sm-6 col-12">
                       <div class="option-block">
                         <i class="informationIconsBlock">i</i>
@@ -106,6 +107,7 @@
                         </div>
                       </div>
                     </div>
+                    }
                   }
                   @if (isPlatformDashboard()) {
                     <div class="col-lg-6 col-md-6 col-sm-6 col-12">
@@ -178,6 +180,7 @@
             </div>
           </div>
 
+          @if (showRevenueChannels()) {
           <div
             id="organization-revenue-channels"
             tabindex="-1"
@@ -222,7 +225,7 @@
                             class="img-fluid option-blck-imges"
                             alt="Campaign"
                           />
-                          @if (isAllowedCampaignManagement()) {
+                          @if (isPlatformDashboard() || isAllowedCampaignManagement()) {
                             <a routerLink="/operations/campaigns" class="Option-small-title"
                               >Campaign <span class="light-text">Management</span></a
                             >
@@ -238,7 +241,7 @@
                           }
                         </div>
                         <div class="backside-card-view">
-                          @if (isAllowedCampaignManagement()) {
+                          @if (isPlatformDashboard() || isAllowedCampaignManagement()) {
                             <a routerLink="/operations/campaigns" class="Option-small-title"
                               >Campaign <span class="light-text">Management</span></a
                             >
@@ -260,6 +263,7 @@
                       </div>
                     </div>
                   }
+                  @if (isPlatformDashboard() || isAllowedStoreManagement()) {
                   <div class="col-lg-6 col-md-6 col-sm-6 col-12">
                     <div class="option-block">
                       <i class="informationIconsBlock">i</i>
@@ -313,6 +317,8 @@
                       </div>
                     </div>
                   </div>
+                  }
+                  @if (isPlatformDashboard() || isAllowedEventManagement()) {
                   <div class="col-lg-6 col-md-6 col-sm-6 col-12">
                     <div class="option-block special-offers">
                       <i class="informationIconsBlock">i</i>
@@ -366,6 +372,8 @@
                       </div>
                     </div>
                   </div>
+                  }
+                  @if (isPlatformDashboard() || isAllowedRaffleManagement()) {
                   <div class="col-lg-4 col-md-4 col-sm-6 col-12">
                     <div class="option-block">
                       <i class="informationIconsBlock">i</i>
@@ -419,6 +427,8 @@
                       </div>
                     </div>
                   </div>
+                  }
+                  @if (isPlatformDashboard() || isAllowedAuctions()) {
                   <div class="col-lg-4 col-md-4 col-sm-6 col-12">
                     <div class="option-block special-offers">
                       <i class="informationIconsBlock">i</i>
@@ -476,6 +486,8 @@
                       </div>
                     </div>
                   </div>
+                  }
+                  @if (isPlatformDashboard() || isAllowedClass()) {
                   <div class="col-lg-4 col-md-4 col-sm-6 col-12">
                     <div class="option-block special-offers">
                       <i class="informationIconsBlock">i</i>
@@ -529,11 +541,14 @@
                       </div>
                     </div>
                   </div>
+                  }
                 </div>
               </div>
             </div>
           </div>
+          }
 
+          @if (showBackOfficeTools()) {
           <div
             class="col-lg-5 col-md-12 col-sm-12 col-12 dashboard-column backoffice-column"
             [attr.id]="isPlatformDashboard() ? 'platform-operations' : null"
@@ -551,6 +566,7 @@
                     </h4>
                   </div>
                   @if (!isPlatformDashboard()) {
+                    @if (isAllowedReports()) {
                     <div class="col-lg-6 col-md-6 col-sm-6 col-12">
                       <div class="option-block">
                         <i class="informationIconsBlock">i</i>
@@ -592,6 +608,7 @@
                         </div>
                       </div>
                     </div>
+                    }
                   }
                   @if (showStaffMemberHeader()) {
                     <div class="col-lg-6 col-md-6 col-sm-6 col-12">
@@ -692,6 +709,7 @@
                       </article>
                     </div>
                   } @else {
+                    @if (isAllowedCRM()) {
                     <div class="col-lg-4 col-md-4 col-sm-6 col-12">
                       <div class="option-block">
                         <i class="informationIconsBlock">i</i>
@@ -734,6 +752,8 @@
                         </div>
                       </div>
                     </div>
+                    }
+                    @if (isAllowedCommunity()) {
                     <div class="col-lg-4 col-md-4 col-sm-6 col-12">
                       <div class="option-block">
                         <i class="informationIconsBlock">i</i>
@@ -776,6 +796,8 @@
                         </div>
                       </div>
                     </div>
+                    }
+                    @if (isAllowedPersonalization()) {
                     <div class="col-lg-4 col-md-4 col-sm-6 col-12">
                       <div class="option-block">
                         <i class="informationIconsBlock">i</i>
@@ -822,6 +844,7 @@
                         </div>
                       </div>
                     </div>
+                    }
                   }
                   @if (isAllowedOperations()) {
                     <div class="col-lg-12 col-md-12 col-sm-6 col-12">
@@ -841,11 +864,12 @@
                         </div>
                       </div>
                     </div>
-                  }
+                }
                 </div>
               </div>
             </div>
           </div>
+          }
         </div>
       </article>
     </section>

@@ -185,6 +185,20 @@ export function saveIntakeSettings(workflow: IntakeWorkflow): void {
           workflow.status('error', 'The server did not confirm the measurement setting. Your draft is preserved. Reload and retry.');
           return;
         }
+        if (submitted['allow_tracking_code'] === true) {
+          const requestedTracking = recordValue(submitted['tracking_code']);
+          const savedTracking = recordValue(settings['tracking_code']);
+          const trackingEnabled =
+            settings['allow_tracking_code'] === true ||
+            settings['allow_tracking_code'] === 'true';
+          if (!trackingEnabled || savedTracking?.['label'] !== requestedTracking?.['label']) {
+            workflow.status(
+              'error',
+              'The server did not confirm the Tracking Label. Your draft is preserved. Reload and retry.',
+            );
+            return;
+          }
+        }
         const requested = recordValue(submitted['additional_information']);
         const returned = recordValue(settings['additional_information']);
         const expectedFields = requested?.['fields'] as Array<{ datafield_id: string; enabled?: boolean }> ?? [];

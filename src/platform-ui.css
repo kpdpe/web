@@ -6018,6 +6018,17 @@ body .platform-intake-action-buttons .custom-btn {
   margin: 10px 0 0;
 }
 
+/* Permission-filtered staff modules should use the available dashboard width. */
+.management-operations-block .dashboard-column-grid.staff-permission-grid {
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+
+@media (max-width: 1100px) {
+  .management-operations-block .dashboard-column-grid.staff-permission-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* Platform Growth: two rows of two modules, stacked on narrow screens. */
 .management-operations-block .dashboard-tile-grid.platform-growth-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));

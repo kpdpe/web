@@ -45,6 +45,7 @@ import {
   createIntakeForm,
   createDonationAmount,
   intakePayload,
+  normalizeIntakeSettings,
 } from '../../shared/intake-editor/intake-form';
 import { IntakeEditorComponent } from '../../shared/intake-editor/intake-editor.component';
 import { IntakeBankAccount } from '../../shared/ui/intake-bank-account.component';
@@ -939,7 +940,7 @@ export class CampaignEditPage implements OnInit {
       this.campaignService.updateCampaignIntakeSettings(id, { intake_settings: settings }),
     reset: (id) => this.campaignService.resetCampaignIntakeSettings(id),
     normalize: (settings) => {
-      const intake = recordFromResponse(settings, 'intake_settings');
+      const intake = normalizeIntakeSettings(settings);
       this.savedGivingIntake = intake;
       if (this.intakeLoaded()) this.givingModelEstablished = true;
       else this.restoreGivingFromIntake();
@@ -1016,6 +1017,24 @@ export class CampaignEditPage implements OnInit {
     resultType: 'poster' | 'qrcode' | 'donate_button' | 'iframe',
   ): void {
     downloadCampaignAsset(this.downloadWorkflow, eventType, resultType);
+  }
+
+  handlePublishedAction(action: Record<string, unknown>): void {
+    const actionType = stringValue(action['action_type']).replace(/[^a-z]/gi, '').toLowerCase();
+    if (actionType.includes('poster')) {
+      this.downloadAsset('campaign_poster', 'poster');
+      return;
+    }
+
+    if (actionType === 'stopjourney') {
+      if (this.supportContext) {
+        void this.router.navigate([this.managementPath], {
+          queryParams: { organization: this.organizationId() },
+        });
+      } else {
+        void this.router.navigate([this.managementPath]);
+      }
+    }
   }
 
   async copyDownloadCode(): Promise<void> {
@@ -1452,12 +1471,6 @@ function formatDisplayDate(value: unknown): string {
 function numberOrNull(value: unknown): number | null {
   const parsed = Number(value ?? NaN);
   return Number.isFinite(parsed) ? parsed : null;
-}
-
-function recordFromResponse(response: unknown, key: string): Record<string, unknown> {
-  const record = recordValue(response);
-  const keyed = recordValue(record?.[key]);
-  return keyed ?? record ?? {};
 }
 
 function arrayFromResponse<T>(response: unknown, key: string): T[] {
