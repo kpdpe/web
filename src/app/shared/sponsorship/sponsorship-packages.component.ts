@@ -69,8 +69,11 @@ export class SponsorshipPackagesComponent implements OnChanges {
   readonly raffleLoading = signal(false);
   readonly raffleError = signal('');
   private raffleGeneration = 0;
+  // Raffle benefits are only offered for raffle events (GIVE-3067). Raffle is
+  // managed separately, so auction sponsorship packages must not show the
+  // "Included raffle tickets" section or the "Add raffle bundle" button.
   get supportsRaffleBenefits(): boolean {
-    return this.eventType === 'raffle' || this.eventType === 'auction';
+    return this.eventType === 'raffle';
   }
   readonly prizeFields = { text: 'name', value: 'raffle_prize_id' };
   readonly bundleFields = { text: 'name', value: 'bundle_id' };
@@ -343,9 +346,12 @@ export class SponsorshipPackagesComponent implements OnChanges {
       this.form.markAllAsTouched();
       return this.error('Complete the required package fields with valid values.');
     }
+    // Raffle benefits are only offered for raffle events (GIVE-3067). A package
+    // edited here keeps any raffle bundles already stored on it; the form no
+    // longer lets anyone add or change them for other event types.
     const allocations = this.supportsRaffleBenefits
       ? this.raffleAllocations.getRawValue()
-      : [];
+      : (this.loadedPackage?.included_raffle_bundles ?? []);
     if (this.supportsRaffleBenefits) {
       if (this.raffleLoading() || this.raffleError())
         return this.error('Load raffle prizes and bundles before saving.');

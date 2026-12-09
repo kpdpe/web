@@ -126,8 +126,9 @@ describe('Event sponsorship HTTP persistence workflow', () => {
 
   it('loads event bundles and only available prizes, requiring an allocation', async () => {
     vi.mocked(page.loadRaffleOptions).mockRestore();
+    page.eventType = 'raffle';
     const loading = page.loadRaffleOptions();
-    req('GET', '/organization/org-1/tickets/event-1').flush({ event: { raffle_bundles: [
+    req('GET', '/organization/org-1/raffles/event-1').flush({ event: { raffle_bundles: [
       { bundle_id: 'bundle', name: 'Five entries', entries_per_bundle: 5, available: true },
     ] } });
     req('GET', '/organization/org-1/raffles/event-1/prizes').flush([
@@ -144,10 +145,11 @@ describe('Event sponsorship HTTP persistence workflow', () => {
   });
   it('keeps allocations on catalog failure and blocks saving', async () => {
     vi.mocked(page.loadRaffleOptions).mockRestore();
+    page.eventType = 'raffle';
     page.raffleBundles.set([{ bundle_id: 'bundle', name: 'Five entries', entries_per_bundle: 5, available: true }]);
     page.addRaffleBundle();
     const loading = page.loadRaffleOptions();
-    req('GET', '/organization/org-1/tickets/event-1').flush({}, { status: 500, statusText: 'failed' });
+    req('GET', '/organization/org-1/raffles/event-1').flush({}, { status: 500, statusText: 'failed' });
     req('GET', '/organization/org-1/raffles/event-1/prizes').flush([]);
     await loading;
     expect(page.raffleError()).toContain('Retry');
@@ -181,6 +183,51 @@ describe('Event sponsorship HTTP persistence workflow', () => {
     page.raffleError.set('Catalog unavailable');
     page.addRaffleBundle();
     expect(page.raffleAllocations.length).toBe(0);
+  });
+  it('does not offer raffle benefits for auction packages (GIVE-3067)', async () => {
+    page.eventType = 'auction';
+    expect(page.supportsRaffleBenefits).toBe(false);
+    expect(page.canAddRaffleBundle()).toBe(false);
+    vi.mocked(page.loadRaffleOptions).mockRestore();
+    await page.loadRaffleOptions();
+    http.expectNone(request => request.url.includes('/raffles/') || request.url.includes('/auctions/'));
+    expect(page.rafflePrizes()).toEqual([]);
+    expect(page.raffleBundles()).toEqual([]);
+    expect(page.raffleAllocations.length).toBe(0);
+  });
+  it('saves auction packages without raffle allocations (GIVE-3067)', async () => {
+    page.eventType = 'auction';
+    const init = page.startNew();
+    req('GET', '/utility/images/sponsorship-package').flush({ images: [] });
+    await init;
+    page.form.patchValue({ ...pkg, price: 100, quantity_available: 2 });
+    const saving = page.save();
+    const create = req('POST', '/organization/org-1/sponsorship/packages');
+    expect(create.request.body.sponsorship_package.included_raffle_bundles).toEqual([]);
+    create.flush(pkg);
+    await Promise.resolve();
+    req('GET', '/organization/org-1/sponsorship/packages').flush({ sponsorship_packages: [pkg] });
+    await saving;
+    expect(page.failed()).toBe(false);
+    expect(page.message()).toBe('Sponsorship package saved.');
+  });
+  it('keeps raffle bundles already stored on an auction package when it is saved (GIVE-3067)', async () => {
+    page.eventType = 'auction';
+    const stored = [{ prize_id: 'prize', bundle_id: 'bundle', bundle_quantity: 2 }];
+    const editing = page.edit({ ...pkg, included_raffle_bundles: stored });
+    req('GET', '/organization/org-1/sponsorship/packages/pkg-1').flush({ ...pkg, included_raffle_bundles: stored });
+    await Promise.resolve();
+    req('GET', '/utility/images/sponsorship-package').flush({ images: [] });
+    await editing;
+    expect(page.editing()).toBe(true);
+    const saving = page.save();
+    const update = req('PUT', '/organization/org-1/sponsorship/packages/pkg-1');
+    expect(update.request.body.sponsorship_package.included_raffle_bundles).toEqual(stored);
+    update.flush({});
+    await Promise.resolve();
+    req('GET', '/organization/org-1/sponsorship/packages').flush([{ ...pkg, included_raffle_bundles: stored }]);
+    await saving;
+    expect(page.failed()).toBe(false);
   });
   it('opens management without starting Add unless explicitly requested', async () => {
     const load = vi.spyOn(page, 'load').mockResolvedValue();
