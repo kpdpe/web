@@ -32,7 +32,6 @@ import {
   createIntakeForm,
   createDonationAmount,
   intakePayload,
-  normalizeIntakeSettings,
 } from '../../shared/intake-editor/intake-form';
 import { IntakeEditorComponent } from '../../shared/intake-editor/intake-editor.component';
 import { IntakeBankAccount } from '../../shared/ui/intake-bank-account.component';
@@ -649,7 +648,7 @@ export class HomePageConfigurationPage {
     load: (id) => this.homePage.getIntakeSettings(id),
     save: (id, settings) => this.homePage.updateIntakeSettings(id, settings),
     reset: (id) => this.homePage.resetIntakeSettings(id),
-    normalize: normalizeIntakeSettings,
+    normalize: (settings) => settings,
   };
 
   saveIntake(): void {

@@ -6,12 +6,6 @@ import type { RegistrationField } from "../registration-additional-info/registra
 
 /** Context preserves existing Campaign and Home Page defaults and validators. */
 export type IntakeContext = "campaign" | "home";
-export function normalizeIntakeSettings(
-  response: Record<string, unknown>,
-): Record<string, unknown> {
-  return recordValue(response["intake_settings"]) ?? response;
-}
-
 export function createIntakeForm(builder: FormBuilder, context: IntakeContext) {
   return builder.group({
     intervalConfigurations: new FormControl<DonationIntervalConfiguration[] | null>(null),
@@ -213,11 +207,13 @@ export function intakePayload(
       context === "home"
         ? (value.recurringFrequencies ?? ["onetime"])
         : value.recurringFrequencies,
-    tracking_code: trackingCodeSettings(
-      value.allowTrackingCode === true,
-      value.trackingLabel ?? "",
-      value.trackingCodes ?? "",
-    ),
+    tracking_code: value.allowTrackingCode
+      ? {
+          label: value.trackingLabel,
+          codes: splitCsv(value.trackingCodes).join(","),
+          code_list: splitCsv(value.trackingCodes),
+        }
+      : undefined,
     allow_tracking_code: value.allowTrackingCode,
     allow_swift_payments: value.allowSwiftPayments,
     allow_crypto_payment: value.allowCryptoPayment,
@@ -241,18 +237,10 @@ export function intakePreviewSettings(
 ): Record<string, unknown> | null {
   if (!hasUnsavedChanges) return null;
   const value = form.getRawValue();
-  const previewSettings = {
-    use_organization_branding: value.useOrganizationBranding === true,
-    allow_tracking_code: value.allowTrackingCode === true,
-    tracking_code: trackingCodeSettings(
-      value.allowTrackingCode === true,
-      value.trackingLabel ?? "",
-      value.trackingCodes ?? "",
-    ),
-  };
-  if (value.intervalConfigurations === null) return previewSettings;
+  const brandingSettings = { use_organization_branding: value.useOrganizationBranding === true,};
+  if (value.intervalConfigurations === null) return brandingSettings;
   return {
-    ...previewSettings,
+    ...brandingSettings,
     interval_configurations: value.intervalConfigurations,
     recurring_frequencies: value.recurringFrequencies,
     default_frequency: value.defaultFrequency,
@@ -302,17 +290,4 @@ function splitCsv(value: unknown): string[] {
     .split(",")
     .map((item) => item.trim())
     .filter(Boolean);
-}
-function trackingCodeSettings(
-  enabled: boolean,
-  label: string,
-  codes: string,
-): Record<string, unknown> | undefined {
-  if (!enabled) return undefined;
-  const codeList = splitCsv(codes);
-  return {
-    label,
-    codes: codeList.join(","),
-    code_list: codeList,
-  };
 }

@@ -2,7 +2,7 @@ import * as promoCodeApi from '../../shared/promo-codes/promo-code-api';
 export { arrayFromApi, objectFromApi } from '../../core/api/api-response';
 import { ClassSchedule } from './class-schedule';
 import { arrayFromApi, assertApiSuccess } from '../../core/api/api-response';
-import { recordValue, stringValue } from '../../shared/forms/value-conversion';
+import { recordValue, stringValue, numberValue } from '../../shared/forms/value-conversion';
 import { Injectable } from '@angular/core';
 import { Observable, map, forkJoin, of, switchMap } from 'rxjs';
 import { ApiClientService } from '../../core/api/api-client.service';
@@ -72,7 +72,37 @@ export interface ClassOrder {
   readonly email?: string;
   readonly notes?: string;
   readonly total_amount?: number;
+  readonly amount_due?: number;
   readonly signup_items?: readonly unknown[];
+}
+
+/**
+ * Order statuses that still owe money. Paid and refunded orders never have an
+ * amount due, and anything else (for example cancelled) is not chased either.
+ * GIVE-2980: the Complete Order Email goes only to orders with an amount due.
+ */
+const AMOUNT_DUE_ORDER_STATUSES: readonly string[] = [
+  'ordered',
+  'pending',
+  'pending_payment',
+  'pending_settlement',
+];
+
+export function classOrderAmountDue(order: ClassOrder): number {
+  // Prefer an explicit amount due from the API when it sends one.
+  if (order.amount_due != null) return Math.max(0, numberValue(order.amount_due));
+  // Otherwise an unpaid order's total is the amount due.
+  const status = stringValue(order.status_state).trim().toLowerCase();
+  if (!AMOUNT_DUE_ORDER_STATUSES.includes(status)) return 0;
+  return Math.max(0, numberValue(order.total_amount));
+}
+
+export function hasAmountDue(order: ClassOrder): boolean {
+  return classOrderAmountDue(order) > 0;
+}
+
+export function dueClassOrders(orders: readonly ClassOrder[]): ClassOrder[] {
+  return orders.filter(hasAmountDue);
 }
 
 export interface ClassPromoCode {
@@ -224,6 +254,22 @@ export class ClassService {
   getOrganizationClassOrders(organizationId: string): Observable<unknown> {
     return this.api
       .get<unknown>(`/organization/${organizationId}/classes/orders`)
+      .pipe(map(assertApiSuccess));
+  }
+
+  /**
+   * GIVE-2980: ask the backend to send the Complete Order Email to every
+   * class order that has an amount due. The backend finds the due orders,
+   * checks class availability, sends one reminder per person, and reports
+   * how many emails it sent. The endpoint does not exist yet; until the
+   * backend lands it, this call fails and the page shows the API error.
+   */
+  sendCompleteOrderEmails(organizationId: string): Observable<unknown> {
+    return this.api
+      .post<unknown, object>(
+        `/organization/${organizationId}/classes/orders/send-complete-order-email`,
+        {},
+      )
       .pipe(map(assertApiSuccess));
   }
 

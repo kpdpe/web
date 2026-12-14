@@ -139,7 +139,7 @@
                         resourceType="campaign" [savedDraft]="guidedSavedOnly()" [guidedAvailable]="!guidedSavedOnly()"
                         [busy]="downloadingAsset()"
                         [actions]="[{ action_type: 'download_campaign_poster', label: 'Download Poster' }]"
-                        (action)="handlePublishedAction($event)"
+                        (action)="downloadAsset('campaign_poster', 'poster')"
                         [data]="{
                           result: {
                             campaign_id: campaignId(),

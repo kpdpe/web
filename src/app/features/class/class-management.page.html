@@ -348,6 +348,23 @@
                   }
 
                   @if (activeTab() === 'orders') {
+                    <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+                      <button
+                        ejs-button
+                        type="button"
+                        class="btn custom-btn addstoreBtn py-2 platform-action-forward"
+                        iconCss="bi bi-envelope"
+                        [disabled]="dueOrders().length === 0 || sendingCompleteOrderEmail()"
+                        (click)="sendCompleteOrderEmails()"
+                      >{{ sendingCompleteOrderEmail() ? 'Sending…' : 'Send Complete Order Email' }}</button>
+                      <span class="text-muted">
+                        @if (dueOrders().length > 0) {
+                          {{ dueOrders().length }} {{ dueOrders().length === 1 ? 'order has' : 'orders have' }} an amount due.
+                        } @else {
+                          No orders have an amount due.
+                        }
+                      </span>
+                    </div>
                     <div class="table-responsive table-shield-box">
                       <ejs-grid
                         #grid
