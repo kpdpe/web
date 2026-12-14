@@ -261,8 +261,7 @@ export class ClassService {
    * GIVE-2980: ask the backend to send the Complete Order Email to every
    * class order that has an amount due. The backend finds the due orders,
    * checks class availability, sends one reminder per person, and reports
-   * how many emails it sent. The endpoint does not exist yet; until the
-   * backend lands it, this call fails and the page shows the API error.
+   * how many emails it sent and skipped.
    */
   sendCompleteOrderEmails(organizationId: string): Observable<unknown> {
     return this.api

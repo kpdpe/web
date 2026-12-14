@@ -337,12 +337,19 @@ export class ClassManagementPage implements OnInit {
         this.sendingCompleteOrderEmail.set(false);
         const payload = objectFromApi<{
           sent_count?: unknown;
-          result?: { sent_count?: unknown };
+          skipped_count?: unknown;
+          result?: { sent_count?: unknown; skipped_count?: unknown };
         }>(response);
-        const sent = numberValue(payload.sent_count ?? payload.result?.sent_count);
-        const count = sent > 0 ? sent : due.length;
+        const rawSent = payload.sent_count ?? payload.result?.sent_count;
+        const rawSkipped = payload.skipped_count ?? payload.result?.skipped_count;
+        // Only fall back to the due count when the backend did not report
+        // a count at all. A reported 0 is a real result (every due order
+        // was already reminded or skipped) and must be shown as 0.
+        const count = rawSent === undefined || rawSent === null ? due.length : numberValue(rawSent);
+        const skipped = rawSkipped === undefined || rawSkipped === null ? null : numberValue(rawSkipped);
+        const skippedNote = skipped !== null && skipped > 0 ? ` (${skipped} skipped)` : '';
         this.setStatus(
-          `Complete Order Email sent to ${count} ${count === 1 ? 'order' : 'orders'}.`,
+          `Complete Order Email sent to ${count} ${count === 1 ? 'order' : 'orders'}${skippedNote}.`,
           'success',
         );
         this.loadOrders();
