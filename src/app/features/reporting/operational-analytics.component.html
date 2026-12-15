@@ -176,6 +176,20 @@
         />
       </section>
     </div>
+    @if (report === 'channelactivity') {
+      <section>
+        @if (activitySummaryError()) {
+          <p role="alert">Channel Activity Summary is unavailable. Apply the filters again to retry.</p>
+        } @else {
+          <app-analytics-table
+            title="Channel Activity Summary"
+            [fields]="activitySummaryFields"
+            [rows]="activitySummary()"
+            [searchable]="false"
+          />
+        }
+      </section>
+    }
     @if (v.additional.length) {
       <details class="extra">
         <summary>{{ v.additionalTitle }}</summary>

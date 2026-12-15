@@ -72,6 +72,12 @@ const segmentFields: Col[] = [
   ['amount', 'Donations', 'C2'],
   ['avg', 'Avg. per donor', 'C2'],
 ];
+const activitySummaryFields: Col[] = [
+  ['channel', 'Channel'],
+  ['created', 'Created', 'N0'],
+  ['running', 'Open', 'N0'],
+  ['expired', 'Closed', 'N0'],
+];
 const details: Record<string, Col[]> = {
   channelactivity: [
     ['date', 'Date'],
@@ -148,6 +154,10 @@ export class OperationalAnalyticsComponent implements OnChanges, OnDestroy {
   readonly sum = sum;
   readonly titles = titles;
   readonly details = details;
+  readonly activitySummaryFields = activitySummaryFields;
+  readonly activitySummary = signal<readonly RecordRow[]>([]);
+  readonly activitySummaryError = signal(false);
+  private activityRequest?: Subscription;
   readonly axis = {
     valueType: 'Category',
     labelIntersectAction: 'Rotate45',
@@ -164,6 +174,9 @@ export class OperationalAnalyticsComponent implements OnChanges, OnDestroy {
       this.loading.set(false);
       this.selected.set('');
       this.code.set('');
+      this.activityRequest?.unsubscribe();
+      this.activitySummary.set([]);
+      this.activitySummaryError.set(false);
       this.context.set({
         report: this.report,
         zone: this.zone,
@@ -186,10 +199,47 @@ export class OperationalAnalyticsComponent implements OnChanges, OnDestroy {
           });
       }
     }
-    if (this.report === 'channelactivity') this.source.set(this.channelRows);
+    if (this.report === 'channelactivity') {
+      this.source.set(this.channelRows);
+      if (changes['report'] || changes['criteria'] || changes['sample']) {
+        // Channel Activity Summary (Created/Open/Closed per channel, including
+        // Class) comes from the subscription summary API, not the SQL ledger.
+        this.activityRequest = this.api
+          .getChannelActivities(
+            this.criteria.organizationId,
+            dateString(this.criteria.startDate),
+            dateString(this.criteria.endDate),
+            this.sample,
+          )
+          .subscribe({
+            next: (response) => {
+              const summary = response['summary'];
+              const rows =
+                typeof summary === 'object' && summary !== null
+                  ? Object.values(summary as Record<string, Record<string, unknown>>)
+                      .filter((row) => row && typeof row === 'object')
+                      .map((row) => ({
+                        channel:
+                          String(row['capability'] ?? '').toLowerCase() === 'class'
+                            ? 'Class'
+                            : String(row['capability'] ?? '')
+                                .replace(/_/g, ' ')
+                                .replace(/\b\w/g, (letter) => letter.toUpperCase()),
+                        created: Number(row['created'] ?? 0),
+                        running: Number(row['running'] ?? 0),
+                        expired: Number(row['expired'] ?? 0),
+                      }))
+                  : [];
+              this.activitySummary.set(rows);
+            },
+            error: () => this.activitySummaryError.set(true),
+          });
+      }
+    }
   }
   ngOnDestroy() {
     this.request?.unsubscribe();
+    this.activityRequest?.unsubscribe();
   }
   readonly ledger = computed(() =>
     ledger(this.source(), this.context().zone, this.context().report === 'channelactivity'),
