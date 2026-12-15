@@ -52,6 +52,8 @@ export const PLATFORM_ICONS = {
   "referrals": "/assets/images/new-ui-image/referral-program.png",
   "disputes": "/assets/images/new-ui-image/icons-crm-op/disputes.png",
   "transactions": "/assets/images/new-ui-image/icons-crm-op/transactions.png",
+  "socialPerformance": "/assets/web-source/images/new-ui-image/services-slider/services-inner-images/online-share.png",
+  "communicationHistory": "/assets/images/new-ui-image/time-management.png",
   "emailOverview": "/assets/images/new-ui-image/icons-crm-op/email-review.png",
   "engagementActivity": "/assets/images/new-ui-image/icons-crm-op/engagement.png",
   "revenueImpact": "/assets/images/new-ui-image/icons-crm-op/revenue-impact.png",

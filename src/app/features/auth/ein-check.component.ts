@@ -1,3 +1,5 @@
+import { PasswordRequirementsComponent } from '../../shared/forms/password-requirements.component';
+import { PasswordFieldComponent } from '../../shared/forms/password-field.component';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -9,7 +11,7 @@ import { AuthService } from '../../core/auth/auth.service';
 
 @Component({
   selector: 'app-eincheck',
-  imports: [ReactiveFormsModule, ButtonModule, TextBoxModule],
+  imports: [PasswordRequirementsComponent, PasswordFieldComponent, ReactiveFormsModule, ButtonModule, TextBoxModule],
   host: { class: 'web-source-page' },
   templateUrl: './ein-check.component.html',
   styleUrl: './ein-check.component.css',

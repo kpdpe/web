@@ -1,3 +1,4 @@
+import { permits, routeAllowed } from '../../core/auth/operations-modules';
 import { DashboardBreakdownComponent, summarizeBreakdown } from './dashboard-breakdown.component';
 import { OperationsHealthComponent } from './operations-health.component';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -74,7 +75,7 @@ export class CampaignOverviewComponent {
       const organization = this.organizationId(), months = this.months(); this.revision();
       untracked(() => {
         this.snapshot.set(null); this.error.set(''); this.loading.set(false);
-        if (!session || !access.allowed || (!access.can_delegate && !access.is_platform_operator)) return;
+        if (!session || !permits(access, 'Campaigns')) return;
         this.loading.set(true);
         const request = this.campaigns.getPlatformCampaignOverview(months, organization).subscribe({
           next: data => { this.snapshot.set(data); if (!this.currency()) this.currency.set(data.totals.find(row => /^[A-Z]{3}$/.test(row.currency))?.currency ?? ''); this.loading.set(false); },

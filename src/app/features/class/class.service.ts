@@ -1,9 +1,10 @@
 import * as promoCodeApi from '../../shared/promo-codes/promo-code-api';
 export { arrayFromApi, objectFromApi } from '../../core/api/api-response';
 import { ClassSchedule } from './class-schedule';
-import { assertApiSuccess } from '../../core/api/api-response';
+import { arrayFromApi, assertApiSuccess } from '../../core/api/api-response';
+import { recordValue, stringValue, numberValue } from '../../shared/forms/value-conversion';
 import { Injectable } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { Observable, map, forkJoin, of, switchMap } from 'rxjs';
 import { ApiClientService } from '../../core/api/api-client.service';
 
 export interface ClassRecord {
@@ -55,9 +56,11 @@ export interface ClassEnrollment {
   readonly class_id?: string;
   readonly name?: string;
   readonly class_name?: string;
+  readonly class_date_time?: string;
   readonly class_date_time_str?: string;
   readonly signup_count?: number;
   readonly available_capacity?: number;
+  readonly max_capacity?: number;
 }
 
 export interface ClassOrder {
@@ -69,7 +72,37 @@ export interface ClassOrder {
   readonly email?: string;
   readonly notes?: string;
   readonly total_amount?: number;
+  readonly amount_due?: number;
   readonly signup_items?: readonly unknown[];
+}
+
+/**
+ * Order statuses that still owe money. Paid and refunded orders never have an
+ * amount due, and anything else (for example cancelled) is not chased either.
+ * GIVE-2980: the Complete Order Email goes only to orders with an amount due.
+ */
+const AMOUNT_DUE_ORDER_STATUSES: readonly string[] = [
+  'ordered',
+  'pending',
+  'pending_payment',
+  'pending_settlement',
+];
+
+export function classOrderAmountDue(order: ClassOrder): number {
+  // Prefer an explicit amount due from the API when it sends one.
+  if (order.amount_due != null) return Math.max(0, numberValue(order.amount_due));
+  // Otherwise an unpaid order's total is the amount due.
+  const status = stringValue(order.status_state).trim().toLowerCase();
+  if (!AMOUNT_DUE_ORDER_STATUSES.includes(status)) return 0;
+  return Math.max(0, numberValue(order.total_amount));
+}
+
+export function hasAmountDue(order: ClassOrder): boolean {
+  return classOrderAmountDue(order) > 0;
+}
+
+export function dueClassOrders(orders: readonly ClassOrder[]): ClassOrder[] {
+  return orders.filter(hasAmountDue);
 }
 
 export interface ClassPromoCode {
@@ -102,7 +135,15 @@ export interface TransportationService {
   };
 }
 
+interface PickupContactInformation {
+  readonly name?: string;
+  readonly email?: string;
+  readonly phone?: string;
+}
+
 export interface ScheduledPickup {
+  readonly contact_information?: PickupContactInformation | null;
+  readonly transportation_contact_info?: PickupContactInformation | null;
   readonly pickup_id?: string;
   readonly active_class_id?: string;
   readonly contact_information_name?: string;
@@ -216,6 +257,21 @@ export class ClassService {
       .pipe(map(assertApiSuccess));
   }
 
+  /**
+   * GIVE-2980: ask the backend to send the Complete Order Email to every
+   * class order that has an amount due. The backend finds the due orders,
+   * checks class availability, sends one reminder per person, and reports
+   * how many emails it sent and skipped.
+   */
+  sendCompleteOrderEmails(organizationId: string): Observable<unknown> {
+    return this.api
+      .post<unknown, object>(
+        `/organization/${organizationId}/classes/orders/send-complete-order-email`,
+        {},
+      )
+      .pipe(map(assertApiSuccess));
+  }
+
   getClassOrderDetails(organizationId: string, orderId: string): Observable<unknown> {
     return this.api
       .get<unknown>(`/organization/${organizationId}/classes/orders/${orderId}/info`)
@@ -232,10 +288,10 @@ export class ClassService {
       .pipe(map(assertApiSuccess));
   }
 
-  getOrganizationClassEnrollment(organizationId: string): Observable<unknown> {
+  getOrganizationClassEnrollment(organizationId: string): Observable<readonly ClassEnrollment[]> {
     return this.api
       .get<unknown>(`/organization/${organizationId}/classes/enrollment`)
-      .pipe(map(assertApiSuccess));
+      .pipe(map(assertApiSuccess), map(normalizeClassEnrollment));
   }
 
   getClassFields(organizationId: string, classId: string): Observable<unknown> {
@@ -309,6 +365,42 @@ export class ClassService {
     return this.api
       .get<unknown>(`/organization/${organizationId}/transportation/services`)
       .pipe(map(assertApiSuccess));
+  }
+
+  getTransportationServiceInfo(organizationId: string): Observable<unknown> {
+    return this.api
+      .get<unknown>(`/organization/${organizationId}/transportation/services/info`)
+      .pipe(map(assertApiSuccess));
+  }
+
+  /** Restore the original class editor's transportation questions without duplicating existing fields. */
+  ensureTransportationFields(organizationId: string, classId: string): Observable<unknown> {
+    return forkJoin({
+      settings: this.getTransportationServiceInfo(organizationId),
+      fields: this.getClassFields(organizationId, classId),
+    }).pipe(switchMap(({ settings, fields }) => {
+      const templates = arrayFromApi<Record<string, unknown>>(settings, 'require_data_fields');
+      if (!templates.length) throw new Error('Transportation registration questions are unavailable.');
+      const existing = arrayFromApi<Record<string, unknown>>(fields, 'fields', 'datafields');
+      const privateIds = new Set(existing.map(field => String(field['private_id'] ?? '').trim()).filter(Boolean));
+      const missing = templates.filter(field => !privateIds.has(String(field['private_id'] ?? '').trim()));
+      if (!missing.length) return of(null);
+      const requiredLabels = ['Contact Person', 'Contact Email', 'Pickup Location'];
+      const transportationFields = missing.map((field, index) => {
+        const privateId = String(field['private_id'] ?? '').trim();
+        if (!privateId) throw new Error('A transportation question is missing its identifier.');
+        const type = String(field['type'] ?? '').toLowerCase();
+        return {
+          ...field, datafield_id: '', private_id: privateId, source: 'class', source_id: classId,
+          type: type === 'bool' || type === 'boolean' ? 'Boolean' : type.charAt(0).toUpperCase() + type.slice(1),
+          required: requiredLabels.includes(String(field['label'])) || field['required'] === true,
+          display_order: existing.length + index + 1,
+        };
+      });
+      return this.saveClassFields(organizationId, classId, {
+        source: 'class', source_id: classId, datafield: null, transportation_datafields: transportationFields,
+      });
+    }));
   }
 
   getTransportationServiceDetails(organizationId: string, serviceId: string): Observable<unknown> {
@@ -387,4 +479,91 @@ export class ClassService {
       )
       .pipe(map(assertApiSuccess));
   }
+}
+
+function normalizeClassEnrollment(response: unknown): readonly ClassEnrollment[] {
+  const envelope = recordValue(response);
+  if (Array.isArray(response)) {
+    return normalizeFlatEnrollmentRows(arrayFromApi<ClassEnrollment>(response));
+  }
+  if (Array.isArray(envelope?.['data'])) {
+    return normalizeFlatEnrollmentRows(
+      arrayFromApi<ClassEnrollment>(envelope['data']),
+    );
+  }
+  const payload = recordValue(envelope?.['data']) ?? envelope;
+  if (!payload) throw new Error('The server returned an invalid class enrollment response.');
+
+  const flatRows = arrayFromApi<ClassEnrollment>(payload, 'enrollment', 'enrollmentList');
+  if (Array.isArray(payload['enrollment']) || Array.isArray(payload['enrollmentList'])) {
+    return normalizeFlatEnrollmentRows(flatRows);
+  }
+
+  const enrollmentByClass = recordValue(payload['class_enrollment']);
+  if (!enrollmentByClass) {
+    throw new Error('The server returned an invalid class enrollment response.');
+  }
+  const classes = arrayFromApi<ClassRecord>(payload, 'classes');
+  const rows: ClassEnrollment[] = [];
+  const seen = new Set<string>();
+
+  for (const [classId, enrollments] of Object.entries(enrollmentByClass)) {
+    if (!Array.isArray(enrollments)) {
+      throw new Error('The server returned invalid class enrollment records.');
+    }
+    const classInfo = classes.find((item) => item.class_id === classId);
+    for (const value of enrollments) {
+      const enrollment = recordValue(value);
+      if (!enrollment) {
+        throw new Error('The server returned invalid class enrollment records.');
+      }
+      const enrollmentClassId = stringValue(enrollment['class_id'] || classId);
+      const classDateTime = stringValue(enrollment['class_date_time']);
+      const maxCapacity = Number(enrollment['max_capacity']);
+      const availableCapacity = Number(enrollment['available_capacity']);
+      if (
+        !enrollmentClassId ||
+        !classDateTime ||
+        enrollment['max_capacity'] === null ||
+        enrollment['max_capacity'] === undefined ||
+        enrollment['available_capacity'] === null ||
+        enrollment['available_capacity'] === undefined ||
+        !Number.isFinite(maxCapacity) ||
+        !Number.isFinite(availableCapacity)
+      ) {
+        throw new Error('The server returned invalid class enrollment records.');
+      }
+      const signupCount = maxCapacity - availableCapacity;
+      if (signupCount < 1) continue;
+      // if (signupCount < 0) continue;
+      const uniqueKey = `${enrollmentClassId}_${classDateTime}`;
+      if (seen.has(uniqueKey)) continue;
+      seen.add(uniqueKey);
+      rows.push({
+        class_id: enrollmentClassId,
+        class_name: stringValue(classInfo?.name || enrollment['class_name']),
+        class_date_time: classDateTime,
+        class_date_time_str: classDateTime,
+        signup_count: signupCount,
+        available_capacity: availableCapacity,
+        max_capacity: maxCapacity,
+      });
+    }
+  }
+
+  return rows;
+}
+
+function normalizeFlatEnrollmentRows(
+  enrollments: readonly ClassEnrollment[],
+): readonly ClassEnrollment[] {
+  return enrollments
+    .map((row) => ({
+      ...row,
+      signup_count: Number(
+        row.signup_count ?? (Number(row.max_capacity) - Number(row.available_capacity)),
+      ),
+    }))
+    .filter((row) => Number.isFinite(row.signup_count) && Number(row.signup_count) > 0);
+    // .filter((row) => Number.isFinite(row.signup_count) && Number(row.signup_count) >= 0);
 }

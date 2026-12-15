@@ -1,3 +1,4 @@
+import { permits, routeAllowed } from '../../core/auth/operations-modules';
 import { AccountWorkspaceHeaderComponent } from '../../shared/layout/account-workspace-header.component';
 import { ManagementBannerComponent } from '../../shared/layout/management-banner.component';
 import { CrmWorkspaceNavigationComponent } from './crm-workspace-navigation.component';
@@ -18,6 +19,10 @@ import { StoreService } from '../store/store.service';
 import { AuctionService } from '../auction/auction.service';
 import { RaffleService } from '../raffle/raffle.service';
 import { CrmSupportApiClient } from './crm-support-api-client';
+import { ClassService } from '../class/class.service';
+import { HomePageConfigurationService } from '../home-page-configuration/home-page-configuration.service';
+import { EmailResourceCatalogService } from '../../shared/email-builder/email-resource-catalog.service';
+import { EmailAiProposalService } from '../../shared/email-builder/email-ai-proposal.service';
 import { CrmSupportService } from './crm-support.service';
 
 @Component({
@@ -38,7 +43,7 @@ export class CrmSupportEditorPage {
     return [access.allowed, access.is_platform_operator, access.can_delegate].join(':');
   });
   readonly operatorName = computed(() => this.sessions.session()?.username ?? 'Operator');
-  readonly workspaceTab = this.route.snapshot.routeConfig?.path?.includes('activity') ? 'activity' : this.route.snapshot.routeConfig?.path?.includes('contact-group') ? 'groups' : this.route.snapshot.routeConfig?.path?.includes('contacts') ? 'contacts' : 'communications';
+  readonly workspaceTab = this.route.snapshot.data['channel'] === 'social' ? 'social' : this.route.snapshot.routeConfig?.path?.includes('activity') ? 'activity' : this.route.snapshot.routeConfig?.path?.includes('contact-group') ? 'groups' : this.route.snapshot.routeConfig?.path?.includes('contacts') ? 'contacts' : 'outreach';
   private readonly target = signal('');
   readonly loading = signal(false);
   readonly error = signal('');
@@ -60,7 +65,7 @@ export class CrmSupportEditorPage {
       untracked(() => {
         const access = this.access.access();
         this.editor.set(null); this.error.set(''); this.loading.set(false);
-        if (!organization || !session || !access.allowed || (!access.is_platform_operator && !access.can_delegate)) {
+        if (!organization || !session || !permits(access, 'CRM')) {
           this.error.set('An authorized platform operator and organization are required.');
           return;
         }
@@ -78,14 +83,14 @@ export class CrmSupportEditorPage {
               const injector = Injector.create({ parent: this.parent, providers: [
                 { provide: CRM_SUPPORT_CONTEXT, useValue: scope },
                 { provide: ApiClientService, useValue: new CrmSupportApiClient(this.http, scope) },
-                CrmService, CrmOutreachService, CampaignService, EventService, StoreService, AuctionService, RaffleService,
+                CrmService, CrmOutreachService, CampaignService, EventService, StoreService, AuctionService, RaffleService, ClassService, HomePageConfigurationService, EmailResourceCatalogService, EmailAiProposalService,
               ] });
               release = () => injector.destroy();
               this.editor.set({ scope, injector, component });
               this.loading.set(false);
             } catch { if (active) { this.loading.set(false); this.error.set('Unable to open the verified CRM workspace. Please retry.'); } }
           },
-          error: () => { this.loading.set(false); this.error.set('Unable to verify CRM support access. Return to organization search and retry.'); },
+          error: () => { this.loading.set(false); this.error.set('Unable to verify CRM access. Return to organization search and retry.'); },
         });
         onCleanup(() => { active = false; request.unsubscribe(); scope?.close(); this.editor.set(null); release?.(); });
       });

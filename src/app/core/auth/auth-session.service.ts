@@ -293,3 +293,10 @@ export function organizationIdForExternalPage(
 ): string {
   return externalOrganizationId || organizationIdFor(session);
 }
+
+/** Web sends confirmed and unfinished Stripe accounts back through nonprofit onboarding. */
+export function requiresOrganizationOnboarding(session: AuthSession | null): boolean {
+  if (session?.accountType.toLowerCase() !== 'organization') return false;
+  const status = session.statusOfAccount.trim().toLowerCase();
+  return !status || status === 'confirmed' || status === 'onboarding';
+}

@@ -1,6 +1,18 @@
 import { organizationSummary } from './organization-summary.model';
 
 describe('organization summary', () => {
+  it('uses aggregate counts independently of the limited recent-contact list', () => {
+    const compact = { format: 'contact-summary-v1' as const, time_zone: 'America/Los_Angeles',
+      as_of: '2026-12-01T22:00:00Z', total_contacts: 36504, invalid_date_count: 0,
+      daily_counts: [{ day: '2026-11-30', count: 34738 }, { day: '2026-10-15', count: 2 }],
+      recent: [{ create_date: '2026-12-01T04:18:44Z', first_name: 'Recent' }] };
+    const s = organizationSummary([], [], 30, new Date('2026-12-01T22:00:00Z'), compact.time_zone, compact);
+    expect(s.values.contacts).toBe(34738);
+    expect(s.comparison('contacts')).toBe(1736800);
+    expect(s.recent).toHaveLength(1);
+    expect(s.contactDatesAvailable).toBe(true);
+    expect(organizationSummary([], [], 30, new Date('2026-12-01T22:00:00Z'), 'UTC', compact).contactDatesAvailable).toBe(false);
+  });
   const now = new Date(2026,8,17,12);
   const donation = {transactiondate:'2026-09-10T12:00:00',giveamount:100,channel:'donation',giveremail:'A@example.com'};
   it('separates donations from five revenue channels and counts unique donor emails', () => {
@@ -162,4 +174,80 @@ describe('organization fee metrics', () => {
     expect(summary.channels.map(channel => channel.percent)).toEqual([0,75,0,25,0]);
     expect(summary.channels.reduce((total,channel) => total + channel.percent,0)).toBe(100);
   });
+});
+
+describe('transaction report UTC timestamps', () => {
+  const now = new Date('2026-11-11T22:00:00Z');
+  const donation = {
+    transactiondate: '2026-11-11T20:18:04', giveamount: 5, channel: 'donate',
+    giveremail: 'donor@example.test', givername: 'Donor',
+    platformfees: 0.1, processingfee: 0.41, payercoveramount: 0,
+  };
+
+  it.each([
+    '2026-11-11T20:18:04',
+    '2026-11-11 20:18:04',
+    '2026-11-11T20:18:04Z',
+    '2026-11-11T12:18:04-08:00',
+    '2026-11-12T05:18:04+09:00',
+  ])('includes the $5 donation consistently for %s', transactiondate => {
+    const summary = organizationSummary([{ ...donation, transactiondate }], [], 30, now);
+    expect(summary.values.donations).toBe(5);
+    expect(summary.values.donors).toBe(1);
+    expect(summary.originalVolume).toBe(5);
+    expect(summary.grossFees).toBeCloseTo(0.51);
+    expect(summary.effectiveCost).toBeCloseTo(10.2);
+    expect(summary.trend.reduce((total, point) => total + point.amount, 0)).toBe(5);
+    expect(summary.recent[0].date.toISOString()).toBe('2026-11-11T20:18:04.000Z');
+  });
+
+  it('still excludes truly future and invalid timestamps from totals and fees', () => {
+    const summary = organizationSummary([
+      donation,
+      { ...donation, transactiondate: '2026-11-11T22:00:01' },
+      { ...donation, transactiondate: 'invalid' },
+    ], [], 30, now);
+    expect(summary.values.donations).toBe(5);
+    expect(summary.originalVolume).toBe(5);
+    expect(summary.recent).toHaveLength(1);
+  });
+
+  it('preserves fractional seconds and the exact current-time boundary', () => {
+    const summary = organizationSummary([
+      { ...donation, transactiondate: '2026-11-11T21:59:59.999' },
+      { ...donation, transactiondate: '2026-11-11T22:00:00.000' },
+      { ...donation, transactiondate: '2026-11-11T22:00:00.001' },
+    ], [], 30, now);
+    expect(summary.values.donations).toBe(10);
+    expect(summary.originalVolume).toBe(10);
+  });
+
+  it('does not shift UTC timestamps during the daylight-saving fallback', () => {
+    const summary = organizationSummary([
+      { ...donation, transactiondate: '2026-11-01T08:30:00' },
+      { ...donation, transactiondate: '2026-11-01T09:30:00' },
+    ], [], 30, new Date('2026-11-01T10:00:00Z'));
+    expect(summary.values.donations).toBe(10);
+    expect(summary.recent.map(entry => entry.date.toISOString())).toEqual([
+      '2026-11-01T09:30:00.000Z', '2026-11-01T08:30:00.000Z',
+    ]);
+  });
+});
+
+it('includes newly created UTC contacts without treating them as future activity', () => {
+  const summary = organizationSummary([], [{ create_date: '2026-11-11T20:18:04', name: 'New donor' }], 30, new Date('2026-11-11T22:00:00Z'));
+  expect(summary.values.contacts).toBe(1);
+  expect(summary.recent[0].date.toISOString()).toBe('2026-11-11T20:18:04.000Z');
+});
+
+
+it('buckets donations and fees by organization day across daylight saving changes', () => {
+  const rows = [
+    {transactiondate:'2026-03-08T07:30:00',giveamount:100,platformfees:1,processingfee:1,payercoveramount:0},
+    {transactiondate:'2026-03-09T01:30:00',giveamount:5,platformfees:0.1,processingfee:0.41,payercoveramount:0},
+  ];
+  const result = organizationSummary(rows, [], 1, new Date('2026-03-09T06:00:00Z'), 'America/Los_Angeles');
+  expect(result.values.donations).toBe(5);
+  expect(result.grossFees).toBeCloseTo(0.51);
+  expect(result.trend).toEqual([{label:'Mar 8',amount:5}]);
 });

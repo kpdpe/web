@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { map, Observable, tap } from 'rxjs';
 import { ApiClientService } from '../api/api-client.service';
+import { assertApiSuccess } from '../api/api-response';
 import { appEnvironment } from '../config/app-environment';
 import { AuthSession, AuthSessionService, normalizeAuthSession } from './auth-session.service';
 
@@ -130,9 +131,9 @@ export class AuthService {
 
   verifyEmail(accountId: string, code: string): Observable<unknown> {
     return this.api.post(`/${encodeURIComponent(accountId)}/email/verify`, {
-      account_id: accountId,
-      code,
-    });
+        account_id: accountId,
+        code,
+      }).pipe(map(assertApiSuccess));
   }
 
   resendEmailVerification(accountId: string): Observable<unknown> {
@@ -174,7 +175,7 @@ export class AuthService {
         ...(request.emailId?.trim() ? { email_id: request.emailId.trim() } : {}),
         ...(request.actionId?.trim() ? { action_id: request.actionId.trim() } : {}),
       },
-    );
+    ).pipe(map(assertApiSuccess));
   }
 
   registerIndividual(request: RegisterIndividualRequest): Observable<CreateIndividualResponse> {
@@ -187,7 +188,7 @@ export class AuthService {
         email: request.email,
         referral_program_code: request.referralProgramCode?.trim() || null,
       })
-      .pipe(map((response) => ({ account_id: this.extractAccountId(response) })));
+      .pipe(map(assertApiSuccess), map((response) => ({ account_id: this.extractAccountId(response) })));
   }
 
   login(request: LoginRequest): Observable<AuthSession> {
@@ -202,6 +203,7 @@ export class AuthService {
         country_code: 'US',
       })
       .pipe(
+        map(assertApiSuccess),
         map((response) => this.toAuthSession(response)),
         tap((session) => this.sessions.setSession(session)),
       );
@@ -221,6 +223,7 @@ export class AuthService {
         },
       )
       .pipe(
+        map(assertApiSuccess),
         map((response) => this.toAuthSession(response)),
         tap((session) => this.sessions.setSession(session)),
       );

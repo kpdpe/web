@@ -32,7 +32,7 @@ describe.each(['General Fund', 'Campaign Management'])('%s downloads', (page) =>
     return { get, service };
   }
 
-  afterEach(() => TestBed.resetTestingModule());
+  afterEach(() => { vi.restoreAllMocks(); TestBed.resetTestingModule(); });
 
   it.each(['closed', 'draft', 'open'])(
     'downloads a saved poster for a %s campaign',
@@ -55,7 +55,7 @@ describe.each(['General Fund', 'Campaign Management'])('%s downloads', (page) =>
     },
   );
 
-  it('retains the legacy fallback when the saved poster is absent', async () => {
+  it('downloads a missing poster through the appropriate fallback', async () => {
     const { service, get } = setup([{ qrcode_id: 'fund' }], {
       poster_url: 'https://assets.example/fund.pdf',
     });

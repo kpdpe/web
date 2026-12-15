@@ -2,7 +2,7 @@
   <button
     ejs-button
     type="button"
-    class="speech-mic-button"
+    class="speech-mic-button platform-action-forward"
     [disabled]="starting() || disabled() || !!control()?.disabled"
     (click)="start()"
     aria-label="Start speech to text"
@@ -14,7 +14,7 @@
     <button
       ejs-button
       type="button"
-      class="speech-action speech-cancel"
+      class="speech-action speech-cancel platform-action-stop"
       (click)="cancel()"
       aria-label="Cancel speech"
     >
@@ -28,7 +28,7 @@
     <button
       ejs-button
       type="button"
-      class="speech-action speech-confirm"
+      class="speech-action speech-confirm platform-action-secondary"
       (click)="confirm()"
       aria-label="Use speech"
     >
@@ -41,5 +41,5 @@
   <small role="status">{{ message() }}</small>
 }
 @if (starting()) {
-  <small role="status">Waiting for microphone accessâ€¦</small>
+  <small role="status">Waiting for microphone access…</small>
 }

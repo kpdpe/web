@@ -46,17 +46,15 @@
         <a
           ejs-button
           routerLink="/dashboard"
-          class="ga-back-button btn custom-btn lightBtn py-2 me-lg-3 me-md-3 me-sm-3 me-0 mb-3"
-          >Go Back</a
-        >
+          class="ga-back-button btn custom-btn lightBtn py-2 me-lg-3 me-md-3 me-sm-3 me-0 mb-3 platform-action-back"
+           iconCss="bi bi-arrow-left">Go Back</a>
         <a
           ejs-button
-          class="btn custom-btn addstoreBtn py-2 mb-3"
+          class="btn custom-btn addstoreBtn py-2 mb-3 platform-action-primary"
           [href]="whiteLabelUrl()"
           target="_blank"
           rel="noopener"
-          >Go To Home Page</a
-        >
+           iconCss="bi bi-house">Go To Home Page</a>
       </div>
 
       <div
@@ -72,7 +70,7 @@
               <button
                 ejs-button
                 type="button"
-                class="web-campaign-menu-item"
+                class="web-campaign-menu-item platform-action-secondary"
                 [ngClass]="{ active: activeTab() === tab.id }"
                 (click)="selectTab(tab.id)"
               >
@@ -138,15 +136,17 @@
                                 <label for="branding-theme-selection" class="form-lable-update"
                                   >Select Available Themes</label
                                 >
-                                <ejs-dropdowntree
-                                  id="branding-theme-selection"
-                                  [fields]="themeTreeFields()"
-                                  formControlName="selectedTheme"
-                                  placeholder="Select Theme"
-                                  cssClass="selector-custom-class custom-form-control personalization-theme-selector"
-                                  [showClearButton]="false"
-                                  (select)="onThemeSelect($event)"
-                                ></ejs-dropdowntree>
+                                @if (personalizationLoaded()) {
+                                  <ejs-dropdowntree
+                                    id="branding-theme-selection"
+                                    [fields]="themeTreeFields()"
+                                    formControlName="selectedTheme"
+                                    placeholder="Select Theme"
+                                    cssClass="selector-custom-class custom-form-control personalization-theme-selector"
+                                    [showClearButton]="false"
+                                    (select)="onThemeSelect($event)"
+                                  ></ejs-dropdowntree>
+                                }
                               </div>
                               <p>Choose a theme, then use the color tabs to customize it.</p>
                             </div>
@@ -197,19 +197,19 @@
                   <button
                     ejs-button
                     type="button"
-                    cssClass="btn custom-btn greenBtn p-2"
+                    cssClass="btn custom-btn greenBtn p-2 platform-action-forward"
                     [disabled]="loading()"
                     (click)="saveBranding()"
-                  >
+                   iconCss="bi bi-save">
                     Save And Preview
                   </button>
                   <button
                     ejs-button
                     type="button"
-                    cssClass="btn custom-btn pinkBtn p-2"
+                    cssClass="btn custom-btn pinkBtn p-2 platform-action-secondary"
                     [disabled]="loading()"
                     (click)="resetBranding()"
-                  >
+                   iconCss="bi bi-eraser">
                     Reset To Default
                   </button>
                 </div>
@@ -258,10 +258,10 @@
                                 <button
                                   ejs-button
                                   type="button"
-                                  class="nav-link"
+                                  class="nav-link platform-action-secondary"
                                   [ngClass]="{ active: selectedFooterColumn() === i }"
                                   (click)="selectedFooterColumn.set(i)"
-                                >
+                                 iconCss="bi bi-layout-three-columns">
                                   Column {{ i + 1 }}
                                 </button>
                               </li>
@@ -301,7 +301,7 @@
                                 <button
                                   ejs-button
                                   type="button"
-                                  class="web-icon-action delete"
+                                  class="web-icon-action delete platform-action-stop"
                                   title="Remove item"
                                   aria-label="Remove item"
                                   (click)="removeFooterLink(i, j)"
@@ -314,10 +314,10 @@
                           <button
                             ejs-button
                             type="button"
-                            class="btn custom-btn addstoreBtn py-2 mt-2"
+                            class="btn custom-btn addstoreBtn py-2 mt-2 platform-action-forward"
                             [disabled]="footerLinkForms(i).length >= 3"
                             (click)="addFooterLink(i)"
-                          >
+                           iconCss="bi bi-plus-lg">
                             Add Column Item
                           </button>
                         </div>
@@ -335,19 +335,19 @@
                     <button
                       ejs-button
                       type="button"
-                      cssClass="btn custom-btn greenBtn p-2 me-lg-3 me-md-0 me-sm-0 me-0 mb-3"
+                      cssClass="btn custom-btn greenBtn p-2 me-lg-3 me-md-0 me-sm-0 me-0 mb-3 platform-action-forward"
                       [disabled]="loading()"
                       (click)="savePageLayout()"
-                    >
+                     iconCss="bi bi-save">
                       Save And Preview
                     </button>
                     <button
                       ejs-button
                       type="button"
-                      cssClass="btn custom-btn pinkBtn p-2 mb-3"
+                      cssClass="btn custom-btn pinkBtn p-2 mb-3 platform-action-secondary"
                       [disabled]="loading()"
                       (click)="resetPageLayout()"
-                    >
+                     iconCss="bi bi-eraser">
                       Reset To Default
                     </button>
                   </div>
@@ -387,19 +387,19 @@
                     <button
                       ejs-button
                       type="button"
-                      cssClass="btn custom-btn greenBtn p-2 me-lg-3 me-md-0 me-sm-0 me-0 mb-3"
+                      cssClass="btn custom-btn greenBtn p-2 me-lg-3 me-md-0 me-sm-0 me-0 mb-3 platform-action-forward"
                       [disabled]="loading()"
                       (click)="saveContentBlock()"
-                    >
+                     iconCss="bi bi-save">
                       Save And Preview
                     </button>
                     <button
                       ejs-button
                       type="button"
-                      cssClass="btn custom-btn pinkBtn p-2 mb-3"
+                      cssClass="btn custom-btn pinkBtn p-2 mb-3 platform-action-secondary"
                       [disabled]="loading()"
                       (click)="resetContentBlock()"
-                    >
+                     iconCss="bi bi-eraser">
                       Reset To Default
                     </button>
                   </div>
@@ -466,19 +466,19 @@
                     <button
                       ejs-button
                       type="button"
-                      cssClass="btn custom-btn greenBtn p-2 me-lg-3 me-md-0 me-sm-0 me-0 mb-3"
+                      cssClass="btn custom-btn greenBtn p-2 me-lg-3 me-md-0 me-sm-0 me-0 mb-3 platform-action-forward"
                       [disabled]="loading()"
                       (click)="saveNotification()"
-                    >
+                     iconCss="bi bi-save">
                       Save And Preview
                     </button>
                     <button
                       ejs-button
                       type="button"
-                      cssClass="btn custom-btn pinkBtn p-2 mb-3"
+                      cssClass="btn custom-btn pinkBtn p-2 mb-3 platform-action-secondary"
                       [disabled]="loading() || selectedNotificationMode() === 'default'"
                       (click)="resetNotification()"
-                    >
+                     iconCss="bi bi-eraser">
                       Reset To Default
                     </button>
                   </div>

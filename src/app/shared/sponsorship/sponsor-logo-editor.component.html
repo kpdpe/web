@@ -22,11 +22,11 @@
     }
   </div>
   <div class="platform-logo-actions">
-    <button ejs-button type="button" class="ga-back-button" [disabled]="disabled || loading()" (click)="picker.click()">{{ source() ? 'Replace logo' : 'Upload logo' }}</button>
+    <button ejs-button type="button" class="ga-back-button platform-action-back" [disabled]="disabled || loading()" (click)="picker.click()" iconCss="bi bi-upload">{{ source() ? 'Replace logo' : 'Upload logo' }}</button>
     <small>PNG or JPG · Up to 2 MB</small>
     @if (source()) {
       <p>Drag the box to move it. Drag a corner to crop.</p>
-      <button ejs-button type="button" cssClass="e-success" class="platform-logo-save" [disabled]="disabled || loading()" (click)="save()">Save logo</button>
+      <button ejs-button type="button" cssClass="e-success platform-action-forward" class="platform-logo-save" [disabled]="disabled || loading()" (click)="save()" iconCss="bi bi-save">Save logo</button>
     }
   </div>
 </div>

@@ -1,0 +1,359 @@
+@let s = stats();
+@let batch = detail();
+<section class="report-summary email-report">
+  @if (!batch || tab() === 'Overview') {
+    <div class="report-kpis">
+      @for (c of cards(); track c.title) {
+        <article
+          class="report-panel report-kpi"
+          [title]="c.title.includes('Open') ? trackingNote : ''"
+        >
+          <i [class]="'bi bi-' + c.icon" aria-hidden="true"></i>
+          <div>
+            <h3>{{ c.title }}</h3>
+            <strong [class.metric-missing]="c.label === 'Unavailable'">{{ c.label }}</strong>
+            @if (c.delta; as d) {
+              <small [class.gain]="d.value > 0" [class.loss]="d.value < 0">
+                @if (d.value) {
+                  <i
+                    [class]="d.value > 0 ? 'bi bi-arrow-up' : 'bi bi-arrow-down'"
+                    aria-hidden="true"
+                  ></i>
+                }
+                {{ d.label }} vs prior {{ days() }}d</small
+              >
+            }
+          </div>
+        </article>
+      }
+    </div>
+    @if (hasMissing()) {
+      <p role="status">Delivery and engagement require tracking records for each send. Rates also require a nonzero denominator.</p>
+    }
+  }
+  <div class="mail-layout" [class.mail-detail]="batch">
+    @if (!batch || tab() === 'Overview') {
+      <section class="report-panel mail-summary">
+        <h3><i class="bi bi-envelope" aria-hidden="true"></i>Mail Summary</h3>
+        <p>Delivery and recorded opens among delivered emails.</p>
+        @for (group of summaries(); track group.title) {
+          <h4>
+            {{ group.title }}
+            <span
+              >{{ count(group.denom) }}
+              {{ group.title === 'Delivery' ? 'sent' : 'delivered' }}</span
+            >
+          </h4>
+          <div class="mail-stack" aria-hidden="true">
+            @for (item of group.items; track item.label) {
+              <span [style.width.%]="item.rate ?? 0" [style.background-color]="item.color"></span>
+            }
+          </div>
+          @for (item of group.items; track item.label) {
+            @if (item.label !== 'Tracking unavailable' || item.n !== 0) {
+              <div class="mail-key" [title]="group.title === 'Engagement' ? trackingNote : ''">
+                <i [style.background-color]="item.color"></i><span>{{ item.label }}</span
+                ><b>{{ count(item.n) }}</b
+                ><span>{{ rate(item.rate) }}</span>
+              </div>
+            }
+          }
+        }
+      </section>
+      @if (!batch) {
+        <section class="report-panel mail-trend">
+          <div class="mail-line">
+            <h3><i class="bi bi-graph-up-arrow" aria-hidden="true"></i>Engagement Trend</h3>
+            <ejs-dropdownlist
+              aria-label="Engagement trend measure"
+              [dataSource]="modes"
+              [ngModel]="mode()"
+              (ngModelChange)="mode.set($event)"
+              width="112px"
+            />
+          </div>
+          <p>See how supporters engage with your emails over time.</p>
+          <div class="report-key">
+            @for (line of lines(); track line.key) {
+              <span><i [style.background-color]="line.color"></i>{{ line.title }}</span>
+            }
+          </div>
+          @if (hasTrend()) {
+            <ejs-chart
+              height="190px"
+              width="100%"
+              [primaryXAxis]="{
+                valueType: 'Category',
+                majorGridLines: { width: 0 },
+                labelIntersectAction: 'Hide',
+              }"
+              [primaryYAxis]="{
+                minimum: 0,
+                labelFormat: mode() === 'Rates' ? '{value}%' : 'n0',
+                rangePadding: 'Round',
+              }"
+              [tooltip]="{ enable: true, shared: true }"
+              [chartArea]="{ border: { width: 0 } }"
+              [legendSettings]="{ visible: false }"
+            >
+              <e-series-collection>
+                @for (line of lines(); track line.key) {
+                  <e-series
+                    [dataSource]="trend()"
+                    type="Line"
+                    xName="label"
+                    [yName]="line.key"
+                    [name]="line.title"
+                    [fill]="line.color"
+                    [width]="3"
+                    [emptyPointSettings]="{ mode: 'Gap' }"
+                    [marker]="{
+                      visible: true,
+                      width: 7,
+                      height: 7,
+                      fill: 'white',
+                      border: { width: 2, color: line.color },
+                    }"
+                  />
+                }
+              </e-series-collection>
+            </ejs-chart>
+            <div class="visually-hidden">
+              @for (t of trend(); track t.label) {
+                <p>
+                  {{ t.label }} · sent {{ count(t.sent) }} · opens {{ count(t.opens) }} ({{
+                    rate(t.openRate)
+                  }}) · clicks {{ count(t.clicks) }} ({{ rate(t.clickRate) }})
+                </p>
+              }
+            </div>
+          } @else {
+            <p role="status">No comparable tracking data for this period.</p>
+          }
+        </section>
+      }
+      <section class="report-panel mail-health">
+        <h3><i class="bi bi-shield-check" aria-hidden="true"></i>Delivery Health</h3>
+        <p>Monitor delivery issues and mailing list health.</p>
+        @for (h of health(); track h.label) {
+          <div class="mail-health-row">
+            <i [class]="'bi bi-' + h.icon" aria-hidden="true"></i>
+            @if (h.value && !batch) {
+              <a
+                href="#email-history"
+                [class.fw-bold]="issue() === h.label"
+                (click)="$event.preventDefault(); selectIssue(h.label)"
+                >{{ h.label }}</a
+              >
+            } @else {
+              <span>{{ h.label }}</span>
+            }
+            <b>{{ count(h.value) }}</b
+            ><span>{{ rate(h.rate) }}</span>
+          </div>
+        }
+        <small>Rates use total sent. Unsubscribes count recorded events.</small>
+      </section>
+    }
+    @if (!batch) {
+      <section class="report-panel mail-history" id="email-history">
+        <div class="mail-history-head">
+          <div>
+            <h3><i class="bi bi-inbox" aria-hidden="true"></i>Email Communication History</h3>
+            <p>Review individual email communications and their performance.</p>
+          </div>
+          <ejs-textbox
+            aria-label="Search by name, schedule or batch ID"
+            placeholder="Search by name, schedule or batch ID"
+            [showClearButton]="true"
+            [ngModel]="query()"
+            (input)="query.set($any($event).value ?? $any($event).target?.value ?? '')"
+            (ngModelChange)="query.set($event || '')"
+          />
+          <ejs-dropdownlist
+            aria-label="Status"
+            placeholder="All Statuses"
+            [showClearButton]="true"
+            [dataSource]="statuses()"
+            [ngModel]="status()"
+            (ngModelChange)="status.set($event || '')"
+          />
+        </div>
+        @if (issue()) {
+          <button
+            ejs-button
+            class="platform-action-secondary"
+            iconCss="bi bi-x"
+            (click)="selectIssue(issue())"
+          >
+            Clear {{ issue() }} filter
+          </button>
+        }
+        <span role="status">{{ copied() }}</span>
+        <div class="mail-table">
+          <ejs-grid
+            class="campaign-sync-grid"
+            [dataSource]="history()"
+            [allowPaging]="true"
+            [pageSettings]="pageSize"
+            [sortSettings]="sort"
+            [allowSorting]="true"
+            [allowSelection]="false"
+            (recordClick)="record($event)"
+          >
+            <e-columns>
+              <e-column
+                field="name"
+                headerText="Communication"
+                width="185"
+                textAlign="Left"
+                headerTextAlign="Left"
+              >
+                <ng-template #template let-r
+                  ><a
+                    href="#email-detail"
+                    [title]="r.name"
+                    (click)="$event.preventDefault(); $event.stopPropagation(); open.emit(r)"
+                    >{{ r.name }}</a
+                  ><small>{{ r.type }}</small></ng-template
+                >
+              </e-column>
+              <e-column
+                field="displayId"
+                headerText="Schedule / Batch ID"
+                width="225"
+                textAlign="Left"
+                headerTextAlign="Left"
+              >
+                <ng-template #template let-r
+                  >@if (r.displayId) {
+                    <span class="report-record-id">{{ r.schedule ? 'Schedule' : 'Batch' }} · {{ r.displayId }}</span>
+                    <button
+                      ejs-button
+                      iconCss="bi bi-files"
+                      class="platform-action-secondary"
+                      [attr.aria-label]="(r.schedule ? 'Copy Schedule ID ' : 'Copy Batch ID ') + r.displayId"
+                      (click)="copy($event, r.displayId)"
+                    ></button>
+                  } @else { ID unavailable }
+                </ng-template>
+              </e-column>
+              <e-column
+                field="time"
+                headerText="Sent Date"
+                width="130"
+                textAlign="Left"
+                headerTextAlign="Left"
+                ><ng-template #template let-r>{{ r.day }}</ng-template></e-column
+              >
+              @for (key of ['messages', 'delivered', 'opens', 'clicks']; track key) {
+                <e-column
+                  [field]="key"
+                  [headerText]="['Sent', 'Delivered', 'Opens', 'Clicks'][$index]"
+                  [width]="key === 'delivered' ? 105 : 78"
+                  textAlign="Right"
+                  headerTextAlign="Right"
+                  ><ng-template #template let-r>{{ count(r[key]) }}</ng-template></e-column
+                >
+              }
+              <e-column
+                field="status"
+                headerText="Status"
+                width="120"
+                textAlign="Left"
+                headerTextAlign="Left"
+              >
+                <ng-template #template let-r
+                  ><span
+                    class="report-state"
+                    [class.positive]="['Completed', 'Delivered'].includes(r.status)"
+                    [class.warning]="r.status === 'Issues'"
+                    >{{ r.status }}</span
+                  ></ng-template
+                >
+              </e-column>
+              <e-column
+                field="revenue"
+                headerText="Revenue"
+                width="140"
+                textAlign="Right"
+                headerTextAlign="Right"
+              />
+              <e-column width="52" textAlign="Center" headerTextAlign="Center"
+                ><ng-template #template let-r
+                  ><button
+                    ejs-button
+                    class="platform-action-primary"
+                    iconCss="bi bi-chevron-right"
+                    [attr.aria-label]="'View details for ' + r.name"
+                    (click)="$event.stopPropagation(); open.emit(r)"
+                  ></button></ng-template
+              ></e-column>
+            </e-columns>
+          </ejs-grid>
+        </div>
+      </section>
+    }
+    @if (!batch || tab() === 'Overview' || tab() === 'Revenue') {
+      <section class="report-panel mail-gifts">
+        <h3><i class="bi bi-database" aria-hidden="true"></i>Attributed Donations</h3>
+        <p>Fundraising revenue attributed to your email communications.</p>
+        <strong>{{ s.donations.label }}</strong>
+        @if (!batch && giftChange(); as change) {
+          <span
+            class="report-state"
+            [class.positive]="change.value > 0"
+            [class.negative]="change.value < 0"
+            >{{ change.label }} vs prior {{ days() }} days</span
+          >
+        }
+        @if (batch && tab() === 'Revenue') {
+          @for (g of batch.mail?.gifts; track g.key) {
+            <p>{{ g.date.slice(0, 10) }} UTC · {{ g.currency }} {{ g.amount }}</p>
+          }
+        }
+        <div class="mail-gift-stats">
+          <span
+            >Donations<b>{{ count(s.donations.count) }}</b></span
+          >
+          <span
+            >Average Gift<b>{{ s.donations.average }}</b></span
+          >
+          <span
+            >Conversion<b>{{ rate(s.conversion) }}</b></span
+          >
+        </div>
+        @if (!s.donations.available) {
+          <small>Verified email donation links are unavailable for this selection.</small>
+        } @else {
+          <small>
+            @if (s.partialGifts) {
+              Partial coverage.
+            }
+            Verified gifts from send time to now. Conversion counts distinct converted messages
+            divided by delivered messages.</small
+          >
+        }
+      </section>
+    }
+  </div>
+  @if (!batch || tab() === 'Overview') {
+    <small
+      >{{ trackingNote }} Automated scanners may also register clicks. — means unavailable.</small
+    >
+  }
+  @if (!batch) {
+    <div class="report-footnote">
+      <small>Last updated {{ updated() }} · {{ zone() }}</small>
+      <button
+        ejs-button
+        class="platform-action-secondary"
+        iconCss="bi bi-download"
+        [disabled]="pending()"
+        (click)="export.emit()"
+      >
+        Export CSV
+      </button>
+    </div>
+  }
+</section>

@@ -1,3 +1,4 @@
+import { FundraisingDetails, posterIdentity, posterPlainText, campaignFinances } from './fundraising-poster';
 import type { GeneralFundIdentity } from './general-fund-poster';
 import { classDayName } from '../../features/class/class-schedule';
 import { channelShareLink } from '../channel-share-link';
@@ -16,6 +17,7 @@ export const POSTER_FORMATS = {
 } as const;
 export interface PosterDocument {
   generalFund?: GeneralFundIdentity;
+  fundraising?: FundraisingDetails;
   channel: PosterChannel;
   id: string;
   organizationId: string;
@@ -66,7 +68,7 @@ export function posterAsset(value: unknown): string {
 /** Accept only existing short-link records; never derive a destination from a channel ID. */
 export function createPoster(channel: PosterChannel, id: string, organizationId: string,
   record: Values, profile: Values, draft = false): PosterDocument {
-  const owner = text(record['organization_id'], record['owner_account_id'], record['account_id']);
+  const owner = text(record['organization_id'], record['owner_account_id'], record['account_id'], record['owner_id']);
   if (owner && owner !== organizationId) throw new Error('This channel belongs to another organization.');
   const url = channelShareLink({ ...record, tiny_url_code: record['tiny_url_code'] || record['tiny_url_short_code'] });
   const state = text(record['status_state'], record['publication_status']).toLowerCase();
@@ -114,12 +116,17 @@ export function createPoster(channel: PosterChannel, id: string, organizationId:
   const defaultImage = defaultChannelImage(channel);
   return {
     channel, id, organizationId, published, url,
+    ...(channel === 'campaign' ? { fundraising: {
+      identity: posterIdentity(profile), ...campaignFinances(record),
+      deadline: record['has_target_timeframe'] !== false && record['end_date']
+        ? (/^\d{1,2}\/\d{1,2}\/\d{4}$|^\d{4}-\d{2}-\d{2}$/.test(record['end_date']) ? record['end_date'] : zone ? formatEventTime(record['end_date'], zone) : '') : '',
+    } } : {}),
     organization: text(profile['display_name'], profile['organization_name'], profile['name']),
     logo: posterAsset(profile['logo_image_url'] || profile['logo_url'] || profile['organization_logo']),
     color: /^#[a-f0-9]{6}$/i.test(profile['primary_color'] || '') ? profile['primary_color'] : '#542488',
     title: text(record['name'], record['title'], record[channel + '_name'], record['class_name'], record['campaign']),
     subtitle: text(record['tagline'], record['headline']),
-    description: text(record['description'], record['mission'], record['recommendation']),
+    description: channel === 'campaign' ? posterPlainText(text(record['description'])) : text(record['description'], record['mission'], record['recommendation']),
     details, defaultImage,
     image: posterAsset(record['image_url'] || record['imageurl']) || posterAsset(recommendationImageUrl(record)) || defaultImage,
     cta: POSTER_CTA[channel],

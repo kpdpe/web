@@ -18,7 +18,7 @@ describe('Operations access authorization', () => {
     sessions.setSession({ username: 'staff', token, accessToken: '', refreshToken: '', accountId: 'staff-1', organizationId: 'org-1', accountType: 'staff', statusOfAccount: 'confirmed', expiresIn: 3600, timeIssue: new Date().toISOString(), privilege: { access_operations: true } });
   }
   function guard() {
-    return TestBed.runInInjectionContext(() => operationsAccessGuard({} as never, {} as never)) as Promise<boolean | UrlTree>;
+    return TestBed.runInInjectionContext(() => operationsAccessGuard({data:{operationsModules:['Campaigns']}} as never, {} as never)) as Promise<boolean | UrlTree>;
   }
   beforeEach(() => {
     localStorage.clear();
@@ -29,6 +29,30 @@ describe('Operations access authorization', () => {
   });
   afterEach(() => { http.verify(); localStorage.clear(); });
 
+  it('requires the assigned module on a deep link and rechecks the next navigation', async () => {
+    login();
+    const pending = guard();
+    http.expectOne(request => request.url.startsWith(url)).flush({...allowed, allowed_operations_modules:['CRM']});
+    expect(await pending).toBeInstanceOf(UrlTree);
+    expect(service.hasModuleAccess('CRM')).toBe(true);
+    const next = guard();
+    http.expectOne(request => request.url.startsWith(url)).flush({...allowed, allowed_operations_modules:[]});
+    expect(await next).toBeInstanceOf(UrlTree);
+    expect(service.hasModuleAccess('CRM')).toBe(false);
+  });
+  it('leaves an open module after an assignment is revoked', async () => {
+    login();
+    const router = TestBed.inject(Router);
+    router.resetConfig([{path:'accounts', data:{operationsModules:['AccountManagement']}, children:[]}, {path:'dashboard',children:[]}]);
+    await router.navigateByUrl('/accounts');
+    const first = service.refresh();
+    http.expectOne(request => request.url.startsWith(url)).flush({...allowed, allowed_operations_modules:['AccountManagement']});
+    await first;
+    const revoked = service.revalidate();
+    http.expectOne(request => request.url.startsWith(url)).flush({...allowed, allowed_operations_modules:[]});
+    await revoked;
+    expect(router.url).toContain('/dashboard?operationsDenied=1');
+  });
   it('does not request or allow access while signed out', async () => {
     expect((await service.refresh()).allowed).toBe(false);
     expect(service.allowed()).toBe(false);
@@ -39,13 +63,13 @@ describe('Operations access authorization', () => {
     expect(service.allowed()).toBe(false);
     const pending = guard();
     http.expectOne(request => request.url.startsWith(`${url}?check=`)).flush(denied);
-    expect(TestBed.inject(Router).serializeUrl(await pending as UrlTree)).toBe('/dashboard');
+    expect(TestBed.inject(Router).serializeUrl(await pending as UrlTree)).toBe('/dashboard?operationsDenied=1');
     expect(service.canDelegate()).toBe(false);
   });
   it('allows a server-authorized delegated staff member without granting owner delegation', async () => {
     login();
     const pending = guard();
-    http.expectOne(request => request.url.startsWith(`${url}?check=`)).flush(allowed);
+    http.expectOne(request => request.url.startsWith(`${url}?check=`)).flush({...allowed, allowed_operations_modules:['Campaigns']});
     expect(await pending).toBe(true);
     expect(service.allowed()).toBe(true);
     expect(service.canDelegate()).toBe(false);

@@ -49,6 +49,8 @@ describe('Platform commission API', () => {
     const results: unknown[] = [];
     service.getPlatformCommissions().subscribe((result) => results.push(result));
     expect(results).toHaveLength(0);
+    // An explicit empty cursor keeps API Gateway from sending a null query object.
+    expect(calls[0]).toBe('/operations/referral-commissions?cursor=');
     expect(calls[1]).toContain('cursor=next%2Bcursor');
     second.next(page());
     second.complete();
@@ -108,5 +110,13 @@ describe('Platform commission API', () => {
     expect(normalizeCommissionPage({ ...page(), time_zone: 'not-a-zone' }).timeZone).toBe('');
     expect(normalizeCommissionPage({ ...page(), time_zone: '' }).timeZone).toBe('');
   });
+});
+
+
+
+it('normalizes unzoned commission timestamps before filtering and display', () => {
+  const snapshot = normalizeCommissionPage({ ...page(), as_of: '2026-10-12T19:00:00', commissions: [{ ...record, earned_at: '2026-10-02T19:00:00' }] });
+  expect(snapshot.asOf.toISOString()).toBe('2026-10-12T19:00:00.000Z');
+  expect(snapshot.rows[0].earnedAt.toISOString()).toBe('2026-10-02T19:00:00.000Z');
 });
 

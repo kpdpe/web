@@ -1,3 +1,5 @@
+import { permits, routeAllowed } from '../../core/auth/operations-modules';
+import { ActivatedRoute as ModuleRoute } from '@angular/router';
 import { ChangeEventArgs, ComboBoxComponent, ComboBoxModule, FilteringEventArgs } from '@syncfusion/ej2-angular-dropdowns';
 import { Subscription } from 'rxjs';
 import { Component, ViewChild, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
@@ -15,9 +17,11 @@ import { OperationsAccessService } from '../../core/auth/operations-access.servi
   styleUrl: './campaign-organization-lookup.component.css',
 })
 export class CampaignOrganizationLookupComponent {
+  private readonly moduleRoute = inject(ModuleRoute, { optional: true });
   @ViewChild(ComboBoxComponent) private combo?: ComboBoxComponent;
   openSelector(): void { this.combo?.focusIn(); this.combo?.showPopup(); }
   readonly compact = input(false);
+  readonly singleOrganization = input(false);
   readonly allowAll = input(false);
   readonly organizationId = input('');
   readonly organizationName = input('');
@@ -25,13 +29,14 @@ export class CampaignOrganizationLookupComponent {
   private filterEvent?: FilteringEventArgs;
   // Keep the bound selection stable while asynchronous matches update the popup.
   readonly allOption = { organization_id: '', label: 'All authorized organizations' };
-  readonly options = computed(() => [this.allOption, ...(this.organizationId() ? [{
+  readonly allOptions = computed(() => this.singleOrganization() ? [] : [this.allOption]);
+  readonly options = computed(() => [...this.allOptions(), ...(this.organizationId() ? [{
     organization_id: this.organizationId(), label: this.organizationName() || this.organizationId(),
   }] : [])]);
   filterOrganizations(event: FilteringEventArgs): void {
     event.preventDefaultAction = true;
     this.filterEvent = event;
-    event.updateData?.([this.allOption]);
+    event.updateData?.(this.allOptions());
     this.query = event.text;
     this.find();
   }
@@ -43,7 +48,7 @@ export class CampaignOrganizationLookupComponent {
   private readonly service = inject(CampaignService);
   private readonly sessions = inject(AuthSessionService);
   private readonly access = inject(OperationsAccessService);
-  readonly permitted = computed(() => { const access = this.access.access(); return access.allowed && (access.can_delegate || access.is_platform_operator); });
+  readonly permitted = computed(() => { const access = this.access.access(); return routeAllowed(access, this.moduleRoute?.snapshot?.data?.['operationsModules']); });
   readonly results = signal<{ organization_id: string; name: string; status_state: string }[]>([]);
   readonly loading = signal(false);
   readonly error = signal('');
@@ -66,7 +71,7 @@ export class CampaignOrganizationLookupComponent {
             if (!Array.isArray(result?.items)) { this.error.set('Organization lookup returned an incomplete response. Please retry.'); }
             else {
               this.results.set(result.items);
-              if (this.compact()) this.filterEvent?.updateData?.([this.allOption, ...result.items.map(row => ({
+              if (this.compact()) this.filterEvent?.updateData?.([...this.allOptions(), ...result.items.map(row => ({
                 ...row, label: row.name + ' · ' + row.organization_id,
               }))]);
             }

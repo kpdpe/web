@@ -13,7 +13,9 @@
               <ol class="breadcrumb breadcrumb-header">
                 <li class="breadcrumb-item"><a routerLink="/dashboard">Management Console</a></li>
                 <li class="breadcrumb-item">
-                  <a routerLink="/staffmember">Staff Members Management</a>
+                  <a [routerLink]="listPath()" [queryParams]="listQuery()"
+                    >Staff Members Management</a
+                  >
                 </li>
                 <li class="breadcrumb-item active" aria-current="page">
                   {{ staffId() ? 'Edit Staff Member' : 'Add Staff Member' }}
@@ -49,13 +51,17 @@
           <div class="table-top-btns d-flex justify-content-end flex-wrap">
             <a
               ejs-button
-              routerLink="/staffmember"
-              class="ga-back-button btn custom-btn lightBtn py-2 me-lg-3 me-md-3 me-sm-3 me-0 mb-3"
-              >Go Back</a
-            >
-            <a ejs-button [href]="organizationHomeUrl()" target="_blank" rel="noopener" class="btn custom-btn addstoreBtn py-2 mb-3"
-              >Go To Home Page</a
-            >
+              [routerLink]="listPath()"
+              [queryParams]="listQuery()"
+              class="ga-back-button btn custom-btn lightBtn py-2 me-lg-3 me-md-3 me-sm-3 me-0 mb-3 platform-action-back"
+               iconCss="bi bi-arrow-left">Go Back</a>
+            <a
+              ejs-button
+              [href]="organizationHomeUrl()"
+              target="_blank"
+              rel="noopener"
+              class="btn custom-btn addstoreBtn py-2 mb-3 platform-action-primary"
+               iconCss="bi bi-house">Go To Home Page</a>
           </div>
         </div>
       </div>
@@ -71,8 +77,9 @@
           <button
             ejs-button
             type="button"
-            class="web-campaign-menu-item active"
-            routerLink="/staffmember"
+            class="web-campaign-menu-item active platform-action-secondary"
+            [routerLink]="listPath()"
+            [queryParams]="listQuery()"
           >
             <img src="/assets/management-console/staff-member.webp" alt="" aria-hidden="true" />
             <span>Staff Members</span>
@@ -81,6 +88,18 @@
         <div class="tab-content flex-auto profileSetting-list-Content">
           <div class="profile-settings">
             <h2 class="platform-section-title-bar">Staff Member Details</h2>
+            @if (platformMode) {
+              <p role="status">
+                Organization:
+                {{
+                  organizationLoading()
+                    ? 'Loading…'
+                    : targetOrganization()?.name ||
+                      targetOrganization()?.organization_id ||
+                      'Unavailable'
+                }}
+              </p>
+            }
             <form
               class="crm-data-imp-box bg-light p-3 border-solid staffmember-edit-form"
               [formGroup]="form"
@@ -233,18 +252,47 @@
                   </div>
                 </div>
 
+                @if (canAssignOperations()) {
+                  <section aria-labelledby="operations-modules-title" class="mb-4">
+                    <h2 id="operations-modules-title" class="staffmember-permissions-header">Operations Management Access</h2>
+                    <p>Platform administrators automatically have access to all Operations Management modules.</p>
+                    @if (form.controls.staff_privilege.controls.access_operations.value) {
+                      <p>Select the modules this staff member can access. Unchecked modules will be unavailable.</p>
+                      <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+                        <button ejs-button type="button" cssClass="platform-action-secondary" iconCss="bi bi-check-all" (click)="changeModules(moduleIds)">Select All</button>
+                        <button ejs-button type="button" cssClass="platform-action-secondary" iconCss="bi bi-x-circle" (click)="changeModules([])">Clear All</button>
+                        <span role="status">{{ selectedModules().length }} modules selected</span>
+                      </div>
+                      <div class="row g-3">
+                        @for (id of moduleIds; track id) {
+                          <div class="col-12 col-md-6 col-lg-4">
+                            <ejs-checkbox [label]="moduleLabels[id]" [checked]="selectedModules().includes(id)"
+                              (change)="toggleModule(id, $event.checked === true)" />
+                          </div>
+                        }
+                      </div>
+                    } @else {
+                      <p>Operations Management is disabled. Saving will clear module assignments.</p>
+                    }
+                  </section>
+                }
                 <div class="staffmember-form-actions">
                   <button
                     ejs-button
                     type="submit"
-                    [disabled]="saving() || !targetAllowed()"
-                    class="btn custom-btn addstoreBtn py-2"
-                  >
-                    {{ saving() ? 'Saving�' : 'Save Staff Member' }}
+                    [disabled]="
+                      saving() || !targetAllowed() || (platformMode && !targetOrganization())
+                    "
+                    class="btn custom-btn addstoreBtn py-2 platform-action-forward"
+                   iconCss="bi bi-save">
+                    {{ saving() ? 'Saving…' : 'Save Staff Member' }}
                   </button>
-                  <a ejs-button routerLink="/staffmember" class="btn custom-btn lightBtn py-2"
-                    >Cancel</a
-                  >
+                  <a
+                    ejs-button
+                    [routerLink]="listPath()"
+                    [queryParams]="listQuery()"
+                    class="btn custom-btn lightBtn py-2 platform-action-stop"
+                     iconCss="bi bi-x-lg">Cancel</a>
                 </div>
               </div>
             </form>

@@ -40,4 +40,13 @@ describe('Guided More details', () => {
     section.ngOnChanges({ data: new SimpleChange(null, section.data, true) });
     expect(section.values()).toEqual({ event_date: '2026-12-25T19:30:00', outdoors: false });
   });
+
+  it.each(['0001-01-01T00:00:00', '1-1-0001', ''])('keeps optional end date %s blank and null', value => {
+    TestBed.configureTestingModule({});
+    const section = TestBed.runInInjectionContext(() => new GuidedRequiredDetailsComponent());
+    section.data = { ui: { fields: [{name:'end_date',type:'date',value,required:false}] } };
+    section.ngOnChanges({data:new SimpleChange(null,section.data,true)});
+    expect(section.form.get('end_date')?.value).toBeNull();
+    expect(section.values()).toEqual({end_date:null});
+  });
 });

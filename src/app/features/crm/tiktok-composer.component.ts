@@ -1,3 +1,4 @@
+import { CrmFieldErrorDirective } from '../../shared/forms/crm-field-error.directive';
 import { Component, Input, OnDestroy, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
@@ -9,8 +10,9 @@ import { CrmOutreachService } from './crm-outreach.service';
 import { normalizeSocialPost, tikTokPublishingModes } from './social-post.model';
 
 @Component({
+  host: { 'data-crm-error-scope': '' },
   selector: 'app-tiktok-composer',
-  imports: [FormsModule, ButtonModule, CheckBoxModule, TextBoxModule, DropDownListModule],
+  imports: [CrmFieldErrorDirective, FormsModule, ButtonModule, CheckBoxModule, TextBoxModule, DropDownListModule],
   templateUrl: './tiktok-composer.component.html',
   styleUrl: './tiktok-composer.component.css',
 })
@@ -22,6 +24,8 @@ export class TikTokComposerComponent implements OnDestroy {
   private destroyed = false;
   readonly busy = signal(false);
   readonly message = signal('');
+  readonly messageIsError = signal(false);
+  readonly statusBackground = signal(false);
   readonly creator = signal<Record<string, unknown> | null>(null);
   readonly preview = signal('');
   readonly postId = signal('');
@@ -53,6 +57,8 @@ export class TikTokComposerComponent implements OnDestroy {
   consent = false;
 
   async prepare(): Promise<void> {
+    this.statusBackground.set(false);
+    this.messageIsError.set(false);
     this.busy.set(true);
     this.creator.set(null);
     this.preview.set('');
@@ -111,14 +117,18 @@ export class TikTokComposerComponent implements OnDestroy {
       !Number.isFinite(this.duration) ||
       this.duration <= 0 || this.duration > this.maximumDuration
     ) {
+      this.messageIsError.set(true);
       this.message.set('This video exceeds the TikTok duration limit or its duration could not be read.');
       this.duration = 0;
     }
   }
 
   async publish(): Promise<void> {
+    this.statusBackground.set(false);
+    this.messageIsError.set(false);
     if (this.busy() || this.postId()) return;
     if (!this.modeAvailable) {
+      this.messageIsError.set(true);
       this.message.set('Reconnect TikTok and grant permission for the selected publishing destination.');
       return;
     }
@@ -130,10 +140,12 @@ export class TikTokComposerComponent implements OnDestroy {
       return;
     }
     if (!this.inbox && this.commercial && !this.yourBrand && !this.brandedContent) {
+      this.messageIsError.set(true);
       this.message.set('Choose Your brand or Branded content for the commercial disclosure.');
       return;
     }
     if (!this.inbox && this.commercial && this.brandedContent && this.privacy === 'SELF_ONLY') {
+      this.messageIsError.set(true);
       this.message.set('Branded content cannot use Only me privacy.');
       return;
     }
@@ -173,6 +185,8 @@ export class TikTokComposerComponent implements OnDestroy {
   }
 
   async checkStatus(attempt = 0): Promise<void> {
+    this.statusBackground.set(attempt > 0);
+    this.messageIsError.set(false);
     clearTimeout(this.timer);
     if (this.destroyed || !this.postId()) return;
     try {
@@ -180,6 +194,7 @@ export class TikTokComposerComponent implements OnDestroy {
         this.outreach.getSocialPostStatus(this.organizationId, this.postId()),
       );
       const status = normalizeSocialPost(response)['status'];
+      this.messageIsError.set(status === 'failed' || status === 'submission_unknown');
       if (status === 'published')
         this.message.set('TikTok confirmed that your video was published.');
       else if (status === 'sent_to_inbox')
@@ -203,6 +218,7 @@ export class TikTokComposerComponent implements OnDestroy {
   }
 
   private showError(error: unknown): void {
+    this.messageIsError.set(true);
     const detail = error as { error?: { message?: string }; message?: string };
     this.message.set(detail.error?.message || detail.message || 'The TikTok request failed.');
   }

@@ -7,6 +7,12 @@ describe('contact import completion matching', () => {
       'Contact import: 5 created, 1 merged, 0 unchanged; 2 of 8 rows failed. Correction file: https://files.example/rejected.csv\nImport file: ' +
       reference,
   };
+  it('matches the account API message_content and ignores unrelated receipts', () => {
+    const receipt = { subject: result.subject, message_content: result.message, message: '' };
+    expect(completionForImport([receipt], reference)?.phase).toBe('partial_success');
+    expect(completionForImport([receipt], reference)?.correctionUrl).toContain('rejected.csv');
+    expect(completionForImport([receipt], reference + '.old')).toBeNull();
+  });
   it('uses only the exact import reference and final status', () => {
     expect(completionForImport([result], 'https://files.example/two.csv')).toBeNull();
     expect(completionForImport([result], '')).toBeNull();

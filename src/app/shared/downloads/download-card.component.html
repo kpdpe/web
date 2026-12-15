@@ -12,17 +12,16 @@
       [href]="href"
       target="_blank"
       rel="noopener"
-      class="home-config-btn home-config-btn-primary"
-      >{{ buttonLabel }}</a
-    >
+      class="home-config-btn home-config-btn-primary platform-action-secondary"
+       iconCss="bi bi-download">{{ buttonLabel }}</a>
   } @else {
     <button
       ejs-button
       type="button"
-      class="home-config-btn home-config-btn-primary"
+      class="home-config-btn home-config-btn-primary platform-action-secondary"
       [disabled]="busy"
       (click)="downloadRequested.emit()"
-    >
+     iconCss="bi bi-download">
       {{ buttonLabel }}
     </button>
   }

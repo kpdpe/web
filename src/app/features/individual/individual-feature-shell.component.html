@@ -1,45 +1,13 @@
 <app-individual-dashboard-navigation />
 
-<main class="inside-body-content campaign-admin individual-web-page">
-  <section class="features-hero-section purple-block-background individual-feature-hero">
-    <article class="container-new topheader-feature-relative">
-      <div class="row">
-        <div class="col-lg-6 col-md-6 col-sm-6 col-12 align-self-center">
-          <div class="features-content position-relative">
-            <h1 class="banner-title mb-4 text-white">
-              {{ title }} <span class="light-text">{{ titleLight }}</span>
-            </h1>
-            <nav aria-label="breadcrumb">
-              <ol class="breadcrumb breadcrumb-header">
-                <li class="breadcrumb-item">
-                  <a [routerLink]="isIndividual() ? '/individualdashboard' : '/dashboard'">{{
-                    isIndividual() ? 'My Account' : 'Management Console'
-                  }}</a>
-                </li>
-                <li class="breadcrumb-item active" aria-current="page">
-                  {{ title }} {{ titleLight }}
-                </li>
-              </ol>
-            </nav>
-          </div>
-        </div>
-        <div class="col-lg-6 col-md-6 col-sm-6 col-12 align-self-center">
-          <div
-            class="fetaures-side-hero-image text-end position-relative d-flex justify-content-end"
-          >
-            <div class="button-video-icon-box d-flex flex-wrap flex-column align-items-center">
-              <img
-                [src]="heroImage"
-                alt=""
-                aria-hidden="true"
-                class="img-fluid topFeatures-icon-images w-100"
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-    </article>
-  </section>
+<main class="inside-body-content campaign-admin web-campaign-page individual-web-page">
+  <app-management-banner
+    [heading]="title"
+    [suffix]="titleLight"
+    [image]="heroImage"
+    [parentUrl]="isIndividual() ? '/individualdashboard' : '/dashboard'"
+    [parentLabel]="isIndividual() ? 'My Account' : 'Management Console'"
+  />
 
   <section class="data-section individual-feature-section">
     <article class="container-new">

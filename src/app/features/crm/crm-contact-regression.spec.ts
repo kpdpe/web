@@ -50,6 +50,27 @@ describe('CRM contact persistence',()=>{
    expect(page.contactChoicesError()).toBe('');
    expect(page.contactOptions()).toHaveLength(1);
  });
+ it('retries failed group membership without losing edits or clearing existing members', () => {
+   snapshot.paramMap=convertToParamMap({contact_group_id:'group-1'});
+   page.form.patchValue({name:'Edited group',contacts:['existing-member']});
+   page.reloadGroupMembers();
+   page.reloadGroupMembers();
+   req('GET','organization/org-1/crm/contactgroups/group-1/contacts').flush({}, {status:500,statusText:'Failed'});
+   expect(page.groupMembersLoaded()).toBe(false);
+   expect(page.groupMembersLoading()).toBe(false);
+   expect(page.groupMembersError()).toContain('Retry');
+   expect(page.form.controls.contacts.value).toEqual(['existing-member']);
+   page.reloadGroupMembers();
+   expect(page.groupMembersError()).toBe('');
+   req('GET','organization/org-1/crm/contactgroups/group-1/contacts').flush([{contact_id:'saved-member'}]);
+   expect(page.groupMembersLoaded()).toBe(true);
+   expect(page.form.controls.contacts.value).toEqual(['saved-member']);
+   expect(page.form.controls.name.value).toBe('Edited group');
+   page.form.controls.contacts.setValue(['unsaved-selection']);
+   page.reloadGroupMembers();
+   http.expectNone(()=>true);
+   expect(page.form.controls.contacts.value).toEqual(['unsaved-selection']);
+ });
  it('does not submit changes before saved details have loaded', () => {
    page.recordLoading.set(true);
    page.save();
@@ -58,6 +79,103 @@ describe('CRM contact persistence',()=>{
    page.recordLoadError.set(true);
    page.save();
    http.expectNone(() => true);
+ });
+
+ it('saves edits when the loaded contact has a legacy unset birthday', async () => {
+   snapshot.paramMap = convertToParamMap({contactid: 'contact-1'});
+   page = createPage();
+   page.ngOnInit();
+   const record = {contact_id: 'contact-1', first_name: 'Before', last_name: 'Contact', email: 'test@example.org', dob: '0001-01-01T00:00:00'};
+   for (const read of http.match(request => request.method === 'GET')) {
+     read.flush(read.request.url.endsWith('/contacts/contact-1') ? record : []);
+   }
+   expect(page.form.controls.dob.value).toBeNull();
+   page.form.controls.first_name.setValue('After');
+   page.save();
+   req('GET', 'organization/org-1/crm/contacts').flush([record]);
+   await Promise.resolve();
+   const update = req('PUT', 'organization/org-1/crm/contacts/contact-1');
+   expect(update.request.body.donor_contact).toMatchObject({first_name: 'After', dob: null});
+   update.flush({success: true, code: 200});
+   await Promise.resolve();
+   expect(page.statusType()).toBe('info');
+ });
+ it.each([
+   {first_name: '', last_name: 'Contact'},
+   {first_name: 'Existing', last_name: ''},
+   {first_name: ' ', last_name: ' '},
+ ])('updates and reloads existing contacts with incomplete names: %j', async (names) => {
+   snapshot.paramMap = convertToParamMap({contactid: 'contact-1'});
+   page = createPage();
+   page.ngOnInit();
+   const record = {contact_id: 'contact-1', ...names, email: 'test@example.org', city: 'Before'};
+   for (const read of http.match(request => request.method === 'GET')) {
+     read.flush(read.request.url.endsWith('/contacts/contact-1') ? record : []);
+   }
+   page.form.controls.city.setValue('After');
+   page.save();
+   req('GET', 'organization/org-1/crm/contacts').flush([record]);
+   await Promise.resolve();
+   const update = req('PUT', 'organization/org-1/crm/contacts/contact-1');
+   expect(update.request.body.donor_contact).toMatchObject({
+     first_name: names.first_name.trim(), last_name: names.last_name.trim(), city: 'After',
+   });
+   update.flush({success: true, code: 200});
+   await Promise.resolve();
+   page = createPage();
+   page.ngOnInit();
+   for (const read of http.match(request => request.method === 'GET')) {
+     read.flush(read.request.url.endsWith('/contacts/contact-1') ? {...record, city: 'After'} : []);
+   }
+   expect(page.form.controls.city.value).toBe('After');
+   expect(page.form.controls.first_name.value?.trim()).toBe(names.first_name.trim());
+   expect(page.form.controls.last_name.value?.trim()).toBe(names.last_name.trim());
+ });
+ it('still requires both names when creating contacts', () => {
+   page.ngOnInit();
+   for (const read of http.match(request => request.method === 'GET')) read.flush([]);
+   page.form.patchValue({first_name: ' ', last_name: '', email: 'test@example.org'});
+   page.save();
+   http.expectNone(() => true);
+   expect(page.form.controls.first_name.invalid).toBe(true);
+   expect(page.form.controls.last_name.invalid).toBe(true);
+ });
+ it('still rejects invalid email when editing a nameless contact', () => {
+   snapshot.paramMap = convertToParamMap({contactid: 'contact-1'});
+   page = createPage();
+   page.ngOnInit();
+   for (const read of http.match(request => request.method === 'GET')) {
+     read.flush(read.request.url.endsWith('/contacts/contact-1')
+       ? {contact_id: 'contact-1', email: 'test@example.org'} : []);
+   }
+   page.form.controls.email.setValue('invalid');
+   page.save();
+   http.expectNone(() => true);
+   expect(page.form.controls.email.invalid).toBe(true);
+ });
+ it('does not report success or navigate away for a Lambda error inside HTTP 200', async () => {
+   navigate.mockClear();
+   snapshot.paramMap = convertToParamMap({contactid: 'contact-1'});
+   page = createPage();
+   page.ngOnInit();
+   for (const read of http.match(request => request.method === 'GET')) {
+     read.flush(read.request.url.endsWith('/contacts/contact-1')
+       ? {contact_id: 'contact-1', first_name: 'Before', last_name: 'Contact', email: 'test@example.org'} : []);
+   }
+   page.form.patchValue({first_name: 'Keep my edit', last_name: 'Contact', email: 'test@example.org'});
+   page.form.markAsDirty();
+   page.save();
+   req('GET', 'organization/org-1/crm/contacts').flush([]);
+   await Promise.resolve();
+   req('PUT', 'organization/org-1/crm/contacts/contact-1').flush({errorType: 'JsonReaderException', errorMessage: 'Internal parsing details'});
+   await Promise.resolve();
+   await Promise.resolve();
+   expect(page.statusType()).toBe('error');
+   expect(page.statusMessage()).not.toContain('successfully');
+   expect(page.statusMessage()).not.toContain('Internal parsing');
+   expect(page.form.controls.first_name.value).toBe('Keep my edit');
+   expect(page.form.dirty).toBe(true);
+   expect(navigate).not.toHaveBeenCalled();
  });
 
 });

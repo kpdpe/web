@@ -13,10 +13,10 @@
   ></ejs-dropdownlist>
 </label>
 <div class="intake-bank-actions">
-  <button ejs-button type="button" [disabled]="busy()" (click)="add()">
+  <button ejs-button type="button" [disabled]="busy()" (click)="add()" iconCss="bi bi-plus-lg" class="platform-action-forward">
     {{ busy() ? 'Connecting…' : 'Add Bank Account' }}
   </button>
-  <button ejs-button type="button" [disabled]="busy()" (click)="load()">Refresh</button>
+  <button ejs-button type="button" [disabled]="busy()" (click)="load()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">Refresh</button>
 </div>
 @if (message()) {
   <p role="status">{{ message() }}</p>

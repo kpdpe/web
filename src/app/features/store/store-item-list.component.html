@@ -1,0 +1,71 @@
+<ejs-tab cssClass="platform-horizontal-tabs" overflowMode="MultiRow"
+  [selectedItem]="showDrafts() ? 1 : 0" (selected)="selectTab($event.selectedIndex === 1, $event.isInteracted)">
+  <e-tabitems>
+    <e-tabitem [header]="headers()[0]"><ng-template #content></ng-template></e-tabitem>
+    <e-tabitem [header]="headers()[1]"><ng-template #content></ng-template></e-tabitem>
+  </e-tabitems>
+</ejs-tab>
+<div class="table-top-btns d-flex align-items-center flex-wrap gap-2 my-3">
+  <label for="store-fulfillment-filter">Fulfillment</label>
+  <ejs-dropdownlist id="store-fulfillment-filter" [dataSource]="options" [fields]="fields" [value]="filter()"
+    width="205px" [htmlAttributes]="{ 'aria-label': 'Fulfillment' }"
+    (change)="filter.set($event.value?.toString() || 'All types')" />
+</div>
+@if (showDrafts()) {
+  <p><i class="bi bi-lock" aria-hidden="true"></i> Private drafts do not reserve inventory or change published items.</p>
+  @if (loading()) { <p role="status" class="platform-wait">Loading drafts…</p> }
+  @if (failed()) {
+    <p role="alert">Some drafts could not be loaded.
+      <button ejs-button type="button" class="platform-action-secondary" (click)="retry()" iconCss="bi bi-arrow-clockwise">Retry</button>
+    </p>
+  }
+}
+@if (message()) { <p role="status">{{ message() }}</p> }
+<!-- Recreate the grid when the schema changes so Syncfusion resets its columns and pager. -->
+@for (draftTab of (showDrafts() && loading() ? [] : [showDrafts()]); track draftTab) {
+  <div class="table-responsive table-shield-box">
+    <ejs-grid #itemGrid class="campaign-sync-grid table table-striped table-bordered" [dataSource]="rows()"
+      [allowPaging]="true" [pageSettings]="pages" [allowSelection]="false" [allowSorting]="true"
+      [sortSettings]="draftTab ? { columns: [{field: 'saved', direction: 'Descending'}] } : {columns: []}">
+      <e-columns>
+        <e-column field="name" textAlign="Left" headerTextAlign="Left" headerText="Item" minWidth="138">
+          <ng-template #template let-row>
+            <span class="text-wrap text-break">{{ row.name }}</span>
+            <div class="store-item-summary">
+              <small>{{ row.fulfillment }}</small>
+              <small>{{ row.price | currency:'USD' }} {{ row.price != null ? '·' : '' }}
+                {{ row.draftId ? (row.saved | date:'MMM d, h:mm a') : row.inventory }}</small>
+            </div>
+            @if (row.draftId && row.itemId) { <small class="d-block">Changes to published item</small> }
+            @if (row.item?.status) { <small class="d-block">{{ row.item.status }}</small> }
+          </ng-template>
+        </e-column>
+        <e-column field="fulfillment" textAlign="Left" headerTextAlign="Left" headerText="Fulfillment" width="155" hideAtMedia="(min-width: 768px)" />
+        @if (draftTab) {
+          <e-column field="saved" headerText="Last saved" type="datetime" format="MMM d, y h:mm a" hideAtMedia="(min-width: 768px)"
+            [sortComparer]="compareDates(itemGrid, 'saved')" width="190" textAlign="Left" headerTextAlign="Left" />
+        } @else {
+          <e-column field="inventory" textAlign="Left" headerTextAlign="Left" headerText="Inventory" width="135" hideAtMedia="(min-width: 768px)" />
+        }
+        <e-column field="price" headerText="Price" type="number" format="C2" textAlign="Right" headerTextAlign="Right" width="95" hideAtMedia="(min-width: 768px)" />
+        <e-column headerText="Actions" width="115" textAlign="Center" headerTextAlign="Center" [allowSorting]="false">
+          <ng-template #template let-row>
+            <div class="campaign-row-actions web-grid-actions">
+              <a ejs-button [routerLink]="route(row.itemId ? ['/store', row.store, 'item', 'edit', row.itemId] : ['/store', row.store, 'item', 'add'])"
+                [queryParams]="row.draftId ? {editorDraft: row.draftId} : {}"
+                [title]="row.draftId ? 'Resume draft' : 'Edit store item'"
+                [attr.aria-label]="(row.draftId ? 'Resume draft ' : 'Edit store item ') + row.name"
+                class="platform-grid-icon-action platform-action-secondary"><i class="bi bi-pencil-square" aria-hidden="true"></i></a>
+              <button ejs-button type="button" [disabled]="deleting()"
+                [title]="row.draftId ? 'Delete draft' : 'Delete store item'"
+                [attr.aria-label]="(row.draftId ? 'Delete draft ' : 'Delete store item ') + row.name"
+                (click)="row.draftId ? removeDraft(row) : removeItem.emit(row.item)"
+                class="platform-grid-icon-action platform-action-stop"><i class="bi bi-trash2" aria-hidden="true"></i></button>
+            </div>
+          </ng-template>
+        </e-column>
+      </e-columns>
+      <ng-template #emptyRecordTemplate>{{ query() || filter() !== 'All types' ? 'No matching items.' : showDrafts() ? 'No saved drafts.' : 'No published items.' }}</ng-template>
+    </ejs-grid>
+  </div>
+}

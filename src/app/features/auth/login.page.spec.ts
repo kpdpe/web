@@ -25,6 +25,39 @@ describe('Login MFA', () => {
       'Your session has expired. Please log in again.',
     );
   });
+  it('reveals each password independently without changing values or submitting', async () => {
+    const fixture = TestBed.createComponent(LoginPage);
+    fixture.componentInstance.challengeMode = 'new-password';
+    fixture.componentInstance.loginForm.patchValue({
+      password: 'Original-pass1!',
+      newPassword: 'Replacement-pass2!',
+      confirmPassword: 'Replacement-pass2!',
+    });
+    await fixture.whenStable();
+    const before = fixture.componentInstance.loginForm.getRawValue();
+    const fields = Array.from(fixture.nativeElement.querySelectorAll('app-password-field')) as HTMLElement[];
+    expect(fields.length).toBe(3);
+    for (const field of fields) {
+      const button = field.querySelector('button')!;
+      const input = field.querySelector('input')!;
+      expect(input.type).toBe('password');
+      expect(button.type).toBe('button');
+      button.click();
+      await fixture.whenStable();
+      expect(input.type).toBe('text');
+      expect(button.getAttribute('aria-pressed')).toBe('true');
+      expect(button.getAttribute('aria-label')).toMatch(/^Hide /);
+      for (const other of fields.filter(candidate => candidate !== field)) {
+        expect(other.querySelector('input')!.type).toBe('password');
+      }
+      expect(fixture.componentInstance.loginForm.getRawValue()).toEqual(before);
+      expect(fixture.componentInstance.submitted).toBe(false);
+      button.click();
+      await fixture.whenStable();
+      expect(input.type).toBe('password');
+      expect(button.getAttribute('aria-pressed')).toBe('false');
+    }
+  });
   async function challenge(type: string) {
     const f = TestBed.createComponent(LoginPage);
     await f.whenStable();
@@ -70,6 +103,7 @@ describe('Login MFA', () => {
     req.flush({
       token: 'test-token',
       account_type: 'organization',
+      user_account_status: 'onboarded',
       account_id: 'test-org',
       expires_in: 3600,
     });
@@ -92,6 +126,31 @@ describe('Login MFA', () => {
     expect(f.componentInstance.challengeMode).toBe('password');
     expect(f.componentInstance.loginForm.controls.password.value).toBe('');
   });
+
+  for (const status of ['confirmed', 'onboarding']) {
+    it('sends a nonprofit with status ' + status + ' to onboarding after login', async () => {
+      const fixture = TestBed.createComponent(LoginPage);
+      await fixture.whenStable();
+      const router = TestBed.inject(Router);
+      vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
+      fixture.componentInstance.loginForm.patchValue({
+        username: 'homeagain',
+        password: 'test-password',
+      });
+      fixture.componentInstance.onSubmit();
+      TestBed.inject(HttpTestingController)
+        .expectOne('https://api.gogiveanywhere.com/dev/login')
+        .flush({
+          token: 'test-token',
+          account_type: 'organization',
+          account_id: 'test-org',
+          user_account_status: status,
+          expires_in: 3600,
+        });
+      await fixture.whenStable();
+      expect(router.navigateByUrl).toHaveBeenCalledWith('/signup/account-onboarding');
+    });
+  }
   it('rejects incomplete codes without an API call', async () => {
     const f = await challenge('SMS');
     f.componentInstance.loginForm.controls.otpCode.setValue('123');

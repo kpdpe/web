@@ -1,14 +1,18 @@
+import { PasswordFieldComponent } from '../../shared/forms/password-field.component';
+import { PasswordRequirementsComponent } from '../../shared/forms/password-requirements.component';
 import { ButtonModule } from '@syncfusion/ej2-angular-buttons';
 import { TextBoxModule } from '@syncfusion/ej2-angular-inputs';
 import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
+import { structuredApiRejection } from '../../core/api/api-response';
+import { validationErrorMessage } from '../../core/api/api-error';
 import { AuthService } from '../../core/auth/auth.service';
 
 @Component({
   selector: 'app-account-recovery-page',
-  imports: [ButtonModule, TextBoxModule, ReactiveFormsModule, RouterLink],
+  imports: [PasswordFieldComponent, PasswordRequirementsComponent, ButtonModule, TextBoxModule, ReactiveFormsModule, RouterLink],
   templateUrl: './account-recovery.page.html',
   styleUrl: './account-recovery.page.css',
 })
@@ -91,6 +95,11 @@ export class AccountRecoveryPage {
       next: (response) => {
         const result =
           response && typeof response === 'object' ? (response as Record<string, unknown>) : {};
+        const rejection = structuredApiRejection(result);
+        if (rejection) {
+          this.errorMessage = rejection.message;
+          return;
+        }
         const codeSent = this.mode === 'password' && result['code_sent'] === true;
         if (result['errorMessage'] || (result['success'] === false && !codeSent)) {
           this.errorMessage = String(
@@ -119,9 +128,10 @@ export class AccountRecoveryPage {
         }
         this.handleSuccess(value.username.trim());
       },
-      error: () =>
-        (this.errorMessage =
-          'We could not complete this request. Verify the information and try again.'),
+      error: (error: unknown) => {
+        const fallback = 'We could not complete this request. Verify the information and try again.';
+        this.errorMessage = validationErrorMessage(error, fallback);
+      },
     });
   }
 

@@ -154,3 +154,10 @@ describe('Promotions dashboard reference layout behavior', () => {
     expect(c.missingAmounts()).toBe(1);
   });
 });
+
+
+it('uses the organization day for unzoned UTC redemption timestamps', () => {
+  const { component } = setup({ ...empty, transactions: [{ ...row, date: '2026-11-01T07:30:00' }] });
+  expect(component.monthKey('2026-11-01T07:30:00')).toBe(component.monthKey('2026-11-01T07:30:00Z'));
+});
+

@@ -1,9 +1,9 @@
 <div class="platform-page-actions"><button
       ejs-button
       type="button"
-      class="ga-back-button btn custom-btn lightBtn"
+      class="ga-back-button btn custom-btn lightBtn platform-action-back"
       (click)="closed.emit()"
-    >
+     iconCss="bi bi-arrow-left">
       Go Back To Promocodes
     </button></div>
 <section aria-label="Class promo code usage" class="profile-settings">
@@ -35,9 +35,9 @@
     <button
       ejs-button
       type="submit"
-      class="btn custom-btn"
+      class="btn custom-btn platform-action-forward"
       [disabled]="loading()"
-    >
+     iconCss="bi bi-check2-circle">
       Apply
     </button>
 
@@ -49,11 +49,11 @@
     </p>
   }
   @if (loading()) {
-    <p role="status">Loading promo code usage…</p>
+    <p role="status" class="platform-wait">Loading promo code usage…</p>
   }
   @if (errorMessage()) {
     <p role="alert" class="e-error">{{ errorMessage() }}</p>
-    <button ejs-button type="button" (click)="load()">Retry</button>
+    <button ejs-button type="button" (click)="load()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">Retry</button>
   }
   <app-search
     [grid]="usageGrid"
@@ -78,8 +78,8 @@
     >
       <e-columns>
         <e-column
-          field="orderId"
-          headerText="Order Id"
+          field="orderNumber"
+          headerText="Order Number"
           width="180"
           clipMode="EllipsisWithTooltip"
           textAlign="Left"

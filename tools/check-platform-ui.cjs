@@ -33,3 +33,7 @@ inspect(path.join(root, 'src/app'));
 if (!fs.readFileSync(path.join(root, 'angular.json'), 'utf8').includes('src/platform-ui.css')) errors.push('Shared UI stylesheet is not globally loaded');
 console.log(JSON.stringify({ grids, literalDateGrids: dateGrids, errors }, null, 2));
 if (errors.length) process.exitCode = 1;
+
+require('./check-workflow-actions.cjs');
+
+require('./check-button-presentation.cjs');

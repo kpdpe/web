@@ -283,7 +283,7 @@ export class CommissionDashboardComponent implements OnInit {
           this.error.set(
             error?.status === 403
               ? 'Platform financial Operations access is required.'
-              : 'Unable to load platform commissions. Check that the new endpoint is deployed and retry.',
+              : 'Unable to load platform commissions. Refresh live data to try again.',
           ),
       });
   }

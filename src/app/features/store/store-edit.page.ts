@@ -1,3 +1,4 @@
+import { StoreItemListComponent } from './store-item-list.component';
 import { channelSupportNavigation } from '../../core/auth/channel-support-navigation';
 import { CAMPAIGN_EDITOR_CONTEXT } from '../../core/auth/campaign-editor-context';
 import { CampaignSupportBannerComponent } from '../../core/auth/campaign-support-banner.component';
@@ -14,10 +15,9 @@ import { ChannelDownloadNoticeComponent } from '../../shared/downloads/channel-d
 import { downloadValue } from '../../shared/downloads/download-response';
 import { DownloadFallbackComponent } from '../../shared/downloads/download-fallback.component';
 import { DownloadCardComponent } from '../../shared/downloads/download-card.component';
-import { errorMessage } from '../../core/api/api-error';
+import { errorMessage, validationErrorMessage } from '../../core/api/api-error';
 import { RegistrationAdditionalInfoComponent } from '../../shared/registration-additional-info/registration-additional-info.component';
 import { HomePageConfigurationService } from '../home-page-configuration/home-page-configuration.service';
-import { GridModule, PageService, SortService } from '@syncfusion/ej2-angular-grids';
 import { CheckBoxSelectionService, MultiSelectModule } from '@syncfusion/ej2-angular-dropdowns';
 import {
   AssetDownloadService,
@@ -37,7 +37,7 @@ import { StoreGuideComponent } from './store-guide.component';
 import { organizationIdFor } from '../../core/auth/auth-session.service';
 import { AccountWorkspaceHeaderComponent } from '../../shared/layout/account-workspace-header.component';
 import { ImageFieldComponent } from '../../shared/image-field/image-field.component';
-import { NgClass } from '@angular/common';
+import { NgClass, NgTemplateOutlet } from '@angular/common';
 import { Component, OnInit, ViewChild, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -50,12 +50,11 @@ import { arrayFromApi, StoreItem, objectFromApi, Storefront, StoreService } from
 
 @Component({
   selector: 'app-store-edit-page',
-  imports: [CampaignSupportBannerComponent,PosterEditorComponent, ChannelGuidedCreationComponent,
+  imports: [StoreItemListComponent, CampaignSupportBannerComponent,PosterEditorComponent, ChannelGuidedCreationComponent,
     ChannelDownloadNoticeComponent,
     DownloadFallbackComponent,
     DownloadCardComponent,
     RegistrationAdditionalInfoComponent,
-    GridModule,
     MultiSelectModule,
     CodeSnippetDialogComponent,
     StoreNavigationComponent,
@@ -64,20 +63,20 @@ import { arrayFromApi, StoreItem, objectFromApi, Storefront, StoreService } from
     ImageFieldComponent,
     ButtonModule,
     DropDownListModule,
-    NgClass,
+    NgClass, NgTemplateOutlet,
     ReactiveFormsModule,
     RouterLink,
     SwitchModule,
     TextBoxModule,
   ],
-  providers: [PageService, SortService, CheckBoxSelectionService],
+  providers: [CheckBoxSelectionService],
   templateUrl: './store-edit.page.html',
   styleUrl: './store-edit.page.css',
 })
 export class StoreEditPage implements OnInit {
   readonly supportContext = inject(CAMPAIGN_EDITOR_CONTEXT, { optional: true });
   readonly supportRoute = channelSupportNavigation();
-  readonly guidedExpert = signal(false);
+  readonly guidedExpert = signal(!!this.supportContext?.creationChannel);
   readonly downloadFallbackUrl = signal('');
 
   @ViewChild('selectFile') private readonly selectFile?: ImageFieldComponent;
@@ -89,6 +88,7 @@ export class StoreEditPage implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
+  readonly statusLocation = signal('page');
   readonly statusMessage = signal('');
   readonly statusType = signal<'info' | 'error' | 'success'>('info');
   readonly saving = signal(false);
@@ -177,6 +177,7 @@ export class StoreEditPage implements OnInit {
   }
 
   clickUpload(file: File): void {
+    if (this.statusLocation() === 'image') this.setStatus('info', '');
     readImageFile(
       file,
       (image) => {
@@ -186,7 +187,7 @@ export class StoreEditPage implements OnInit {
       },
       {
         acceptedName: /\.(jpg|jpeg|bmp|gif|png)$/i,
-        error: (message) => this.setStatus('error', message),
+        error: (message) => this.setStatus('error', message, 'image'),
       },
     );
   }
@@ -257,17 +258,19 @@ export class StoreEditPage implements OnInit {
           this.setStatus(
             'error',
             'The server did not confirm store creation. Please check the store list before retrying.',
+            'save',
           );
           return;
         }
         this.setStatus(
           'success',
           this.storeId ? 'Store updated successfully.' : 'Store saved successfully.',
+          'save',
         );
-        void this.router.navigate(this.supportRoute(['/store']));
+        void this.router.navigate(this.supportRoute(['/store']), { queryParams: this.supportContext?.creationChannel ? { organization: this.supportContext.value.organization.organization_id } : {} });
       },
       error: (error: unknown) => {
-        this.setStatus('error', errorMessage(error, 'Unable to save store.'));
+        this.setStatus('error', validationErrorMessage(error, 'Unable to save store.'), 'save');
       },
       current: () =>
         requestSession !== null && sessionMatches(requestSession, this.sessions.session()),
@@ -389,10 +392,10 @@ export class StoreEditPage implements OnInit {
         next: () => {
           this.selectedImportIds.set([]);
           this.refreshItems();
-          this.setStatus('success', 'Store items imported successfully.');
+          this.setStatus('success', 'Store items imported successfully.', 'import');
         },
         error: (error) =>
-          this.setStatus('error', errorMessage(error, 'Unable to import store items.')),
+          this.setStatus('error', errorMessage(error, 'Unable to import store items.'), 'import'),
       });
   }
 
@@ -413,7 +416,7 @@ export class StoreEditPage implements OnInit {
           this.loadImportItems();
         },
         error: (error) =>
-          this.setStatus('error', errorMessage(error, 'Unable to refresh store items.')),
+          this.setStatus('error', errorMessage(error, 'Unable to refresh store items.'), 'grid'),
       });
   }
 
@@ -422,10 +425,10 @@ export class StoreEditPage implements OnInit {
     this.storeService.deleteOrganizationStoreItem(this.storeId, item.storefront_item_id).subscribe({
       next: () => {
         this.refreshItems();
-        this.setStatus('success', 'Store item deleted successfully.');
+        this.setStatus('success', 'Store item deleted successfully.', 'grid');
       },
       error: (error) =>
-        this.setStatus('error', errorMessage(error, 'Unable to delete store item.')),
+        this.setStatus('error', errorMessage(error, 'Unable to delete store item.'), 'grid'),
     });
   }
 
@@ -455,13 +458,13 @@ export class StoreEditPage implements OnInit {
             isCurrent: currentContext,
             onFallback: (url) => {
               this.downloadFallbackUrl.set(url);
-              this.setStatus('info', 'If the file opens in your browser, save it from there.');
+              this.setStatus('info', 'If the file opens in your browser, save it from there.', 'download');
             },
           }).pipe(
             tap((blob) => {
               if (!currentContext()) return;
               this.downloads.save(blob, 'qrcode');
-              this.setStatus('success', 'QR code downloaded.');
+              this.setStatus('success', 'QR code downloaded.', 'download');
             }),
           );
         }),
@@ -470,7 +473,7 @@ export class StoreEditPage implements OnInit {
       )
       .subscribe({
         error: (error) =>
-          this.setStatus('error', errorMessage(error, 'Unable to download store asset.')),
+          this.setStatus('error', errorMessage(error, 'Unable to download store asset.'), 'download'),
       });
   }
 
@@ -483,7 +486,8 @@ export class StoreEditPage implements OnInit {
     }
   }
 
-  private setStatus(type: 'info' | 'error' | 'success', message: string): void {
+  private setStatus(type: 'info' | 'error' | 'success', message: string, location = 'page'): void {
+    this.statusLocation.set(location);
     this.statusType.set(type);
     this.statusMessage.set(message);
   }

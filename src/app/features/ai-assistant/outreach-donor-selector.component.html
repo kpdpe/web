@@ -25,7 +25,7 @@
       @if (!metrics().length && hasEstimates()) { <span>Estimated contacts</span> }
     </div>
     @if (loading && !groups().length) {
-      <p class="donor-selector-empty" role="status">Loading donor groups...</p>
+      <p class="platform-wait donor-selector-empty" role="status">Loading donor groups...</p>
     } @else if (!groups().length) {
       <p class="donor-selector-empty">No donor groups were included in this recommendation.</p>
     } @else if (!visible().length) {
@@ -33,7 +33,7 @@
         @if (search().trim()) { <p>No donor groups match "{{ search() }}" in this filter.</p> }
         @else { <p>No donor groups match this filter.</p> }
         <button ejs-button type="button" [disabled]="disabled || loading"
-          (click)="search.set(''); filter.set('all')">Show All Groups</button>
+          (click)="search.set(''); filter.set('all')" iconCss="bi bi-people" class="platform-action-secondary">Show All Groups</button>
       </div>
     } @else {
       <ul>
@@ -65,7 +65,7 @@
         <small>Contacts may belong to more than one group.</small>
       }
     </div>
-    <button ejs-button type="button" cssClass="e-outline" [disabled]="disabled || loading || !selected().length"
-      (click)="select(groups(), false)">Clear Selection</button>
+    <button ejs-button type="button" cssClass="e-outline platform-action-secondary" [disabled]="disabled || loading || !selected().length"
+      (click)="select(groups(), false)" iconCss="bi bi-eraser">Clear Selection</button>
   </footer>
 </section>

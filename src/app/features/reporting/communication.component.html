@@ -1,0 +1,730 @@
+@if (batch()) {
+  <button
+    ejs-button
+    type="button"
+    class="platform-action-back"
+    iconCss="bi bi-arrow-left"
+    (click)="backToReport()"
+  >
+    Back to {{ title() }}
+  </button>
+  @if (selected(); as b) {
+    <div class="mail-title batch-heading">
+      <i
+        [class]="
+          b.channel === 'Social'
+            ? 'bi bi-share'
+            : b.channel === 'SMS'
+              ? 'bi bi-chat-dots'
+              : 'bi bi-envelope'
+        "
+      ></i>
+      <h2 class="text-break">{{ b.name }}</h2>
+      <span
+        class="report-state"
+        [class.warning]="b.issues"
+        [class.positive]="b.status === 'Completed' || b.status === 'Delivered'"
+        >{{ b.status === 'Partial' ? 'Partially Completed' : b.status }}</span
+      >
+    </div>
+    <p class="text-break">
+      {{ b.channel }} · {{ b.type }} @if (b.schedule) { · Schedule ID {{ b.schedule }} } · Batch ID
+      {{ b.id }}
+      @if (b) {
+        · {{ b.channel === 'Social' ? 'Post date' : 'Sent' }} {{ sentDate(b) }} {{ zone() }} ·
+        {{ b.campaign || 'Campaign unavailable' }}
+      }
+    </p>
+    @if (socialDetail(); as socialBatch) {
+      <div class="network-branches">
+        @for (item of socialBatch.activity; track item['platform']) {
+          <button
+            ejs-button
+            class="platform-action-secondary"
+            [iconCss]="'bi bi-' + platformName(item['platform']).toLowerCase()"
+            (click)="tab.set(item['status'] === 'Failed' ? 'Issues' : 'Posts')"
+          >
+            {{ item['platform'] }}
+            <b
+              class="report-state"
+              [class.positive]="item['status'] === 'Published'"
+              [class.negative]="item['status'] === 'Failed'"
+              >{{ item['status'] }}</b
+            >
+            <span
+              >{{
+                item['issue'] ||
+                  (item['clicks'] != null ? item['clicks'] + ' clicks' : 'View post details')
+              }}
+              ›</span
+            >
+          </button>
+        }
+      </div>
+    }
+    <div class="d-flex flex-wrap gap-2 my-3 channel-tabs">
+      @for (
+        item of [
+          'Overview',
+          b.channel === 'Social' ? 'Posts' : 'Recipients',
+          'Content',
+          'Revenue',
+          'Issues',
+        ];
+        track item
+      ) {
+        <button
+          ejs-button
+          type="button"
+          class="platform-action-secondary"
+          [class.active]="tab() === item"
+          [attr.aria-pressed]="tab() === item"
+          [iconCss]="
+            'bi bi-' + ['grid', 'people', 'file-text', 'bar-chart', 'exclamation-circle'][$index]
+          "
+          (click)="tab.set(item)"
+        >
+          {{
+            item === 'Revenue'
+              ? 'Revenue Impact'
+              : item === 'Issues'
+                ? b.channel === 'Social'
+                  ? 'Publishing Issues'
+                  : 'Delivery Issues'
+                : item === 'Posts'
+                  ? 'Published Posts'
+                  : item
+          }}
+        </button>
+      }
+    </div>
+  } @else if (!busy()) {
+    <p role="status">Batch unavailable in this reporting period or data source.</p>
+  }
+} @else {
+  @if (multi()) {
+    <header class="report-intro mail-title">
+      <i
+        [class]="
+          'bi bi-' +
+          (page() === 'SMS'
+            ? 'chat-dots'
+            : page() === 'Social'
+              ? 'share'
+              : page() === 'history'
+                ? 'clock-history'
+                : page() === 'engagement'
+                  ? 'heart'
+                  : 'bar-chart')
+        "
+      ></i>
+      <div>
+        <h2>{{ title() }}</h2>
+        <p>
+          {{
+            page() === 'SMS'
+              ? 'Track text message delivery, engagement and fundraising impact.'
+              : page() === 'Social'
+                ? 'Track social media publishing, engagement and fundraising impact.'
+                : people()
+                  ? 'Understand how supporters interact with your organization.'
+                  : revenuePage()
+                    ? 'Understand how your communications contribute to fundraising success.'
+                    : 'Review individual communications and their delivery, engagement and fundraising results.'
+          }}
+        </p>
+      </div>
+    </header>
+  } @else if (emailMode()) {
+    <header class="report-intro mail-title">
+      <i class="bi bi-envelope" aria-hidden="true"></i>
+      <div>
+        <h2>Email Performance</h2>
+        <p>Track email delivery, engagement and fundraising impact.</p>
+      </div>
+    </header>
+  } @else if (overview()) {
+    <header class="report-intro">
+      <h2>Communication Overview</h2>
+      <p>Track and measure your outreach across email, SMS and social media.</p>
+    </header>
+  } @else {
+    <h2>{{ title() }}</h2>
+    <p>
+      Explore outreach and fundraising results across email, SMS and social media. Dates use
+      {{ zone() }}.
+    </p>
+  }
+  <form
+    [class]="
+      fixed() || people() || revenuePage()
+        ? 'report-filter-strip mail-filters'
+        : 'report-filter-strip'
+    "
+    (ngSubmit)="apply()"
+  >
+    <div class="col-12 col-lg-4">
+      <label for="period">Date Range</label>
+      @if (!batch()) {
+        <ejs-dropdownlist
+          id="period"
+          name="period"
+          [dataSource]="periods"
+          [ngModel]="period"
+          (ngModelChange)="setPeriod($event)"
+        />
+      }
+      @if (period === 'Custom Range') {
+        <ejs-daterangepicker
+          [id]="'customPeriod'"
+          name="calendarRange"
+          [(ngModel)]="range"
+          [maxDays]="366"
+        />
+      }
+    </div>
+    <div class="col-12 col-md">
+      <label for="campaignFilter">Campaign</label
+      ><ejs-dropdownlist
+        id="campaignFilter"
+        name="campaign"
+        placeholder="All Campaigns"
+        [showClearButton]="true"
+        [dataSource]="campaignOptions()"
+        [fields]="{ text: 'name', value: 'id' }"
+        [(ngModel)]="campaign"
+      />
+    </div>
+    @if (!fixed()) {
+      <div class="col-12 col-md">
+        <label for="channelFilter">Channel</label
+        ><ejs-dropdownlist
+          id="channelFilter"
+          name="channel"
+          placeholder="All Channels"
+          [showClearButton]="true"
+          [dataSource]="channels"
+          [(ngModel)]="channel"
+        />
+      </div>
+    }
+    @if (!people() && !revenuePage()) {
+      <div class="col-12 col-md">
+        <label for="typeFilter">{{ page() === 'Social' ? 'Platform' : 'Type' }}</label
+        ><ejs-dropdownlist
+          id="typeFilter"
+          name="type"
+          [placeholder]="page() === 'Social' ? 'All Platforms' : 'All Types'"
+          [showClearButton]="true"
+          [dataSource]="page() === 'Social' ? platforms() : types()"
+          [(ngModel)]="type"
+        />
+      </div>
+    }
+    <div class="col-12 col-md-auto">
+      <button
+        ejs-button
+        [class]="people() ? 'platform-action-forward' : 'platform-action-primary'"
+        iconCss="bi bi-funnel"
+        [disabled]="busy()"
+        type="submit"
+      >
+        Apply
+      </button>
+    </div>
+  </form>
+}
+@if (sample() && (!overview() || !scope().length)) {
+  <p class="small mb-2">Sample data · Illustrative results only</p>
+}
+@for (w of warnings(); track w) {
+  @if(w.startsWith('Email and social outcomes available for')){
+    <aside class="reporting-coverage-notice" role="status">
+      <i class="bi bi-info-circle" aria-hidden="true"></i>
+      <div><strong>Partial reporting coverage</strong> · {{w}}
+        <details><summary>Coverage details</summary>
+          Unchecked batches may have activity. Missing outcomes are unknown and should not be interpreted as zero. Narrow the date range to review fewer batches.
+        </details>
+      </div>
+    </aside>
+  } @else {
+    <p class="alert alert-warning" role="alert">{{ w }}</p>
+  }
+}
+@if (measuring()) {
+  <p role="status" class="platform-wait">Checking delivery and post outcomes...</p>
+}
+@if (emailMode() && !busy() && rows().length) {
+  <div [hidden]="!!batch()">
+    <app-email-performance
+      [rows]="rows()"
+      [prior]="filteredPrior()"
+      [days]="dayCount()"
+      [start]="periodStart()"
+      [zone]="zone()"
+      [updated]="updated()"
+      (open)="openExecution($event)"
+      (export)="exportRows()"
+    />
+  </div>
+}
+@if (people() && !batch() && !busy() && !measuring()) {
+  <app-supporter-engagement
+    [rows]="rows()"
+    [org]="org()"
+    [zone]="zone()"
+    [sample]="sample()"
+    [channel]="applied().channel"
+    [campaign]="applied().campaign"
+    [start]="periodStart()"
+    [days]="dayCount()"
+    [limited]="!!warnings().length"
+    [delegated]="delegated()"
+  />
+}
+@if (revenuePage() && !busy() && !measuring()) {
+  <div [hidden]="!!batch() && tab() !== 'Revenue'">
+    <app-revenue-impact
+      [current]="data()"
+      [prior]="previous()"
+      [start]="periodStart()"
+      [days]="dayCount()"
+      [org]="org()"
+      [sample]="sample()"
+      [zone]="zone()"
+      [channel]="applied().channel || ''"
+      [campaign]="applied().campaign || ''"
+      [historyParams]="reportParams('history')"
+      [limited]="!!warnings().length || !comparisonReady()"
+      [detail]="selected()"
+      (open)="openExecution($event)"
+      (filter)="drill($event)"
+    />
+  </div>
+}
+@if (multi() && !people() && !revenuePage() && !busy() && rows().length) {
+  <div [hidden]="!!batch()">
+    <app-channel-performance
+      [page]="page()"
+      [rows]="rows()"
+      [previous]="filteredPrior()"
+      [days]="dayCount()"
+      [start]="periodStart()"
+      [zone]="zone()"
+      [pending]="measuring()"
+      [updated]="updated()"
+      (open)="openExecution($event)"
+      (filter)="drill($event)"
+      (download)="exportRows()"
+    />
+  </div>
+}
+@if (busy()) {
+  <p role="status" class="platform-wait">Loading communication reports…</p>
+} @else if (overview() && scope().length) {
+  <section class="report-summary" aria-label="Communication metrics">
+    <div class="report-kpis">
+      @for (card of summary(); track card.title) {
+        <article class="report-panel report-kpi">
+          <i [class]="'bi bi-' + card.icon" aria-hidden="true"></i>
+          <div>
+            <h3>{{ card.title }}</h3>
+            <strong>{{ card.label }}</strong>
+            <small [class.gain]="(card.change ?? 0) > 0" [class.loss]="(card.change ?? 0) < 0">
+              @if (card.change) {
+                <i
+                  [class]="card.change > 0 ? 'bi bi-arrow-up-short' : 'bi bi-arrow-down-short'"
+                  aria-hidden="true"
+                ></i>
+              }
+              {{ card.note }}
+            </small>
+          </div>
+        </article>
+      }
+    </div>
+    <div class="report-charts">
+      <section class="report-panel">
+        <h3>Communication Activity (Batches)</h3>
+        <div class="report-key">
+          @for (c of palette; track c.name) {
+            <span><i [style.background-color]="c.color"></i>{{ c.name }}</span>
+          }
+        </div>
+        <ejs-chart
+          height="152px"
+          width="100%"
+          [margin]="{ left: 0, right: 4, top: 6, bottom: 0 }"
+          [chartArea]="{ border: { width: 0 } }"
+          [primaryXAxis]="{
+            valueType: 'Category',
+            majorGridLines: { width: 0 },
+            majorTickLines: { width: 0 },
+            labelIntersectAction: 'Hide',
+          }"
+          [primaryYAxis]="{
+            minimum: 0,
+            rangePadding: 'Round',
+            interval: tick(),
+            majorTickLines: { width: 0 },
+            lineStyle: { width: 0 },
+          }"
+          [legendSettings]="{ visible: false }"
+          [tooltip]="{ enable: true, shared: true }"
+        >
+          <e-series-collection>
+            @for (c of palette; track c.name) {
+              <e-series
+                [dataSource]="activitySeries()"
+                type="Column"
+                xName="day"
+                [yName]="channels[$index]"
+                [name]="c.name"
+                [fill]="c.color"
+                [columnWidth]="0.78"
+                [cornerRadius]="{ topLeft: 2, topRight: 2 }"
+              />
+            }
+          </e-series-collection>
+        </ejs-chart>
+      </section>
+      <section class="report-panel">
+        <h3>Attributed Revenue by Channel</h3>
+        @let split = distribution();
+        <div class="report-distribution">
+          @if (split.gradient) {
+            <div class="report-donut" [style.background]="split.gradient">
+              <div>
+                <strong>{{ split.label }}</strong
+                >Total
+              </div>
+            </div>
+          }
+          <div class="report-legend">
+            @for (part of split.parts; track part.name) {
+              <div>
+                <span><i [style.background-color]="part.color"></i>{{ part.name }}</span>
+                <strong
+                  >{{ part.label }}
+                  @if (part.share) {
+                    <span>({{ part.share }})</span>
+                  }
+                </strong>
+              </div>
+            }
+            @if (!split.gradient) {
+              <small>Percentages require positive revenue in a single currency.</small>
+            }
+          </div>
+        </div>
+      </section>
+    </div>
+    <section class="report-panel report-recent">
+      <div class="report-recent-heading">
+        <h3>Recent Communications</h3>
+        <a [routerLink]="[]" [queryParams]="reportParams('history')" queryParamsHandling="merge"
+          >View All in Communication History <i class="bi bi-arrow-right" aria-hidden="true"></i
+        ></a>
+      </div>
+      <ejs-grid
+        class="campaign-sync-grid"
+        [dataSource]="recent()"
+        [rowHeight]="38"
+        [allowTextWrap]="true"
+        [textWrapSettings]="{ wrapMode: 'Header' }"
+      >
+        <e-columns>
+          <e-column
+            textAlign="Left"
+            headerTextAlign="Left"
+            field="name"
+            headerText="Communication"
+            width="20%"
+          >
+            <ng-template #template let-r
+              ><a
+                [routerLink]="[]"
+                [queryParams]="reportParams(page(), r.key)"
+                queryParamsHandling="merge"
+                [title]="r.name"
+                >{{ r.name }}</a
+              ></ng-template
+            >
+          </e-column>
+          <e-column
+            textAlign="Left"
+            headerTextAlign="Left"
+            field="channel"
+            headerText="Channel"
+            width="11%"
+          >
+            <ng-template #template let-r
+              ><i
+                [class]="'bi bi-' + r.symbol.icon"
+                [style.color]="r.symbol.color"
+                aria-hidden="true"
+              ></i>
+              {{ r.channel }}</ng-template
+            >
+          </e-column>
+          <e-column
+            textAlign="Left"
+            headerTextAlign="Left"
+            field="type"
+            headerText="Type"
+            width="11%"
+          />
+          <e-column
+            field="messages"
+            headerText="Sent / Posts"
+            width="10%"
+            textAlign="Right"
+            headerTextAlign="Right"
+          >
+            <ng-template #template let-r>{{ r.sentLabel }}</ng-template>
+          </e-column>
+          <e-column
+            field="delivered"
+            headerText="Delivered / Published"
+            width="16%"
+            textAlign="Right"
+            headerTextAlign="Right"
+          >
+            <ng-template #template let-r>{{ r.deliveryLabel }}</ng-template>
+          </e-column>
+          <e-column
+            field="clicks"
+            headerText="Clicks"
+            width="7%"
+            textAlign="Right"
+            headerTextAlign="Right"
+          >
+            <ng-template #template let-r>{{ r.clicks ?? '—' }}</ng-template>
+          </e-column>
+          <e-column
+            field="revenue"
+            headerText="Revenue"
+            width="10%"
+            textAlign="Right"
+            headerTextAlign="Right"
+          />
+          <e-column
+            field="status"
+            headerText="Status"
+            width="12%"
+            textAlign="Left"
+            headerTextAlign="Left"
+          >
+            <ng-template #template let-r
+              ><span [class]="'report-state ' + r.tone" [title]="r.status">{{
+                r.statusLabel
+              }}</span></ng-template
+            >
+          </e-column>
+          <e-column width="3%" textAlign="Center" headerTextAlign="Center">
+            <ng-template #template let-r
+              ><a
+                [routerLink]="[]"
+                [queryParams]="reportParams(page(), r.key)"
+                queryParamsHandling="merge"
+                [attr.aria-label]="'Open ' + r.name"
+                ><i class="bi bi-chevron-right" aria-hidden="true"></i></a
+            ></ng-template>
+          </e-column>
+        </e-columns>
+      </ejs-grid>
+      <div class="report-recent-list">
+        @for (row of recent(); track row.key) {
+          <a
+            [routerLink]="[]"
+            [queryParams]="reportParams(page(), row.key)"
+            queryParamsHandling="merge"
+          >
+            <strong
+              ><i
+                [class]="'bi bi-' + row.symbol.icon"
+                [style.color]="row.symbol.color"
+                aria-hidden="true"
+              ></i
+              >{{ row.name }}</strong
+            >
+            <i class="bi bi-chevron-right" aria-hidden="true"></i>
+            <span>{{ row.symbol.name }} · {{ row.type }}</span>
+            <span [class]="'report-state ' + row.tone">{{ row.statusLabel }}</span>
+            <small
+              >{{ row.sentLabel }} {{ row.channel === 'Social' ? 'posts' : 'sent' }} ·
+              {{ row.deliveryLabel }}
+              {{ row.channel === 'Social' ? 'published' : 'delivered' }}</small
+            >
+            <small>{{ row.clicks ?? '—' }} clicks · {{ row.revenue }} revenue</small>
+          </a>
+        }
+      </div>
+    </section>
+    <footer class="report-footnote">
+      <small
+        >{{
+          sample()
+            ? 'Sample data · Illustrative results only'
+            : 'Known values only. Revenue includes verified email links and attributed SMS and social gifts where available.'
+        }}
+        · {{ zone() }}</small
+      >
+      <button
+        ejs-button
+        type="button"
+        class="platform-action-secondary"
+        iconCss="bi bi-download"
+        [disabled]="measuring()"
+        (click)="exportRows()"
+      >
+        Export CSV
+      </button>
+    </footer>
+  </section>
+} @else if (multi() && !batch()) {
+  @if (!people() && !revenuePage() && !rows().length) {
+    <p role="status">No communications match these filters.</p>
+  }
+} @else if (revenuePage() && batch() && tab() === 'Revenue') {
+  <!-- The revenue component retains the selected currency and period during drill-down. -->
+} @else if (
+  selected() && selected()?.channel !== 'Email' && (tab() === 'Overview' || tab() === 'Revenue')
+) {
+  <app-channel-performance
+    [page]="selected()!.channel"
+    [rows]="socialDetail() ? [socialDetail()!] : scope()"
+    [days]="dayCount()"
+    [start]="periodStart()"
+    [zone]="zone()"
+    [detail]="true"
+    [tab]="tab()"
+  />
+} @else if (emailMode() && !batch()) {
+  @if (!rows().length) {
+    <p role="status">No email communications found for these filters.</p>
+  }
+} @else if (
+  selected()?.channel === 'Email' && selected() && (tab() === 'Overview' || tab() === 'Revenue')
+) {
+  <app-email-performance
+    [rows]="rows()"
+    [days]="dayCount()"
+    [start]="periodStart()"
+    [zone]="zone()"
+    [detail]="selected()"
+    [tab]="tab()"
+  />
+} @else if (scope().length) {
+  @if (selected(); as b) {
+    @if (tab() === 'Content') {
+      <h3>
+        {{
+          b.channel === 'Email'
+            ? 'Email subject'
+            : b.channel === 'SMS'
+              ? 'First message in this batch'
+              : 'Post content'
+        }}
+      </h3>
+      @if (b.channel === 'Email') {
+        <p>{{ b.name }}</p>
+        <pre class="text-wrap">{{
+          body() || 'A verified copy of the sent message is unavailable.'
+        }}</pre>
+      } @else if (b.channel === 'SMS' && body()) {
+        <div class="sms-preview">
+          <p>{{ body() }}</p>
+          <small>{{ body().length }} characters · {{ b.segments ?? '—' }} SMS segments</small>
+        </div>
+      } @else {
+        <p class="text-break">{{ body() || 'Content unavailable' }}</p>
+      }
+    } @else {
+      @if (loading()) {
+        <p role="status" class="platform-wait">Loading activity…</p>
+      }
+      @if (detailError() || cursor()) {
+        <p>
+          {{
+            detailError() ||
+              'More activity is available. Issues and exports cover loaded rows only.'
+          }}
+        </p>
+        <button
+          ejs-button
+          class="platform-action-secondary"
+          iconCss="bi bi-arrow-repeat"
+          [disabled]="loading()"
+          (click)="load(b, undefined, cursor())"
+        >
+          {{ detailError() ? 'Retry' : 'Load more' }}
+        </button>
+      }
+      @if (b.channel !== 'Social') {
+        <div class="mail-recipient-tools">
+          <ejs-textbox
+            placeholder="Search loaded message IDs"
+            aria-label="Search loaded delivery IDs"
+            [showClearButton]="true"
+            [ngModel]="recipientQuery()"
+            (ngModelChange)="recipientQuery.set($event || '')"
+          />
+          <ejs-dropdownlist
+            placeholder="All Recipients"
+            aria-label="Recipient status"
+            [dataSource]="b.channel === 'SMS' ? smsStatuses() : recipientOptions"
+            [showClearButton]="true"
+            [ngModel]="recipientFilter()"
+            (ngModelChange)="recipientFilter.set($event || '')"
+          />
+        </div>
+        <p>
+          Showing {{ details().length }} matching records from {{ activity().length }} loaded
+          messages. Dispatch failures without delivery records are excluded.
+        </p>
+      }
+      @if (details().length) {
+        <button
+          ejs-button
+          class="platform-action-secondary"
+          iconCss="bi bi-download"
+          (click)="exportRows(true)"
+        >
+          Export loaded CSV
+        </button>
+        <ejs-grid
+          class="campaign-sync-grid"
+          [dataSource]="details()"
+          [allowPaging]="true"
+          [allowSorting]="true"
+          ><e-columns>
+            @for (field of fields(); track field) {
+              <e-column
+                textAlign="Left"
+                headerTextAlign="Left"
+                [field]="field"
+                [headerText]="field === 'url' ? 'View Post' : field.replaceAll('_', ' ')"
+                width="180"
+              >
+                @if (field === 'url' && b.channel === 'Social') {
+                  <ng-template #template let-r>
+                    @if (r.url) {
+                      <a [href]="r.url" target="_blank" rel="noopener noreferrer">View Post ↗</a>
+                    } @else {
+                      —
+                    }
+                  </ng-template>
+                }
+              </e-column>
+            }
+          </e-columns></ejs-grid
+        >
+      } @else if (!loading() && !detailError()) {
+        <p>No matching activity in the loaded records.</p>
+      }
+    }
+  }
+} @else if (!batch()) {
+  <p role="status">No communications found in the available data.</p>
+}

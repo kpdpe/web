@@ -1,3 +1,4 @@
+import { CrmFieldErrorDirective } from '../../shared/forms/crm-field-error.directive';
 import { Component, OnInit, inject, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ButtonModule } from '@syncfusion/ej2-angular-buttons';
@@ -7,8 +8,9 @@ import { confirmAction } from '../../shared/ui/confirm-action';
 import { SmsTemplate, readSmsTemplates, writeSmsTemplates } from './sms-template.model';
 
 @Component({
+  host: { 'data-crm-error-scope': '' },
   selector: 'app-sms-templates',
-  imports: [ReactiveFormsModule, ButtonModule, TextBoxModule],
+  imports: [CrmFieldErrorDirective, ReactiveFormsModule, ButtonModule, TextBoxModule],
   templateUrl: './sms-templates.component.html',
   styleUrl: './sms-templates.component.css',
 })
@@ -18,6 +20,7 @@ export class SmsTemplatesComponent implements OnInit {
   readonly useTemplate = output<SmsTemplate>();
   readonly templates = signal<SmsTemplate[]>([]);
   readonly message = signal('');
+  readonly messageIsError = signal(false);
   readonly loadFailed = signal(false);
   readonly editingIndex = signal<number | null>(null);
   readonly tokens = [
@@ -37,6 +40,7 @@ export class SmsTemplatesComponent implements OnInit {
       this.templates.set(readSmsTemplates(localStorage, this.organizationId));
     } catch {
       this.loadFailed.set(true);
+      this.messageIsError.set(true);
       this.message.set('Unable to read saved SMS templates. Existing data has not been changed.');
     }
   }
@@ -46,8 +50,10 @@ export class SmsTemplatesComponent implements OnInit {
   }
 
   save(): void {
+    this.messageIsError.set(false);
     if (this.form.invalid) {
       this.form.markAllAsTouched();
+      this.messageIsError.set(true);
       this.message.set('Please enter both a template name and message body.');
       return;
     }
@@ -64,6 +70,7 @@ export class SmsTemplatesComponent implements OnInit {
   }
 
   edit(index: number): void {
+    this.messageIsError.set(false);
     this.editingIndex.set(index);
     this.form.setValue(this.templates()[index]);
     this.message.set('');
@@ -76,7 +83,7 @@ export class SmsTemplatesComponent implements OnInit {
 
   async remove(index: number): Promise<void> {
     const template = this.templates()[index];
-    if (!template || !(await confirmAction(`Delete template "${template.name}"?`))) return;
+    if (!template || !(await confirmAction(`Delete template "${template.name}"?`, { cssClass: 'platform-dialog-accent-header' }))) return;
     if (this.persist(this.templates().filter((_, position) => position !== index))) {
       this.cancelEdit();
       this.message.set('SMS template deleted.');
@@ -84,8 +91,10 @@ export class SmsTemplatesComponent implements OnInit {
   }
 
   private persist(templates: SmsTemplate[]): boolean {
+    this.messageIsError.set(false);
     if (this.loadFailed()) return false;
     if (organizationIdFor(this.sessions.session()) !== this.organizationId) {
+      this.messageIsError.set(true);
       this.message.set('Organization changed. Reopen SMS Templates before saving.');
       return false;
     }
@@ -94,6 +103,7 @@ export class SmsTemplatesComponent implements OnInit {
       this.templates.set(templates);
       return true;
     } catch {
+      this.messageIsError.set(true);
       this.message.set('Unable to save templates in this browser. Your edits have been kept.');
       return false;
     }

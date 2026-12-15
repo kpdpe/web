@@ -7,17 +7,15 @@
   <div class="platform-page-actions"><a
       ejs-button
       routerLink="/individualdashboard"
-      class="ga-back-button btn custom-btn lightBtn py-2"
-      >Go Back</a
-    ></div>
+      class="ga-back-button btn custom-btn lightBtn py-2 platform-action-back"
+       iconCss="bi bi-arrow-left">Go Back</a></div>
   <div class="individual-actions">
     <a
       ejs-button
       routerLink="/individualdashboard/individualdonor"
       [queryParams]="{ givingKind: 'pledge' }"
-      class="btn custom-btn addstoreBtn py-2"
-      >Add Pledge</a
-    >
+      class="btn custom-btn addstoreBtn py-2 platform-action-forward"
+       iconCss="bi bi-plus-lg">Add Pledge</a>
   </div>
   @if (error()) {
     <p role="alert">{{ error() }}</p>
@@ -26,7 +24,7 @@
     <p role="status">{{ message }}</p>
   }
   @if (busy()) {
-    <p role="status">Please wait…</p>
+    <p role="status" class="platform-wait">Please wait…</p>
   }
   @if (pendingDelete()) {
     <ejs-dialog
@@ -39,8 +37,8 @@
       (close)="pendingDelete.set(null)"
     >
       <p>Are you sure you want to delete this pledge donation?</p>
-      <button ejs-button type="button" [disabled]="busy()" (click)="confirmDelete()">Delete</button>
-      <button ejs-button type="button" [disabled]="busy()" (click)="pendingDelete.set(null)">
+      <button ejs-button type="button" [disabled]="busy()" (click)="confirmDelete()" iconCss="bi bi-trash2" class="platform-action-stop">Delete</button>
+      <button ejs-button type="button" [disabled]="busy()" (click)="pendingDelete.set(null)" class="platform-action-stop" iconCss="bi bi-x-lg">
         Cancel
       </button>
     </ejs-dialog>
@@ -121,7 +119,7 @@
                   data.donor_contact_id,
                   data.donor_pledge_id,
                 ]"
-                class="btn-apply"
+                class="platform-grid-icon-action btn-apply platform-action-secondary"
                 title="Pledge Donation History"
                 aria-label="Pledge Donation History"
                 ><img src="/assets/individual-dashboard/data-analytics.png" alt="" width="24"
@@ -129,7 +127,7 @@
               @if (paymentUrl(data); as url) {
                 <a
                   [href]="url"
-                  class="btn-apply"
+                  class="platform-grid-icon-action btn-apply platform-action-secondary"
                   title="Make Pledge Payment"
                   aria-label="Make Pledge Payment"
                   ><img
@@ -144,7 +142,7 @@
                   data.campaign_id,
                   data.donor_pledge_id,
                 ]"
-                class="btn-apply editbtn"
+                class="platform-grid-icon-action btn-apply editbtn platform-action-secondary"
                 title="Edit Pledge Donation"
                 aria-label="Edit Pledge Donation"
                 ><i class="bi bi-pencil-square" aria-hidden="true"></i
@@ -152,7 +150,7 @@
               <button
                 ejs-button
                 type="button"
-                class="btn deleteBtnList btn-trash-action p-0"
+                class="platform-grid-icon-action btn deleteBtnList btn-trash-action p-0 platform-action-stop"
                 title="Delete Pledge Donation"
                 aria-label="Delete Pledge Donation"
                 [disabled]="busy() || !data.donor_pledge_id"

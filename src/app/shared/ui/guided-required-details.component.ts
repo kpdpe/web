@@ -1,3 +1,4 @@
+import { parseDate } from '../forms/value-conversion';
 import { Component, Input, OnChanges, SimpleChanges, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
 import { TextBoxModule, NumericTextBoxModule } from '@syncfusion/ej2-angular-inputs';
@@ -36,10 +37,10 @@ export class GuidedRequiredDetailsComponent implements OnChanges {
       if (rules['min_length'] != null) validators.push(Validators.minLength(rules['min_length']));
       if (rules['max_length'] != null) validators.push(Validators.maxLength(rules['max_length']));
       let value: unknown = field.value ?? previous[field.name] ?? field.default_value ?? '';
-      if (['date', 'datetime'].includes(this.kind(field)) && value) {
+      if (['date', 'datetime'].includes(this.kind(field))) {
         // These controls collect wall-clock input; do not shift it through UTC serialization.
         const parts = String(value).match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/);
-        value = value instanceof Date ? value : parts
+        value = !parseDate(value) ? null : value instanceof Date ? value : parts
           ? new Date(+parts[1], +parts[2] - 1, +parts[3], +(parts[4] || 0), +(parts[5] || 0))
           : null;
       }

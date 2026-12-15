@@ -3,7 +3,7 @@
     <button
       ejs-button
       type="button"
-      class="platform-panel"
+      class="platform-panel platform-action-secondary"
       (click)="browse.emit({ kind: 'donation' })"
     >
       <i class="bi bi-gift" aria-hidden="true"></i><span>Recorded Donations</span>
@@ -19,7 +19,7 @@
     <button
       ejs-button
       type="button"
-      class="platform-panel"
+      class="platform-panel platform-action-secondary"
       (click)="browse.emit({ kind: 'donation', status: 'Collected report match' })"
     >
       <i class="bi bi-check-circle" aria-hidden="true"></i><span>Collected Donations</span>
@@ -38,7 +38,7 @@
     <button
       ejs-button
       type="button"
-      class="platform-panel"
+      class="platform-panel platform-action-secondary"
       (click)="browse.emit({ kind: 'pledge' })"
     >
       <i class="bi bi-calendar-check" aria-hidden="true"></i><span>Outstanding Pledges</span>
@@ -53,10 +53,10 @@
     </button>
     <div class="platform-panel giving-dashboard-kpi">
       <i class="bi bi-exclamation-triangle" aria-hidden="true"></i><span>Items Need Attention</span>
-      <button ejs-button type="button" (click)="browse.emit({ kind: 'donation', attention: true })">
+      <button ejs-button type="button" (click)="browse.emit({ kind: 'donation', attention: true })" iconCss="bi bi-heart" class="platform-action-secondary">
         Donations: {{ donations?.attention ?? 'Unavailable' }}
       </button>
-      <button ejs-button type="button" (click)="browse.emit({ kind: 'pledge', attention: true })">
+      <button ejs-button type="button" (click)="browse.emit({ kind: 'pledge', attention: true })" iconCss="bi bi-heart" class="platform-action-secondary">
         Pledges: {{ pledges?.attention ?? 'Unavailable' }}
       </button>
     </div>
@@ -64,13 +64,13 @@
   @if (donationError) {
     <div role="alert">
       Donation reporting: {{ donationError }}
-      <button ejs-button (click)="retry.emit('donation')">Retry donations</button>
+      <button ejs-button (click)="retry.emit('donation')" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">Retry donations</button>
     </div>
   }
   @if (pledgeError) {
     <div role="alert">
       Pledge reporting: {{ pledgeError }}
-      <button ejs-button (click)="retry.emit('pledge')">Retry pledges</button>
+      <button ejs-button (click)="retry.emit('pledge')" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">Retry pledges</button>
     </div>
   }
   <p>
@@ -207,16 +207,16 @@
     <section class="platform-panel">
       <h2 class="platform-section-title-bar">Quick Actions</h2>
       <div class="platform-channel-section-body giving-dashboard-actions">
-        <button ejs-button (click)="browse.emit({ kind: 'donation', status: 'Failed payment' })">
+        <button ejs-button (click)="browse.emit({ kind: 'donation', status: 'Failed payment' })" iconCss="bi bi-eye" class="platform-action-secondary">
           View Failed Donations
         </button>
-        <button ejs-button (click)="browse.emit({ kind: 'pledge', attention: true })">
+        <button ejs-button (click)="browse.emit({ kind: 'pledge', attention: true })" iconCss="bi bi-eye" class="platform-action-secondary">
           Review Pledge Exceptions
         </button>
-        <button ejs-button (click)="browse.emit({ kind: 'donation' })">
+        <button ejs-button (click)="browse.emit({ kind: 'donation' })" iconCss="bi bi-search" class="platform-action-secondary">
           Search Donation Records
         </button>
-        <a routerLink="/operations/support-center">Go to Operations Support</a>
+        @if (moduleVisibility.hasModuleAccess('Support')) { <a routerLink="/operations/support-center">Go to Operations Support</a> }
         <p>
           Export the current page from Donations or Pledges. Other transaction channels remain in
           existing reporting.
@@ -229,9 +229,9 @@
       <h2 class="platform-section-title-bar">Recent Donations</h2>
       <div class="platform-channel-section-body">
         @for (row of donations?.recent || []; track row.record_id) {
-          <button ejs-button class="platform-channel-record-link" (click)="openRecord.emit(row)">
+          <button ejs-button class="platform-channel-record-link platform-action-secondary" (click)="openRecord.emit(row)" iconCss="bi bi-plus-lg">
             <span
-              >{{ row.create_date | date: 'MMM d, y HH:mm' : 'UTC' }} UTC ·
+              >{{ apiDate(row.create_date) | date: 'MMM d, y HH:mm' : 'UTC' }} UTC ·
               {{ row.organization_name }} · {{ row.campaign }}</span
             ><span>
               @if (row.currency) {
@@ -245,14 +245,14 @@
         } @empty {
           <p>No recent donations available.</p>
         }
-        <button ejs-button (click)="browse.emit({ kind: 'donation' })">View All Donations</button>
+        <button ejs-button (click)="browse.emit({ kind: 'donation' })" iconCss="bi bi-eye" class="platform-action-secondary">View All Donations</button>
       </div>
     </section>
     <section class="platform-panel">
       <h2 class="platform-section-title-bar">Pledges Needing Attention</h2>
       <div class="platform-channel-section-body">
         @for (row of pledges?.attention_items || []; track row.record_id) {
-          <button ejs-button class="platform-channel-record-link" (click)="openRecord.emit(row)">
+          <button ejs-button class="platform-channel-record-link platform-action-secondary" (click)="openRecord.emit(row)" iconCss="bi bi-flag">
             <span>{{ row.organization_name }} · {{ row.campaign }}</span
             ><span
               >Remaining
@@ -266,7 +266,7 @@
         } @empty {
           <p>No pledge exceptions available.</p>
         }
-        <button ejs-button (click)="browse.emit({ kind: 'pledge', attention: true })">
+        <button ejs-button (click)="browse.emit({ kind: 'pledge', attention: true })" iconCss="bi bi-eye" class="platform-action-secondary">
           View All Pledge Exceptions
         </button>
       </div>

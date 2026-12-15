@@ -1,13 +1,23 @@
+import {DonorInsightsComponent} from './donor-insights.component';
+import {privacy} from './donor-summary';
+import {cohortQuery,cohortTotals,acquiredCount,acquisitionQuery,donorDisplay,donorMetrics,donorQuery} from './donor-summary';
+import {campaignTotals,campaignTrend,intervals,Interval,kind,types,matchesGift,giftDay,validMoney,safeGiftExport} from './campaign-summary';
+import { CommunicationComponent } from './communication.component';
+import { pages } from './communication.model';
+import { organizationDay } from '../../shared/ui/organization-date';
+import { storeDateToUtc } from '../store/store-date';
+import { organizationTimeZone } from '../event/event-time-zone';
 import { CampaignAdditionalInformationComponent } from './campaign-additional-information.component';
-import { calendarDate as parseReportDate } from '../../shared/forms/value-conversion';
+import { apiDate as parseReportDate } from '../../shared/forms/api-date';
 import { searchGrid } from '../../shared/search/grid-search';
-import { numberValue, stringValue } from '../../shared/forms/value-conversion';
+import { calendarDate, numberValue, stringValue } from '../../shared/forms/value-conversion';
 import { GuideDialogComponent } from '../../shared/ui/guide-dialog.component';
 import { compareGridDates } from '../../shared/ui/grid-date-sort';
 import { PLATFORM_ICONS } from '../../shared/ui/platform-icons';
 import { AccountWorkspaceHeaderComponent } from '../../shared/layout/account-workspace-header.component';
 import { appEnvironment } from '../../core/config/app-environment';
-import { OperationalReport, OperationalReportsComponent } from './operational-reports.component';
+import { OperationalAnalyticsComponent } from './operational-analytics.component';
+import { OperationalReport } from './operational-reports.component';
 import { OperationalReportCriteria } from './reporting-operational-queries';
 import {
   CrmReportCriteria,
@@ -21,7 +31,7 @@ import {
   emailConversionTrendQuery,
   emailActionFundQuery,
 } from './reporting-crm-queries';
-import { SearchComponent } from '../../shared/search/search.component';
+
 import { ColumnSeriesService } from '@syncfusion/ej2-angular-charts';
 import {
   AccumulationChartModule,
@@ -39,8 +49,10 @@ import {
 } from '@syncfusion/ej2-angular-charts';
 import { organizationIdFor } from '../../core/auth/auth-session.service';
 import { TextBoxModule } from '@syncfusion/ej2-angular-inputs';
-import { CurrencyPipe, NgClass } from '@angular/common';
-import { Component, OnDestroy, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
+import { change } from './email-performance';
+import { donationSplit,shortTrend } from './financial-summary';
+import { CurrencyPipe, DecimalPipe, PercentPipe, NgClass } from '@angular/common';
+import { Component, OnDestroy, OnInit, ViewChild, computed, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ButtonModule, RadioButtonModule } from '@syncfusion/ej2-angular-buttons';
@@ -81,16 +93,17 @@ interface ReportRow {
 @Component({
   selector: 'app-reporting-page',
   imports: [
+    CommunicationComponent,
     CampaignAdditionalInformationComponent,
     AccountWorkspaceHeaderComponent,
     GuideDialogComponent,
-    OperationalReportsComponent,
+    OperationalAnalyticsComponent,DonorInsightsComponent,
     AccumulationChartModule,
     ChartModule,
-    SearchComponent,
+
     TextBoxModule,
     ButtonModule,
-    CurrencyPipe,
+    CurrencyPipe, DecimalPipe, PercentPipe,
     DateRangePickerModule,
     DropDownListModule,
     GridModule,
@@ -124,6 +137,9 @@ interface ReportRow {
   styleUrl: './reporting.page.css',
 })
 export class ReportingPage implements OnInit, OnDestroy {
+  readonly embedded = input(false);
+  readonly reportOrganizationId = input('');
+  readonly operationsContext = input(false);
   @ViewChild('grid') readonly grid?: GridComponent;
   @ViewChild('dashboardGrid') private readonly dashboardGrid?: GridComponent;
   private readonly fb = inject(FormBuilder);
@@ -132,9 +148,11 @@ export class ReportingPage implements OnInit, OnDestroy {
   private readonly navigationState = this.router.getCurrentNavigation?.()?.extras.state;
   private readonly reportingService = inject(ReportingService);
   private readonly sessions = inject(AuthSessionService);
+  readonly timeZone = signal('UTC');
+  readonly timeZoneMissing = signal(false);
+  private profileRequest?: Subscription;
   private reportRequest?: Subscription;
   private campaignRequest?: Subscription;
-  private newDonorRequest?: Subscription;
   private performanceRequest?: Subscription;
   readonly performanceRows = signal<readonly ReportRow[]>([]);
   readonly performanceLoading = signal(false);
@@ -142,13 +160,13 @@ export class ReportingPage implements OnInit, OnDestroy {
   readonly guideVisible = signal(false);
   readonly guideTopics = [
     {
-      title: 'Dashboard View Options',
+      title: 'Reporting View Options',
       steps: [
         'Analyze donation trends and campaign performance. Switch between Live Data and Sample Data to preview dashboards without changing actual records.',
         'Select campaigns and a date range, then choose Apply. Donation Summary shows one-time, recurring and pledge contributions. Monthly totals, average donations and campaign performance show how donations compare with campaign goals.',
-        'Review donor activity, channel activity, segmentation, platform fees and promo codes. Use the campaign, date, payment-type or channel filters provided for each report. Select a participation group to see its donors, and use Back to return.',
-        'Email Overview shows sent, delivered, bounced, read and unread mail. Engagement Activity shows open, click-through and conversion rates. Revenue Impact compares email-generated donations with other donations.',
-        "Campaign Summary and Donor Summary preserve your selected campaigns and date range. Search, sort and export the results to Excel. New Donor List shows this month's first-time donors and a separate twelve-month trend.",
+        'Review Donor Insights, Channel Performance, Donor Segmentation, Platform Fees and Promo Code Performance. Apply campaign or channel and date filters to refresh a report. Search within a table to narrow its Excel export.',
+        'Email Overview shows sent, delivered, bounced, read and unread mail. Donor Engagement shows identified contacts across channels. Historical email reports show open, click-through and conversion rates. Revenue Impact shows how email, SMS and social communications contribute to fundraising.',
+        "Campaign Performance and Donor Activity preserve your selected campaigns and date range. Search, sort and export the results to Excel. Donor Acquisition shows first-time donors, their gifts and their first campaigns for the selected period.",
       ],
       embed: 'https://www.youtube.com/embed/mvWkac_iYDA?si=fyEzCP6Iq6z-jlBt',
     },
@@ -162,6 +180,51 @@ export class ReportingPage implements OnInit, OnDestroy {
   readonly appliedFinancialRange = signal<Date[]>([]);
 
   readonly activeTab = signal<ReportTab>('overview');
+  readonly additionalTab = signal(false);
+  readonly additionalVisited = signal(false);
+  readonly campaignsPending = signal(false);
+  readonly campaignsFailed = signal(false);
+  chooseFinancial(additional: boolean) {
+    this.additionalTab.set(additional);
+    if (additional) this.additionalVisited.set(true);
+    void this.router.navigate([], { relativeTo: this.route, queryParamsHandling: 'merge',
+      queryParams: { financial: additional ? 'additional' : null } });
+  }
+
+  private comparisonRequest?: Subscription;
+  readonly priorGifts = signal<{total:number;count:number}|null>(null);
+  readonly comparisonDays = signal(0);
+  readonly financeCards = computed(() => {
+    const {value:total,count} = this.donationCards()[0], prior = this.priorGifts();
+    const card = (label:string,icon:string,value:number,old?:number,money=true) =>
+      ({label,icon,value,money,delta:old && old>0 ? change(value,old) : null});
+    return [card('Total Donations','cash-stack',total,prior?.total),
+      card('Donation Count','gift',count,prior?.count,false),
+      card('Average Donation','cash-coin',count ? total/count : 0,prior?.count ? prior.total/prior.count : undefined)];
+  });
+  readonly split = computed(() => donationSplit(this.rows()));
+  private compareDonations(org:string) {
+    const [start,end] = this.appliedFinancialRange();
+    if(!start || !end) return;
+    const days = (Date.UTC(end.getFullYear(),end.getMonth(),end.getDate()) -
+      Date.UTC(start.getFullYear(),start.getMonth(),start.getDate())) / 86400000 + 1;
+    const from = new Date(start);
+    from.setDate(from.getDate()-days);
+    this.comparisonDays.set(days);
+    const query = `SELECT SUM(giveamount) AS total, COUNT(*) AS gifts FROM transactionreport
+      WHERE organizationid = '${sql(org)}' AND statusstate = 'success' AND ${this.campaignClause('overview')}
+      AND transactiondate >= '${storeDateToUtc(from,this.timeZone())}'
+      AND transactiondate < '${storeDateToUtc(start,this.timeZone())}'`;
+    this.comparisonRequest = this.reportingService.runSql(query,this.sampleData()).subscribe({
+      next: result => {
+        const row = result.data_set?.[0] as Record<string,unknown>|undefined;
+        if(row && Number(row['gifts'])>0 && row['total']!=null && Number.isFinite(Number(row['total'])))
+          this.priorGifts.set({total:Number(row['total']),count:Number(row['gifts'])});
+      },
+      error: () => this.priorGifts.set(null),
+    });
+  }
+
   readonly dashboardMode = signal(0);
   readonly operationalReport = signal<OperationalReport>('donoractivity');
   readonly operationalCriteria = signal<OperationalReportCriteria | null>(null);
@@ -174,58 +237,80 @@ export class ReportingPage implements OnInit, OnDestroy {
   readonly operationalMenu = [
     {
       id: 'donoractivity' as const,
-      label: 'Donor Activity',
-      icon: '/assets/images/new-ui-image/icons-crm-op/donor-activity.png',
+      label: 'Donor Insights',
+      description: 'Understand donor participation, giving patterns and retention.',
+      icon: 'bi bi-people',
+      image: PLATFORM_ICONS.donorActivity,
     },
     {
       id: 'channelactivity' as const,
-      label: 'Channel Activity',
-      icon: '/assets/images/new-ui-image/icons-crm-op/channel-activity.png',
+      label: 'Channel Performance',
+      description: 'Compare fundraising results across your fundraising channels.',
+      icon: 'bi bi-layers',
+      image: PLATFORM_ICONS.channelActivity,
     },
     {
       id: 'segmentation' as const,
-      label: 'Segmentation',
-      icon: '/assets/images/new-ui-image/icons-crm-op/segmentation.png',
+      label: 'Donor Segmentation',
+      description: 'Understand your donors by giving behavior and lifecycle.',
+      icon: 'bi bi-pie-chart',
+      image: PLATFORM_ICONS.segmentation,
     },
     {
       id: 'platformfees' as const,
       label: 'Platform Fees',
-      icon: '/assets/images/new-ui-image/icons-crm-op/payment.png',
+      description: 'Understand transaction fees and donor fee coverage.',
+      icon: 'bi bi-wallet2',
+      image: PLATFORM_ICONS.paymentActivities,
     },
     {
       id: 'promocodes' as const,
-      label: 'Promo Codes',
-      icon: '/assets/images/new-ui-image/coupon.png',
+      label: 'Promo Code Performance',
+      description: 'Track promotional usage, discounts and associated fundraising activity.',
+      icon: 'bi bi-tag',
+      image: PLATFORM_ICONS.promoCodes,
     },
   ];
+  readonly currentOperational = computed(()=>this.operationalMenu.find(item=>item.id===this.operationalReport())!);
   readonly canViewOperational = computed(() => {
     const subscription = stringValue(
       this.sessions.session()?.subscriptionInfo?.['subscription'],
     ).toLowerCase();
     return (
-      this.sampleData() ||
+      this.sampleData() || this.operationsContext() ||
       ['basic', 'essential', 'grow', 'premium', 'impact'].includes(subscription)
     );
   });
   readonly sampleData = signal(false);
   readonly crmReport = signal<'summary' | 'inner' | 'comparison'>('summary');
-  readonly crmMenu = [
-    {
-      id: 'summary' as const,
-      label: 'Email Overview',
-      icon: '/assets/images/new-ui-image/icons-crm-op/email-review.png',
-    },
-    {
-      id: 'inner' as const,
-      label: 'Engagement Activity',
-      icon: '/assets/images/new-ui-image/icons-crm-op/engagement.png',
-    },
-    {
-      id: 'comparison' as const,
-      label: 'Revenue Impact',
-      icon: '/assets/images/new-ui-image/icons-crm-op/revenue-impact.png',
-    },
-  ];
+  readonly icons = PLATFORM_ICONS;
+  readonly crmMenu = pages;
+  readonly crmImages: Record<string, string> = {
+    overview: PLATFORM_ICONS.donorEngagement,
+    Email: PLATFORM_ICONS.emailOverview,
+    SMS: PLATFORM_ICONS.messages,
+    Social: PLATFORM_ICONS.socialPerformance,
+    history: PLATFORM_ICONS.communicationHistory,
+    engagement: PLATFORM_ICONS.engagementActivity,
+    revenue: PLATFORM_ICONS.revenueImpact,
+  };
+  readonly communicationPage = signal('overview');
+  readonly communicationBatch = signal('');
+  readonly historical = signal(false);
+  private communicationRoute?: Subscription;
+
+  showCommunication(page: string): void {
+    this.communicationPage.set(page);
+    this.communicationBatch.set('');
+    this.historical.set(false);
+    void this.router.navigate([], { relativeTo: this.route, queryParamsHandling: 'merge',
+      queryParams: { crm: page, batch: null, crmSample:this.sampleData()?'1':null } });
+  }
+
+  historicalEmail(page: string): void {
+    this.selectCrmReport(page === 'Email' ? 'summary' : page === 'engagement' ? 'inner' : 'comparison');
+  }
+
   readonly normalDonationTrend = computed(() =>
     this.rows().filter((row) => row['sourcetable'] === 'TRAN'),
   );
@@ -336,7 +421,7 @@ export class ReportingPage implements OnInit, OnDestroy {
     const subscription = stringValue(
       this.sessions.session()?.subscriptionInfo?.['subscription'],
     ).toLowerCase();
-    return this.sampleData() || ['essential', 'grow', 'premium', 'impact'].includes(subscription);
+    return this.sampleData() || this.operationsContext() || ['essential', 'grow', 'premium', 'impact'].includes(subscription);
   });
   readonly mailSummary = computed(() => {
     if (this.dashboardMode() !== 2 || this.crmReport() !== 'summary' || !this.rows().length)
@@ -366,7 +451,55 @@ export class ReportingPage implements OnInit, OnDestroy {
   readonly campaigns = signal<readonly ReportCampaign[]>([]);
   readonly rows = signal<readonly ReportRow[]>([]);
   readonly selectedPayType = signal('all');
+  readonly giftReport=computed(()=>this.activeTab()!=='overview');
+  readonly donorStats=computed(()=>donorMetrics(this.rows()));
+  readonly acquisitionLoading=signal(false);
+  readonly newDonors=signal<number|null>(null);
+  private acquisitionRequest?: Subscription;
+  private loadAcquisition(query:string) {
+    const distinct = this.donorStats().donors;
+    if(distinct===null)return;
+    if(!distinct){this.newDonors.set(0);return;}
+    this.acquisitionLoading.set(true);
+    this.acquisitionRequest=this.reportingService.runSql(query,this.sampleData())
+      .pipe(finalize(()=>this.acquisitionLoading.set(false))).subscribe({
+        next:response=>this.newDonors.set(acquiredCount(response.data_set?.[0],distinct)),
+        error:()=>this.newDonors.set(null),
+      });
+  }
+  markGift(event: {cell?: Element;column?:{field?:string};data?:object}){
+    const cell=event.cell;
+    if(!(cell instanceof HTMLElement)||!this.giftReport())return;
+    const field=event.column?.field;
+    const row=event.data as ReportRow;
+    if(this.activeTab()!=='campaignsummary'&&field==='donorName'&&!row?.[field]){
+      cell.textContent='Name not provided';
+    }
+    if(field && ['amount','applicationfeeamt','totalAmount'].includes(field)&&row?.[field]==null)cell.textContent='\u2014';
+    if(field!=='payType')return;
+    const label=kind((event.data as ReportRow)?.['payType']);
+    if(label!=='Other')cell.textContent=label;
+    cell.dataset['giftKind']=label;
+    cell.style.setProperty('--gift-tone',['#8244be','#00a7ad','#f99d3c','#73798c'][types.indexOf(label)]);
+  }
+  readonly campaignMode = signal<Interval>('Auto');
+  readonly campaignIntervals = intervals;
+  readonly campaignMetrics = computed(()=>campaignTotals(this.rows()));
+  readonly giftTrend = computed(()=>campaignTrend(this.rows(),this.appliedFinancialRange(),this.campaignMode()));
+  readonly giftOptions = ['All Donation Types', ...types];
+  readonly giftType = signal('');
+  readonly giftSearch = signal('');
+  readonly exportingGifts = signal(false);
+  filterGifts(type:string, search=this.giftSearch()) {
+    this.giftType.set(types.includes(type)?type:'');
+    this.giftSearch.set(search);
+    if(this.grid?.pageSettings?.currentPage!==1)this.grid?.goToPage?.(1);
+  }
   readonly filteredRows = computed(() => {
+    if(this.giftReport()){
+      const type=this.giftType(),query=this.giftSearch();
+      return this.rows().filter(row=>matchesGift(row,type,query,this.activeTab()!=='campaignsummary'));
+    }
     if (
       this.activeTab() === 'overview' &&
       this.dashboardMode() === 1 &&
@@ -378,9 +511,7 @@ export class ReportingPage implements OnInit, OnDestroy {
         : this.rows().filter((row) => stringValue(row['channel']).toLowerCase() === channel);
     }
     const paymentType = this.selectedPayType();
-    const paymentFilterEnabled =
-      this.activeTab() === 'donorsummary' ||
-      (this.activeTab() === 'overview' && this.dashboardMode() === 1);
+    const paymentFilterEnabled = this.activeTab() === 'overview' && this.dashboardMode() === 1;
     if (!paymentFilterEnabled || paymentType === 'all') return this.rows();
     return this.rows().filter((row) => stringValue(row['payType']).toLowerCase() === paymentType);
   });
@@ -444,12 +575,17 @@ export class ReportingPage implements OnInit, OnDestroy {
       ? 'Top 5 Donors for ' + selected.label
       : this.operationalReport() === 'channelactivity'
         ? 'Revenue by Channel'
-        : 'Top 5 Campaigns by Donation Amount';
+        : 'Campaigns';
   });
   readonly participationChart = computed(() =>
-    this.selectedParticipationGroup() === null
+    (this.selectedParticipationGroup() === null
       ? this.participationOverviewGroups()
-      : this.participationDonors().slice(0, 5),
+      : this.participationDonors().slice(0, 5)).map((point) => ({
+        ...point,
+        displayLabel: point.label + ': ' + new Intl.NumberFormat('en-US', {
+          style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2,
+        }).format(point.amount),
+      })),
   );
   readonly participationRows = computed(() => {
     if (this.selectedParticipationGroup() === null) return this.filteredRows();
@@ -477,25 +613,25 @@ export class ReportingPage implements OnInit, OnDestroy {
   readonly reportMenu: readonly ReportMenuItem[] = [
     {
       id: 'overview',
-      label: 'Dashboard',
+      label: 'Reporting Overview',
       icon: PLATFORM_ICONS.dashboard,
       route: ['/reports'],
     },
     {
       id: 'campaignsummary',
-      label: 'Campaign Summary',
+      label: 'Campaign Performance',
       icon: PLATFORM_ICONS.campaignSummary,
       route: ['/reports/campaignsummary'],
     },
     {
       id: 'donorsummary',
-      label: 'Donor Summary',
+      label: 'Donor Activity',
       icon: PLATFORM_ICONS.donorSummary,
       route: ['/reports/donorsummary'],
     },
     {
       id: 'newdonorlist',
-      label: 'New Donor List',
+      label: 'Donor Acquisition',
       icon: PLATFORM_ICONS.newDonorList,
       route: ['/reports/newdonorlist'],
     },
@@ -582,7 +718,7 @@ export class ReportingPage implements OnInit, OnDestroy {
             field: this.activeTab() === 'donorsummary' ? 'payType' : 'campaignName',
             footerTemplate: 'Total',
           },
-          ...['amount', 'applicationfeeamt', 'totalAmount'].map((field) => ({
+          ...['amount', 'applicationfeeamt', 'totalAmount'].filter(field=>this.rows().every(row=>row[field]!=null)).map((field) => ({
             type: 'Sum' as const,
             field,
             format: 'C2',
@@ -593,10 +729,15 @@ export class ReportingPage implements OnInit, OnDestroy {
     ];
   });
   readonly donationCards = computed(() => donationCards(this.rows()));
+  readonly trendUnit=computed(()=>this.comparisonDays()<=30?'day':this.comparisonDays()<=90?'week':'month');
+  readonly financialTrend=computed(()=>{
+    const unit=this.trendUnit(),[start]=this.appliedFinancialRange();
+    if(!start||unit==='month')return this.monthlyTrend();
+    return shortTrend(this.rows(),start,this.comparisonDays());
+  });
   readonly monthlyTrend = computed(() => trendRows(this.rows(), this.appliedFinancialRange()));
-  readonly newDonorTrend = signal<readonly { label: string; total: number }[]>([]);
-  readonly newDonorTrendLoading = signal(false);
-  readonly newDonorTrendError = signal(false);
+  readonly cohort = computed(()=>cohortTotals(this.rows()));
+  readonly acquisitionTrend = computed(()=>campaignTrend(this.cohort().first,this.appliedFinancialRange(),this.campaignMode()));
   readonly newDonorAxis = {
     valueType: 'Category',
     labelIntersectAction: 'Trim',
@@ -617,7 +758,35 @@ export class ReportingPage implements OnInit, OnDestroy {
   );
 
   ngOnInit(): void {
-    this.activeTab.set(this.tabFromRoute());
+    this.activeTab.set(this.embedded() ? 'overview' : this.tabFromRoute());
+    if (!this.organizationId()) { this.setStatus('Select an organization to view reports.', 'info'); return; }
+    const dashboardMode = this.navigationState?.['dashboardMode'];
+    if (this.activeTab() === 'overview' && (dashboardMode === 1 || dashboardMode === 2)) {
+      this.dashboardMode.set(dashboardMode);
+    }
+    const previousMode = this.dashboardMode();
+    let hasCrmParam = false;
+    this.communicationRoute = this.route.queryParamMap?.subscribe(params => {
+      const page = params.get('crm');
+      this.additionalTab.set(params.get('financial')==='additional');
+      if(this.additionalTab()) this.additionalVisited.set(true);
+      if (this.activeTab() !== 'overview') return;
+      if (!page) {
+        if (hasCrmParam && this.dashboardMode() === 2) {
+          this.dashboardMode.set(previousMode);
+          this.applyFilters();
+        }
+        hasCrmParam = false;
+        return;
+      }
+      hasCrmParam = true;
+      this.dashboardMode.set(2);
+      this.historical.set(false);
+      this.communicationPage.set(['summary','email-overview','email'].includes(page) ? 'Email' :
+        pages.some(item => item[0] === page) ? page : 'overview');
+      this.communicationBatch.set(params.get('batch') || '');
+    });
+    this.sampleData.set(this.navigationState?.['sampleData'] === true || (this.dashboardMode() === 2 && this.route.snapshot.queryParamMap.get('crmSample') === '1'));
     const dateRange = this.navigationState?.['dateRange'];
     if (Array.isArray(dateRange) && dateRange.length === 2) {
       const dates = dateRange.map((date) =>
@@ -626,20 +795,52 @@ export class ReportingPage implements OnInit, OnDestroy {
       if (dates.every((date) => Number.isFinite(date.getTime())) && dates[0] <= dates[1])
         this.filterForm.patchValue({ dateRange: dates });
     }
-    if (this.activeTab() === 'newdonorlist') this.applyFilters();
-    else this.loadCampaigns();
+    this.profileRequest = this.reportingService.getOrganizationProfile(this.organizationId()).pipe(catchError(() => of(null))).subscribe(profile => {
+      const zone = profile ? organizationTimeZone(profile) : null;
+      this.timeZone.set(zone ?? 'UTC');
+      this.timeZoneMissing.set(!zone);
+      if (!Array.isArray(dateRange) || dateRange.length !== 2) {
+        const today = calendarDate(organizationDay(new Date().toISOString(), this.timeZone()));
+        this.filterForm.controls.dateRange.setValue([new Date(today.getFullYear(), 0, 1), today]);
+      }
+      this.loadCampaigns();
+    });
   }
 
   ngOnDestroy(): void {
+    this.communicationRoute?.unsubscribe();
+    this.profileRequest?.unsubscribe();
     this.performanceRequest?.unsubscribe();
-    this.newDonorRequest?.unsubscribe();
     this.reportRequest?.unsubscribe();
+    this.acquisitionRequest?.unsubscribe();
+    this.newDonors.set(null);
+    this.comparisonRequest?.unsubscribe();
+    this.priorGifts.set(null);
     this.campaignRequest?.unsubscribe();
   }
 
-  goToTab(item: ReportMenuItem): void {
+  goToTab(item: ReportMenuItem, dashboardMode = 0): void {
+    if (this.embedded()) {
+      const campaignIds = this.activeTab() === 'campaignsummary'
+        ? [this.filterForm.controls.campaign.value].filter(Boolean)
+        : this.filterForm.controls.campaigns.value;
+      this.filterForm.patchValue({ campaign: campaignIds[0] ?? '', campaigns: campaignIds });
+      this.reportRequest?.unsubscribe();
+    this.acquisitionRequest?.unsubscribe();
+    this.newDonors.set(null);
+    this.comparisonRequest?.unsubscribe();
+    this.priorGifts.set(null);
+      this.performanceRequest?.unsubscribe();
+      this.activeTab.set(item.id);
+      this.dashboardMode.set(dashboardMode);
+      this.rows.set([]);
+      this.applyFilters();
+      return;
+    }
     void this.router.navigate(item.route as unknown[], {
       state: {
+        dashboardMode,
+        sampleData: this.sampleData(),
         campaign:
           this.activeTab() === 'campaignsummary'
             ? [this.filterForm.controls.campaign.value]
@@ -650,7 +851,18 @@ export class ReportingPage implements OnInit, OnDestroy {
   }
 
   selectDashboardMode(event: Pick<SelectEventArgs, 'selectedIndex'>): void {
-    this.dashboardMode.set(event.selectedIndex ?? 0);
+    const dashboardMode = event.selectedIndex ?? 0;
+    if (dashboardMode === this.dashboardMode()) return;
+    if (this.activeTab() !== 'overview') {
+      this.goToTab(this.reportMenu[0], dashboardMode);
+      return;
+    }
+    this.dashboardMode.set(dashboardMode);
+    if (dashboardMode === 2) this.showCommunication('overview');
+    else if (this.route.snapshot.queryParamMap.get('crm')) {
+      void this.router.navigate([], { relativeTo: this.route, queryParamsHandling: 'merge',
+        queryParams: { crm: null, batch: null, crmFrom:null, crmTo:null, crmSample:null } });
+    }
     this.selectedPayType.set('all');
     this.selectedChannel.set('all');
     this.applyFilters();
@@ -658,17 +870,9 @@ export class ReportingPage implements OnInit, OnDestroy {
 
   selectOperationalReport(report: OperationalReport): void {
     this.selectedParticipationGroup.set(null);
-    const previousReport = this.operationalReport();
     this.operationalReport.set(report);
     this.selectedPayType.set('all');
     this.selectedChannel.set('all');
-    if (
-      this.operationalCriteria() &&
-      !this.loading() &&
-      ['donoractivity', 'channelactivity'].includes(previousReport) &&
-      ['donoractivity', 'channelactivity'].includes(report)
-    )
-      return;
     this.applyFilters();
   }
 
@@ -678,6 +882,7 @@ export class ReportingPage implements OnInit, OnDestroy {
   }
 
   selectCrmReport(report: 'summary' | 'inner' | 'comparison'): void {
+    this.historical.set(true);
     this.crmReport.set(report);
     this.applyFilters();
   }
@@ -706,7 +911,7 @@ export class ReportingPage implements OnInit, OnDestroy {
     return (this.engagementResults()[report]?.rows ?? [])
       .map((row) => ({
         ...row,
-        deliveryDate: parseReportDate(row['deliverydate'] ?? row['deliverydatetime']),
+        deliveryDate: calendarDate(organizationDay(String(row['deliverydate'] ?? row['deliverydatetime'] ?? ''), this.timeZone())),
         readmailsrate: numberValue(row['readmailsrate']),
         pct_ctr: numberValue(row['pct_ctr']),
         conversionrate: numberValue(row['conversionrate']),
@@ -780,7 +985,17 @@ export class ReportingPage implements OnInit, OnDestroy {
 
   setSampleData(enabled: boolean): void {
     if (this.sampleData() === enabled) return;
+    this.selectedPayType.set('all');
+    this.selectedChannel.set('all');
     this.sampleData.set(enabled);
+    if (this.dashboardMode() === 2 && !this.embedded() && this.route.snapshot.queryParamMap.get('crm')) {
+      void this.router.navigate([], {
+        relativeTo: this.route,
+        queryParamsHandling: 'merge',
+        queryParams: { crmSample: enabled ? '1' : null },
+        replaceUrl: true,
+      });
+    }
     this.applyFilters();
   }
 
@@ -795,12 +1010,16 @@ export class ReportingPage implements OnInit, OnDestroy {
   selectPayType(paymentType: string): void {
     this.selectedParticipationGroup.set(null);
     this.selectedPayType.set(paymentType.toLowerCase());
+    if(this.activeTab()==='donorsummary') this.filterGifts(paymentType==='all'?'':kind(paymentType));
   }
 
   async exportExcel(): Promise<void> {
+    const giftReport=this.giftReport();
+    if(giftReport&&(this.exportingGifts()||this.loading()||!this.filteredRows().length))return;
     const properties: ExcelExportProperties = {
+      ...(giftReport ? {dataSource:this.filteredRows().map(row=>safeGiftExport(row,this.activeTab()!=='campaignsummary')),exportType:'AllPages' as const} : {}),
       fileName:
-        this.activeTab() === 'newdonorlist' ? 'Donor List.xlsx' : `${this.activeLabel()}.xlsx`,
+        this.activeTab() === 'newdonorlist' ? 'Donor List.xlsx' : this.activeTab()==='donorsummary'?'Donor Summary.xlsx':this.activeTab()==='campaignsummary'?'Campaign Summary.xlsx':`${this.activeLabel()}.xlsx`,
       includeHiddenColumn: this.activeTab() === 'donorsummary',
     };
     if (!this.grid) {
@@ -808,12 +1027,15 @@ export class ReportingPage implements OnInit, OnDestroy {
       return;
     }
     try {
+      if(giftReport)this.exportingGifts.set(true);
       await this.grid.excelExport(properties);
       if (this.statusMessage() === 'The report grid is still loading. Try exporting again.') {
         this.setStatus('', 'info');
       }
     } catch {
       this.setStatus('Unable to export this report. Please try again.', 'error');
+    } finally {
+      if(giftReport)this.exportingGifts.set(false);
     }
   }
 
@@ -836,11 +1058,14 @@ export class ReportingPage implements OnInit, OnDestroy {
     this.performanceRows.set([]);
     this.performanceError.set(false);
     this.appliedFinancialRange.set([]);
-    this.newDonorRequest?.unsubscribe();
-    this.newDonorTrend.set([]);
-    this.newDonorTrendError.set(false);
+    this.giftType.set('');
+    this.giftSearch.set('');
     this.selectedParticipationGroup.set(null);
     this.reportRequest?.unsubscribe();
+    this.acquisitionRequest?.unsubscribe();
+    this.newDonors.set(null);
+    this.comparisonRequest?.unsubscribe();
+    this.priorGifts.set(null);
     this.rows.set([]);
     this.operationalCriteria.set(null);
     this.engagementResults.set({});
@@ -851,6 +1076,7 @@ export class ReportingPage implements OnInit, OnDestroy {
         (this.dashboardMode() === 1 && !this.canViewOperational()))
     )
       return;
+    if (this.activeTab() === 'overview' && this.dashboardMode() === 2 && !this.historical()) return;
     const organizationId = this.sampleData()
       ? appEnvironment.sampleReporting?.organizationId
       : this.organizationId();
@@ -858,7 +1084,7 @@ export class ReportingPage implements OnInit, OnDestroy {
       this.setStatus('No organization context is available.', 'error');
       return;
     }
-    if (this.activeTab() !== 'newdonorlist') {
+    if (!this.sampleData()) {
       const range = this.filterForm.controls.dateRange.value;
       if (
         !range ||
@@ -886,7 +1112,7 @@ export class ReportingPage implements OnInit, OnDestroy {
         !(
           this.activeTab() === 'overview' &&
           this.dashboardMode() === 1 &&
-          this.operationalReport() !== 'donoractivity'
+          this.operationalReport() === 'promocodes'
         ) &&
         (!campaignIds?.length || campaignIds.some((id) => !availableIds.has(id)))
       ) {
@@ -910,8 +1136,8 @@ export class ReportingPage implements OnInit, OnDestroy {
         organizationId,
         startDate: range[0],
         endDate: range[1],
-        campaignIds: this.sampleData() ? [] : this.filterForm.controls.campaigns.value,
-        channels: this.sampleData() ? [] : channels,
+        campaignIds: this.sampleData() ? [] : [...this.filterForm.controls.campaigns.value],
+        channels: this.sampleData() ? [] : [...channels],
       });
       if (!['donoractivity', 'channelactivity'].includes(this.operationalReport())) return;
     }
@@ -928,28 +1154,63 @@ export class ReportingPage implements OnInit, OnDestroy {
     if (this.activeTab() === 'overview' && this.dashboardMode() === 0) {
       this.appliedFinancialRange.set(this.reportDateRange().map((date) => new Date(date)));
       this.loadCampaignPerformance(organizationId);
+      this.compareDonations(organizationId);
     }
-    if (this.activeTab() === 'newdonorlist') this.loadNewDonorTrend(organizationId);
     this.loading.set(true);
     this.statusMessage.set('');
-    this.reportRequest = this.reportingService
-      .runSql(query, this.sampleData())
+    const fresh = this.activeTab()==='newdonorlist';
+    const campaign = this.activeTab()==='campaignsummary'||fresh;
+    const donor = this.activeTab()==='donorsummary';
+    const history = donor ? acquisitionQuery(organizationId,this.campaignClause('donorsummary'),
+      this.dateClause('transactiondate'),storeDateToUtc(this.reportDateRange()[0],this.timeZone())!) : '';
+    if(campaign)this.appliedFinancialRange.set(this.reportDateRange().map(date=>new Date(date)));
+    const operational=this.activeTab()==='overview'&&this.dashboardMode()===1;
+    const report = this.sampleData() || campaign || donor || operational
+      ? this.reportingService.runSqlPaged(query, this.sampleData(),campaign||donor||operational)
+      : this.reportingService.runSql(query, false);
+    this.reportRequest = report
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
-        next: (response) => this.rows.set(this.mapRows(this.activeTab(), response.data_set ?? [])),
-        error: () => this.setStatus('Unable to load report data.', 'error'),
+        next: (response) => {
+          const data=response.data_set;
+          if(fresh&&data?.some(r=>!donorDisplay(r).donorKey||!giftDay(r['firstdate'],this.timeZone())||r['statusstate']!=='success')){
+            this.setStatus('Donor history is unavailable. Apply filters again to retry.', 'error');
+            return;
+          }
+          if(campaign&&(!Array.isArray(data)||data.some(r=>!validMoney(r['giveamount'])))){
+            this.setStatus('Donation amounts are unavailable. Apply the filters again to retry.', 'error');
+            return;
+          }
+          if((campaign||donor)&&data?.some(r=>r['currencycode'] && String(r['currencycode']).trim().toUpperCase()!=='USD')){
+            this.setStatus('This report contains non-USD donations. A combined USD total is unavailable.', 'error');
+            return;
+          }
+          let records = data ?? [];
+          if (operational && this.operationalReport() === 'donoractivity') {
+            records = records.filter(row => row['statusstate'] === 'success').map(row => ({
+              ...row, receiptid: row['transactionid'], receiptcurrency: row['currencycode'],
+              donation_type: row['donation_type'] || (/true/i.test(String(row['recurring'])) ? 'Recurring' : 'Onetime'),
+            }));
+          }
+          this.rows.set(this.mapRows(this.activeTab(), records));
+          if(donor)this.loadAcquisition(history);
+        },
+        error: () => this.setStatus(fresh?'Donor history is unavailable. Apply filters again to retry.':'Unable to load report data.', 'error'),
       });
   }
 
   private loadCampaigns(): void {
     const organizationId = this.organizationId();
     if (!organizationId) return;
+    this.campaignsPending.set(true);
+    this.campaignsFailed.set(false);
     this.campaignRequest = this.reportingService.getCampaigns(organizationId).subscribe({
       next: (response) => {
         const campaigns = normalizeCampaigns(
           arrayFromApi<ReportCampaign>(response, 'campaigns', 'open_campaigns'),
         );
         this.campaigns.set(campaigns);
+        this.campaignsPending.set(false);
         const campaignIds = campaigns.map((campaign) => stringValue(campaign.qrcode_id));
         const incomingCampaigns = this.navigationState?.['campaign'];
         const selectedIds =
@@ -963,17 +1224,19 @@ export class ReportingPage implements OnInit, OnDestroy {
         this.applyFilters();
       },
       error: () => {
+        this.campaignsPending.set(false);this.campaignsFailed.set(true);
         this.setStatus('Unable to load campaigns.', 'error');
       },
     });
   }
 
-  private loadCampaignPerformance(organizationId: string): void {
+   private loadCampaignPerformance(organizationId: string): void {
     // Keep Web's distinct transaction/goal aggregation; names are not campaign identifiers.
     const query = `SELECT ROUND(SUM(a.donationamount)) AS totaldonation,
       ROUND(AVG(a.donationamount)) AS avgdonation, COUNT(a.transactionid) AS noofdonors,
-      COALESCE(a.campaigngoalamount, 0) AS campaigngoalamount, a.campaignid, a.campaignname
-      FROM (SELECT DISTINCT t.organizationid, t.campaignid, t.campaign AS campaignname,
+      COALESCE(a.campaigngoalamount, 0) AS campaigngoalamount, a.campaignid,
+       COALESCE(MAX(NULLIF(TRIM(a.campaignname), '')), 'Unassigned') AS campaignname
+      FROM (SELECT DISTINCT t.organizationid, t.campaignid, t.campaignname AS campaignname,
         t.transactionid, t.transactiondate, t.giveamount AS donationamount,
         c.goalamount AS campaigngoalamount
         FROM public.vwcampaigndata t
@@ -981,7 +1244,7 @@ export class ReportingPage implements OnInit, OnDestroy {
           ON t.campaignid = c.campaignid) a
       WHERE organizationid = '${sql(organizationId)}' AND ${this.campaignClause('overview')}
         AND ${this.dateClause('transactiondate')}
-      GROUP BY campaignid, campaigngoalamount, campaignname`;
+      GROUP BY campaignid, campaigngoalamount`;
     this.performanceLoading.set(true);
     this.performanceRequest = this.reportingService
       .runSql(query, this.sampleData())
@@ -1004,56 +1267,17 @@ export class ReportingPage implements OnInit, OnDestroy {
 
   openDonorSummary(): void {
     if (this.sampleData()) return;
+    if (this.embedded()) {
+      this.goToTab(this.reportMenu.find(item => item.id === 'donorsummary')!);
+      return;
+    }
     void this.router.navigate(['/reports/donorsummary'], {
       state: {
+        sampleData: this.sampleData(),
         campaign: this.filterForm.controls.campaigns.value,
         dateRange: this.appliedFinancialRange(),
       },
     });
-  }
-
-  private loadNewDonorTrend(organizationId: string): void {
-    const now = new Date();
-    const start = new Date(now.getFullYear(), now.getMonth() - 11, 1);
-    const end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-    const query = `SELECT organizationid, SUM(emailcount) newdonorspermonth, themonth, theyear
-      FROM (SELECT organizationid, transactiondate, COUNT(giveremail) emailcount,
-        EXTRACT(month FROM transactiondate) themonth, EXTRACT(year FROM transactiondate) theyear
-        FROM (SELECT DISTINCT organizationid, giveremail, MIN(transactiondate) transactiondate
-          FROM transactionreport GROUP BY organizationid, giveremail) first_donations
-        GROUP BY organizationid, transactiondate, themonth, theyear) new_donors
-      WHERE organizationid = '${sql(organizationId)}'
-        AND CAST(transactiondate AS DATE) >= CAST('${toSqlDate(start)}' AS DATE)
-        AND CAST(transactiondate AS DATE) <= CAST('${toSqlDate(end)}' AS DATE)
-      GROUP BY organizationid, themonth, theyear ORDER BY theyear, themonth, organizationid`;
-    this.newDonorTrendLoading.set(true);
-    this.newDonorRequest = this.reportingService
-      .runSql(query)
-      .pipe(finalize(() => this.newDonorTrendLoading.set(false)))
-      .subscribe({
-        next: (response) => {
-          const rows = response.data_set ?? [];
-          if (!rows.length) return;
-          this.newDonorTrend.set(
-            Array.from({ length: 12 }, (_, monthIndex) => {
-              const date = new Date(start.getFullYear(), start.getMonth() + monthIndex, 1);
-              const row = rows.find(
-                (item) =>
-                  numberValue(item['themonth']) === date.getMonth() + 1 &&
-                  numberValue(item['theyear']) === date.getFullYear(),
-              );
-              return {
-                label: date.toLocaleDateString('en-US', {
-                  month: 'short',
-                  year: '2-digit',
-                }),
-                total: numberValue(row?.['newdonorspermonth']),
-              };
-            }),
-          );
-        },
-        error: () => this.newDonorTrendError.set(true),
-      });
   }
 
   private queryFor(tab: ReportTab, organizationId: string): string {
@@ -1072,27 +1296,48 @@ export class ReportingPage implements OnInit, OnDestroy {
         GROUP BY organizationid, organizationname`;
     }
     if (tab === 'newdonorlist') {
-      return `SELECT * FROM newdonorlistthismonth where organizationid = '${sql(organizationId)}' order by transactionDate desc`;
+      return cohortQuery(organizationId,this.campaignClause(tab),this.dateClause('transactiondate'),storeDateToUtc(this.reportDateRange()[0],this.timeZone())!);
     }
     const dateClause = this.dateClause('transactiondate');
     const campaignClause = this.campaignClause(tab);
     if (tab === 'overview' && this.dashboardMode() === 1) {
-      return `SELECT givername,giveremail,transactiondate,campaign,giveamount,campaignid,channel,campaigntype,CASE WHEN scheduletype = 'pledge' THEN scheduletype ELSE donation_type END as donation_type FROM public.vwcampaigndata where ${campaignClause} and organizationid = '${sql(organizationId)}' and ${dateClause} order by transactionDate desc`;
+      // Keep the two statements aligned with the API's approved report catalog.
+      if (this.operationalReport() === 'donoractivity') {
+        return donorQuery(organizationId, campaignClause, dateClause);
+      }
+      const paid = donorQuery(organizationId, campaignClause, dateClause + " AND statusstate='success'", false);
+      return `WITH receipts AS (
+        SELECT DISTINCT ON (transactionid, campaignid) transactionid AS receiptid,
+          campaignid AS receiptcampaign, donorkey AS receiptkey, currencycode AS receiptcurrency,
+          givername AS receiptname, giveremail AS receiptemail
+        FROM (${paid}) gifts ORDER BY transactionid,campaignid,transactiondate DESC
+      )
+      SELECT CASE WHEN ${privacy} THEN 'Anonymous' WHEN receiptid IS NOT NULL THEN receiptname ELSE givername END AS givername,
+        CASE WHEN ${privacy} THEN NULL WHEN receiptid IS NOT NULL THEN receiptemail ELSE giveremail END AS giveremail,
+        CASE WHEN ${privacy} THEN NULL ELSE receiptkey END AS donorkey,receiptid,receiptcurrency,
+        transactiondate,campaign,giveamount,campaignid,channel,campaigntype,
+        CASE WHEN scheduletype = 'pledge' THEN scheduletype ELSE donation_type END AS donation_type
+        FROM public.vwcampaigndata t LEFT JOIN receipts ON receiptid=t.transactionid AND receiptcampaign=t.campaignid
+        WHERE ${campaignClause} AND organizationid = '${sql(organizationId)}' AND ${dateClause}
+        ORDER BY transactiondate DESC`;
     }
     if (tab === 'campaignsummary') {
-      return `SELECT transactiondate,campaign,givername,giveremail,giveamount,applicationfeeamt,recurring,campaignid,donation_type FROM transactionreport where ${campaignClause} and statusstate = 'success' and organizationid = '${sql(organizationId)}' and ${dateClause} order by transactionDate desc`;
+      return `SELECT transactionid,transactiondate,campaign,giveamount,applicationfeeamt,recurring,campaignid,donation_type,
+        coalesce(to_jsonb(t)->>'currency',to_jsonb(t)->>'currencycode') as currencycode FROM transactionreport t where ${campaignClause} and statusstate = 'success' and organizationid = '${sql(organizationId)}' and ${dateClause} order by transactionDate desc`;
     }
     if (tab === 'donorsummary') {
-      return `SELECT * FROM transactionreport where ${campaignClause} and organizationid = '${sql(organizationId)}' and ${dateClause} order by transactionDate desc`;
+      return donorQuery(organizationId,campaignClause,dateClause);
     }
     return `SELECT transactiondate,campaign,givername,giveremail,giveamount,applicationfeeamt,recurring,campaignid,donation_type FROM transactionreport where ${campaignClause} and statusstate = 'success' and organizationid = '${sql(organizationId)}' and ${dateClause} order by transactionDate desc`;
   }
 
   private dateClause(column: string): string {
     const range = this.reportDateRange();
-    const start = toSqlDate(range[0] ?? startOfYear());
-    const end = toSqlDate(range[1] ?? new Date());
-    return `CAST (${column} As DATE) >= CAST('${start}' AS DATE) and CAST (${column} As DATE) <= CAST('${end}' AS DATE)`;
+    const start = storeDateToUtc(range[0] ?? startOfYear(), this.timeZone());
+    const nextDay = new Date(range[1] ?? new Date());
+    nextDay.setDate(nextDay.getDate() + 1);
+    const end = storeDateToUtc(nextDay, this.timeZone());
+    return `${column} >= '${start}' AND ${column} < '${end}'`;
   }
 
   private reportDateRange(): Date[] {
@@ -1100,7 +1345,7 @@ export class ReportingPage implements OnInit, OnDestroy {
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
     // Preserve Web's sample window, including its January 2026 end-date rollover.
-    const sampleEnd = new Date(2025, 12, 31);
+    const sampleEnd = new Date(2025, 11, 31);
     return [new Date(2025, 0, 1), tomorrow < sampleEnd ? tomorrow : sampleEnd];
   }
 
@@ -1157,14 +1402,21 @@ export class ReportingPage implements OnInit, OnDestroy {
         .filter((row) => Number.isFinite(row.transactiondate.getTime()))
         .sort((left, right) => left.transactiondate.getTime() - right.transactiondate.getTime());
     }
+    const names = new Map<string, string>();
+    if (tab === 'newdonorlist' && !this.sampleData()) {
+      for (const campaign of this.campaigns()) {
+        const id = stringValue(campaign.qrcode_id).trim().toLowerCase();
+        const name = stringValue(campaign.campaign).trim();
+        if (id && name) names.set(id, name);
+      }
+    }
+    const campaignLabel = (id: unknown, name: unknown) =>
+      names.get(stringValue(id).trim().toLowerCase()) || stringValue(name).trim() || 'Unknown campaign';
     return rows.map((row) => {
       if (tab === 'newdonorlist') {
-        return {
-          transactionDateStr: formatDate(row['transactiondate']),
-          campaignName: row['campaign'],
-          donorName: row['givername'],
-          email: row['giveremail'],
-        };
+        return {...donorDisplay(row),transactionDateStr:formatDate(row['transactiondate'],this.timeZone()),campaignName:campaignLabel(row['campaignid'],row['campaign'] || row['campaignname']),
+        payType:kind(row['donation_type'] || (/true/i.test(String(row['recurring']))?'Recurring':'Onetime')),
+        amount:Number(row['giveamount']), firstDay:giftDay(row['firstdate'],this.timeZone()),firstcampaign:campaignLabel(row['firstid'],row['firstcampaign']),firstid:row['firstid']};
       }
       if (tab === 'overview' || tab === 'campaignsummary' || tab === 'donorsummary') {
         const amount = numberValue(row['giveamount']);
@@ -1172,7 +1424,7 @@ export class ReportingPage implements OnInit, OnDestroy {
         const recurring = /true/i.test(stringValue(row['recurring']));
         const donationType = stringValue(row['donation_type']).trim();
         return {
-          transactionDateStr: formatDate(row['transactiondate']),
+          transactionDateStr: formatDate(row['transactiondate'], this.timeZone()),
           campaignName:
             this.campaigns().find((campaign) => campaign.qrcode_id === row['campaignid'])
               ?.campaign ?? row['campaign'],
@@ -1191,9 +1443,15 @@ export class ReportingPage implements OnInit, OnDestroy {
           actualCampaignType:
             row['campaigntype'] === 'offering' ? 'donate' : stringValue(row['campaigntype']),
           campaignType: capitalize(stringValue(row['channel']).trim()),
-          amount,
-          applicationfeeamt: fee,
-          totalAmount: amount - fee,
+          amount:tab==='donorsummary'&&!validMoney(row['giveamount'])?null:amount,
+          applicationfeeamt: tab!=='overview'&&!validMoney(row['applicationfeeamt'])?null:fee,
+          totalAmount: tab!=='overview'?(validMoney(row['applicationfeeamt'])&&validMoney(row['giveamount'])?(Math.round(amount*100)-Math.round(fee*100))/100:null):amount-fee,
+          ...(tab==='campaignsummary'?{giftDay:giftDay(row['transactiondate'],this.timeZone())}:{}),
+          ...(tab==='donorsummary'?donorDisplay(row):{}),
+          ...(tab==='overview'&&this.dashboardMode()===1?{
+            ...donorDisplay(row),...(this.operationalReport() === 'channelactivity' ? { donorKey: '' } : {}),receipt:row['receiptid'],currency:row['receiptcurrency'],giftDay:giftDay(row['transactiondate'],this.timeZone()),
+            amount:validMoney(row['giveamount'])?amount:null
+          }:{}),
         };
       }
       return row;
@@ -1229,6 +1487,8 @@ export class ReportingPage implements OnInit, OnDestroy {
           width: '250',
         },
         { field: 'email', header: 'Email', align: 'Left', width: '250' },
+        {field:'amount',header:'Donation Amount',align:'Right',width:'165',format:'C2'},
+        {field:'payType',header:'Donation Type',align:'Left',width:'155'},
       ];
     if (tab === 'campaignsummary')
       return [
@@ -1351,7 +1611,8 @@ export class ReportingPage implements OnInit, OnDestroy {
     return isReportTab(tab) ? tab : 'overview';
   }
 
-  private organizationId(): string {
+  protected organizationId(): string {
+    if (this.embedded()) return this.reportOrganizationId();
     const session = this.sessions.session();
     return stringValue(organizationIdFor(session));
   }
@@ -1387,10 +1648,10 @@ function toSqlDate(date: Date): string {
   return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
 }
 
-function formatDate(value: unknown): string {
+function formatDate(value: unknown, zone: string): string {
   if (!value) return '';
   const date = parseReportDate(value);
-  return Number.isNaN(date.getTime()) ? stringValue(value) : date.toLocaleDateString('en-US');
+  return Number.isNaN(date.getTime()) ? stringValue(value) : date.toLocaleDateString('en-US', /^\d{4}-\d{2}-\d{2}$/.test(String(value)) ? {} : { timeZone: zone });
 }
 
 function sql(value: unknown): string {

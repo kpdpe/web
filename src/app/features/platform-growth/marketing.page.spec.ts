@@ -65,16 +65,16 @@ vi.mock(
 import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, RouterLink } from '@angular/router';
-import { OperationsAccessService } from '../../core/auth/operations-access.service';
+import { type OperationsAccess, OperationsAccessService } from '../../core/auth/operations-access.service';
 import { PlatformMarketingPage } from './marketing.page';
 
 describe('Platform Marketing landing page', () => {
-  const access = signal({ allowed: true, can_delegate: true, is_platform_operator: false });
+  const access = signal<OperationsAccess>({ organization_id: 'org', allowed: true, can_delegate: true, is_platform_operator: false });
   beforeEach(async () => {
-    access.set({ allowed: true, can_delegate: true, is_platform_operator: false });
+    access.set({ organization_id: 'org', allowed: true, can_delegate: true, is_platform_operator: false });
     await TestBed.configureTestingModule({
       imports: [PlatformMarketingPage],
-      providers: [provideRouter([]), { provide: OperationsAccessService, useValue: { access } }],
+      providers: [provideRouter([]), { provide: OperationsAccessService, useValue: { access, hasModuleAccess: OperationsAccessService.prototype.hasModuleAccess } }],
     })
       .overrideComponent(PlatformMarketingPage, {
         set: { imports: [RouterLink], schemas: [NO_ERRORS_SCHEMA] },
@@ -127,12 +127,35 @@ describe('Platform Marketing landing page', () => {
     fixture.nativeElement.querySelector('button.platform-guide-trigger').click();
     fixture.detectChanges();
     expect(fixture.componentInstance.guideVisible()).toBe(true);
-    expect(fixture.nativeElement.querySelector('app-guide-dialog')).toBeTruthy();
+    const dialog = fixture.nativeElement.querySelector('app-guide-dialog');
+    expect(dialog).toBeTruthy();
+    dialog.dispatchEvent(new Event('closed'));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('app-guide-dialog')).toBeNull();
+  });
+  it.each([
+    ['MarketingEmails', 'Marketing Email'],
+    ['ResourceCenter', 'Resource Center'],
+    ['Promotions', 'Promo Codes'],
+    ['Spotlight', 'Spotlight'],
+  ] as const)('shows only authorized help for %s', (module, title) => {
+    access.set({ ...access(), can_delegate: false, allowed_operations_modules: [module] });
+    const fixture = TestBed.createComponent(PlatformMarketingPage);
+    fixture.detectChanges();
+    fixture.nativeElement.querySelector('button.platform-guide-trigger').click();
+    fixture.detectChanges();
+    const dialog = fixture.nativeElement.querySelector('app-guide-dialog');
+    expect(dialog.topics.map((topic: { title: string }) => topic.title)).toEqual([title]);
+    expect(dialog.initialTopic).toBe(title);
+    access.set({ ...access(), allowed_operations_modules: [] });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('button.platform-guide-trigger')).toBeNull();
+    expect(fixture.nativeElement.querySelector('app-guide-dialog')).toBeNull();
   });
   it('removes entry points when platform authorization is revoked', () => {
     const fixture = TestBed.createComponent(PlatformMarketingPage);
     fixture.detectChanges();
-    access.set({ allowed: true, can_delegate: false, is_platform_operator: false });
+    access.set({ organization_id: 'org', allowed: true, can_delegate: false, is_platform_operator: false });
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('app-marketing-emails')).toBeNull();
     expect(fixture.nativeElement.querySelector('[role="alert"]').textContent).toContain(

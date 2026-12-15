@@ -42,3 +42,19 @@ describe('structured API rejections', () => {
     expect(isApiRejection({ status })).toBe(false);
   });
 });
+
+describe('legacy Lambda validation envelopes', () => {
+  it.each([
+    { errorType: 'Exception', errorMessage: JSON.stringify({ Status: 400, Message: 'Invalid phone number' }) },
+    { errorType: 'Exception', errorMessage: JSON.stringify({ Status: 429, Message: 'Monthly limit exceeded' }) },
+    { data: { errorType: 'Exception', errorMessage: JSON.stringify({ Status: 400, Message: 'Monthly limit exceeded' }) } },
+  ])('retains rejection details in an HTTP 200 response: %o', response => {
+    expect(() => assertApiSuccess(response)).toThrow(/Invalid phone number|Monthly limit exceeded/);
+    try { assertApiSuccess(response); } catch (error) { expect(isApiRejection(error)).toBe(true); }
+  });
+  it.each(['private stack trace', '{invalid json', JSON.stringify({ Status: 500, Message: 'private stack trace' }), JSON.stringify({ Status: 408, Message: 'timeout' })])('keeps unexpected Lambda failures generic: %s', errorMessage => {
+    const response = { errorType: 'Exception', errorMessage };
+    expect(() => assertApiSuccess(response)).toThrow('The server could not complete this operation.');
+    expect(isApiRejection(response)).toBe(false);
+  });
+});

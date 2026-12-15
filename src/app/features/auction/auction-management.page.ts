@@ -1,19 +1,21 @@
+import { forkJoin, catchError, of } from 'rxjs';
+import { HomePageConfigurationService } from '../home-page-configuration/home-page-configuration.service';
+import { organizationTimeZone, formatEventTime } from '../event/event-time-zone';
 import { ChannelSupportNavigationComponent } from '../../core/auth/channel-support-navigation.component';
 import { channelSupportNavigation } from '../../core/auth/channel-support-navigation';
 import { CAMPAIGN_EDITOR_CONTEXT } from '../../core/auth/campaign-editor-context';
 import { CampaignSupportBannerComponent } from '../../core/auth/campaign-support-banner.component';
-import { PosterEditorComponent } from '../../shared/poster/poster-editor.component';
 import { routeTab } from '../../shared/ui/route-tab';
 import { loadRecords } from '../../shared/ui/load-records';
 import { deleteRecord } from '../../shared/ui/delete-record';
 import { searchGrid } from '../../shared/search/grid-search';
 import { stringValue } from '../../shared/forms/value-conversion';
-import { QrDownloadComponent } from '../../shared/downloads/qr-download.component';
 import { errorMessage } from '../../core/api/api-error';
 import { ModuleGuideComponent } from '../../shared/ui/module-guide.component';
 import { compareGridDates } from '../../shared/ui/grid-date-sort';
 import { SponsorshipPackagesComponent } from '../../shared/sponsorship/sponsorship-packages.component';
 import { SponsorshipOrdersComponent } from '../../shared/sponsorship/sponsorship-orders.component';
+import { ChannelDownloadsComponent } from '../../shared/downloads/channel-downloads.component';
 import { filterPackageEvents } from '../../shared/sponsorship/package-event-filter';
 import { DropDownListModule } from '@syncfusion/ej2-angular-dropdowns';
 import { PLATFORM_ICONS } from '../../shared/ui/platform-icons';
@@ -51,8 +53,8 @@ interface AuctionMenuItem {
 
 @Component({
   selector: 'app-auction-management-page',
-  imports: [ChannelSupportNavigationComponent,CampaignSupportBannerComponent,PosterEditorComponent,
-    QrDownloadComponent,
+  imports: [ChannelSupportNavigationComponent,CampaignSupportBannerComponent,
+    ChannelDownloadsComponent,
     ModuleGuideComponent,
     SponsorshipPackagesComponent,
     SponsorshipOrdersComponent,
@@ -73,17 +75,36 @@ export class AuctionManagementPage implements OnInit {
   readonly supportContext = inject(CAMPAIGN_EDITOR_CONTEXT, { optional: true });
   readonly supportRoute = channelSupportNavigation();
   readonly compareGridDates = compareGridDates;
+  readonly formatEventTime = formatEventTime;
   @ViewChild('grid') private readonly grid?: GridComponent;
 
   private readonly sessions = inject(AuthSessionService);
   private readonly auctionService = inject(AuctionService);
+  private readonly profiles = inject(HomePageConfigurationService);
+  readonly timeZone = signal('UTC');
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
   readonly activeTab = signal<AuctionTab>('auction');
   readonly legacyItemLink = this.route.snapshot.data['legacyItemLink'] === true;
+  private readonly savedAction = this.router.getCurrentNavigation?.()?.extras.state?.['auctionSaved'];
+  private readonly savedItemAction = this.router.getCurrentNavigation?.()?.extras.state?.['auctionItemSaved'];
+  readonly saveSuccess = signal(
+    this.savedAction === 'updated'
+      ? 'Auction updated successfully.'
+      : this.savedAction === 'created'
+        ? 'Auction saved successfully.'
+        : '',
+  );
+  readonly itemSaveSuccess =
+    this.savedItemAction === 'updated'
+      ? 'Auction item updated successfully.'
+      : this.savedItemAction === 'created'
+        ? 'Auction item saved successfully.'
+        : '';
   readonly statusMessage = signal('');
   readonly statusType = signal<'info' | 'error' | 'success'>('info');
+  readonly auctionDeleteSuccess = signal('');
   readonly auctions = signal<readonly AuctionRecord[]>([]);
   readonly auctionItems = signal<readonly AuctionItem[]>([]);
   readonly winners = signal<
@@ -107,6 +128,10 @@ export class AuctionManagementPage implements OnInit {
 
   search(event: Event): void {
     searchGrid(event, this.grid);
+  }
+
+  formatAuctionItemDateTime(value: unknown): string {
+    return formatEventTime(value, this.timeZone());
   }
 
   goToTab(item: AuctionMenuItem): void {
@@ -258,11 +283,16 @@ export class AuctionManagementPage implements OnInit {
     const auctionId = this.auctionId(auction);
     if (!organizationId || !auctionId) return;
     const session = this.sessions.session();
+    this.auctionDeleteSuccess.set('');
     await deleteRecord({
       message: 'Delete this auction?',
       request: () => this.auctionService.deleteOrganizationAuction(organizationId, auctionId),
-      status: (type, message) => this.setStatus(type, message),
-      reload: () => this.loadAuctions(),
+      status: (type, message) => {
+        if (type === 'success') this.saveSuccess.set('');
+        this.auctionDeleteSuccess.set(type === 'success' ? message : '');
+        this.setStatus(type === 'success' ? 'info' : type, type === 'success' ? '' : message);
+      },
+      reload: () => this.loadAuctions(true),
       success: 'Auction deleted successfully.',
       failure: 'Unable to delete auction.',
       current: () => session === this.sessions.session(),
@@ -283,24 +313,33 @@ export class AuctionManagementPage implements OnInit {
       reload: () => this.loadAuctionItems(),
       success: 'Auction item deleted successfully.',
       failure: 'Unable to delete auction item.',
+      useValidationErrorMessage: true,
       current: () => session === this.sessions.session(),
     });
   }
 
-  private loadAuctions(): void {
+  private loadAuctions(preserveStatus = false): void {
     const organizationId = this.organizationId();
     if (!organizationId) {
       this.setStatus('error', 'No organization context is available.');
       return;
     }
-    this.setStatus('info', 'Loading auctions...');
+    if (!preserveStatus) this.setStatus('info', 'Loading auctions...');
     loadRecords({
-      request: () => this.auctionService.getOrganizationAuctions(organizationId),
+      request: () => forkJoin({ auctions: this.auctionService.getOrganizationAuctions(organizationId), profile: this.profiles.getProfile(organizationId).pipe(catchError(() => of(null))) }),
       rows: this.auctions,
-      map: (response) => arrayFromApi<AuctionRecord>(response, 'auctionList', 'auctions', 'events'),
+      map: (response) => {
+        const result = response as { auctions: unknown; profile: Record<string, unknown> | null };
+        this.timeZone.set(result.profile ? organizationTimeZone(result.profile) ?? 'UTC' : 'UTC');
+        return arrayFromApi<AuctionRecord>(result.auctions, 'auctionList', 'auctions', 'events').map(auction => ({...auction, event_datetime_str: formatEventTime(auction.event_datetime, this.timeZone())}));
+      },
       status: (type, message) => this.setStatus(type, message),
-      message: () =>
-        this.auctions().length || this.activeTab() !== 'auction' ? '' : 'No records to display',
+      message: preserveStatus
+        ? undefined
+        : () =>
+            this.auctions().length || this.activeTab() !== 'auction'
+              ? ''
+              : 'No records to display',
       failure: 'Unable to load auctions.',
       current: () => organizationId === this.organizationId(),
     });

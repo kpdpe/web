@@ -1,12 +1,14 @@
 @if (!compact()) {
 <div class="platform-organization-selector-heading">Select an organization</div>
+@if (!singleOrganization()) {
 <p class="platform-organization-selector-help">Choose All to browse every authorized organization, or select a matching row.</p>
-<button ejs-button cssClass="e-flat platform-organization-option platform-organization-all" type="button"
-  [disabled]="!permitted()" [attr.aria-pressed]="!organizationId()" (click)="selected.emit('')">
+<button ejs-button cssClass="e-flat platform-organization-option platform-organization-all platform-action-secondary" type="button"
+  [disabled]="!permitted()" [attr.aria-pressed]="!organizationId()" (click)="selected.emit('')" iconCss="bi bi-person-lines-fill">
   <span class="platform-organization-choice-icon" aria-hidden="true">{{ !organizationId() ? '◉' : '○' }}</span>
   <span class="platform-organization-copy"><span class="platform-organization-name">All authorized organizations</span></span>
   <span class="platform-organization-choice-action">{{ !organizationId() ? 'Selected' : 'Select' }}</span>
 </button>
+}
 }
 @if (compact()) {
   <label for="campaign-overview-organization">Organization</label>
@@ -25,17 +27,17 @@
   <div class="platform-campaign-filter"><label for="campaign-organization-lookup">Find organization by name or ID</label>
     <ejs-textbox id="campaign-organization-lookup" placeholder="Search organizations…" width="100%" name="organization" [(ngModel)]="query" [showClearButton]="true" />
   </div>
-  <button ejs-button cssClass="e-primary" type="submit" [disabled]="!permitted() || loading() || query.trim().length < 2">Find organization</button>
+  <button ejs-button cssClass="e-primary platform-action-secondary" type="submit" [disabled]="!permitted() || loading() || query.trim().length < 2" iconCss="bi bi-search">Find organization</button>
 </form>
-@if (loading()) { <p role="status">Finding organizations…</p> }
+@if (loading()) { <p role="status" class="platform-wait">Finding organizations…</p> }
 @if (error()) { <p role="alert">{{ error() }}</p> }
 @if (searched()) {
   <ul class="platform-organization-matches" aria-label="Matching organizations">
     @for (organization of results(); track organization.organization_id) {
       <li>
-        <button ejs-button cssClass="e-flat platform-organization-option" type="button"
+        <button ejs-button cssClass="e-flat platform-organization-option platform-action-secondary" type="button"
           [disabled]="!permitted()" [attr.aria-pressed]="organizationId() === organization.organization_id"
-          (click)="selected.emit(organization.organization_id)">
+          (click)="selected.emit(organization.organization_id)" iconCss="bi bi-person-lines-fill">
           <span class="platform-organization-choice-icon" aria-hidden="true">{{ organizationId() === organization.organization_id ? '◉' : '○' }}</span>
           <span class="platform-organization-copy">
             <span class="platform-organization-name">{{ organization.name }}</span>

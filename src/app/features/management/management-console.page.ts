@@ -29,13 +29,14 @@ import { OrganizationWorkspaceHeaderComponent } from '../../shared/layout/organi
 })
 export class ManagementConsolePage implements OnInit {
   private readonly router = inject(Router);
+  readonly denied = this.router.url?.includes('operationsDenied=1');
   private readonly sessions = inject(AuthSessionService);
   private readonly sessionChanges = toObservable(this.sessions.session);
   private readonly accounts = inject(MyAccountService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly subscriptionDetails = signal<Record<string, unknown> | null>(null);
   readonly subscriptionError = signal('');
-  private readonly operationsAccess = inject(OperationsAccessService);
+  readonly operationsAccess = inject(OperationsAccessService);
   constructor() {
     void this.operationsAccess.refresh();
   }
@@ -74,7 +75,7 @@ export class ManagementConsolePage implements OnInit {
 
   isPlatformDashboard(): boolean {
     const access = this.operationsAccess.access();
-    return access.allowed && (access.can_delegate || access.is_platform_operator);
+    return access.allowed;
   }
 
   isAllowedCampaignManagement(): boolean {
@@ -109,12 +110,37 @@ export class ManagementConsolePage implements OnInit {
     return this.isOrganizationType() || this.staffPrivilege('access_class');
   }
 
+  showRevenueChannels(): boolean {
+    if (this.isPlatformDashboard()) return this.operationsAccess.hasModuleAccess('DonationsPledges','Campaigns','Events','Auctions','Raffles','Stores','Classes');
+    return (
+      this.isPlatformDashboard() ||
+      this.isAllowedStoreManagement() ||
+      this.isAllowedEventManagement() ||
+      this.isAllowedRaffleManagement() ||
+      this.isAllowedAuctions() ||
+      this.isAllowedClass()
+    );
+  }
+
+  showBackOfficeTools(): boolean {
+    if (this.isPlatformDashboard()) return this.operationsAccess.hasModuleAccess('Optimization','AccountManagement','CRM','Support');
+    return (
+      this.isPlatformDashboard() ||
+      this.isAllowedReports() ||
+      this.showStaffMemberHeader() ||
+      this.isAllowedCRM() ||
+      this.isAllowedCommunity() ||
+      this.isAllowedPersonalization() ||
+      this.isAllowedOperations()
+    );
+  }
+
   showStaffMemberHeader(): boolean {
-    return this.isOrganizationType() || this.staffPrivilege('access_staff_member');
+    return this.isPlatformDashboard() ? this.operationsAccess.administrator() : this.isOrganizationType() || this.staffPrivilege('access_staff_member');
   }
 
   isAllowedOperations(): boolean {
-    return this.operationsAccess.allowed();
+    return this.operationsAccess.administrator();
   }
 
   isAllowedCommunity(): boolean {
@@ -147,7 +173,7 @@ export class ManagementConsolePage implements OnInit {
     return this.account?.accountType.toLowerCase() === 'organization';
   }
 
-  private isStaffMemberType(): boolean {
+  isStaffMemberType(): boolean {
     return this.account?.accountType.toLowerCase() === 'staff';
   }
 

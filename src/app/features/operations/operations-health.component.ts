@@ -1,3 +1,5 @@
+import { inject as injectVisibility } from '@angular/core';
+import { OperationsAccessService as VisibilityService } from '../../core/auth/operations-access.service';
 import { RouterLink } from '@angular/router';
 import { Component, input } from '@angular/core';
 
@@ -8,6 +10,7 @@ import { Component, input } from '@angular/core';
   styleUrl: './operations-health.component.css',
 })
 export class OperationsHealthComponent {
+  readonly moduleVisibility = injectVisibility(VisibilityService);
   readonly organizationId = input('');
   readonly channel = input('campaign');
   readonly categories = [

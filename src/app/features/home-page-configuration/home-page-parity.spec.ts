@@ -79,6 +79,9 @@ describe('Home migration persistence regressions', () => {
     saveCampaignUpdate: vi.fn(),
     getCampaignUpdates: vi.fn(),
     resetIntakeSettings: vi.fn(),
+    getAllCommunities: vi.fn(),
+    getOrganizationCommunityJoinedList: vi.fn(),
+    joinCommunityRequestForCommunity: vi.fn(),
   };
   beforeEach(() => {
     vi.resetAllMocks();
@@ -211,5 +214,52 @@ describe('Home migration persistence regressions', () => {
     expect(page.statusKind()).toBe('error');
     expect(page.statusMessage()).toContain('Load the saved intake settings');
     expect(page.isSaving()).toBe(false);
+  });
+
+  it('keeps community actions blocked until list and membership both load', () => {
+    const joined = new Subject<any[]>();
+    service.getAllCommunities.mockReturnValue(of([{ community_id: 'community', name: 'Community' }]));
+    service.getOrganizationCommunityJoinedList.mockReturnValue(joined);
+    page.selectTab('community');
+    expect(page.communityLoading()).toBe(true);
+    expect(page.communityRows()).toEqual([]);
+    joined.next([{ community_id: 'community' }]); joined.complete();
+    expect(page.communityLoading()).toBe(false);
+    expect(page.joinedCommunityIds()).toEqual(['community']);
+    page.toggleCommunitySelection(page.communityRows()[0], true);
+    expect(page.selectedCommunityIds()).toEqual([]);
+  });
+  it('shows membership failure and permits retry without treating memberships as empty', () => {
+    service.getAllCommunities.mockReturnValue(of([{ community_id: 'community' }]));
+    service.getOrganizationCommunityJoinedList.mockReturnValue(throwError(() => new Error('Offline')));
+    page.selectTab('community');
+    expect(page.communityError()).toContain('Unable to load');
+    expect(page.communityRows()).toEqual([]);
+    page.selectedCommunityIds.set(['community']);
+    page.joinSelectedCommunities();
+    expect(service.joinCommunityRequestForCommunity).not.toHaveBeenCalled();
+    service.getOrganizationCommunityJoinedList.mockReturnValue(of([]));
+    page.selectTab('community');
+    expect(page.communityError()).toBe('');
+    expect(page.selectedCommunityIds()).toEqual([]);
+    expect(page.communityRows()).toHaveLength(1);
+  });
+  it('ignores an older community response after a newer reload', () => {
+    const old = new Subject<any[]>();
+    service.getAllCommunities.mockReturnValueOnce(old).mockReturnValue(of([{ community_id: 'new' }]));
+    service.getOrganizationCommunityJoinedList.mockReturnValue(of([]));
+    page.selectTab('community'); page.selectTab('community');
+    old.next([{ community_id: 'old' }]); old.complete();
+    expect(page.communityRows()[0].community_id).toBe('new');
+  });
+  it('submits only current unjoined communities and blocks duplicate requests', () => {
+    service.getAllCommunities.mockReturnValue(of([{ community_id: 'available' }, { community_id: 'joined' }]));
+    service.getOrganizationCommunityJoinedList.mockReturnValue(of([{ community_id: 'joined' }]));
+    service.joinCommunityRequestForCommunity.mockReturnValue(new Subject());
+    page.selectTab('community');
+    page.selectedCommunityIds.set(['available', 'joined', 'stale']);
+    page.joinSelectedCommunities(); page.joinSelectedCommunities();
+    expect(service.joinCommunityRequestForCommunity).toHaveBeenCalledTimes(1);
+    expect(service.joinCommunityRequestForCommunity).toHaveBeenCalledWith('organization', { community_ids: ['available'] });
   });
 });

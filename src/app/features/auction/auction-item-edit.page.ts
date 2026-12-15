@@ -77,10 +77,11 @@ export class AuctionItemEditPage implements OnInit {
     category: [''],
     sellby: [''],
     image_url: [''],
+    imageSet: [false, [Validators.requiredTrue]],
     video_url: [''],
     condition: [''],
     terms: ['', [Validators.required]],
-    start_price: [0, [Validators.required, Validators.min(0)]],
+    start_price: [null as number | null, [Validators.required, Validators.min(0)]],
     current_price: [0],
     increment_price: [1, [Validators.min(1)]],
     estimate_price: [0, [Validators.min(0)]],
@@ -100,7 +101,16 @@ export class AuctionItemEditPage implements OnInit {
     }
   }
 
-  showFieldError(field: 'name' | 'description' | 'terms'): boolean {
+  showFieldError(
+    field:
+      | 'name'
+      | 'description'
+      | 'terms'
+      | 'start_datetime'
+      | 'end_datetime'
+      | 'start_price'
+      | 'imageSet',
+  ): boolean {
     return showControlError(this.itemForm.controls[field]);
   }
 
@@ -108,6 +118,7 @@ export class AuctionItemEditPage implements OnInit {
     readImageFile(file, (image) => {
       this.base64Image = image.base64;
       this.previewUrl.set(image.dataUrl);
+      this.itemForm.controls.imageSet.setValue(true);
       this.deleteImage = false;
     });
   }
@@ -117,6 +128,7 @@ export class AuctionItemEditPage implements OnInit {
     this.base64Image = '';
     this.previewUrl.set('');
     this.itemForm.patchValue({ image_url: '' });
+    this.itemForm.controls.imageSet.setValue(false);
     this.deleteImage = true;
     this.selectFile?.clear();
   }
@@ -205,7 +217,9 @@ export class AuctionItemEditPage implements OnInit {
           'success',
           this.itemId ? 'Auction item updated successfully.' : 'Auction item saved successfully.',
         );
-        void this.router.navigate(this.supportRoute(['/auction', this.auctionId, 'auctionitem']));
+        void this.router.navigate(this.supportRoute(['/auction', this.auctionId, 'auctionitem']), {
+          state: { auctionItemSaved: this.itemId ? 'updated' : 'created' },
+        });
       },
       error: (error: unknown) => {
         this.setStatus('error', errorMessage(error, 'Unable to save auction item.'));
@@ -237,6 +251,7 @@ export class AuctionItemEditPage implements OnInit {
             category: stringValue(item.category),
             sellby: stringValue(item.sellby),
             image_url: imageUrl,
+            imageSet: Boolean(imageUrl),
             video_url: stringValue(item.video_url),
             condition: stringValue(item.condition),
             terms: stringValue(item.terms),

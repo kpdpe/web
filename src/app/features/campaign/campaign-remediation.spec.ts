@@ -90,7 +90,7 @@ describe('Spreadsheet campaign workflow fixes', () => {
     service.getCampaignInfo.mockReturnValue(of({}));
     TestBed.configureTestingModule({
       providers: [
-        provideRouter([]),
+        provideRouter([{ path: 'campaign', children: [] }]),
         { provide: MyAccountService, useValue: { getProfile: () => of({ types: [] }) } },
         { provide: CampaignService, useValue: service },
         {
@@ -142,13 +142,21 @@ describe('Spreadsheet campaign workflow fixes', () => {
     page.religiousOrganization.set(true);
     expect(page.showPledge).toBe(true);
   });
-  it('preserves existing giving configuration when editing and saving a campaign', () => {
+  it.each([
+    { model: 'one_time', frequencies: ['onetime'] },
+    { model: 'recurring', frequencies: ['monthly'] },
+    { model: 'both', frequencies: ['onetime', 'monthly'] },
+  ])('preserves $model giving configuration when editing a published campaign', ({ model, frequencies }) => {
+    const tiers = frequencies.map((frequency, index) => ({
+      name: 'Food box', frequency, amount: index ? 50 : 25, description: 'Family meals', display_order: index,
+    }));
     vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     const existing = {
       name: 'Food Drive',
       description: 'Feed families',
-      giving_model: 'tiered',
-      donation_tiers: [25, 50],
+      giving_model: model,
+      show_campaign: true,
+      donation_tiers: structuredClone(tiers),
       has_target_goal: false,
     };
     (page as unknown as { applyCampaign: (campaign: object) => void }).applyCampaign(existing);
@@ -158,7 +166,7 @@ describe('Spreadsheet campaign workflow fixes', () => {
     expect(service.updateCampaign).toHaveBeenCalledWith(
       expect.anything(),
       'existing',
-      expect.objectContaining({ giving_model: 'tiered', donation_tiers: [25, 50] }),
+      expect.objectContaining({ giving_model: model, donation_tiers: tiers, show_campaign: true }),
     );
   });
 
@@ -402,13 +410,22 @@ describe('Spreadsheet campaign workflow fixes', () => {
     page.intakeForm.controls.backgroundColor.setValue('#ffffff');
     expect(access.intakePayload()).toMatchObject(settings);
   });
-  it('uses the saved short URL after publish and retains the full URL when unavailable', () => {
-    service.getCampaignInfo.mockReturnValue(of({ tiny_url_code: 'saved123' }));
+  it.each([
+    { info: { tiny_url_code: 'saved123' }, expected: 'https://tinyurl.gogiveanywhere.com/saved123' },
+    { info: {}, expected: 'https://example.com/full' },
+  ])('publishes a new campaign with the resolved link $expected', ({ info, expected }) => {
+    service.getCampaignInfo.mockReturnValue(of(info));
     (page as any).handleSaveSuccess({ campaign_id: 'created', campaign_url: 'https://example.com/full' }, true);
-    expect(page.publicCampaignUrl()).toBe('https://tinyurl.gogiveanywhere.com/saved123');
-    service.getCampaignInfo.mockReturnValue(of({}));
-    (page as any).handleSaveSuccess({ campaign_id: 'created', campaign_url: 'https://example.com/full' }, true);
-    expect(page.publicCampaignUrl()).toBe('https://example.com/full');
+    expect(service.getCampaignInfo).toHaveBeenCalledWith('created');
+    expect(page.publicCampaignUrl()).toBe(expected);
+  });
+
+  it('returns to management on update without resolving another creation link', () => {
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    page.campaignId.set('existing');
+    (page as any).handleSaveSuccess({ campaign_id: 'existing' }, true);
+    expect(navigate).toHaveBeenCalledWith(['/campaign']);
+    expect(service.getCampaignInfo).not.toHaveBeenCalled();
   });
 
   it('guided Save creates a private campaign and displays the saved completion', () => {
@@ -483,40 +500,114 @@ describe('Spreadsheet campaign workflow fixes', () => {
     expect(page.generatedDonationTiers).toEqual([25, 50]);
   });
 
+  const intervals = ['onetime', 'weekly', 'bi-weekly', '1st and 16th', 'monthly', 'annually', 'daily', 'quarterly'];
+  it.each(intervals)('retains %s intake tiers when a campaign is edited', interval => {
+    const amounts = [
+      { id: 'small', amount: 15, description: 'Second', display_order: 1 },
+      { id: 'large', amount: 80, description: 'First', display_order: 0 },
+    ];
+    (page as any).applyCampaign({ giving_model: 'both' });
+    (page as any).intakeWorkflow.normalize({
+      recurring_frequencies: [interval],
+      interval_configurations: [{ interval, amounts }],
+    });
+    const expected = [amounts[1], amounts[0]].map(item => ({ ...item, frequency: interval }));
+    expect((page as any).toCampaignDetails(false)).toMatchObject({
+      giving_model: interval === 'onetime' ? 'one_time' : 'recurring', donation_tiers: expected,
+    });
+    expect(page.guidedCampaignCard['donation_tiers']).toEqual(
+      expected.map((item, source_index) => ({ ...item, source_index })),
+    );
+  });
+
+  it('filters mixed tiers without renumbering the guided edits or discarding hidden amounts', () => {
+    const tiers = intervals.map((frequency, i) => ({ frequency, amount: i + 10 }));
+    page.generatedDonationTiers = tiers;
+    page.selectGivingModel('recurring');
+    expect((page as any).toCampaignDetails(false).donation_tiers).toEqual(tiers.slice(1));
+    expect(page.guidedCampaignCard['donation_tiers']).toEqual(
+      tiers.slice(1).map((tier, i) => ({ ...tier, source_index: i + 1 })),
+    );
+    page.selectGivingModel('one_time');
+    expect((page as any).toCampaignDetails(false).donation_tiers).toEqual([tiers[0]]);
+    page.selectGivingModel('both');
+    expect((page as any).toCampaignDetails(false).donation_tiers).toEqual(tiers);
+  });
+
   for (const intakeFirst of [true, false]) {
     it(`loads saved giving options regardless of response order (intake first: ${intakeFirst})`, () => {
       const intake = { intake_settings: { recurring_frequencies: ['onetime', 'monthly'],
-        predefined_amounts: [{ amount: 35, description: 'Meals' }] } };
+        predefined_amounts: [{ amount: 35, description: 'Meals' }, { amount: 15, description: 'Monthly meals', frequency: 'monthly' }] } };
       if (intakeFirst) (page as any).intakeWorkflow.normalize(intake);
       (page as any).applyCampaign({ name: 'Saved campaign' });
       if (!intakeFirst) (page as any).intakeWorkflow.normalize(intake);
       expect(page.givingModel).toBe('both');
       expect(page.generatedDonationTiers).toEqual([
         { amount: 35, description: 'Meals', frequency: 'onetime' },
-        { amount: 35, description: 'Meals', frequency: 'monthly' },
+        { amount: 15, description: 'Monthly meals', frequency: 'monthly' },
       ]);
     });
   }
   it('restores recurring-only intake and preserves it in the campaign update payload', () => {
     (page as any).applyCampaign({ name: 'Saved' });
-    (page as any).intakeWorkflow.normalize({ recurring_frequencies: ['monthly'], predefined_amounts: [{ amount: 20 }] });
+    (page as any).intakeWorkflow.normalize({ recurring_frequencies: ['monthly'], predefined_amounts: [{ amount: 20, frequency: 'monthly' }] });
     expect(page.givingModel).toBe('recurring');
     expect(page.campaignForm.controls.give_now.value).toBe(false);
     expect((page as any).toCampaignDetails(false)).toMatchObject({ giving_model: 'recurring', donation_tiers: [{ amount: 20, frequency: 'monthly' }] });
   });
-  it('prefers explicit campaign giving data over the intake fallback', () => {
+  it('uses intake amounts instead of stale AI campaign tiers', () => {
     (page as any).applyCampaign({ giving_model: 'one_time', donation_tiers: [{ amount: 75, frequency: 'onetime' }] });
-    (page as any).intakeWorkflow.normalize({ recurring_frequencies: ['monthly'], predefined_amounts: [{ amount: 20 }] });
-    expect(page.givingModel).toBe('one_time');
-    expect(page.generatedDonationTiers).toEqual([{ amount: 75, frequency: 'onetime' }]);
+    (page as any).intakeWorkflow.normalize({ recurring_frequencies: ['monthly'], predefined_amounts: [{ amount: 20, frequency: 'monthly' }] });
+    expect(page.givingModel).toBe('recurring');
+    expect(page.generatedDonationTiers).toEqual([{ amount: 20, frequency: 'monthly' }]);
+  });
+  for (const intakeFirst of [true, false]) {
+    it(`uses saved intake interval amounts and order over AI tiers (intake first: ${intakeFirst})`, () => {
+      const intake = { recurring_frequencies: ['onetime', 'monthly'], interval_configurations: [
+        { interval: 'onetime', amounts: [
+          { id: 'b', amount: 100, description: 'Second', display_order: 1 },
+          { id: 'a', amount: 25, description: 'First', display_order: 0 },
+        ] },
+        { interval: 'monthly', amounts: [{ id: 'm', amount: 10, description: 'Monthly', display_order: 0 }] },
+        { interval: 'weekly', amounts: [{ id: 'w', amount: 5, display_order: 0 }] },
+      ] };
+      if (intakeFirst) (page as any).intakeWorkflow.normalize(intake);
+      (page as any).applyCampaign({ giving_model: 'both', donation_tiers: [{ amount: 999, frequency: 'onetime' }] });
+      if (!intakeFirst) (page as any).intakeWorkflow.normalize(intake);
+      expect(page.generatedDonationTiers).toEqual([
+        { id: 'a', amount: 25, description: 'First', display_order: 0, frequency: 'onetime' },
+        { id: 'b', amount: 100, description: 'Second', display_order: 1, frequency: 'onetime' },
+        { id: 'm', amount: 10, description: 'Monthly', display_order: 0, frequency: 'monthly' },
+      ]);
+      expect((page as any).toCampaignDetails(false).donation_tiers).toEqual(page.generatedDonationTiers);
+    });
+  }
+  it('keeps custom-only intake empty instead of resurrecting AI amounts', () => {
+    (page as any).applyCampaign({ giving_model: 'both', donation_tiers: [25, 50] });
+    (page as any).intakeWorkflow.normalize({ recurring_frequencies: ['onetime'],
+      interval_configurations: [{ interval: 'onetime', amounts: [], allow_custom_amount: true }] });
+    expect(page.generatedDonationTiers).toEqual([]);
   });
   it('does not overwrite giving edits when intake finishes loading', () => {
     (page as any).applyCampaign({ name: 'Saved' });
     page.selectGivingModel('one_time');
     page.generatedDonationTiers = [{ amount: 90, frequency: 'onetime' }];
-    (page as any).intakeWorkflow.normalize({ recurring_frequencies: ['monthly'], predefined_amounts: [{ amount: 20 }] });
+    (page as any).intakeWorkflow.normalize({ recurring_frequencies: ['monthly'], predefined_amounts: [{ amount: 20, frequency: 'monthly' }] });
     expect(page.givingModel).toBe('one_time');
     expect(page.generatedDonationTiers).toEqual([{ amount: 90, frequency: 'onetime' }]);
+  });
+
+
+  it('sends null dates when the target timeframe is disabled', () => {
+    page.ngOnInit();
+    page.campaignId.set('existing-campaign');
+    page.campaignForm.patchValue({ name: 'Campaign', tagline: 'Help our community', description: 'Campaign story',
+      campaign_ai_input: 'Provide food for families in our community who need nutritious meals every day',
+      has_target_goal: false, goal_amount: 0, has_target_timeframe: false, start_date: null, end_date: null });
+    service.updateCampaign.mockReturnValue(of({ success: true }));
+    page.saveCampaign(true);
+    expect(service.updateCampaign).toHaveBeenCalledWith(expect.anything(), 'existing-campaign',
+      expect.objectContaining({ start_date: null, end_date: null }));
   });
 
 });

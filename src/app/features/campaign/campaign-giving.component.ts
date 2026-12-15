@@ -1,3 +1,5 @@
+import { intervalLabels } from '../../shared/intake-editor/donation-intervals';
+import { campaignIntervals, tierInterval } from './campaign-giving-policy';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ButtonModule, SwitchModule } from '@syncfusion/ej2-angular-buttons';
@@ -27,11 +29,18 @@ export class CampaignGivingComponent {
     { value: 'recurring', label: 'Recurring' },
     { value: 'both', label: 'Both' },
   ];
+  readonly intervalLabels = intervalLabels;
+  get visibleIntervals(): string[] {
+    const present = new Set(this.tiers.map(tierInterval));
+    const hasRecurring = campaignIntervals.some(key => key !== 'onetime' && present.has(key));
+    return campaignIntervals.filter(key => key === 'onetime'
+      ? this.model !== 'recurring'
+      : this.model !== 'one_time' && (present.has(key) || (!hasRecurring && key === 'monthly')));
+  }
   rows(frequency: string): GivingTierRow[] {
     return this.tiers.flatMap((tier, index) => {
       const record = typeof tier === 'object' && tier !== null ? tier as Record<string, unknown> : null;
-      const interval = record ? String(record['frequency'] || 'onetime') : 'onetime';
-      return interval === frequency ? [{ index, amount: Number(record ? record['amount'] : tier) }] : [];
+      return tierInterval(tier) === frequency ? [{ index, amount: Number(record ? record['amount'] : tier) }] : [];
     });
   }
   enabled(name: string): boolean { return this.form.get(name)?.value === true; }

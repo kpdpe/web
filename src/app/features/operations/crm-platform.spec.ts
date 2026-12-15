@@ -55,7 +55,7 @@ import { AuthSessionService } from '../../core/auth/auth-session.service';
 import { OperationsAccessService } from '../../core/auth/operations-access.service';
 
 describe('platform CRM request lifecycle', () => {
-  const setup = () => {
+  const setup = async (params: Record<string, string> = {}) => {
     const allowed = signal({ allowed: true, is_platform_operator: true, can_delegate: false });
     const pending = new Subject<CrmInventory>();
     const detail = new Subject<unknown>();
@@ -64,34 +64,76 @@ describe('platform CRM request lifecycle', () => {
       {provide: CrmSupportService, useValue:service},
       {provide: OperationsAccessService, useValue:{access:allowed}},
       {provide: AuthSessionService, useValue:{session:signal({accountId:'operator'})}},
-      {provide: ActivatedRoute, useValue:{queryParamMap:of(convertToParamMap({}))}},
+      {provide: ActivatedRoute, useValue:{queryParamMap:of(convertToParamMap(params))}},
       {provide: Router, useValue:{navigate:vi.fn()}},
     ]});
-    TestBed.overrideComponent(CrmSupportPage,{set:{template:'',imports:[]}});
+    TestBed.overrideComponent(CrmSupportPage,{set:{template:'',templateUrl:undefined,styleUrl:undefined,styles:[],imports:[]}});
+    await TestBed.compileComponents();
     const fixture=TestBed.createComponent(CrmSupportPage); fixture.detectChanges();
     return {fixture, component:fixture.componentInstance, service, pending, detail, allowed};
   };
-  it('clears data and cancels requests when authorization is removed', () => {
-    const {fixture,component,pending,allowed}=setup();
+  it('defaults CRM to Overview', async () => {
+    const {fixture,component}=await setup();
+    expect(component.activeWorkspace).toBe('overview');
+    fixture.destroy();
+  });
+  it('opens Donor Engagement after choosing an organization in Outreach', async () => {
+    const {fixture,component}=await setup({view:'outreach'});
+    component.chooseOrganization(organization);
+    expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith(['/operations/crm', organization, 'email-marketing']);
+    fixture.destroy();
+  });
+  it('opens Donor Engagement when Outreach already has an organization', async () => {
+    const {fixture}=await setup({organization,view:'outreach'});
+    expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith(['/operations/crm', organization, 'email-marketing'], {replaceUrl:true});
+    fixture.destroy();
+  });
+  it('keeps the selected organization on Overview without an explicit view', async () => {
+    const {fixture,component}=await setup({organization});
+    expect(component.activeWorkspace).toBe('overview');
+    expect(TestBed.inject(Router).navigate).not.toHaveBeenCalled();
+    fixture.destroy();
+  });
+  it('opens the nonprofit social workspace after organization selection', async () => {
+    const {fixture,component}=await setup({view:'social'});
+    component.chooseOrganization(organization);
+    expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith(['/operations/crm', organization, 'socialplatforms']);
+    fixture.destroy();
+  });
+  it('preserves an explicitly selected Overview', async () => {
+    const {fixture,component}=await setup({view:'overview', organization});
+    expect(component.activeWorkspace).toBe('overview');
+    expect(TestBed.inject(Router).navigate).not.toHaveBeenCalled();
+    fixture.destroy();
+  });
+  it('opens the organization workspace when an organization is chosen from Contacts', async () => {
+    const {fixture,component}=await setup();
+    component.view.set(1);
+    component.chooseOrganization(organization);
+    expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith(['/operations/crm', organization, 'contacts']);
+    fixture.destroy();
+  });
+  it('clears data and cancels requests when authorization is removed', async () => {
+    const {fixture,component,pending,allowed}=await setup();
     pending.next(page()); expect(component.inventory()?.total).toBe(1);
     allowed.set({allowed:false,is_platform_operator:false,can_delegate:false}); fixture.detectChanges();
     expect(component.inventory()).toBeNull(); expect(pending.observed).toBe(false);
     pending.next(page()); expect(component.inventory()).toBeNull(); fixture.destroy();
   });
-  it('sends the new organization scope and closes an old contact', () => {
-    const {fixture,component,service}=setup();
+  it('sends the new organization scope and closes an old contact', async () => {
+    const {fixture,component,service}=await setup();
     component.open(row); fixture.detectChanges();
     component.organization.set(other); fixture.detectChanges();
     expect(component.selected()).toBeNull();
     expect(service.inventory).toHaveBeenLastCalledWith(expect.objectContaining({organization_id:other,page:'1'})); fixture.destroy();
   });
-  it('cancels detail reads when the drawer closes', () => {
-    const {fixture,component,detail}=setup();
+  it('cancels detail reads when the drawer closes', async () => {
+    const {fixture,component,detail}=await setup();
     component.open(row); fixture.detectChanges(); expect(detail.observed).toBe(true);
     component.selected.set(null); fixture.detectChanges(); expect(detail.observed).toBe(false); fixture.destroy();
   });
-  it('refuses mismatched contact notes', () => {
-    const {fixture,component,detail}=setup();
+  it('refuses mismatched contact notes', async () => {
+    const {fixture,component,detail}=await setup();
     component.open(row); component.detailTab.set(4); fixture.detectChanges();
     detail.next({notes:[{organization_id:other,donor_contact_id:contact,note:'Private'}]});
     expect(component.notes()).toEqual([]); expect(component.detailError()).toContain('did not match'); fixture.destroy();

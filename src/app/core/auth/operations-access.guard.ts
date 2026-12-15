@@ -2,8 +2,12 @@ import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { OperationsAccessService } from './operations-access.service';
 
-export const operationsAccessGuard: CanActivateFn = async () => {
-  const access = inject(OperationsAccessService);
+import { routeAllowed } from './operations-modules';
+
+export const operationsAccessGuard: CanActivateFn = async route => {
+  const service = inject(OperationsAccessService);
   const router = inject(Router);
-  return (await access.refresh()).allowed || router.createUrlTree(['/dashboard']);
+  await service.refresh();
+  return routeAllowed(service.access(), route?.data?.['operationsModules'])
+    || router.createUrlTree(['/dashboard'], { queryParams: { operationsDenied: 1 } });
 };

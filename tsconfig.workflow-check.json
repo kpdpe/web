@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.autosave-check.json",
+  "include": [
+    "src/**/*.d.ts",
+    "src/app/features/crm/crm-template-editor.spec.ts",
+    "src/app/shared/email-builder/email-builder.component.spec.ts",
+    "src/app/shared/contacts/bulk-contact-picker.component.spec.ts"
+  ]
+}

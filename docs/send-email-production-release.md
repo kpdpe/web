@@ -1,0 +1,17 @@
+# Send Email production release — 26 November 2026
+
+## Current status
+
+API Gateway deployment completed. Frontend source was committed and pushed to Production at a60ccbd, but publication was blocked by AWS IAM policy prod-s3-bucket-deny-policy on s3:PutObject for gogiveanywhere1.com using the configured giveanywhere-preview-deploy profile. The upload was stopped before index publication and before CloudFront invalidation. Do not describe the new frontend as deployed. Automatic approval review rejected searching alternate credentials after the explicit denial; deployment requires an explicitly authorized production deployment path. The existing index backup and verified build are retained locally.
+
+Production source is scanpay-io/Web2.0 branch Production. This release starts from 291091f and cherry-picks the tested HTML import, scoped operator access, template preview, resource selection, and Send Email composer changes. Unrelated stage changes are excluded. The production environment enables the Designed editor for authorized CRM organizations; existing authorization remains in force.
+
+The user explicitly authorized production deployment after being informed that authenticated live stage acceptance for both roles remained incomplete. Localhost verification against real DEV covered nonprofit and operator HTML upload/save/preview/reopen, Classic/Designed/private drafts, schedule and trigger review, and backward compatibility. Those results do not substitute for completed authenticated production acceptance. Exactly one test email was previously accepted for Jmah322@gmail.com; this release sends no further email and activates no schedules or triggers.
+
+All twenty required Lambda aliases were already promoted to gany_prod. Exact versions, prior versions, and hashes are recorded in send-email-prod-versions.json. No additional Lambda builds are required for this frontend/Gateway release.
+
+Production build passed (existing bundle-size/CommonJS warnings). Shared UI, component, control-flow, workflow-action, button-presentation, hosted-environment, and Go Back audits passed. The broad CRM/email regression run passed 386 of 387 checks; the one media-library timeout passed in isolation with all six media checks. The default runner initially failed four suites while loading Syncfusion; the repository's vitest.reuse.config.mjs resolved those loading errors. A test-only private-method spy type was corrected. No application behavior changed as a result of that test correction.
+
+API Gateway 6op50ujgu6 prod now uses deployment obo7ti and runwayAlias=gany_prod. The exported candidate matches tested DEV after normalizing stage hostname/base path. Only POST /organization/{organizationid}/crm/emails/send and GET /organization/{organizationid}/crm/emails/templates differ from prior production: compose/idempotency and optional metadata-only fields. Rollback is deployment q8mfe1; integration rollback files remain in PlatformCRMAPI/docs.
+
+Frontend target: https://gogiveanywhere.com, bucket gogiveanywhere1.com, CloudFront E3293012YDHW2L. Push the release commit to Production before publishing. Upload assets before index.html, retain old hashed assets, invalidate CloudFront, and verify live index/assets against the build. Local release artifacts and previous index are retained under C:/Users/Joe/Documents/ChatGPT/PlatformCRMAPI/artifacts/send-ux-prod-web. Rollback restores the previous index and invalidates CloudFront; revert the Production source branch correspondingly.

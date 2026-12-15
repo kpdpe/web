@@ -1,3 +1,4 @@
+import { deleteCampaignUpdate as deleteUpdateRequest } from './campaign-admin-api';
 import { signal } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import { Observable, Subject, of, throwError } from 'rxjs';
@@ -248,5 +249,13 @@ it('preserves Campaign deep-linked update editing and module id aliases', () => 
   expect(workflow.editingUpdateId()).toBe('legacy');
   const home = setup('home').workflow;
   editUpdate(home, { id: 'legacy' });
-  expect(home.editingUpdateId()).toBe('');
+  expect(home.editingUpdateId()).toBe('legacy');
+});
+
+it('includes update identity in the DELETE body for proxy handlers', () => {
+  const api = { requestWithBody: vi.fn(() => of({ success: true })) };
+  deleteUpdateRequest(api as never, 'campaign-1', 'update-1').subscribe();
+  expect(api.requestWithBody).toHaveBeenCalledWith('DELETE', '/campaign/campaign-1/updates/update-1', {
+    source_id: 'campaign-1', update_id: 'update-1',
+  });
 });

@@ -1,5 +1,5 @@
 import { Observable } from 'rxjs';
-import { errorMessage } from '../../core/api/api-error';
+import { errorMessage, validationErrorMessage } from '../../core/api/api-error';
 import { confirmAction } from './confirm-action';
 
 /** One confirmation/request/result workflow. Callers supply the record's API and refresh action. */
@@ -11,6 +11,7 @@ export async function deleteRecord(
     readonly reload: () => void;
     readonly success: string;
     readonly failure: string;
+    readonly useValidationErrorMessage?: boolean;
     readonly current?: () => boolean;
   },
   confirm: (message: string) => Promise<boolean> = confirmAction,
@@ -23,8 +24,12 @@ export async function deleteRecord(
       options.reload();
     },
     error: (error: unknown) => {
-      if (!options.current || options.current())
-        options.status('error', errorMessage(error, options.failure));
+      if (!options.current || options.current()) {
+        const message = options.useValidationErrorMessage
+          ? validationErrorMessage(error, options.failure)
+          : errorMessage(error, options.failure);
+        options.status('error', message);
+      }
     },
   });
 }

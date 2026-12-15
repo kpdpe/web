@@ -1,10 +1,9 @@
 @if (!support) { <app-account-workspace-header /> }
-@if (!support) { <app-marketing-navigation /> }
 <main class="inside-body-content campaign-admin web-campaign-page crm-admin-page sms-send-page">
   <section class="terms-sections-list web-campaign-list-section">
     <article class="container-new">
       <div class="platform-page-actions">
-        <a ejs-button [routerLink]="crmPath('/crm/sms')" class="ga-back-button btn custom-btn">Go Back</a>
+        <a ejs-button [routerLink]="crmPath('/crm/sms')" class="ga-back-button btn custom-btn platform-action-back" iconCss="bi bi-arrow-left">Go Back</a>
       </div>
       <div class="tab-content flex-auto profileSetting-list-Content crm-send-email-content">
         <div class="profile-settings">

@@ -1,0 +1,38 @@
+:host {
+        display: block;
+        min-width: 0;
+      }
+      .line,
+      .tools {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+      }
+      h3 {
+        font-size: 18px;
+        font-weight: 700;
+        margin: 0;
+      }
+      input,
+      select {
+        max-width: 100%;
+        border: 1px solid #ddd3ec;
+        padding: 8px;
+        border-radius: 7px;
+        background: white;
+        min-width: 0;
+      }
+      input {
+        flex: 1 1 180px;
+      }
+      .platform-grid-scroll-frame {
+        overflow: auto;
+      }
+      small {
+        display: block;
+        margin-top: 10px;
+        color: #60516e;
+      }

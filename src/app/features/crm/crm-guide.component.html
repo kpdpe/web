@@ -2,11 +2,11 @@
   <button
     ejs-button
     type="button"
-    class="platform-guide-button platform-guide-trigger"
+    class="platform-guide-button platform-guide-trigger platform-action-secondary"
     aria-label="Guide Me"
     (click)="visible.set(true)"
   >
-    <img src="/assets/images/new-ui-image/learn-button.png" alt="Guide Me" />
+    <i class="bi bi-camera-video-fill" aria-hidden="true"></i><span>Guide Me</span>
   </button>
 }
 @if (visible()) {

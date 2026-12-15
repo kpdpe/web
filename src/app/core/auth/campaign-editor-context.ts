@@ -6,8 +6,8 @@ import { CampaignSupportContext } from '../../features/operations/campaign-suppo
 export class CampaignEditorContext {
   readonly closed = new Subject<void>();
   private active = true;
-  constructor(readonly value: CampaignSupportContext) {
-    if (!value.record) throw new Error('A verified campaign or General Fund is required.');
+  constructor(readonly value: CampaignSupportContext, readonly creationChannel?: Exclude<import('../../features/operations/campaign-support.model').CampaignRecordType, 'general_fund'>, readonly reason = '') {
+    if (!value.record && !creationChannel) throw new Error('A verified campaign or General Fund is required.');
   }
   get available(): boolean { return this.active; }
   close(): void { this.active = false; this.closed.next(); this.closed.complete(); }

@@ -1,0 +1,13 @@
+<section class="email-composition-section email-compose-details" aria-label="Email details">
+  <header>
+    <h3>Email details</h3>
+    <button ejs-button type="button" class="platform-action-secondary"
+      [iconCss]="expanded ? 'bi bi-chevron-up' : 'bi bi-pencil-square'"
+      [attr.aria-expanded]="expanded" [attr.aria-controls]="fieldsId"
+      (click)="expandedChange.emit(!expanded)">{{ expanded ? 'Hide' : 'Edit' }}</button>
+  </header>
+  @if (!expanded) {
+    <p>Subject: {{ subject || 'Not entered' }} · From: {{ sender || 'Not selected' }}</p>
+  }
+  <div [id]="fieldsId" [hidden]="!expanded"><ng-content /></div>
+</section>

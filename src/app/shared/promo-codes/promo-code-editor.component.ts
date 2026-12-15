@@ -40,9 +40,10 @@ export class PromoCodeEditorComponent {
   @Input() saving = false;
   @Input() ready = true;
   @Output() readonly saveRequested = new EventEmitter<void>();
+  readonly maximumAmount = Number.MAX_VALUE;
   readonly types = ['$ Off', '% Discount'];
 
-  showFieldError(field: 'description' | 'promocode' | 'type' | 'type_value'): boolean {
+  showFieldError(field: 'applicableItems' | 'start_date' | 'description' | 'promocode' | 'type' | 'type_value'): boolean {
     return showControlError(this.form.controls[field]);
   }
 }

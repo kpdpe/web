@@ -2,9 +2,11 @@ import { recordFromApi as objectFromApi } from '../../core/api/api-response';
 export { recordFromApi as objectFromApi } from '../../core/api/api-response';
 export { arrayFromApi } from '../../core/api/api-response';
 import { Injectable } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { EMPTY, Observable, expand, map, reduce, retry, timeout } from 'rxjs';
 import { assertApiSuccess } from '../../core/api/api-response';
 import { ApiClientService } from '../../core/api/api-client.service';
+import { ContactPageQuery, contactPage } from './crm-contact-paging';
+import { ContactActivitySummary, contactActivitySummary } from './crm-contact-activity';
 
 export interface CrmContact {
   readonly contact_id?: string;
@@ -33,6 +35,9 @@ export interface CrmGroup {
 }
 
 export interface CrmEmail {
+  readonly status_state?: string;
+  readonly lifecycle_actions?: readonly string[];
+  email_type?: string;
   readonly notification_id?: string;
   readonly email_id?: string;
   readonly id?: string;
@@ -85,19 +90,55 @@ export class CrmService {
     return this.api.get<unknown>(`organization/${organizationId}/crm/contacts`);
   }
 
+  getContactActivitySummary(organizationId: string, timeZone: string): Observable<ContactActivitySummary> {
+    const params = new URLSearchParams({ paged: 'true', activity_summary: 'true', activity_format: 'summary', time_zone: timeZone });
+    return this.api.get(`organization/${encodeURIComponent(organizationId)}/crm/contacts?${params}`)
+      .pipe(timeout(15_000), retry({ count: 1, delay: 1000 }), map(contactActivitySummary));
+  }
+
+  getContactActivity(organizationId: string): Observable<readonly Record<string, unknown>[]> {
+    // This endpoint projects only dates and names, without loading full CRM profiles.
+    // Follow every cursor: the first batch alone is not an organization total.
+    const read = (cursor = '') => {
+      const params = new URLSearchParams({ paged: 'true', activity_summary: 'true', cursor });
+      return this.api.get(`organization/${encodeURIComponent(organizationId)}/crm/contacts?${params}`)
+        .pipe(timeout(15_000), retry({ count: 2, delay: 1000 }), map(contactPage));
+    };
+    return read().pipe(
+      expand(page => page.next_cursor ? read(page.next_cursor) : EMPTY, 1),
+      reduce((rows, page) => {
+        if (!page.page_complete) throw new Error('Contact activity returned an incomplete batch.');
+        for (const row of page.items) {
+          const id = row['contact_id'];
+          if (typeof id !== 'string' || !id) throw new Error('Contact activity is missing its identifier.');
+          rows.set(id, row);
+        }
+        return rows;
+      }, new Map<string, Record<string, unknown>>()),
+      map(rows => [...rows.values()]),
+    );
+  }
+
+  getContactPage(organizationId: string, query: ContactPageQuery): Observable<unknown> {
+    const params = new URLSearchParams({ paged: 'true', page_size: String(query.page_size),
+      cursor: query.cursor || '', search: query.search || '', group_ids: (query.group_ids || []).join(','),
+      sort: query.sort || '', direction: query.direction || 'ascending' });
+    return this.api.get(`organization/${encodeURIComponent(organizationId)}/crm/contacts?${params}`);
+  }
+
   getContact(organizationId: string, contactId: string): Observable<unknown> {
     return this.api.get<unknown>(`organization/${organizationId}/crm/contacts/${contactId}`);
   }
 
   saveContact(organizationId: string, request: object): Observable<unknown> {
-    return this.api.post<unknown, object>(`organization/${organizationId}/crm/contacts`, request);
+    return this.api.post<unknown, object>(`organization/${organizationId}/crm/contacts`, request).pipe(map(assertApiSuccess));
   }
 
   updateContact(organizationId: string, contactId: string, request: object): Observable<unknown> {
     return this.api.put<unknown, object>(
       `organization/${organizationId}/crm/contacts/${contactId}`,
       request,
-    );
+    ).pipe(map(assertApiSuccess));
   }
 
   deleteContact(organizationId: string, contactId: string): Observable<unknown> {
@@ -408,6 +449,15 @@ export class CrmService {
     );
   }
 
+  getEmailHealth(organizationId: string, month: string): Observable<unknown> {
+    return this.api.get<unknown>(`organization/${encodeURIComponent(organizationId)}/crm/emails/sent/health/${encodeURIComponent(month)}`);
+  }
+
+  getEmailIssues(organizationId: string, month: string, eventType: string, cursor: string): Observable<unknown> {
+    const query = new URLSearchParams({ event_type: eventType, cursor });
+    return this.api.get<unknown>(`organization/${encodeURIComponent(organizationId)}/crm/emails/sent/issues/${encodeURIComponent(month)}?${query}`);
+  }
+
   getSentEmails(organizationId: string): Observable<unknown> {
     return this.api.get<unknown>(`organization/${organizationId}/crm/emails/sent`);
   }
@@ -416,7 +466,7 @@ export class CrmService {
     return this.api.post<unknown, object>(
       `organization/${organizationId}/crm/emails/send`,
       request,
-    );
+    ).pipe(map(assertApiSuccess));
   }
 
   triggerEmail(organizationId: string, request: object): Observable<unknown> {
@@ -491,20 +541,20 @@ export class CrmService {
     return this.api.get<unknown>(`organization/${organizationId}/crm/emails/verify/status`);
   }
 
-  getEmailTemplates(organizationId: string): Observable<unknown> {
-    return this.api.get<unknown>(`organization/${organizationId}/crm/emails/templates`);
+  getEmailTemplates(organizationId: string, metadataOnly = false): Observable<unknown> {
+    return this.api.get<unknown>(`organization/${organizationId}/crm/emails/templates${metadataOnly ? "?metadata_only=true" : ""}`);
   }
 
   getEmailTemplate(organizationId: string, templateId: string): Observable<unknown> {
     return this.api.get<unknown>(
       `organization/${organizationId}/crm/emails/templates/${templateId}`,
-    );
+    ).pipe(map(assertApiSuccess));
   }
 
   saveEmailTemplate(organizationId: string, request: object): Observable<unknown> {
     return this.api.post<unknown, object>(`organization/${organizationId}/crm/emails/templates`, {
       email_template: request,
-    });
+    }).pipe(map(assertApiSuccess));
   }
 
   updateEmailTemplate(

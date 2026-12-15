@@ -2,7 +2,7 @@
   <p role="alert">{{ error() }}</p>
 }
 @if (loading()) {
-  <p role="status">Loading donations…</p>
+  <p role="status" class="platform-wait">Loading donations…</p>
 }
 <form
   [formGroup]="form"
@@ -15,7 +15,7 @@
       formControlName="dateRange"
       placeholder="Select a range"
   /></label>
-  <button ejs-button type="submit" class="btn custom-btn addstoreBtn" [disabled]="loading()">Apply</button>
+  <button ejs-button type="submit" class="btn custom-btn addstoreBtn platform-action-forward" [disabled]="loading()" iconCss="bi bi-check2-circle">Apply</button>
   <label
     >Year<ejs-dropdownlist popupHeight="280px" [allowFiltering]="true"
       [dataSource]="years()"
@@ -25,7 +25,7 @@
   <button
     ejs-button
     type="button"
-    class="btn custom-btn pinkBtn"
+    class="btn custom-btn pinkBtn platform-action-secondary"
     [disabled]="loading()"
     (click)="downloadPDF()"
   >
@@ -47,7 +47,7 @@
       (input)="searchDonations($event.value)" (change)="searchDonations($event.value)" />
     <i class="bi bi-search" aria-hidden="true"></i>
   </div>
-  <button ejs-button type="button" class="btn custom-btn pinkBtn"
+  <button ejs-button type="button" class="btn custom-btn pinkBtn platform-action-secondary"
     [disabled]="loading()" (click)="exportDonations()">
     <i class="bi bi-file-earmark-excel" aria-hidden="true"></i> Excel Export
   </button>
@@ -142,7 +142,7 @@
               [href]="url"
               target="_blank"
               rel="noopener noreferrer"
-              class="btn-apply"
+              class="btn-apply platform-action-secondary"
               title="View Receipt"
               aria-label="View Receipt"
               ><i

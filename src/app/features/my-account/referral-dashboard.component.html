@@ -15,7 +15,7 @@
     alt="How referrals work: 1. Share your referral code or link on social or print media. 2. A nonprofit signs up for a subscription. 3. Referral credits are automatically applied when the referee pays, per program terms. 4. Redeem your credit to receive payment directly into your bank account."
   />
   @if (pending()) {
-    <p role="status">Loading referral information…</p>
+    <p role="status" class="platform-wait">Loading referral information…</p>
   }
   @if (message()) {
     <p class="notice" role="status">{{ message() }}</p>
@@ -24,7 +24,7 @@
     <p class="error" role="alert">{{ error }}</p>
   }
   @if (errorMessages().length) {
-    <button ejs-button (click)="reload()" [disabled]="pending() > 0">
+    <button ejs-button (click)="reload()" [disabled]="pending() > 0" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">
       Retry
     </button>
   }
@@ -33,7 +33,7 @@
       <span>Total Earned</span
       ><strong>{{
         earnings()["total_earned"] == null
-          ? "�"
+          ? "—"
           : (amount(earnings()["total_earned"]) | currency: earningsCurrency())
       }}</strong
       ><small>{{ earnings()["commission_count"] ?? 0 }} Commissions</small>
@@ -42,7 +42,7 @@
       <span>Paid Out</span
       ><strong>{{
         earnings()["paid_out"] == null
-          ? "�"
+          ? "—"
           : (amount(earnings()["paid_out"]) | currency: earningsCurrency())
       }}</strong
       ><small>{{ earnings()["paid_count"] ?? 0 }} Transactions Paid</small>
@@ -51,7 +51,7 @@
       <span>Next Payout</span
       ><strong>{{
         earnings()["next_payout_amount"] == null
-          ? "�"
+          ? "—"
           : (amount(earnings()["next_payout_amount"])
             | currency: earningsCurrency())
       }}</strong
@@ -65,7 +65,7 @@
       <span>Available</span
       ><strong>{{
         earnings()["available"] == null
-          ? "�"
+          ? "—"
           : (amount(earnings()["available"]) | currency: earningsCurrency())
       }}</strong
       ><small>{{ earnings()["available_count"] ?? 0 }} Commissions</small>
@@ -74,7 +74,7 @@
       <span>Pending</span
       ><strong>{{
         earnings()["pending"] == null
-          ? "�"
+          ? "—"
           : (amount(earnings()["pending"]) | currency: earningsCurrency())
       }}</strong
       ><small>{{ earnings()["pending_count"] ?? 0 }} Pending Approval</small>
@@ -83,12 +83,12 @@
   <section class="sharing">
     <h3>{{ info()["program_name"] || "Your Referral Program" }}</h3>
     <p>
-      Referral Code : <strong>{{ info()["referral_code"] || "�" }}</strong>
+      Referral Code : <strong>{{ info()["referral_code"] || "—" }}</strong>
     </p>
     <div class="actions">
       <button
         ejs-button
-        cssClass="referral-primary"
+        cssClass="referral-primary platform-action-secondary"
         iconCss="bi bi-link-45deg"
         [disabled]="!link()"
         (click)="copyLink()"
@@ -97,7 +97,7 @@
       </button>
       <button
         ejs-button
-        cssClass="referral-secondary"
+        cssClass="referral-secondary platform-action-secondary"
         iconCss="bi bi-info-circle"
         (click)="details()"
       >
@@ -106,17 +106,16 @@
       @if (info()["program_id"]) {
         <a
           ejs-button
-          cssClass="referral-secondary"
+          cssClass="referral-secondary platform-action-secondary"
           iconCss="bi bi-share"
           [href]="shareUrl()"
           target="_blank"
           rel="noopener noreferrer"
-          >Social Media Sharing</a
-        >
+          >Social Media Sharing</a>
       }
       <button
         ejs-button
-        cssClass="referral-secondary"
+        cssClass="referral-secondary platform-action-secondary"
         iconCss="bi bi-envelope"
         [disabled]="!link()"
         (click)="emailOpen.set(true)"
@@ -148,19 +147,19 @@
                   @if (requiresOnboarding()) {
                     <button
                       ejs-button
-                      cssClass="referral-secondary"
+                      cssClass="referral-secondary platform-action-secondary"
                       (click)="verificationOpen.set(true)"
-                    >
+                     iconCss="bi bi-check2-circle">
                       Complete Onboarding
                     </button>
                   }
                   <button
                     ejs-button
-                    cssClass="referral-primary"
+                    cssClass="referral-primary platform-action-secondary"
                     [isPrimary]="true"
                     [disabled]="busy() || !canCollect"
                     (click)="collect()"
-                  >
+                   iconCss="bi bi-credit-card">
                     Collect
                   </button>
                 </div>
@@ -178,17 +177,17 @@
                   <p>Referral credit: {{ balance() | currency: "USD" }}</p>
                   <button
                     ejs-button
-                    cssClass="referral-primary"
+                    cssClass="referral-primary platform-action-secondary"
                     [isPrimary]="true"
                     [disabled]="busy() || !balance()"
                     (click)="redeem()"
-                  >
+                   iconCss="bi bi-credit-card">
                     Redeem
                   </button>
                 </div>
               }
               @if (table.name === "Redemption History") {
-                <div class="actions">
+                <div class="referral-redemption-filters">
                   <label
                     >Year<ejs-datepicker
                       [formControl]="year"
@@ -254,8 +253,7 @@
                             [href]="homeUrl(row)"
                             target="_blank"
                             rel="noopener noreferrer"
-                            >View</a
-                          >
+                             iconCss="bi bi-eye" class="platform-action-secondary">View</a>
                         }
                       </ng-template></e-column
                     >
@@ -308,9 +306,9 @@
         <button
           ejs-button
           type="submit"
-          class="btn custom-btn pinkBtn"
+          class="btn custom-btn pinkBtn platform-action-forward"
           [disabled]="busy()"
-        >
+         iconCss="bi bi-pencil-square">
           Update
         </button>
       </form>
@@ -348,14 +346,12 @@
           [href]="emailUrl('outlook')"
           target="_blank"
           rel="noopener noreferrer"
-          >Outlook</a
-        ><a
+           iconCss="bi bi-envelope" class="platform-action-secondary">Outlook</a><a
           ejs-button
           [href]="emailUrl('gmail')"
           target="_blank"
           rel="noopener noreferrer"
-          >Gmail</a
-        >
+           iconCss="bi bi-envelope" class="platform-action-secondary">Gmail</a>
       </div></ejs-dialog
     >
   }
@@ -377,12 +373,12 @@
       }
       <button
         ejs-button
-        cssClass="referral-primary"
+        cssClass="referral-primary platform-action-secondary"
         [isPrimary]="true"
         [disabled]="busy()"
         (click)="verify()"
-      >
-        {{ busy() ? "Opening Stripe�" : "Verify" }}
+       iconCss="bi bi-shield-check">
+        {{ busy() ? "Opening Stripe…" : "Verify" }}
       </button></ejs-dialog
     >
   }

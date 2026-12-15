@@ -6,7 +6,7 @@
     }
   </h1>
   @if (busy() || loading()) {
-    <p role="status">Loading…</p>
+    <p role="status" class="platform-wait">Loading…</p>
   }
   @if (error()) {
     <p role="alert">{{ error() }}</p>
@@ -72,11 +72,11 @@
     <p>Banking Information Is Not Required To Sponsor</p>
     <p>Sign Up / Sign In Before Download To Track My Support</p>
     <div class="dialog-actions">
-      <button ejs-button (click)="authenticate('signin')">Sign In</button>
-      <button ejs-button (click)="authenticate('signup')">Sign Up</button>
+      <button ejs-button (click)="authenticate('signin')" iconCss="bi bi-box-arrow-in-right" class="platform-action-forward">Sign In</button>
+      <button ejs-button (click)="authenticate('signup')" iconCss="bi bi-box-arrow-in-right" class="platform-action-forward">Sign Up</button>
     </div>
     <p>Continue Download Without Tracking My Support</p>
-    <button ejs-button [disabled]="busy()" (click)="continueDownload()">Continue Download</button>
+    <button ejs-button [disabled]="busy()" (click)="continueDownload()" iconCss="bi bi-arrow-right" class="platform-action-forward">Continue Download</button>
     @if (error()) {
       <p role="alert">{{ error() }}</p>
     }
@@ -99,7 +99,7 @@
         [multiline]="true"
         placeholder="Enter personal note to display on poster ( Max 40 Characters)"
       ></ejs-textbox>
-      <button ejs-button type="submit" [disabled]="busy()">Continue</button>
+      <button ejs-button type="submit" [disabled]="busy()" iconCss="bi bi-arrow-right" class="platform-action-forward">Continue</button>
     </form>
     @if (error()) {
       <p role="alert">{{ error() }}</p>

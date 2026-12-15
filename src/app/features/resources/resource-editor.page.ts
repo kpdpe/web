@@ -1,3 +1,5 @@
+import { inject as injectVisibility } from '@angular/core';
+import { OperationsAccessService as VisibilityService } from '../../core/auth/operations-access.service';
 import { MarketingContentUploadComponent } from './marketing-content-upload.component';
 import { confirmAction } from '../../shared/ui/confirm-action';
 import { AccordionModule } from '@syncfusion/ej2-angular-navigations';
@@ -47,6 +49,7 @@ import {
   styleUrl: './resource-editor.page.css',
 })
 export class ResourceEditorPage {
+  readonly moduleVisibility = injectVisibility(VisibilityService);
   readonly showEmailUpload = signal(false);
   async emailDesignSaved(item: EditableResource): Promise<void> {
     this.showEmailUpload.set(false);
@@ -123,7 +126,7 @@ export class ResourceEditorPage {
     },
     {
       kind: 'html',
-      title: 'Newsletter HTML',
+      title: 'HTML',
       help: 'HTML or HTM · Up to 20 MiB including embedded images.',
       extensions: '.html,.htm',
       buttonLabel: 'Upload HTML',

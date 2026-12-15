@@ -1,7 +1,8 @@
+import { assertApiSuccess } from '../../core/api/api-response';
 import { isOrganizationAccount } from '../../core/auth/auth-session.service';
 import { organizationIdFor } from '../../core/auth/auth-session.service';
 import { Injectable, signal } from '@angular/core';
-import { Observable, tap } from 'rxjs';
+import { Observable, map, tap } from 'rxjs';
 import { ApiClientService } from '../../core/api/api-client.service';
 import { AuthSession } from '../../core/auth/auth-session.service';
 
@@ -29,6 +30,7 @@ export interface MyAccountMessage {
   readonly message_id?: string;
   readonly subject?: string;
   readonly message?: string;
+  readonly message_content?: string;
   readonly from_account_name?: string;
   readonly to_account_name?: string;
   readonly create_date?: string;
@@ -185,11 +187,11 @@ export class MyAccountService {
     currentPassword: string,
     newPassword: string,
   ): Observable<Record<string, unknown>> {
-    return this.api.put<Record<string, unknown>, object>('/login/password/change', {
+    return this.api.put<Record<string, unknown>, object>('/password', {
       account_id: session.accountId,
       password: currentPassword,
       new_password: newPassword,
-    });
+    }).pipe(map(assertApiSuccess));
   }
 
   setupMfa(session: AuthSession, mfaType = ''): Observable<MfaSetupResponse> {

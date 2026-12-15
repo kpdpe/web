@@ -1,0 +1,34 @@
+{
+  "sourceBranch": "stage",
+  "admin": {
+    "repository": "scanpay-io/Web2.0",
+    "pipeline": "Web2-0PipeLine",
+    "hostname": "stage.gogiveanywhere.com"
+  },
+  "donor": {
+    "repository": "scanpay-io/Intake2.0",
+    "pipeline": "GGA-Intake2.0PipeLine",
+    "hostname": "stage.givenow.gogiveanywhere.com"
+  },
+  "legacy": {
+    "pipeline": "StagepaymentintakePipeline",
+    "sourceDetection": false,
+    "buildTransition": false,
+    "deployTransition": false,
+    "reason": "Only GGA-Intake2.0PipeLine owns the stage donor bucket."
+  },
+  "backendPrerequisite": {
+    "repository": "scanpay-io/PlatformQRCodeAPI",
+    "sourceCommit": "e3bda08990d5951eff87f47e77d9436438f75105",
+    "manifest": "deployment/donation-interval-configuration.json",
+    "api": "6op50ujgu6",
+    "stage": "dev",
+    "alias": "gany_dev"
+  },
+  "order": [
+    "Verify backend compatibility and authenticated settings POST route",
+    "Deploy Intake2.0 stage",
+    "Deploy Web2.0 stage",
+    "Compare build-info revisions with remote stage heads and pipeline source revisions"
+  ]
+}

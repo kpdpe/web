@@ -1,3 +1,4 @@
+import { permits, routeAllowed } from '../../../core/auth/operations-modules';
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -20,7 +21,7 @@ export class SupportLandingPage {
   private readonly router = inject(Router);
   readonly allowed = computed(() => {
     const access = this.operations.access();
-    return access.allowed && (access.can_delegate || access.is_platform_operator);
+    return permits(access, 'Support');
   });
   readonly view = signal('overview');
   readonly initialFilters = signal<Partial<SupportFilters>>({});

@@ -44,6 +44,7 @@ import { SearchComponent } from "../search/search.component";
 
 interface PromoSignup {
   readonly order_id?: string;
+  readonly order_number?: string;
   readonly class_id?: string;
   readonly class_date?: string;
   readonly name?: string;
@@ -177,7 +178,7 @@ export class ClassPromoCodeUsageComponent implements OnChanges, OnDestroy {
 
 function signupRow(signup: PromoSignup) {
   return {
-    orderId: signup.order_id ?? "",
+    orderNumber: signup.order_number ?? "",
     classId: signup.class_id ?? "",
     classDate: signup.class_date ? new Date(signup.class_date) : null,
     className: signup.name?.trim() ?? "",

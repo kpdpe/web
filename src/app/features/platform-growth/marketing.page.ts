@@ -6,6 +6,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MarketingEmailsPage } from '../operations/marketing-emails.page';
 import { ResourceEditorPage } from '../resources/resource-editor.page';
 import { ButtonModule } from '@syncfusion/ej2-angular-buttons';
+import type { ModuleId } from '../../core/auth/operations-modules';
 import { OperationsAccessService } from '../../core/auth/operations-access.service';
 import { AccountWorkspaceHeaderComponent } from '../../shared/layout/account-workspace-header.component';
 import { GuideDialogComponent, GuideTopic } from '../../shared/ui/guide-dialog.component';
@@ -26,17 +27,15 @@ import { GuideDialogComponent, GuideTopic } from '../../shared/ui/guide-dialog.c
   styleUrl: './marketing.page.css',
 })
 export class PlatformMarketingPage {
-  private readonly operations = inject(OperationsAccessService);
+  readonly operations = inject(OperationsAccessService);
   readonly allowed = computed(() => {
     const access = this.operations.access();
-    return access.allowed && (access.can_delegate || access.is_platform_operator);
+    return this.operations.hasModuleAccess('MarketingEmails','ResourceCenter','Promotions','Spotlight');
   });
   readonly selectedSection = signal<
     'marketing-emails' | 'resource-center' | 'spotlight' | 'promo-discounts' | 'promo-codes'
   >(
-    inject(ActivatedRoute).snapshot.queryParamMap.get('section') === 'spotlight'
-      ? 'spotlight'
-      : 'marketing-emails',
+    inject(ActivatedRoute).snapshot.queryParamMap.get('section') === 'spotlight' && this.operations.hasModuleAccess('Spotlight') ? 'spotlight' : this.operations.hasModuleAccess('MarketingEmails') ? 'marketing-emails' : this.operations.hasModuleAccess('ResourceCenter') ? 'resource-center' : this.operations.hasModuleAccess('Promotions') ? 'promo-codes' : this.operations.hasModuleAccess('Promotions') ? 'promo-discounts' : this.operations.hasModuleAccess('Spotlight') ? 'spotlight' : 'marketing-emails',
   );
   readonly sectionTitle = computed(() =>
     this.selectedSection() === 'marketing-emails'
@@ -49,9 +48,9 @@ export class PlatformMarketingPage {
   );
   readonly spotlightIcon = PLATFORM_ICONS.spotlight;
   readonly guideVisible = signal(false);
-  readonly guideTopics: readonly GuideTopic[] = [
+  private readonly guides: readonly (GuideTopic & { module: ModuleId; section: string })[] = [
     {
-      title: 'Marketing Email',
+      module: 'MarketingEmails', section: 'marketing-emails', title: 'Marketing Email',
       steps: [
         'Select Marketing Emails in the Content menu.',
         'Choose a published newsletter, sender, and audience, then preview eligible recipients.',
@@ -59,12 +58,27 @@ export class PlatformMarketingPage {
       ],
     },
     {
-      title: 'Resource Center',
+      module: 'ResourceCenter', section: 'resource-center', title: 'Resource Center',
       steps: [
         'Select Resource Center in the Content menu.',
         'Create a resource or select an existing item to edit its content and attachments.',
         'Use the existing save, preview, and publishing controls when the resource is ready.',
       ],
     },
+    {
+      module: 'Promotions', section: 'promo-codes', title: 'Promo Codes',
+      steps: ['Select Promo Codes under Promotion to review your codes.',
+        'Open Promo Code Dashboard to review how the codes are used.'],
+    },
+    {
+      module: 'Spotlight', section: 'spotlight', title: 'Spotlight',
+      steps: ['Select Spotlight in the Marketing menu.', 'Choose an item to review its details.'],
+    },
   ];
+  readonly guideTopics = computed(() =>
+    this.guides.filter(topic => this.operations.hasModuleAccess(topic.module)));
+  readonly guideStart = computed(() => {
+    const section = this.selectedSection() === 'promo-discounts' ? 'promo-codes' : this.selectedSection();
+    return this.guideTopics().find(topic => topic.section === section)?.title ?? '';
+  });
 }

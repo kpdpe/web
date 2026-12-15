@@ -58,9 +58,9 @@ export class EventAuxiliaryEditPage implements OnInit {
   readonly statusMessage = signal('');
   readonly statusType = signal<'info' | 'error' | 'success'>('info');
   readonly saving = signal(false);
-  readonly statuses = ['created', 'paid', 'completed', 'cancelled', 'refunded'];
   mode: EditMode = 'attribute';
   recordId = '';
+  private originalAttributeName = '';
 
   readonly form = this.fb.nonNullable.group({
     name: ['', [Validators.required]],
@@ -82,6 +82,14 @@ export class EventAuxiliaryEditPage implements OnInit {
         this.route.snapshot.paramMap.get('price_category_id') ??
         this.route.snapshot.paramMap.get('orderid'),
     );
+    if (this.mode === 'order') {
+      this.form.controls.name.clearValidators();
+      this.form.controls.description.clearValidators();
+      this.form.controls.email.setValidators([Validators.required, Validators.email]);
+      this.form.controls.name.updateValueAndValidity();
+      this.form.controls.description.updateValueAndValidity();
+      this.form.controls.email.updateValueAndValidity();
+    }
     if (this.recordId) {
       this.load();
     }
@@ -117,14 +125,16 @@ export class EventAuxiliaryEditPage implements OnInit {
     return '/event/orders';
   }
 
-  showFieldError(field: 'name' | 'description'): boolean {
+  showFieldError(field: 'name' | 'description' | 'email'): boolean {
     return showControlError(this.form.controls[field]);
   }
 
   save(): void {
+    if (this.saving()) return;
     const requestSession = this.sessions.session();
-    if (this.mode !== 'order' && this.form.invalid) {
+    if (this.form.invalid) {
       this.form.markAllAsTouched();
+      this.setStatus('error', `Complete the required ${this.saveLabel().toLowerCase()} fields before saving.`);
       return;
     }
     const organizationId = this.organizationId();
@@ -133,20 +143,50 @@ export class EventAuxiliaryEditPage implements OnInit {
       return;
     }
     const value = this.form.getRawValue();
+    const maxCapacity = Number(value.max_capacity);
+    const attributeName =
+      this.recordId &&
+      this.originalAttributeName.trim() &&
+      value.name.trim() === this.originalAttributeName.trim()
+        ? null
+        : value.name;
+    const attributeRequest = {
+      ticket_attribute: {
+        name: attributeName,
+        description: value.description,
+        label: value.label,
+        max_capacity: Number.isFinite(maxCapacity) ? maxCapacity : 0,
+        ...(this.recordId ? { ticket_attribute_id: this.recordId } : {}),
+      },
+    };
+    const priceCategoryRequest = {
+      price_category: {
+        name: value.name,
+        description: value.description,
+        price: value.price,
+        ...(this.recordId ? { price_category_id: this.recordId } : {}),
+      },
+    };
     const request$ =
       this.mode === 'attribute'
         ? this.recordId
-          ? this.eventService.updateOrganizationEventAttribute(organizationId, this.recordId, value)
-          : this.eventService.saveOrganizationEventAttribute(organizationId, value)
+          ? this.eventService.updateOrganizationEventAttribute(
+              organizationId,
+              this.recordId,
+              attributeRequest,
+            )
+          : this.eventService.saveOrganizationEventAttribute(organizationId, attributeRequest)
         : this.mode === 'pricecategory'
           ? this.recordId
             ? this.eventService.updateOrganizationEventPriceCategory(
                 organizationId,
                 this.recordId,
-                value,
+                priceCategoryRequest,
               )
-            : this.eventService.saveOrganizationEventPriceCategory(organizationId, value)
-          : this.eventService.updateEventOrderDetails(this.recordId, value);
+            : this.eventService.saveOrganizationEventPriceCategory(organizationId, priceCategoryRequest)
+          : this.eventService.updateEventOrderDetails(this.recordId, {
+              ticket_order: { email: value.email.trim(), notes: value.notes },
+            });
     saveChannelRequest({
       saving: this.saving,
       request: () => request$,
@@ -184,6 +224,9 @@ export class EventAuxiliaryEditPage implements OnInit {
             : this.mode === 'pricecategory'
               ? objectFromApi<EventPriceCategory>(response, 'priceCategory', 'price_category')
               : objectFromApi<EventOrder>(response, 'order', 'ticketOrder');
+        if (this.mode === 'attribute') {
+          this.originalAttributeName = stringValue((record as Record<string, unknown>)['name']);
+        }
         this.form.patchValue(record);
         this.setStatus('info', '');
       },
@@ -202,3 +245,4 @@ export class EventAuxiliaryEditPage implements OnInit {
     this.statusMessage.set(message);
   }
 }
+

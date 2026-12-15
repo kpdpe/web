@@ -15,12 +15,12 @@ import { ReferralProgramComponent } from '../operations/referral-program.compone
   styleUrl: './referrals.page.css',
 })
 export class PlatformReferralsPage {
-  private readonly operations = inject(OperationsAccessService);
+  readonly operations = inject(OperationsAccessService);
   readonly allowed = computed(() => {
     const access = this.operations.access();
-    return access.allowed && (access.can_delegate || access.is_platform_operator);
+    return this.operations.hasModuleAccess('Referrals','ReferralCommissions');
   });
-  readonly activeSection = signal<'program' | 'commissions'>('program');
+  readonly activeSection = signal<'program' | 'commissions'>(this.operations.hasModuleAccess('Referrals') ? 'program' : this.operations.hasModuleAccess('ReferralCommissions') ? 'commissions' : 'program');
   readonly sectionTitle = computed(() =>
     this.activeSection() === 'program' ? 'Referral Program' : 'Referral Commission Dashboard',
   );

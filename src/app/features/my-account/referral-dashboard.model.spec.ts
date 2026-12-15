@@ -26,6 +26,23 @@ function setup(accountType = 'individual') {
   return { model, api, accounts };
 }
 describe('Referral dashboard', () => {
+  for (const accountType of ['individual', 'user', 'organization']) {
+    it('updates the signed-in ' + accountType + ' and reloads referral info', () => {
+      const { model, accounts } = setup(accountType);
+      model.programCode.setValue('  New-Code  ');
+      model.updateProgram();
+      expect(accounts.updateReferralProgramCode).toHaveBeenCalledWith(
+        expect.objectContaining({ accountId: 'individual', accountType }), 'New-Code');
+      expect(accounts.getReferralInfo).toHaveBeenCalled();
+      expect(model.message()).toBe('Referral program updated successfully.');
+    });
+  }
+  it('keeps the existing account endpoint and encodes the selected program', () => {
+    const api = { put: vi.fn(() => of({})) };
+    const client = new MyAccountService(api as unknown as ApiClientService);
+    client.updateReferralProgramCode({accountId:'north'} as Parameters<MyAccountService['updateReferralProgramCode']>[0], 'A+B').subscribe();
+    expect(api.put).toHaveBeenCalledWith('/north/referral/program/A%2BB', {account_id:'north',program_code:'A+B'});
+  });
   for (const accountType of ['individual', 'user', ' User ', 'organization']) {
     it(`uses the correct referral sharing identity for ${accountType}`, () => {
       const { model } = setup(accountType);
@@ -91,3 +108,12 @@ describe('Referral dashboard', () => {
   }
 
 });
+
+
+it('keeps UTC referral instants and calendar payout dates distinct', () => {
+  const rows = referralRows({ referrals: [{ create_date: '2026-11-11T20:18:04', paid_date: '2026-11-11' }] }, 'referrals');
+  expect((rows[0]['create_date'] as Date).toISOString()).toBe('2026-11-11T20:18:04.000Z');
+  const calendar = rows[0]['paid_date'] as Date;
+  expect([calendar.getFullYear(), calendar.getMonth(), calendar.getDate()]).toEqual([2026, 10, 11]);
+});
+

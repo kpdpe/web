@@ -1,0 +1,7 @@
+{
+  "include": [
+    "src/**/*.d.ts",
+    "src/app/features/crm/text-social-publishing.spec.ts"
+  ],
+  "extends": "./tsconfig.spec.json"
+}

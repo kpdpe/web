@@ -1,3 +1,7 @@
+import { CrmFieldErrorDirective } from '../../shared/forms/crm-field-error.directive';
+import { smsTrackingResource } from './sms-campaign.model';
+import { SmsInsightsComponent } from './sms-insights.component';
+import { SmsTrackingCampaignComponent } from './sms-tracking-campaign.component';
 import { CRM_SUPPORT_CONTEXT } from '../../core/auth/crm-support-context';
 import { errorMessage } from '../../core/api/api-error';
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
@@ -29,8 +33,9 @@ import {
 import { organizationTimeZone, smsScheduledUtc, smsDisplayTime } from './sms-time';
 
 @Component({
+  host: { 'data-crm-error-scope': '' },
   selector: 'app-crm-contact-text-messages',
-  imports: [
+  imports: [CrmFieldErrorDirective, SmsInsightsComponent, SmsTrackingCampaignComponent,
     FormsModule,
     RouterLink,
     ButtonModule,
@@ -110,6 +115,14 @@ export class CrmContactTextMessagesComponent implements OnInit {
       icon: 'bi-chat-dots-fill',
     },
   ];
+  trackingCampaignId = '';
+  private outreachCampaignId = '';
+  readonly trackedPreview = signal('');
+  changeTrackingCampaign(value: string): void {
+    this.trackingCampaignId = value;
+    this.outreachCampaignId = '';
+    this.trackedPreview.set('');
+  }
   body = '';
   schedule = false;
   scheduledAt: Date | null = null;
@@ -202,7 +215,7 @@ export class CrmContactTextMessagesComponent implements OnInit {
         !(await confirmAction(
           optIn
             ? `Confirm that ${this.name()} agreed to receive SMS. Record this consent?`
-            : `Record SMS opt-out for ${this.name()}?`,
+            : `Record SMS opt-out for ${this.name()}?`, { cssClass: 'platform-dialog-accent-header' },
         ))
       )
         return;
@@ -244,7 +257,25 @@ export class CrmContactTextMessagesComponent implements OnInit {
       const body = this.body.trim();
       if (!body || body.length > 1600) throw new Error('Enter a message of 1–1600 characters.');
       const scheduledAt = this.schedule ? smsScheduledUtc(this.scheduledAt, this.timeZone()) : null;
+      let tracking: Record<string, unknown> = {};
+      let previewBody = body;
+      if (this.trackingCampaignId) {
+        tracking = { ...smsTrackingResource(this.trackingCampaignId),
+          ...(this.outreachCampaignId ? { text_message_campaign_id: this.outreachCampaignId } : {}) };
+        const response = await firstValueFrom(this.outreach.previewTextMessage(this.organizationId, { body, ...tracking }));
+        this.assertContext(contactId);
+        const preview = objectFromApi<SmsRecord>(response);
+        const metadata = preview['tracking'] as SmsRecord | undefined;
+        if (preview['preview_only'] !== true || metadata?.['status'] !== 'tracked' || !preview['body_preview']) {
+          throw new Error('Tracked preview is unavailable. Contact support before sending.');
+        }
+        this.outreachCampaignId = String(metadata['text_message_campaign_id']);
+        tracking['text_message_campaign_id'] = this.outreachCampaignId;
+        previewBody = String(preview['body_preview']);
+        this.trackedPreview.set(previewBody);
+      }
       const payload = {
+        ...tracking,
         contact_id: contactId,
         ContactID: contactId,
         to_phone_number: this.phone(),
@@ -254,7 +285,7 @@ export class CrmContactTextMessagesComponent implements OnInit {
       };
       if (
         !(await confirmAction(
-          `${scheduledAt ? 'Schedule' : 'Send'} SMS to ${this.name()} (${this.phone()})?\n${scheduledAt ? this.displayTime(scheduledAt, this.timeZone()) : ''}\n\n${body}`,
+          `${scheduledAt ? 'Schedule' : 'Send'} SMS to ${this.name()} (${this.phone()})?\n${scheduledAt ? this.displayTime(scheduledAt, this.timeZone()) : ''}\n\n${previewBody}`, { cssClass: 'platform-dialog-accent-header' },
         ))
       )
         return;
@@ -273,6 +304,7 @@ export class CrmContactTextMessagesComponent implements OnInit {
       );
       this.assertContext(contactId);
       this.composer.set(false);
+      this.changeTrackingCampaign('');
       this.notice.set(scheduledAt ? 'SMS scheduled successfully.' : 'SMS submitted for delivery.');
       await this.load();
     } catch (error) {
@@ -321,7 +353,7 @@ export class CrmContactTextMessagesComponent implements OnInit {
     try {
       if (
         !(await confirmAction(
-          'Cancel this scheduled SMS? This removes it from the delivery queue.',
+          'Cancel this scheduled SMS? This removes it from the delivery queue.', { cssClass: 'platform-dialog-accent-header' },
         ))
       )
         return;

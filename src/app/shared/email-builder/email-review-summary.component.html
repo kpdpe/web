@@ -1,0 +1,28 @@
+<section class="email-review-card" aria-label="Communication summary">
+  <header>
+    <h3>Communication summary</h3>
+    @if (editable) {
+      <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-pencil-square"
+        (click)="editEmail.emit()" [disabled]="disabled">Edit email</button>
+    }
+  </header>
+  <p>Format: {{ format }}</p>
+  <p class="email-review-subject">{{ subject }}</p>
+  <dl class="email-review-metadata">
+    <div><dt>From</dt><dd>{{ sender }}</dd>@if (address) { <dd>{{ address }}</dd> }</div>
+    <div><dt>Email name</dt><dd>{{ name || subject }}</dd></div>
+  </dl>
+  <ng-content select="[emailPreviewAction]" />
+</section>
+<ng-content select="[emailFeatures]" />
+<section class="email-review-card" aria-label="Recipients">
+  <header>
+    <h3>Recipients</h3>
+    @if (editable) {
+      <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-pencil-square"
+        (click)="editRecipients.emit()" [disabled]="disabled">Edit recipients</button>
+    }
+  </header>
+  <p>{{ audience }}</p>
+  <ng-content />
+</section>

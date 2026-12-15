@@ -17,7 +17,7 @@ describe('Source shared PromoCodesComponent list contract', () => {
     { code: 'STORE', category: 'store_item' },
     { code: 'GROUPSTORE', category_groups: [{ category: 'store' }] },
     { code: 'CLASS', category: 'class' },
-    { code: 'RAFFLE', category: 'raffle' },
+    { code: 'RAFFLE', category: 'raffle', category_items: [{ category_name: 'Community Raffle' }] },
     { code: 'SUBSCRIPTION', category: 'subscription' },
   ];
 
@@ -36,6 +36,7 @@ describe('Source shared PromoCodesComponent list contract', () => {
     ]);
     expect(promoCodesForCategory(rows, 'class').map((row) => row.code)).toEqual(['CLASS']);
     expect(promoCodesForCategory(rows, 'raffle').map((row) => row.code)).toEqual(['RAFFLE']);
+    expect(promoCodesForCategory(rows, 'raffle')[0].raffles).toBe('Community Raffle');
   });
 
   it('preserves flat-category name precedence and target legacy code aliases', () => {

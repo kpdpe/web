@@ -33,7 +33,7 @@
               alt="Selected determination letter"
             />
             <p>{{ filename() }}</p>
-            <button ejs-button type="button" (click)="removeFile()" [disabled]="isUploading()">
+            <button ejs-button type="button" (click)="removeFile()" [disabled]="isUploading()" iconCss="bi bi-trash2" class="platform-action-stop">
               Remove letter
             </button>
           </div>
@@ -42,7 +42,7 @@
           <app-file-picker accept=".jpg,.jpeg,.png" (selected)="selectFile($event)" />
         }
         @if (isReading()) {
-          <p role="status">Reading letter image…</p>
+          <p role="status" class="platform-wait">Reading letter image…</p>
         }
         @if (isUploading()) {
           <p role="status">Uploading determination letter…</p>
@@ -54,9 +54,9 @@
           <button
             ejs-button
             type="submit"
-            class="btn custom-btn greenBtn py-2 me-2"
+            class="btn custom-btn greenBtn py-2 me-2 platform-action-secondary"
             [disabled]="isReading() || isUploading() || !preview()"
-          >
+           iconCss="bi bi-upload">
             Upload Letter
           </button>
         </div>

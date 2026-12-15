@@ -34,7 +34,7 @@
 
       <div class="nav-actions">
         <a routerLink="/login" [queryParams]="preservedQueryParams()" class="ghost-link" (click)="closeMenu()">Login</a>
-        <a routerLink="/register" [queryParams]="preservedQueryParams()" class="button small" (click)="closeMenu()">Start Free</a>
+        <a routerLink="/register" [queryParams]="preservedQueryParams()" class="button small platform-action-forward" (click)="closeMenu()"><i class="bi bi-arrow-right-circle" aria-hidden="true"></i> Start Free</a>
       </div>
 
       <div class="mobile-secondary" aria-label="Secondary navigation">
@@ -46,6 +46,6 @@
   </nav>
 
   @if (isMenuOpen()) {
-    <button class="menu-backdrop" type="button" aria-label="Close navigation menu" (click)="closeMenu()"></button>
+    <button class="menu-backdrop" type="button" aria-label="Close navigation menu" (click)="closeMenu()" data-button-icon-exempt="backdrop"></button>
   }
 </header>

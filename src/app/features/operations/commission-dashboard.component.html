@@ -8,26 +8,26 @@
         iconCss="bi bi-download"
         [disabled]="!ready() || !rows().length"
         (click)="exportCsv()"
-      >
+       class="platform-action-secondary">
         Export
       </button>
       <button
         ejs-button
         type="button"
-        cssClass="e-primary"
+        cssClass="e-primary platform-action-secondary"
         iconCss="bi bi-credit-card"
         [disabled]="!ready()"
         (click)="dialog.set('payouts')"
       >
         Review Payouts
       </button>
-      <button ejs-button type="button" iconCss="bi bi-gear" (click)="dialog.set('policy')">
+      <button ejs-button type="button" iconCss="bi bi-gear" (click)="dialog.set('policy')" class="platform-action-primary">
         Manage Policy
       </button>
     </div>
   </div>
 
-  <div class="commission-data-notice" role="status">
+  <div class="commission-data-notice" [attr.role]="error() && !sampleMode() ? 'alert' : 'status'">
     <div>
       <strong>{{
         sampleMode()
@@ -59,17 +59,12 @@
       }
     </div>
     <div class="commission-buttons">
-      <button ejs-button type="button" [disabled]="loading()" (click)="load()">
-        Refresh Live Data</button
-      ><button ejs-button type="button" (click)="toggleSample()">
+      <button ejs-button type="button" [disabled]="loading()" (click)="load()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">
+        Refresh Live Data</button><button ejs-button type="button" (click)="toggleSample()" iconCss="bi bi-eye" class="platform-action-secondary">
         {{ sampleMode() ? 'Exit Preview' : 'Preview Sample Data' }}
       </button>
     </div>
   </div>
-  @if (error() && !sampleMode()) {
-    <p role="alert" class="alert alert-danger">{{ error() }}</p>
-  }
-
   <div class="commission-filters">
     <div>
       <label for="commission-currency">Currency</label
@@ -142,10 +137,10 @@
         <button
           ejs-button
           type="button"
-          cssClass="e-primary"
+          cssClass="e-primary platform-action-secondary"
           [disabled]="!ready()"
           (click)="resetFilters()"
-        >
+         iconCss="bi bi-eraser">
           Reset
         </button>
       </div>
@@ -162,7 +157,7 @@
               ? 'Failed payouts'
               : 'Nearing release'
         }}</span
-      ><button ejs-button type="button" (click)="setFilter('attention', null)">
+      ><button ejs-button type="button" (click)="setFilter('attention', null)" iconCss="bi bi-eraser" class="platform-action-secondary">
         Clear attention filter
       </button>
     </div>
@@ -304,7 +299,7 @@
             [disabled]="!ready() || !action.count"
             [attr.aria-pressed]="filters().attention === action.key"
             (click)="filterAttention(action.key)"
-          >
+           class="platform-action-secondary">
             <span [class]="'commission-action-count ' + action.tone">{{
               ready() ? action.count : '—'
             }}</span
@@ -414,11 +409,11 @@
             ><button
               ejs-button
               type="button"
-              cssClass="e-flat"
+              cssClass="e-flat platform-action-secondary"
               iconCss="bi bi-three-dots"
               [attr.aria-label]="'View commission ' + row.id + ' for ' + row.referrer"
               (click)="details(row)"
-            ></button></ng-template
+             class="platform-grid-icon-action" [title]="'View commission ' + row.id + ' for ' + row.referrer"></button></ng-template
         ></e-column>
       </e-columns>
       <ng-template #emptyRecordTemplate
@@ -440,10 +435,10 @@
         <button
           ejs-button
           type="button"
-          cssClass="e-flat"
+          cssClass="e-flat platform-action-secondary"
           [disabled]="!ready()"
           (click)="showAllPartners.set(!showAllPartners())"
-        >
+         iconCss="bi bi-people">
           {{ showAllPartners() ? 'Show Top 3' : 'View All' }}
         </button>
       </div>
@@ -499,7 +494,7 @@
     </section>
     <section class="commission-surface platform-panel">
       <h3>Referral Commission Policy</h3>
-      <button ejs-button type="button" class="commission-policy" (click)="dialog.set('policy')">
+      <button ejs-button type="button" class="commission-policy platform-action-secondary" (click)="dialog.set('policy')">
         <i class="bi bi-file-earmark-text" aria-hidden="true"></i
         ><span
           ><strong>{{
@@ -571,9 +566,9 @@
           <button
             ejs-button
             type="button"
-            cssClass="e-primary"
+            cssClass="e-primary platform-action-primary"
             (click)="dialog.set(null); managePrograms.emit()"
-          >
+           iconCss="bi bi-tag">
             Manage Referral Programs
           </button>
         }

@@ -1,0 +1,324 @@
+@if (error()) {
+  <p role="alert">
+    Contact activity could not be loaded.
+    <button
+      ejs-button
+      iconCss="bi bi-arrow-repeat"
+      class="platform-action-secondary"
+      (click)="refresh.set(refresh() + 1)"
+    >
+      Retry
+    </button>
+  </p>
+} @else if (audience(); as a) {
+  <section class="report-summary people-report">
+    @if (!sample()) {
+      <small
+        >Recorded opens and link visits for communications sent in this period. Subscription and
+        re-engagement history is unavailable.</small
+      >
+    }
+    @if (!a.linked) {
+      <p role="status">
+        No verified contact matches available for these filters. Unlinked activity is excluded from
+        supporter counts.
+      </p>
+    } @else if (a.partial) {
+      <p role="status">
+        Partial reporting. Only verified matches are counted. Inactive totals require complete
+        tracking.
+      </p>
+    }
+    <div class="report-kpis">
+      @for (c of cards(); track c.key) {
+        <button
+          ejs-button
+          class="platform-action-secondary report-panel report-kpi"
+          [iconCss]="'bi bi-' + c.icon"
+          [disabled]="c.n === null"
+          [attr.aria-pressed]="filter() === c.key"
+          (click)="select(c.key)"
+        >
+          <span
+            >{{ c.label }}<strong>{{ count(c.n) }}</strong>
+            @if (c.delta; as d) {
+              <small [class.gain]="d.value > 0" [class.loss]="d.value < 0"
+                >{{ d.value > 0 ? '↑' : d.value < 0 ? '↓' : '' }} {{ d.label }} vs prior
+                {{ days() }} days</small
+              >
+            }
+          </span>
+        </button>
+      }
+    </div>
+    <div class="people-panels">
+      <section class="report-panel mail-trend">
+        <div class="mail-line">
+          <h3><i class="bi bi-graph-up-arrow"></i>Engaged Supporters Over Time</h3>
+          <ejs-dropdownlist
+            aria-label="Trend interval"
+            [dataSource]="intervals"
+            [ngModel]="interval()"
+            (ngModelChange)="interval.set($event)"
+          />
+        </div>
+        <p>Cumulative contacts since the start of the period.</p>
+        <div class="report-key">
+          <span><i style="background: #762aba"></i>Unique contacts</span
+          ><span><i style="background: #009f91"></i>Multi-channel</span>
+        </div>
+        @if (a.linked) {
+          <ejs-chart
+            height="201px"
+            [primaryXAxis]="{
+              valueType: 'Category',
+              majorGridLines: { width: 0 },
+              labelIntersectAction: 'Hide',
+            }"
+            [primaryYAxis]="{ minimum: 0, labelFormat: 'n0' }"
+            [chartArea]="{ border: { width: 0 } }"
+            [legendSettings]="{ visible: false }"
+            [tooltip]="{ enable: true, shared: true }"
+          >
+            <e-series-collection>
+              @for (l of ['unique', 'multi']; track l) {
+                <e-series
+                  [dataSource]="trend()"
+                  type="Line"
+                  xName="label"
+                  [yName]="l"
+                  [name]="$first ? 'Unique contacts' : 'Multi-channel'"
+                  [fill]="$first ? '#762aba' : '#009f91'"
+                  [width]="3"
+                  [marker]="{ visible: true, width: 7, height: 7 }"
+                />
+              }</e-series-collection
+          ></ejs-chart>
+          <div class="visually-hidden">
+            @for (t of trend(); track $index) {
+              <p>{{ t.label }} · {{ t.unique }} unique · {{ t.multi }} multi-channel</p>
+            }
+          </div>
+        } @else {
+          <p>Contact trends unavailable.</p>
+        }
+      </section>
+      <section class="report-panel">
+        <h3><i class="bi bi-pie-chart"></i>Supporter Activity</h3>
+        <p>Engagement among all identified CRM contacts.</p>
+        @if (available()) {
+          <div class="channel-summary">
+            <div
+              class="channel-ring"
+              [style.background]="
+                'conic-gradient(#762aba ' + share() + '%,#e6dcfc ' + share() + '%)'
+              "
+            >
+              <div>
+                <strong>{{ count(rowsView().length) }}</strong
+                >contacts
+              </div>
+            </div>
+            <div>
+              <div class="channel-line">
+                <i style="background: #762aba"></i>Engaged <b>{{ count(active()) }}</b>
+              </div>
+              <div class="channel-line">
+                <i style="background: #e6dcfc"></i>Inactive
+                <b>{{ count(rowsView().length - active()) }}</b>
+              </div>
+              <div class="channel-line">{{ rate(share()) }} engaged</div>
+              <a href="#supporter-list" (click)="$event.preventDefault(); select('Inactive')"
+                >View inactive contacts →</a
+              >
+            </div>
+          </div>
+        } @else {
+          <p>Complete activity coverage is unavailable.</p>
+        }
+      </section>
+      <section class="report-panel">
+        <h3><i class="bi bi-layers"></i>Engagement by Channel</h3>
+        <p>Identified contacts who engaged by channel.</p>
+        @for (bar of bars(); track bar.name) {
+          <div class="people-bar">
+            <span
+              ><i [class]="'bi bi-' + bar.icon" [style.color]="bar.color"></i
+              >{{ bar.name === 'Social' ? 'Social Media' : bar.name }}</span
+            >
+            <div class="mail-stack">
+              <span
+                [style.background]="bar.color"
+                [style.width.%]="pct(bar.n, active()) ?? 0"
+              ></span>
+            </div>
+            <b>{{ count(bar.n) }}</b>
+          </div>
+        }
+        <small>A supporter can appear in more than one channel.</small>
+      </section>
+      <section class="report-panel">
+        <h3><i class="bi bi-eye"></i>Anonymous Activity</h3>
+        <div class="people-unknown">
+          <div>
+            <strong>{{ count(a.social) }}</strong
+            >{{ sample() ? 'Social interactions' : 'Unlinked social clicks' }}
+          </div>
+          <div>
+            <strong>{{ count(a.anonymous) }}</strong
+            >{{ sample() ? 'Unidentified visits' : 'Unmatched email and SMS events' }}
+          </div>
+        </div>
+        <small>Excluded from unique supporter counts. A dash means unavailable.</small>
+      </section>
+    </div>
+    <section id="supporter-list" class="report-panel mail-history">
+      <div [hidden]="!!person()">
+        <div class="mail-history-head">
+          <div>
+            <h3>
+              <i class="bi bi-people"></i
+              >{{
+                filter() === 'Inactive'
+                  ? 'Inactive Contacts'
+                  : filter() === 'All contacts'
+                    ? 'All Contacts'
+                    : 'Engaged Supporters'
+              }}
+            </h3>
+            <p>{{ count(results().length) }} matching contacts</p>
+          </div>
+          <ejs-textbox
+            placeholder="Search by name"
+            aria-label="Search by name"
+            [showClearButton]="true"
+            [ngModel]="search()"
+            (input)="search.set($any($event).value ?? $any($event).target?.value ?? '')"
+            (ngModelChange)="search.set($event || '')"
+          />
+          <ejs-dropdownlist
+            aria-label="Supporter segment"
+            [dataSource]="segments()"
+            [ngModel]="filter()"
+            (ngModelChange)="filter.set($event || 'Engaged')"
+          />
+        </div>
+        @if (a.linked) {
+          <div class="mail-table">
+            <ejs-grid
+              class="campaign-sync-grid"
+              [dataSource]="results()"
+              [allowPaging]="true"
+              [pageSettings]="{ pageSize: 10, pageSizes: [10, 25, 50] }"
+              [allowSorting]="true"
+              [allowSelection]="false"
+              (recordClick)="record($event)"
+            >
+              <e-columns>
+                <e-column
+                  field="name"
+                  headerText="Supporter"
+                  width="224"
+                  textAlign="Left"
+                  headerTextAlign="Left"
+                  ><ng-template #template let-r
+                    ><a
+                      href="#supporter"
+                      (click)="$event.preventDefault(); $event.stopPropagation(); open(r.id)"
+                      ><span class="people-avatar">{{ r.initials }}</span
+                      >{{ r.name }}</a
+                    ></ng-template
+                  ></e-column
+                >
+                <e-column headerText="Channels" width="145" textAlign="Left" headerTextAlign="Left"
+                  ><ng-template #template let-r>
+                    @for (bar of bars(); track bar.name) {
+                      @if (r.channels.includes(bar.name)) {
+                        <i
+                          [class]="'people-icon bi bi-' + bar.icon"
+                          [style.color]="bar.color"
+                          role="img"
+                          [attr.aria-label]="bar.name"
+                          [title]="bar.name"
+                        ></i>
+                      }
+                    }</ng-template
+                ></e-column>
+                <e-column
+                  field="action"
+                  headerText="Last Activity"
+                  width="190"
+                  textAlign="Left"
+                  headerTextAlign="Left"
+                />
+                <e-column
+                  field="latest"
+                  headerText="Last Engaged"
+                  width="154"
+                  textAlign="Left"
+                  headerTextAlign="Left"
+                  ><ng-template #template let-r>{{ r.latest || '—' }}</ng-template></e-column
+                >
+                <e-column
+                  field="label"
+                  headerText="Segment"
+                  width="170"
+                  textAlign="Left"
+                  headerTextAlign="Left"
+                  ><ng-template #template let-r
+                    ><span
+                      class="report-state"
+                      [class.positive]="r.label === 'Multi-channel'"
+                      [class.warning]="r.label === 'New subscriber'"
+                      >{{ r.label }}</span
+                    ></ng-template
+                  ></e-column
+                >
+                <e-column width="45" textAlign="Center" headerTextAlign="Center"
+                  ><ng-template #template let-r
+                    ><a
+                      href="#supporter"
+                      [attr.aria-label]="'View ' + r.name"
+                      (click)="$event.preventDefault(); $event.stopPropagation(); open(r.id)"
+                      >›</a
+                    ></ng-template
+                  ></e-column
+                >
+              </e-columns></ejs-grid
+            >
+          </div>
+        }
+      </div>
+      @if (person(); as r) {
+        <button
+          ejs-button
+          iconCss="bi bi-arrow-left"
+          class="platform-action-back"
+          (click)="person.set(null)"
+        >
+          Back to supporters
+        </button>
+        <h3 class="people-name">
+          <span class="people-avatar">{{ r.initials }}</span
+          >{{ r.name }}
+        </h3>
+        <p>{{ r.tags.join(' · ') || r.label }}</p>
+        @if (!sample() && !delegated()) {
+          <a [routerLink]="['/crm/contacts/edit', r.id]">Open CRM profile →</a>
+        }
+        <h3>Engagement history</h3>
+        @for (e of r.events; track $index) {
+          <div class="channel-line">
+            <span>{{ e.day }} · {{ e.channel }}</span
+            ><b>{{ e.action }}</b
+            ><span>{{ e.name }}</span>
+          </div>
+        } @empty {
+          <p>No recorded engagement in this selection.</p>
+        }
+      }
+    </section>
+  </section>
+} @else {
+  <p role="status" class="platform-wait">Matching activity to CRM contacts…</p>
+}

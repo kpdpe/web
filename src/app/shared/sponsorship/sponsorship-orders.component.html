@@ -1,5 +1,5 @@
 <div class="crm-data-imp-box bg-light p-3 border-solid">
-  <p role="status" [hidden]="!loading()">Loading sponsorship orders…</p>
+  <p role="status" [hidden]="!loading()" class="platform-wait">Loading sponsorship orders…</p>
   @if (message()) {
     <p [attr.role]="failed() ? 'alert' : 'status'">{{ message() }}</p>
   }
@@ -9,7 +9,7 @@
       type="button"
       (click)="load()"
       [disabled]="loading() || claiming()"
-    >
+     iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">
       Refresh orders
     </button>
     <span>All sponsorship package orders</span>
@@ -110,7 +110,7 @@
             <button
               ejs-button
               type="button"
-              class="e-flat"
+              class="platform-grid-icon-action e-flat platform-action-secondary"
               title="View sponsorship package details"
               [attr.aria-label]="
                 'View sponsorship package details for ' + order.package_name
@@ -207,10 +207,10 @@
         <button
           ejs-button
           type="button"
-          class="btn custom-btn"
+          class="btn custom-btn platform-action-forward"
           [disabled]="claiming()"
           (click)="issue()"
-        >
+         iconCss="bi bi-arrow-clockwise">
           {{
             claiming()
               ? "Issuing…"
@@ -292,7 +292,7 @@
                 type="button"
                 (click)="reviewLogo('manage_link')"
                 [disabled]="logoBusy()"
-              >
+               iconCss="bi bi-upload" class="platform-action-secondary">
                 Get sponsor upload link
               </button>
             }
@@ -307,7 +307,7 @@
                   type="button"
                   (click)="reviewLogo('approve')"
                   [disabled]="logoBusy()"
-                >
+                 iconCss="bi bi-shield-check" class="platform-action-forward">
                   Approve logo
                 </button>
                 <button
@@ -315,7 +315,7 @@
                   type="button"
                   (click)="reviewLogo('reject')"
                   [disabled]="logoBusy()"
-                >
+                 iconCss="bi bi-x-circle" class="platform-action-stop">
                   Reject replacement
                 </button>
               </div>
@@ -327,10 +327,10 @@
       <button
         ejs-button
         type="button"
-        cssClass="e-danger" class="platform-logo-close"
+        cssClass="e-danger platform-action-stop" class="platform-logo-close"
         (click)="close()"
         [disabled]="claiming()"
-      >
+       iconCss="bi bi-x-lg">
         Close
       </button>
     </ng-template>

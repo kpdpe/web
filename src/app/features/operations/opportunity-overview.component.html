@@ -1,0 +1,380 @@
+@let r = row(); @let d = data();
+<article class="op-overview" aria-labelledby="op-title">
+  <header class="ov-heading">
+    <div>
+      <nav aria-label="Breadcrumb">Business Development / Opportunities / Overview</nav>
+      <h2 id="op-title">{{ r.organization_name }}</h2>
+      <p>{{ r.name }} · {{ d.kind }}</p>
+      <span class="ov-stage">{{ d.stage }}</span>
+      @if (d.partner) {
+        {{ d.relationship }} · {{ d.type }}
+      }
+    </div>
+    <div class="ov-actions">
+      <button
+        ejs-button
+        class="platform-action-back"
+        iconCss="bi bi-arrow-left"
+        (click)="back.emit()"
+      >
+        Back to opportunities
+      </button>
+      <button
+        ejs-button
+        class="platform-action-secondary"
+        iconCss="bi bi-pencil-square"
+        (click)="edit.emit('Edit Opportunity')"
+      >
+        Edit Opportunity
+      </button>
+    </div>
+  </header>
+  <div class="ov-summary">
+    <section>
+      <i class="bi bi-person"></i>
+      <div>
+        Opportunity owner<strong [class.ov-warning]="!r.owner_id">{{ d.owner }}</strong>
+        <button
+          class="platform-action-secondary"
+          (click)="edit.emit(r.owner_id ? 'Change Owner' : 'Assign Owner')"
+        >
+          {{ r.owner_id ? 'Change owner' : 'Assign owner' }} →
+        </button>
+      </div>
+    </section>
+    <section>
+      <i class="bi bi-calendar-event"></i>
+      <div>
+        Next follow-up
+        <strong [class.ov-late]="d.status === 'Overdue'">{{
+          d.pending ? date(r.follow_up_date, r.time_zone) : 'Not scheduled'
+        }}</strong>
+        @if (d.status !== 'Not scheduled') {
+          <small>{{ d.status }}</small>
+        }
+        @if (d.active) {
+          <button
+            class="platform-action-secondary"
+            (click)="edit.emit(d.pending ? 'Manage Follow-up' : 'Schedule Follow-up')"
+          >
+            {{ d.pending ? 'Manage follow-up' : 'Schedule follow-up' }} →
+          </button>
+        }
+      </div>
+    </section>
+    <section>
+      <i class="bi bi-database"></i>
+      <div>
+        Annual platform revenue<strong>{{
+          d.revenue == null ? 'Not estimated' : (d.revenue | currency: r.revenue_currency : 'code')
+        }}</strong>
+      </div>
+    </section>
+    <section>
+      <i class="bi bi-bullseye"></i>
+      <div>
+        Expected close date<strong>{{
+          r.expected_close_date ? date(r.expected_close_date, r.time_zone) : 'Not estimated'
+        }}</strong>
+      </div>
+    </section>
+  </div>
+  @if (d.steps.length) {
+    <section class="ov-panel ov-next">
+      <div class="ov-bar">
+        <h2><i class="bi bi-lightning-charge"></i>Recommended Next Steps</h2>
+        <span>{{ d.steps.length }} outstanding {{ d.steps.length === 1 ? 'item' : 'items' }}</span>
+      </div>
+      @for (step of d.steps; track step.action) {
+        <div class="ov-step">
+          <i class="bi bi-{{ step.icon }}"></i>
+          <div>
+            <b>{{ step.label }}</b
+            ><small>{{ step.hint }}</small>
+          </div>
+          <button
+            ejs-button
+            class="platform-action-secondary"
+            iconCss="bi bi-chevron-right"
+            (click)="edit.emit(step.action)"
+          >
+            {{ step.button }}
+          </button>
+        </div>
+      }
+    </section>
+  }
+  <div class="ov-grid">
+    <div class="ov-stack">
+      <section class="ov-panel">
+        <div class="ov-bar">
+          <h2><i class="bi bi-buildings"></i>Opportunity Information</h2>
+          <button class="platform-action-secondary" (click)="edit.emit('Update Stage')">
+            Update stage →
+          </button>
+        </div>
+        <dl class="ov-info">
+          <div>
+            <dt>Organization</dt>
+            <dd>{{ r.organization_name }}</dd>
+          </div>
+          <div>
+            <dt>Opportunity type</dt>
+            <dd>{{ d.kind }}</dd>
+          </div>
+          @if (d.partner) {
+            <div>
+              <dt>Relationship status</dt>
+              <dd>{{ d.relationship }}</dd>
+            </div>
+            <div>
+              <dt>Partner type</dt>
+              <dd>{{ d.type }}</dd>
+            </div>
+            @if (['paused', 'ended'].includes(r.partner_status || '')) {
+              <div>
+                <dt>Relationship reason</dt>
+                <dd>{{ r.partner_reason || 'Not recorded' }}</dd>
+              </div>
+            }
+          }
+          <div>
+            <dt>Lead source</dt>
+            <dd>{{ r.source || 'Not recorded' }}</dd>
+          </div>
+          <div>
+            <dt>Organization time zone</dt>
+            <dd>{{ r.time_zone || 'Time zone required' }}</dd>
+          </div>
+          <div>
+            <dt>Next action</dt>
+            <dd>
+              {{
+                ['Completed', 'Cancelled'].includes(d.status)
+                  ? 'Not set'
+                  : r.next_action || 'Not set'
+              }}
+            </dd>
+          </div>
+          @if (['Completed', 'Cancelled'].includes(d.status)) {
+            <div>
+              <dt>{{ d.status }} follow-up</dt>
+              <dd>
+                {{ r.next_action || 'Not recorded' }}
+                @if (r.follow_up_date) {
+                  · {{ date(r.follow_up_date, r.time_zone) }}
+                }
+              </dd>
+            </div>
+          }
+          @if (r.stage === 'lost') {
+            <div>
+              <dt>Close reason</dt>
+              <dd>{{ r.close_reason || 'Not recorded' }}</dd>
+            </div>
+          }
+        </dl>
+      </section>
+      @if (d.partner) {
+        <section class="ov-panel">
+          <div class="ov-bar">
+            <h2><i class="bi bi-file-earmark-text"></i>Partnership Agreement</h2>
+            <button class="platform-action-secondary" (click)="edit.emit('Manage Agreement')">
+              Manage agreement details →
+            </button>
+          </div>
+          <dl class="ov-info">
+            <div>
+              <dt>Agreement reference</dt>
+              <dd>{{ r.agreement_reference || 'Not recorded' }}</dd>
+            </div>
+            <div>
+              <dt>Renewal date</dt>
+              <dd>
+                {{ r.renewal_date ? date(r.renewal_date, r.time_zone) : 'Not scheduled' }}
+                @if (r.renewal_date) {
+                  <small [class.ov-warning]="d.renewalDue">{{ d.renewal }}</small>
+                }
+              </dd>
+            </div>
+          </dl>
+          @if (moduleVisibility.hasModuleAccess('Partners')) { <a routerLink="/operations/partners" [queryParams]="{ q: r.record_id }"
+            >Open in Partner Management →</a
+          > }
+        </section>
+      }
+    </div>
+    <div class="ov-stack">
+      <section class="ov-panel">
+        <div class="ov-bar">
+          <h2><i class="bi bi-person-circle"></i>Primary Contact</h2>
+          <button class="platform-action-secondary" (click)="edit.emit('Edit Contact')">
+            Edit contact →
+          </button>
+        </div>
+        <div class="ov-person">
+          @if (d.initials) {
+            <b aria-hidden="true">{{ d.initials }}</b>
+          }
+          <div>
+            <strong>{{ r.contact_name || 'Not recorded' }}</strong
+            ><small>{{ r.organization_name }}</small>
+          </div>
+        </div>
+        <p><i class="bi bi-envelope"></i>Email · {{ r.email || 'Not recorded' }}</p>
+        <p><i class="bi bi-telephone"></i>Phone · {{ r.phone || 'Not recorded' }}</p>
+        @if (d.phone) {
+          <a [href]="d.phone"
+            ><i class="bi bi-telephone-outbound"></i>Call {{ r.contact_name || 'contact' }}</a
+          >
+        }
+      </section>
+      <section class="ov-panel">
+        <div class="ov-bar">
+          <h2><i class="bi bi-arrow-left-right"></i>Account Management Handoff</h2>
+        </div>
+        <small>Linked organization</small><strong>{{ account() }}</strong>
+        @if (r.linked_account_id) {
+          <p>Linked · {{ r.time_zone || 'Time zone required' }}</p>
+          @if (moduleVisibility.hasModuleAccess('AccountManagement')) { <a routerLink="/operations/accounts" [queryParams]="{ q: r.linked_account_id }"
+            >Open linked account →</a
+          > }
+        } @else if (d.partner) {
+          <p>Partnerships may be won without linking an organization account.</p>
+        } @else {
+          <p>Link an organization before marking this opportunity Won.</p>
+        }
+        <div>
+          <button class="platform-action-secondary" (click)="edit.emit('Manage Handoff')">
+            Manage account handoff →
+          </button>
+        </div>
+      </section>
+    </div>
+  </div>
+  <section class="ov-panel">
+    <div class="ov-bar">
+      <h2><i class="bi bi-bar-chart"></i>Sales Forecast</h2>
+      <button class="platform-action-secondary" (click)="edit.emit('Update Revenue Estimate')">
+        Edit forecast →
+      </button>
+    </div>
+    <dl class="ov-metrics">
+      <div>
+        <dt>Annual platform revenue</dt>
+        <dd>
+          {{
+            d.revenue == null
+              ? 'Not estimated'
+              : (d.revenue | currency: r.revenue_currency : 'code')
+          }}
+        </dd>
+      </div>
+      <div>
+        <dt>Approved win probability</dt>
+        <dd>{{ d.probability == null ? 'Not estimated' : d.probability + '%' }}</dd>
+      </div>
+      <div>
+        <dt>Weighted annual revenue</dt>
+        <dd>
+          {{ d.weighted === null ? '—' : (d.weighted | currency: r.revenue_currency : 'code') }}
+        </dd>
+      </div>
+      <div>
+        <dt>Expected close date</dt>
+        <dd>
+          {{ r.expected_close_date ? date(r.expected_close_date, r.time_zone) : 'Not estimated' }}
+        </dd>
+      </div>
+    </dl>
+  </section>
+  <section class="ov-panel ov-activity">
+    <div class="ov-bar">
+      <h2><i class="bi bi-clock-history"></i>Activity &amp; Internal Notes</h2>
+      <button
+        ejs-button
+        class="platform-action-primary"
+        iconCss="bi bi-plus"
+        (click)="edit.emit('Add Note')"
+      >
+        Add Note
+      </button>
+    </div>
+    <div class="ov-tabs" role="group" aria-label="Activity filters">
+      @for (label of tabs; track label; let i = $index) {
+        <button
+          class="platform-action-secondary"
+          [attr.aria-pressed]="tab() === i"
+          (click)="tab.set(i); limit.set(10)"
+        >
+          <i class="bi" [class]="'bi bi-' + ['clock-history', 'journal-text', 'list-ul'][i]"></i
+          >{{ label }}
+        </button>
+      }
+    </div>
+    @if (r.more_activity) {
+      <small>Showing the latest 50 changes. Earlier entries remain in the audit store.</small>
+    }
+    @if (tab() === 2) {
+      <ng-container *ngTemplateOutlet="history(); context: { $implicit: r }" />
+    } @else {
+      <ol class="ov-feed">
+        @for (item of events().slice(0, limit()); track $index) {
+          <li>
+            <i
+              class="bi"
+              [class]="item.event.note ? 'bi bi-journal-text' : 'bi bi-pencil-square'"
+            ></i>
+            <div>
+              <b>{{ tab() === 1 ? 'Internal note' : item.title }}</b
+              ><small>{{ item.actor }} · {{ item.time }}</small>
+              @if (item.event.note) {
+                <p>{{ item.event.note }}</p>
+              }
+              <details>
+                <summary>View audit details</summary>
+                <p>
+                  {{ item.event.action }} · Version {{ item.event.version }} ·
+                  {{ item.event.actor_id || 'Not recorded' }} ·
+                  {{ item.event.create_date || 'Not recorded' }}
+                </p>
+                @if (item.event.changed_fields?.length) {
+                  <p>Changed fields · {{ item.event.changed_fields.join(', ') }}</p>
+                }
+              </details>
+            </div>
+          </li>
+        } @empty {
+          <li>{{ tab() === 1 ? 'No internal notes recorded' : 'No activity recorded' }}</li>
+        }
+      </ol>
+      @if (limit() < events().length) {
+        <button class="platform-action-secondary" (click)="limit.set(limit() + 10)">
+          Load more ↓
+        </button>
+      }
+    }
+  </section>
+  <div class="ov-meta">
+    <small
+      >Created {{ time(r.create_date, r.time_zone) }} · Last updated
+      {{ time(r.updated_at, r.time_zone) }}</small
+    >
+    <details>
+      <summary>Technical Details</summary>
+      <p>
+        Opportunity ID · {{ r.record_id }}
+        <button class="platform-action-secondary" (click)="copy()">
+          <i class="bi bi-copy"></i>Copy ID</button
+        ><span role="status">{{ copied() }}</span>
+      </p>
+      <p>Record version · {{ r.version }}</p>
+      <p>Created · {{ r.create_date || 'Not recorded' }}</p>
+      <p>Last updated · {{ r.updated_at || 'Not recorded' }}</p>
+    </details>
+  </div>
+  <div class="ov-links">
+    <a routerLink="/growth/marketing">Open Marketing</a> ·
+    <a routerLink="/growth/referrals">Open Referral Programs</a>
+  </div>
+</article>

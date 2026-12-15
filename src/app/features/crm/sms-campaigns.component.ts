@@ -1,3 +1,7 @@
+import { CrmFieldErrorDirective } from '../../shared/forms/crm-field-error.directive';
+import { smsTrackingResource, smsTrackingLinkMessageId } from './sms-campaign.model';
+import { SmsInsightsComponent } from './sms-insights.component';
+import { SmsTrackingCampaignComponent } from './sms-tracking-campaign.component';
 import { isApiRejection } from '../../core/api/api-response';
 import { CRM_SUPPORT_CONTEXT } from '../../core/auth/crm-support-context';
 import { SmsSenderSelectorComponent } from './sms-sender-selector.component';
@@ -29,8 +33,9 @@ import { SmsTemplate, readSmsTemplates, writeSmsTemplates } from './sms-template
 import { SmsRecord, SmsAnalysis, SmsSendResult, DonorGroupSummary, CombinedAudienceSummary, smsAudience, smsContactId, smsContactName, smsPhone, smsExclusion, smsOptedOut, smsPayload, normalizeSmsMessage, smsSegmentInfo, analyzeSmsAudienceMessage, computeCombinedSummary, computeGroupSummary, BulkPreviewInfo, parseBulkPreviewResponse, } from './sms-campaign.model';
 
 @Component({
+  host: { 'data-crm-error-scope': '' },
   selector: 'app-sms-campaigns',
-  imports: [SmsSenderSelectorComponent, SmsTriggersComponent, TabSectionHeadingComponent, CrmHistoryTabsComponent, JsonPipe, DecimalPipe, FormsModule, ButtonModule, SwitchModule, DateTimePickerModule, DropDownListModule, MultiSelectModule, GridModule, TextBoxModule, TabModule, DialogModule, SmsTemplatesComponent,],
+  imports: [CrmFieldErrorDirective, SmsInsightsComponent, SmsTrackingCampaignComponent, SmsSenderSelectorComponent, SmsTriggersComponent, TabSectionHeadingComponent, CrmHistoryTabsComponent, JsonPipe, DecimalPipe, FormsModule, ButtonModule, SwitchModule, DateTimePickerModule, DropDownListModule, MultiSelectModule, GridModule, TextBoxModule, TabModule, DialogModule, SmsTemplatesComponent,],
   providers: [PageService, SortService, CheckBoxSelectionService],
   templateUrl: './sms-campaigns.component.html',
   styleUrl: './sms-campaigns.component.css',
@@ -47,6 +52,91 @@ export class SmsCampaignsComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private organizationId = '';
+  trackingCampaignId = '';
+  private outreachCampaignId = '';
+  readonly trackedPreview = signal('');
+  readonly trackingPreviewLoading = signal(false);
+  readonly trackingPreviewError = signal('');
+  readonly trackedCredits = signal<number | null>(null);
+  private trackingPreviewVersion = 0;
+  readonly lastTrackingId = signal('');
+
+  changeTrackingCampaign(value: string): void {
+    this.trackingCampaignId = value;
+    this.outreachCampaignId = '';
+    this.invalidateTrackingPreview();
+  }
+
+  private invalidateTrackingPreview(): void {
+    ++this.trackingPreviewVersion;
+    this.trackingPreviewLoading.set(false);
+    this.trackedPreview.set('');
+    this.trackedCredits.set(null);
+    this.trackingPreviewError.set('');
+    this.bulkPreview.set(null);
+  }
+
+  private usesServerAudience(): boolean {
+    // The bulk group endpoint does not personalize contact placeholders.
+    return this.recipientType === 'all' && !/{{\s*(first_name|last_name|phone)\s*}}/i.test(this.body);
+  }
+
+  private trackingFields() {
+    return this.trackingCampaignId ? { ...smsTrackingResource(this.trackingCampaignId),
+      ...(this.outreachCampaignId ? { text_message_campaign_id: this.outreachCampaignId } : {}) } : {};
+  }
+
+  async previewTracking(): Promise<boolean> {
+    const version = ++this.trackingPreviewVersion;
+    this.trackingPreviewError.set('');
+    if (!this.trackingCampaignId) return true;
+    this.trackingPreviewLoading.set(true);
+    this.trackedPreview.set('');
+    this.trackedCredits.set(null);
+    try {
+      this.assertContext();
+      if (this.usesServerAudience() && !this.schedule) {
+        await this.fetchBulkPreview();
+        if (version !== this.trackingPreviewVersion) return false;
+        const preview = this.bulkPreview();
+        if (!preview?.bodyPreview || preview.trackingStatus !== 'tracked' || !preview.campaignId) {
+          throw new Error(this.bulkPreviewError() || 'Tracked preview is unavailable. Please contact support before sending.');
+        }
+        this.outreachCampaignId = preview.campaignId;
+        this.trackedPreview.set(preview.bodyPreview);
+        this.trackedCredits.set(preview.estimatedCredits);
+      } else {
+        const recipients = this.eligible().length ? this.eligible() : [{}];
+        const bodies = new Map<string, number>();
+        for (const contact of recipients) {
+          const body = smsPayload(this.body.trim(), contact, this.organizationName, this.sender).body;
+          bodies.set(body, (bodies.get(body) || 0) + 1);
+        }
+        let credits = 0;
+        for (const [body, count] of bodies) {
+          const response = await firstValueFrom(this.outreach.previewTextMessage(this.organizationId, { body, ...this.trackingFields() }));
+          if (version !== this.trackingPreviewVersion) return false;
+          this.assertContext();
+          const preview = objectFromApi<SmsRecord>(response);
+          const tracking = preview['tracking'] as SmsRecord | undefined;
+          if (preview['preview_only'] !== true || tracking?.['status'] !== 'tracked' || !tracking['text_message_campaign_id'] || !preview['body_preview']) {
+            throw new Error('Tracked preview is unavailable. Please contact support before sending.');
+          }
+          this.outreachCampaignId = String(tracking['text_message_campaign_id']);
+          if (!this.trackedPreview()) this.trackedPreview.set(String(preview['body_preview']));
+          const units = Number(preview['credits_per_recipient']);
+          if (!Number.isFinite(units) || units < 1) throw new Error('Unable to verify SMS credits.');
+          credits += units * count;
+        }
+        this.trackedCredits.set(this.eligible().length ? credits : 0);
+      }
+      if (this.trackedPreview().length > 1600) throw new Error('The tracked message exceeds 1600 characters. Shorten it before sending.');
+      return true;
+    } catch (error) {
+      if (version === this.trackingPreviewVersion) this.trackingPreviewError.set(errorMessage(error, 'Unable to preview tracking. Retry before sending.', true));
+      return false;
+    } finally { if (version === this.trackingPreviewVersion) this.trackingPreviewLoading.set(false); }
+  }
   private audienceVersion = 0;
   readonly timeZone = signal<string | null>(null);
   readonly displayTime = smsDisplayTime;
@@ -167,7 +257,7 @@ export class SmsCampaignsComponent implements OnInit {
   private readonly senderSignature = signal('');
   readonly sendersReady = signal(true);
   get sender(): string { return this.senderSignature(); }
-  set sender(value: string) { this.senderSignature.set(value || ''); }
+  set sender(value: string) { this.senderSignature.set(value || ''); this.invalidateTrackingPreview(); }
   private readonly messageBody = signal('');
   get body(): string {
     return this.messageBody();
@@ -175,6 +265,7 @@ export class SmsCampaignsComponent implements OnInit {
 
   set body(value: string) {
     this.messageBody.set(value);
+    this.invalidateTrackingPreview();
   }
 
   triggerMode = false;
@@ -197,6 +288,7 @@ export class SmsCampaignsComponent implements OnInit {
   );
 
   readonly creditsRequired = computed(() => {
+    if (this.trackedCredits() !== null) return this.trackedCredits()!;
     if (this.recipientType === 'all' && this.bulkPreview()) {
       return this.bulkPreview()!.estimatedCredits;
     }
@@ -209,6 +301,8 @@ export class SmsCampaignsComponent implements OnInit {
   readonly saveTemplateDialog = signal(false);
   readonly detail = signal<SmsRecord | null>(null);
   readonly detailLoading = signal(false);
+  readonly detailError = signal('');
+  private detailRequestVersion = 0;
   readonly historyContact = signal<SmsRecord | null>(null);
   readonly history = signal<SmsRecord[]>([]);
   readonly historyLoading = signal(false);
@@ -232,6 +326,7 @@ export class SmsCampaignsComponent implements OnInit {
     { label: 'Last Name', value: '{{last_name}}' },
     { label: 'Organization', value: '{{organization_name}}' },
     { label: 'Phone', value: '{{phone}}' },
+    { label: 'Donation link', value: '{{donation_link}}' },
   ];
 
   ngOnInit(): void {
@@ -244,7 +339,7 @@ export class SmsCampaignsComponent implements OnInit {
         return;
       }
       this.view.set(this.standaloneComposer ? (tab === 'templates' ? 'templates' : 'compose') :
-        (['scheduled', 'sent', 'templates'].includes(tab) ? tab : 'scheduled'));
+        (['scheduled', 'sent', 'templates', 'insights'].includes(tab) ? tab : 'scheduled'));
       if (!this.support) this.loadTemplates();
       const templateName = params.get('template');
       if (templateName && !this.body) {
@@ -310,6 +405,14 @@ export class SmsCampaignsComponent implements OnInit {
     }
   }
 
+  private deliveryOutcomeIsUnconfirmed(error: unknown): boolean {
+    if (error instanceof Error) return false;
+    if (typeof error !== 'object' || error === null) return true;
+
+    const status = Number((error as Record<string, unknown>)['status']);
+    return !Number.isFinite(status) || status === 0 || status >= 500;
+  }
+
   private showError(error: unknown): void {
     this.error.set(errorMessage(error, 'Unable to complete this operation. Please retry.', true));
   }
@@ -347,6 +450,7 @@ export class SmsCampaignsComponent implements OnInit {
   }
 
   async updateAudience(): Promise<void> {
+    this.invalidateTrackingPreview();
     const version = ++this.audienceVersion;
     this.audienceLoading.set(true);
     this.audienceError.set('');
@@ -434,7 +538,8 @@ export class SmsCampaignsComponent implements OnInit {
   }
 
   async fetchBulkPreview(): Promise<void> {
-    if (this.recipientType !== 'all' || !this.body.trim()) return;
+    if (!this.usesServerAudience() || !this.body.trim()) return;
+    const version = this.trackingPreviewVersion;
     this.bulkPreviewLoading.set(true);
     this.bulkPreviewError.set('');
     try {
@@ -444,10 +549,12 @@ export class SmsCampaignsComponent implements OnInit {
           preview_only: true,
           group_type: 'all',
           country_code: 'US',
-          body: this.body.trim(),
+          body: smsPayload(this.body.trim(), {}, this.organizationName, this.sender).body,
+          ...this.trackingFields(),
         }),
       );
       this.assertContext();
+      if (version !== this.trackingPreviewVersion) return;
       const preview = parseBulkPreviewResponse(response, this.eligible().length);
       this.bulkPreview.set(preview);
     } catch (error) {
@@ -471,9 +578,17 @@ export class SmsCampaignsComponent implements OnInit {
       return;
     }
 
+    if (this.trackingCampaignId) {
+      this.busy.set(true);
+      const validPreview = await this.previewTracking();
+      this.busy.set(false);
+      if (!validPreview) return;
+    }
     if (this.hasInsufficientCredits()) {
       this.showInsufficientCreditsDialog.set(true);
-      this.error.set(`Insufficient SMS credits. Required: ${this.creditsRequired().toLocaleString()}, Available: ${this.availableCredits().toLocaleString()}. Add ${this.additionalCreditsNeeded().toLocaleString()} credits to continue.`,);
+      this.error.set(
+        `You do not have enough SMS credits to send these text messages. This send requires ${this.creditsRequired().toLocaleString()} SMS credits, but only ${this.availableCredits().toLocaleString()} are available. Add SMS credits, reduce the number of recipients, or shorten your message and try again.`,
+      );
       return;
     }
 
@@ -490,7 +605,7 @@ export class SmsCampaignsComponent implements OnInit {
     const payloads = recipients.map((contact) => smsPayload(this.body.trim(), contact, this.organizationName.trim(), this.sender),);
     this.busy.set(true);
     try {
-      if (this.recipientType === 'all' && !this.bulkPreview() && !scheduled) {
+      if (this.usesServerAudience() && !this.bulkPreview() && !scheduled) {
         try {
           await this.fetchBulkPreview();
         } catch {
@@ -499,58 +614,41 @@ export class SmsCampaignsComponent implements OnInit {
       }
       this.assertContext();
       const analysis = this.messageAnalysis();
-      const serverPreview = this.recipientType === 'all' ? this.bulkPreview() : null;
+      const serverPreview = this.usesServerAudience() ? this.bulkPreview() : null;
       const recipientCount = serverPreview ? serverPreview.eligibleRecipients : recipients.length;
       const segmentsCount = serverPreview ? serverPreview.segmentsPerRecipient : analysis.segmentsPerRecipient;
-      const confirmationText = [`Ready to ${scheduled ? 'Schedule' : 'Send'} SMS Outreach?`, `Recipients: ${recipientCount.toLocaleString()} eligible contacts${serverPreview ? ' (Server Verified)' : ''}`, this.recipientType === 'all' ? 'Audience: All Contacts' : `Selected donor groups: ${this.selectedGroupIds.length}`, `Message segments: ${segmentsCount}`, `SMS credits required: ${this.creditsRequired().toLocaleString()}`, this.creditBalanceKnown() ? `Available credits: ${this.availableCredits().toLocaleString()}` : 'Available balance: checked by server', this.creditBalanceKnown() ? `Estimated credits remaining: ${this.creditsRemaining().toLocaleString()}` : '', scheduled ? `Delivery: ${this.displayTime(scheduledAt, this.timeZone())}` : '', `\nMessage preview:\n${payloads[0]?.body || this.body}`].filter(Boolean).join('\n');
-      if (!(await confirmAction(confirmationText))) return;
+      const confirmationText = [`Ready to ${scheduled ? 'Schedule' : 'Send'} SMS Outreach?`, `Recipients: ${recipientCount.toLocaleString()} eligible contacts${serverPreview ? ' (Server Verified)' : ''}`, this.recipientType === 'all' ? 'Audience: All Contacts' : `Selected donor groups: ${this.selectedGroupIds.length}`, `Message segments: ${segmentsCount}`, `SMS credits required: ${this.creditsRequired().toLocaleString()}`, this.creditBalanceKnown() ? `Available credits: ${this.availableCredits().toLocaleString()}` : 'Available balance: checked by server', this.creditBalanceKnown() ? `Estimated credits remaining: ${this.creditsRemaining().toLocaleString()}` : '', scheduled ? `Delivery: ${this.displayTime(scheduledAt, this.timeZone())}` : '', `\nMessage preview:\n${this.trackedPreview() || payloads[0]?.body || this.body}`].filter(Boolean).join('\n');
+      if (!(await confirmAction(confirmationText, { cssClass: 'platform-dialog-accent-header' }))) return;
       this.assertContext();
       if (scheduled && new Date(scheduledAt!).getTime() <= Date.now())
         throw new Error('Delivery time has passed. Select a future time.');
       let succeededCount = 0;
-      if (scheduled) {
-        for (const payload of payloads) {
-          try {
-            await firstValueFrom(
-              this.outreach.scheduleTextMessage(this.organizationId, {
-                ...payload,
-                scheduled_at_utc: scheduledAt,
-                ScheduledAtUtc: scheduledAt,
-                time_zone: this.timeZone(),
-                selected_group_ids: [...this.selectedGroupIds],
-                recipient_count: recipients.length,
-                estimated_sms_segments: analysis.segmentsPerRecipient,
-                estimated_sms_credits: this.creditsRequired(),
-                status: 'Scheduled',
-              }),
-            );
-            succeededCount++;
-          } catch {
-            throw new Error(
-              `${succeededCount} of ${payloads.length} schedules confirmed. The last request has an unknown outcome. Check Scheduled before retrying to avoid duplicates.`,
-            );
-          }
-        }
-      } else if (this.recipientType === 'all') {
-        await firstValueFrom(
-          this.outreach.sendBulkTextMessages(this.organizationId, {
-            preview_only: false,
-            group_type: 'all',
-            country_code: 'US',
-            body: this.body.trim(),
-          }),
-        );
-
+      let response: unknown;
+      const tracking = this.trackingFields();
+      if (this.usesServerAudience() && !scheduled) {
+        response = await firstValueFrom(this.outreach.sendBulkTextMessages(this.organizationId, {
+          preview_only: false, group_type: 'all', country_code: 'US',
+          body: smsPayload(this.body.trim(), {}, this.organizationName, this.sender).body, ...tracking,
+        }));
         succeededCount = serverPreview?.eligibleRecipients ?? recipients.length;
-      } else {
-        await firstValueFrom(payloads.length === 1 ? this.outreach.sendTextMessage(this.organizationId, payloads[0]) : this.outreach.sendBulkTextMessages(this.organizationId, {
-          preview_only: false,
-          country_code: 'US',
-          messages: payloads,
-        }),
-        );
+      } else if (payloads.length > 1) {
+        // Bulk scheduling is supported by the same backend outbox and one retry key.
+        response = await firstValueFrom(this.outreach.sendBulkTextMessages(this.organizationId, {
+          preview_only: false, country_code: 'US', messages: payloads, ...tracking,
+          ...(scheduled ? { scheduled_at_utc: scheduledAt } : {}),
+        }));
         succeededCount = payloads.length;
+      } else {
+        const payload = { ...payloads[0], ...tracking, ...(scheduled ? { scheduled_at_utc: scheduledAt } : {}) };
+        response = await firstValueFrom(scheduled
+          ? this.outreach.scheduleTextMessage(this.organizationId, payload)
+          : this.outreach.sendTextMessage(this.organizationId, payload));
+        succeededCount = 1;
       }
+      const accepted = objectFromApi<SmsRecord>(response);
+      const acceptedTracking = accepted['tracking'] as SmsRecord | undefined;
+      this.lastTrackingId.set(String(acceptedTracking?.['text_message_campaign_id'] || this.outreachCampaignId));
+
 
       const totalTargeted = serverPreview?.totalContacts ?? this.audience().length;
       const skipped = serverPreview?.excludedCount ?? this.excluded().length;
@@ -573,6 +671,7 @@ export class SmsCampaignsComponent implements OnInit {
       // Only the authoritative credit balance may change available credits.
       this.notice.set(scheduled ? 'SMS outreach scheduled.' : 'SMS request accepted. Check Sent for delivery status.');
       this.body = '';
+      this.changeTrackingCampaign('');
       this.selectedGroupIds = [];
       this.recipientType = 'managed';
       this.audience.set([]);
@@ -597,7 +696,7 @@ export class SmsCampaignsComponent implements OnInit {
     if (this.busy() || !message['id']) return;
     this.busy.set(true);
     try {
-      if (!(await confirmAction('Cancel scheduled SMS? This removes the message from the delivery queue.',))) return;
+      if (!(await confirmAction('Cancel scheduled SMS? This removes the message from the delivery queue.', { cssClass: 'platform-dialog-accent-header' },))) return;
       this.assertContext();
       await firstValueFrom(this.outreach.cancelTextMessage(this.organizationId, String(message['id'])),);
       this.notice.set('Scheduled SMS cancelled.');
@@ -611,7 +710,13 @@ export class SmsCampaignsComponent implements OnInit {
 
   openReschedule(message: SmsRecord): void {
     this.rescheduleTarget.set(message);
-    this.rescheduleBody = String(message['body']);
+    const messageId = String(message['id']);
+    const campaign = message['TextMessageCampaignID'] || message['text_message_campaign_id'];
+    this.rescheduleBody = String(message['body']).replace(/https:\/\/[^\s<>"']+/g, link => {
+      // A replacement receives a new message ID; never retain the old redirect.
+      if (!campaign) return link;
+      return smsTrackingLinkMessageId(link) === messageId.toLowerCase() ? '{{donation_link}}' : link;
+    });
     this.rescheduleAt = smsPickerTime(message['scheduledDate'] as Date | null, this.timeZone());
     this.rescheduleCancelled = false;
   }
@@ -632,10 +737,25 @@ export class SmsCampaignsComponent implements OnInit {
     }
     this.busy.set(true);
     try {
-      if (!(await confirmAction('Replace this scheduled SMS with the edited message and delivery time?',))) return;
+      if (!(await confirmAction('Replace this scheduled SMS with the edited message and delivery time?', { cssClass: 'platform-dialog-accent-header' },))) return;
       this.assertContext();
       if (new Date(date).getTime() <= Date.now())
         throw new Error('Delivery time has passed. Choose a future time.');
+      const campaignId = String(target['TextMessageCampaignID'] || target['text_message_campaign_id'] || '');
+      const tracking = campaignId ? {
+        text_message_campaign_id: campaignId,
+        resource_id: String(target['ResourceID'] || target['resource_id'] || ''),
+        resource_type: String(target['ResourceType'] || target['resource_type'] || ''),
+        destination_url: String(target['DestinationUrl'] || target['destination_url'] || ''),
+      } : {};
+      if (campaignId) {
+        const preview = objectFromApi<SmsRecord>(await firstValueFrom(this.outreach.previewTextMessage(
+          this.organizationId, {body: this.rescheduleBody.trim(), ...tracking})));
+        if (preview['preview_only'] !== true || (preview['tracking'] as SmsRecord)?.['status'] !== 'tracked') {
+          throw new Error('Unable to verify replacement tracking. The original message has not been cancelled.');
+        }
+        this.assertContext();
+      }
       if (!this.rescheduleCancelled) {
         await firstValueFrom(this.outreach.cancelTextMessage(this.organizationId, String(target['id'])),);
         this.rescheduleCancelled = true;
@@ -649,6 +769,7 @@ export class SmsCampaignsComponent implements OnInit {
         ),
         scheduled_at_utc: date,
         ScheduledAtUtc: date,
+        ...tracking,
       }),
       );
       this.rescheduleTarget.set(null);
@@ -664,11 +785,17 @@ export class SmsCampaignsComponent implements OnInit {
   }
 
   async showDetails(message: SmsRecord): Promise<void> {
-    this.detail.set(message);
-    this.detailLoading.set(true);
+    const requestVersion = ++this.detailRequestVersion;
+    const selected = normalizeSmsMessage(message);
+    const messageId = String(selected['id'] ?? '').trim();
+    this.detail.set(selected);
+    this.detailError.set('');
+    this.detailLoading.set(!!messageId);
+    if (!messageId) return;
+
     try {
       this.assertContext();
-      const response = await firstValueFrom(this.outreach.getTextMessage(this.organizationId, String(message['id'])),);
+      const response = await firstValueFrom(this.outreach.getTextMessage(this.organizationId, messageId));
       const result = objectFromApi<SmsRecord>(
         response,
         'send_text_message',
@@ -676,13 +803,25 @@ export class SmsCampaignsComponent implements OnInit {
         'message',
         'data',
       );
-      if (this.detail()?.['id'] === message['id'])
-        this.detail.set(normalizeSmsMessage({ ...message, ...result }));
+      if (requestVersion === this.detailRequestVersion && this.detail()?.['id'] === messageId) {
+        this.detail.set(normalizeSmsMessage({ ...selected, ...result }));
+      }
     } catch (error) {
-      this.showError(error);
+      if (requestVersion === this.detailRequestVersion && this.detail()?.['id'] === messageId) {
+        this.detailError.set(
+          errorMessage(error, 'Unable to load SMS delivery details.'),
+        );
+      }
     } finally {
-      this.detailLoading.set(false);
+      if (requestVersion === this.detailRequestVersion) this.detailLoading.set(false);
     }
+  }
+
+  closeDetails(): void {
+    ++this.detailRequestVersion;
+    this.detailLoading.set(false);
+    this.detailError.set('');
+    this.detail.set(null);
   }
 
   async showHistory(contact: SmsRecord): Promise<void> {
@@ -705,7 +844,7 @@ export class SmsCampaignsComponent implements OnInit {
     if (this.busy() || !smsContactId(contact) || !smsPhone(contact)) return;
     this.busy.set(true);
     try {
-      if (!(await confirmAction(optIn ? `Confirm that ${smsContactName(contact)} has explicitly agreed to receive SMS. Record this consent?` : `Record SMS opt-out for ${smsContactName(contact)}?`)))
+      if (!(await confirmAction(optIn ? `Confirm that ${smsContactName(contact)} has explicitly agreed to receive SMS. Record this consent?` : `Record SMS opt-out for ${smsContactName(contact)}?`, { cssClass: 'platform-dialog-accent-header' })))
         return;
       this.assertContext();
       const request = {

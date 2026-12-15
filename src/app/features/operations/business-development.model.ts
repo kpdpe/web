@@ -12,6 +12,7 @@ export const OPPORTUNITY_STAGES = [
   { value: 'nurture', label: 'Nurture' },
 ];
 export interface Opportunity {
+  readonly owner_display_name?: string;
   readonly estimated_annual_revenue?: number | null;
   readonly revenue_currency?: string;
   readonly probability_percent?: number | null;
@@ -61,6 +62,7 @@ export interface OpportunityPage {
   readonly runway: string;
 }
 export interface OpportunitySave {
+  readonly complete_and_schedule?: boolean;
   readonly estimated_annual_revenue?: number | null;
   readonly revenue_currency?: string;
   readonly probability_percent?: number | null;
@@ -90,6 +92,7 @@ export interface OpportunitySave {
   readonly close_reason: string;
   readonly linked_account_id: string;
   readonly assignment: string;
+  readonly assigned_owner_id?: string;
   readonly note: string;
 }
 export function validateOpportunity(row: Opportunity): Opportunity {
@@ -124,9 +127,15 @@ export function validateOpportunity(row: Opportunity): Opportunity {
   ) {
     throw new Error('Opportunity data is incomplete. Refresh the pipeline.');
   }
-  if ((row.estimated_annual_revenue!=null&&(!Number.isFinite(row.estimated_annual_revenue)||row.estimated_annual_revenue<0||! /^[A-Z]{3}$/.test(row.revenue_currency||''))) ||
-      (row.probability_percent!=null&&(!Number.isFinite(row.probability_percent)||row.probability_percent<0||row.probability_percent>100)) ||
-      (row.follow_up_status!==undefined&&!['scheduled','completed','cancelled'].includes(row.follow_up_status)))
+  // Incomplete historical estimates are visible for correction, but never counted as weighted.
+  if (
+    (row.estimated_annual_revenue != null && typeof row.estimated_annual_revenue !== 'number') ||
+    (row.probability_percent != null && typeof row.probability_percent !== 'number') ||
+    (row.revenue_currency != null && typeof row.revenue_currency !== 'string') ||
+    (row.owner_display_name != null && typeof row.owner_display_name !== 'string') ||
+    (row.follow_up_status !== undefined &&
+      !['scheduled', 'completed', 'cancelled'].includes(row.follow_up_status))
+  )
     throw new Error('Opportunity tracking data is invalid. Refresh the pipeline.');
   if (row.kind === 'partnership') {
     const partnerFields = [
@@ -155,25 +164,39 @@ export function validateOpportunityPage(page: OpportunityPage): OpportunityPage 
 export function opportunityOpen(row: Opportunity): boolean {
   return row.stage !== 'won' && row.stage !== 'lost';
 }
-export function followUpState(row: Opportunity, now: number): string {
-  if(row.follow_up_status==='completed') return 'Completed';
-  if(row.follow_up_status==='cancelled') return 'Cancelled';
+export function followUpState(row: Opportunity, now: number, windowDays?: number): string {
+  if (row.follow_up_status === 'completed') return 'Completed';
+  if (row.follow_up_status === 'cancelled') return 'Cancelled';
   if (!opportunityOpen(row)) return 'Closed';
-  if (!row.follow_up_date) return 'Not scheduled';
+  if (
+    !row.follow_up_date ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(row.follow_up_date) ||
+    !Number.isFinite(Date.parse(row.follow_up_date)) ||
+    new Date(row.follow_up_date).toISOString().slice(0, 10) !== row.follow_up_date
+  )
+    return 'Not scheduled';
   const today = organizationDay(new Date(now).toISOString(), row.time_zone);
   if (!today) return 'Time zone required';
   return row.follow_up_date < today
     ? 'Overdue'
     : row.follow_up_date === today
       ? 'Due today'
-      : 'Upcoming';
+      : windowDays !== undefined &&
+          Date.parse(row.follow_up_date) - Date.parse(today) > windowDays * 86400000
+        ? 'Later'
+        : 'Upcoming';
 }
 export function opportunityAttention(row: Opportunity, now: number): string[] {
   if (!opportunityOpen(row)) return [];
   const issues: string[] = [];
   if (!row.owner_id) issues.push('Assign an owner');
   if (!row.next_action.trim()) issues.push('Set a next action');
-  if (!row.follow_up_date || row.follow_up_status==='completed' || row.follow_up_status==='cancelled') issues.push('Schedule next follow-up');
+  if (
+    !row.follow_up_date ||
+    row.follow_up_status === 'completed' ||
+    row.follow_up_status === 'cancelled'
+  )
+    issues.push('Schedule next follow-up');
   if (followUpState(row, now) === 'Overdue') issues.push('Follow-up overdue');
   if (!row.email && !row.phone) issues.push('Contact information missing');
   return issues;

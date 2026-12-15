@@ -1,8 +1,20 @@
+import { CrmOutreachService } from '../crm/crm-outreach.service';
+import { arrayFromApi } from '../crm/crm.service';
+import { instagramImageUrlError } from '../crm/social-post.model';
+import { DropDownListModule } from '@syncfusion/ej2-angular-dropdowns';
+import { appEnvironment, emailBuilderEnabledForOrganization } from '../../core/config/app-environment';
+import { EmailBuilderComponent } from '../../shared/email-builder/email-builder.component';
+import { EmailDocument, EmailResourceOption, validateEmail } from '../../shared/email-builder/email-document';
+import { EmailResourceCatalogService } from '../../shared/email-builder/email-resource-catalog.service';
+import { canConvertPlainEmail, plainEmailDocument, journeyEmailSavePayload } from '../../shared/email-builder/email-journey-draft';
+import { firstValueFrom } from 'rxjs';
 import { organizationIdFor } from '../../core/auth/auth-session.service';
 import { confirmAction } from '../../shared/ui/confirm-action';
 import { EventService, EventRecord, objectFromApi } from '../event/event.service';
 import {
   Component,
+  ChangeDetectorRef,
+  Injector,
   Input,
   Output,
   EventEmitter,
@@ -10,6 +22,7 @@ import {
   inject,
   DestroyRef,
 } from '@angular/core';
+import { EmailPreviewPipe } from '../../shared/ui/email-preview.pipe';
 import { CurrencyPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule, CheckBoxModule } from '@syncfusion/ej2-angular-buttons';
@@ -28,10 +41,17 @@ type Item = Record<string, any> & {
   working?: any;
   locked?: any;
   asset_id?: any;
+  editor_json?: any;
+  editor_revision?: any;
+  editor_pending?: any;
+  editor_converted_plain_text?: any;
   approved?: any;
   title?: any;
   subject?: any;
   platform?: any;
+  connection_id?: any;
+  page_id?: any;
+  image_url?: any;
   content?: any;
   description?: any;
   body?: any;
@@ -43,6 +63,9 @@ type Item = Record<string, any> & {
 @Component({
   selector: 'app-outreach-assets',
   imports: [
+    EmailBuilderComponent,
+    EmailPreviewPipe,
+    DropDownListModule,
     CurrencyPipe,
     FormsModule,
     ButtonModule,
@@ -60,10 +83,88 @@ export class OutreachAssetsComponent implements OnChanges {
   @Input() busy = false;
   @Input() scheduled = false;
   @Output() schedule = new EventEmitter<Item>();
+  private readonly changeDetector = inject(ChangeDetectorRef, { optional: true });
+  private readonly injector = inject(Injector);
   private readonly campaigns = inject(CampaignService);
   private readonly events = inject(EventService);
   private readonly sessions = inject(AuthSessionService);
   private readonly destroy = inject(DestroyRef);
+  private readonly socialOutreach = inject(CrmOutreachService);
+  socialConnections: { id: string; name: string }[] = [];
+  socialPages: { id: string; name: string }[] = [];
+  readonly socialFields = { text: 'name', value: 'id' };
+  socialLoading = false;
+  socialError = '';
+  private socialRequest = 0;
+
+  async loadSocialConnections(): Promise<void> {
+    const editing = this.editing;
+    const session = this.sessions.session();
+    if (!editing || !session) { this.socialError = 'Sign in to select a connected account.'; return; }
+    const organization = organizationIdFor(session);
+    const request = ++this.socialRequest;
+    this.socialConnections = []; this.socialPages = []; this.socialError = ''; this.socialLoading = true;
+    try {
+      const response = await firstValueFrom(this.socialOutreach.getSocialConnections(organization).pipe(takeUntilDestroyed(this.destroy)));
+      if (request !== this.socialRequest || this.editing !== editing || organizationIdFor(this.sessions.session()) !== organization) return;
+      this.socialConnections = arrayFromApi<Record<string, unknown>>(response, 'social_connections', 'connections')
+        .filter(connection => String(connection['platform'] || connection['Platform']).toLowerCase() === editing.platform &&
+          String(connection['status'] || connection['Status']).toLowerCase() === 'connected')
+        .map(connection => ({ id: String(connection['social_connection_id'] || connection['SocialConnectionID'] || ''),
+          name: String(connection['display_name'] || connection['DisplayName'] || connection['platform'] || '') }));
+      if (!this.socialConnections.some(connection => connection.id === this.editValue.connection_id)) {
+        this.editValue.connection_id = this.socialConnections.length === 1 ? this.socialConnections[0].id : '';
+        this.editValue.page_id = '';
+      }
+      if (!this.socialConnections.length) this.socialError = 'Connect an account for this platform in the nonprofit’s Social Posting settings.';
+      if (this.editValue.connection_id) await this.loadSocialPages(false);
+    } catch {
+      if (request === this.socialRequest && this.editing === editing && organizationIdFor(this.sessions.session()) === organization) this.socialError = 'Connected accounts could not be loaded. Close and reopen this editor to retry.';
+    } finally {
+      if (request === this.socialRequest) this.socialLoading = false;
+      this.changeDetector?.markForCheck();
+    }
+  }
+
+  async loadSocialPages(clear = true): Promise<void> {
+    const editing = this.editing;
+    const session = this.sessions.session();
+    if (!editing || !session) return;
+    if (clear) this.editValue.page_id = '';
+    this.socialPages = [];
+    const request = ++this.socialRequest;
+    this.socialLoading = false;
+    this.socialError = '';
+    if (!['facebook', 'linkedin'].includes(editing.platform)) return;
+    const connection = this.editValue.connection_id;
+    if (!connection) return;
+    const organization = organizationIdFor(session);
+    this.socialLoading = true; this.socialError = '';
+    try {
+      const response = await firstValueFrom(this.socialOutreach.getSocialConnection(organization, connection).pipe(takeUntilDestroyed(this.destroy)));
+      if (request !== this.socialRequest || this.editing !== editing || organizationIdFor(this.sessions.session()) !== organization) return;
+      this.socialPages = arrayFromApi<Record<string, unknown>>(response, editing.platform === 'facebook' ? 'facebook_pages' : 'linkedin_pages')
+        .map(page => ({ id: String(page['ID'] || page['id'] || ''), name: String(page['Name'] || page['name'] || '') }));
+      if (!this.socialPages.some(page => page.id === this.editValue.page_id))
+        this.editValue.page_id = this.socialPages.length === 1 ? this.socialPages[0].id : '';
+      if (!this.socialPages.length) this.socialError = 'No manageable nonprofit Pages were found for this account.';
+    } catch {
+      if (request === this.socialRequest && this.editing === editing && organizationIdFor(this.sessions.session()) === organization) this.socialError = 'Pages could not be loaded. Check the account connection and try again.';
+    } finally {
+      if (request === this.socialRequest) this.socialLoading = false;
+      this.changeDetector?.markForCheck();
+    }
+  }
+
+  socialValidation(item: Item): string {
+    if (!['facebook', 'instagram', 'threads', 'x', 'linkedin'].includes(item.platform))
+      return 'TikTok requires its video composer and privacy consent. Deselect it to schedule the other posts.';
+    if (!item.connection_id) return 'Edit each social post and select a connected nonprofit account.';
+    if (['facebook', 'linkedin'].includes(item.platform) && !item.page_id) return 'Select the nonprofit Page for each Facebook or LinkedIn post.';
+    if (item.platform === 'instagram') return instagramImageUrlError(item.image_url || '');
+    return '';
+  }
+
   original: Item = {};
   working: Item = {};
   loaded: Item | null = null;
@@ -75,9 +176,66 @@ export class OutreachAssetsComponent implements OnChanges {
   editing: Item | null = null;
   editValue: Item = {};
   editError = '';
+  editDocument: EmailDocument | null = null;
+  editDocumentError = '';
+  private convertedPlainText = false;
+  editorResources: EmailResourceOption[] = [];
+  editorResourcesLoading = false;
+  editorResourcesError = '';
+  private readonly resourceRequests = new Set<string>();
+  private readonly resourceLoaded = new Set<string>();
+  get mediaEnabled(): boolean {
+    const session = this.sessions.session();
+    return !!session && appEnvironment.emailMediaOrganizations?.includes(organizationIdFor(session)) === true;
+  }
+  get editorEnabled(): boolean {
+    const session = this.sessions.session();
+    return !!session && emailBuilderEnabledForOrganization(organizationIdFor(session));
+  }
+  get canConvertEmail(): boolean { return this.editValue.key === 'emails' && !this.editing?.editor_json && canConvertPlainEmail(this.editValue.content); }
+  async startVisualEmail(): Promise<void> {
+    if (!this.editorEnabled || this.busy || this.locked || !this.canConvertEmail) return;
+    const editing = this.editing;
+    if (!await confirmAction('Convert this plain-text email to editable blocks? The original body will be retained.')) return;
+    if (this.destroy.destroyed || !editing || this.editing !== editing || this.busy || this.locked || !this.editorEnabled) return;
+    this.editDocument = plainEmailDocument(this.editValue.content);
+    this.convertedPlainText = true;
+    // Notify zoneless Angular after the imperative confirmation callback.
+    this.changeDetector?.markForCheck();
+  }
+  async loadEditorResources(kind: string): Promise<void> {
+    const session = this.sessions.session(); if (!session) return;
+    const organization = organizationIdFor(session); const key = organization + ':' + kind;
+    if (this.resourceRequests.has(key) || this.resourceLoaded.has(key)) return;
+    this.resourceRequests.add(key); this.editorResourcesLoading = true; this.editorResourcesError = '';
+    try {
+      const options = await firstValueFrom(this.injector.get(EmailResourceCatalogService).load(organization, kind).pipe(takeUntilDestroyed(this.destroy)));
+      const current = this.sessions.session();
+      if (!current || organizationIdFor(current) !== organization) return;
+      this.editorResources = [...this.editorResources.filter(row => row.kind !== kind), ...options];
+      this.resourceLoaded.add(key);
+    } catch { this.editorResourcesError = 'Resources could not be loaded. Select the block again to retry.'; }
+    finally { this.resourceRequests.delete(key); this.editorResourcesLoading = this.resourceRequests.size > 0; }
+  }
+  private saveEditorDraft(): void {
+    if (!this.editing || !this.editDocument || !this.editorEnabled) return;
+    const action = (this.working.actions || []).find((item: Item) => item.action_type === 'edit_outreach_assets');
+    if (!action) { this.editError = 'Reopen the latest outreach review to save this draft.'; return; }
+    try {
+      const payload = journeyEmailSavePayload(this.editing, this.editValue, this.editDocument, this.convertedPlainText);
+      // Retain a recovery copy without claiming a successful server save or advancing revision.
+      Object.assign(this.editing, { editor_json: payload['editor_json'], subject: payload['subject'], editor_pending: true,
+        editor_converted_plain_text: this.convertedPlainText, week_number: payload['week_number'] });
+      this.task(this.editing).day_number = payload['day_number'];
+      this.persist();
+      this.editing = null;
+      this.schedule.emit({ ...action, label: 'Save email draft', payload: { ...action.payload, ...payload } });
+    } catch (error) { this.editError = error instanceof Error ? error.message : 'Unable to prepare the email draft.'; }
+  }
   imageFailed = false;
   channels = [
     { key: 'emails', title: 'CRM Email Assets', icon: 'bi-envelope' },
+    { key: 'sms_messages', title: 'SMS Text Message Assets', icon: 'bi-chat-dots' },
     { key: 'social_posts', title: 'Social Post Assets', icon: 'bi-share' },
   ];
   ngOnChanges(): void {
@@ -89,6 +247,7 @@ export class OutreachAssetsComponent implements OnChanges {
     }
     if (this.loaded === this.data) return;
     this.loaded = this.data;
+    this.editorResources = []; this.resourceLoaded.clear(); this.editorResourcesError = '';
     const result = this.data['result'] || this.data;
     this.original = this.clone(result);
     this.working = this.clone(result);
@@ -199,7 +358,7 @@ export class OutreachAssetsComponent implements OnChanges {
   }
   get groups(): number {
     return new Set(
-      this.items('emails')
+      [...this.items('emails'), ...this.items('sms_messages')]
         .filter((i) => this.selected(i))
         .flatMap((i) => i.donor_groups || []),
     ).size;
@@ -211,7 +370,7 @@ export class OutreachAssetsComponent implements OnChanges {
     return this.task(item).title || item.subject || item.platform || 'Outreach asset';
   }
   preview(item: Item): string {
-    return item.subject || item.content || this.task(item).description || '';
+    return item.subject || item.body || item.content || this.task(item).description || '';
   }
   persist(): void {
     if (!this.storageKey) return;
@@ -274,19 +433,57 @@ export class OutreachAssetsComponent implements OnChanges {
   }
   edit(item: Item, key: string): void {
     if (this.locked) return;
+    ++this.socialRequest;
+    this.socialLoading = false;
+    this.socialError = '';
     this.editing = item;
     this.editError = '';
+    this.editDocument = null; this.editDocumentError = '';
+    this.convertedPlainText = item.editor_converted_plain_text === true;
+    if (key === 'emails' && item.editor_json) {
+      try {
+        const document = JSON.parse(String(item.editor_json)) as EmailDocument;
+        const error = validateEmail(document); if (error) throw new Error(error);
+        this.editDocument = document;
+      } catch { this.editDocumentError = 'This structured draft cannot be opened by this editor version. Original content is preserved.'; }
+    }
     this.editValue = {
       key,
+      platform: item.platform,
+      connection_id: item.connection_id || '',
+      page_id: item.page_id || '',
+      image_url: item.image_url || '',
       subject: item.subject || '',
       content: item.body || item.content || '',
       week_number: item.week_number || this.task(item).week_number || 1,
-      day_number: this.task(item).day_number || 1,
+      day_number: this.task(item).day_number || item.day_number || 1,
     };
+    if (key === 'social_posts') void this.loadSocialConnections();
+  }
+  cancelEdit(): void {
+    // Editor state is a detached draft. Closing must not persist or emit it.
+    this.editing = null;
+    this.editDocument = null;
+    this.editValue = {};
+    this.editError = '';
+    this.editDocumentError = '';
+    this.convertedPlainText = false;
+    ++this.socialRequest;
+  }
+  isHtmlEmail(item: Item): boolean {
+    return !!item.editor_json || /<[A-Za-z!/][^>]*>/.test(String(item.body || ''));
   }
   saveEdit(): void {
     if (!this.editing || this.locked || this.busy) return;
+    if (this.editDocumentError) { this.editError = this.editDocumentError; return; }
+    if (this.editDocument) { this.saveEditorDraft(); return; }
     const v = this.editValue;
+    if (v.key === 'social_posts') {
+      const error = this.socialValidation(v);
+      if (this.socialLoading || this.socialError || error) { this.editError = this.socialError || error || 'Wait for account details to load.'; return; }
+      if (!this.socialConnections.some(connection => connection.id === v.connection_id)) { this.editError = 'Select a connected nonprofit account.'; return; }
+      if (['facebook', 'linkedin'].includes(v.platform) && !this.socialPages.some(page => page.id === v.page_id)) { this.editError = 'Select a manageable nonprofit Page.'; return; }
+    }
     if (
       !v.content.trim() ||
       (v.key === 'emails' && !v.subject.trim()) ||
@@ -301,25 +498,32 @@ export class OutreachAssetsComponent implements OnChanges {
     }
     const item = this.editing!;
     item.week_number = v.week_number;
+    item.day_number = v.day_number;
     this.task(item).week_number = v.week_number;
     this.task(item).day_number = v.day_number;
     if (v.key === 'emails') {
       item.subject = v.subject;
       item.body = v.content;
-    } else item.content = v.content;
+    } else if (v.key === 'sms_messages') item.body = v.content;
+    else { item.content = v.content; item.connection_id = v.connection_id; item.page_id = v.page_id; item.image_url = v.image_url; }
     this.editing = null;
     this.persist();
   }
   get validation(): string {
-    if (this.selectedCount('social_posts'))
-      return 'Social scheduling is not yet implemented in this workflow. Disable social posts to schedule emails.';
+    if (this.items('emails').some(item => this.selected(item) && item.editor_pending))
+      return 'Wait for the email draft to finish saving, then reopen the Journey before scheduling.';
+    for (const post of this.items('social_posts').filter(item => this.selected(item))) {
+      const error = this.socialValidation(post);
+      if (error) return error;
+    }
     if (!this.count) return 'Select at least one outreach asset before scheduling.';
     for (const channel of this.channels)
       for (const item of this.items(channel.key).filter((i) => this.selected(i))) {
         if (
           !item.asset_id ||
           !(item.body || item.content || '').trim() ||
-          (channel.key === 'emails' && !(item.subject || '').trim())
+          (channel.key === 'emails' && !(item.subject || '').trim()) ||
+          (channel.key === 'sms_messages' && (item.body || '').length > 1600)
         )
           return 'Complete the selected asset content before scheduling.';
       }
@@ -339,8 +543,8 @@ export class OutreachAssetsComponent implements OnChanges {
           ...i,
           day_number: this.task(i).day_number,
           approved: true,
-          task_type: key === 'emails' ? 'send_email' : 'social_post',
-          asset_type: key === 'emails' ? 'crm_email' : 'social_post',
+          task_type: key === 'emails' ? 'send_email' : key === 'sms_messages' ? 'send_sms' : 'social_post',
+          asset_type: key === 'emails' ? 'crm_email' : key === 'sms_messages' ? 'sms' : 'social_post',
         }));
     this.schedule.emit({
       ...action,
@@ -348,6 +552,7 @@ export class OutreachAssetsComponent implements OnChanges {
         ...action.payload,
         crm_outreach_assets: selected('emails'),
         social_posts: selected('social_posts'),
+        sms_messages: selected('sms_messages'),
       },
     });
   }

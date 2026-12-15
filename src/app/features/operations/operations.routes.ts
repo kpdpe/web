@@ -1,3 +1,4 @@
+import { modulesForPath } from '../../core/auth/operations-modules';
 import { crmSupportRoutes } from './crm-support.routes';
 import { inject } from '@angular/core';
 import { MarketingEmailsService } from './marketing-emails.service';
@@ -9,8 +10,26 @@ import { operationsAccessGuard } from '../../core/auth/operations-access.guard';
 import { authGuard } from '../../core/auth/auth.guard';
 
 // Module-owned routes; public URL prefix is mounted in app.routes.ts.
-export const routes: Routes = [
+const definitions: Routes = [
   ...crmSupportRoutes,
+  ...(['campaign', 'event', 'store', 'raffle', 'auction', 'class'] as const).map(channel => ({
+    path: CHANNELS[channel].path + '/:organizationId/add',
+    canActivate: [authGuard, platformGrowthGuard],
+    canDeactivate: [(component: import('./campaign-support-editor.page').CampaignSupportEditorPage) => component.canLeave()],
+    loadComponent: () => import('./campaign-support-editor.page').then(m => m.CampaignSupportEditorPage),
+    data: { channelCreate: true, creationChannel: channel, ...(channel === 'event' ? { eventSupport: true } : channel !== 'campaign' ? { channelSupport: channel, channelComponent: channel + '-edit' } : {}) },
+    title: 'Add ' + CHANNELS[channel].singular + ' | GiveAnywhere',
+  })),
+  {
+    path: 'staff', canActivate: [authGuard, platformGrowthGuard],
+    loadComponent: () => import('../staff-member/staff-member-management.page').then(m => m.StaffMemberManagementPage),
+    data: { platformStaff: true }, title: 'Platform Staff Management | GiveAnywhere',
+  },
+  ...['add', 'edit/:staffid'].map(action => ({
+    path: 'staff/:organizationId/' + action, canActivate: [authGuard, platformGrowthGuard],
+    loadComponent: () => import('../staff-member/staff-member-edit.page').then(m => m.StaffMemberEditPage),
+    data: { platformStaff: true }, title: 'Manage Platform Staff | GiveAnywhere',
+  })),
   {
     path: 'marketing/senders/add',
     canActivate: [authGuard, operationsAccessGuard],
@@ -45,6 +64,7 @@ export const routes: Routes = [
   { path: 'classes/:organizationId/:classid/promocodes/add', canActivate: [authGuard, platformGrowthGuard], loadComponent: () => import('./campaign-support-editor.page').then(m => m.CampaignSupportEditorPage), data: {"channelSupport": "class", "channelComponent": "class-promo-code-edit"}, title: 'Class Admin Support | GiveAnywhere' },
   { path: 'classes/:organizationId/:classid/promocodes/edit/:promo_code_id', canActivate: [authGuard, platformGrowthGuard], loadComponent: () => import('./campaign-support-editor.page').then(m => m.CampaignSupportEditorPage), data: {"channelSupport": "class", "channelComponent": "class-promo-code-edit"}, title: 'Class Admin Support | GiveAnywhere' },
   { path: 'classes/:organizationId/:classid/enrollment', canActivate: [authGuard, platformGrowthGuard], loadComponent: () => import('./campaign-support-editor.page').then(m => m.CampaignSupportEditorPage), data: {"classTab": "enrollment", "channelSupport": "class", "channelComponent": "class-management"}, title: 'Class Admin Support | GiveAnywhere' },
+  { path: 'classes/:organizationId/:classid/attendees', canActivate: [authGuard, platformGrowthGuard], loadComponent: () => import('./campaign-support-editor.page').then(m => m.CampaignSupportEditorPage), data: {"channelSupport": "class", "channelComponent": "class-attendees"}, title: 'Class Attendees | GiveAnywhere' },
   { path: 'classes/:organizationId/:classid/transportation-service', canActivate: [authGuard, platformGrowthGuard], loadComponent: () => import('./campaign-support-editor.page').then(m => m.CampaignSupportEditorPage), data: {"classTab": "transportation", "channelSupport": "class", "channelComponent": "class-management"}, title: 'Class Admin Support | GiveAnywhere' },
   { path: 'classes/:organizationId/:classid/transportation-service/add', canActivate: [authGuard, platformGrowthGuard], loadComponent: () => import('./campaign-support-editor.page').then(m => m.CampaignSupportEditorPage), data: {"channelSupport": "class", "channelComponent": "class-service-provider-edit"}, title: 'Class Admin Support | GiveAnywhere' },
   { path: 'classes/:organizationId/:classid/transportation-service/edit/:id', canActivate: [authGuard, platformGrowthGuard], loadComponent: () => import('./campaign-support-editor.page').then(m => m.CampaignSupportEditorPage), data: {"channelSupport": "class", "channelComponent": "class-service-provider-edit"}, title: 'Class Admin Support | GiveAnywhere' },
@@ -232,3 +252,7 @@ export const routes: Routes = [
     title: 'Edit Spotlight | GiveAnywhere',
   },
 ];
+
+export const routes: Routes = definitions.map(route => route.redirectTo ? route : ({
+  ...route, data: { ...route.data, operationsModules: modulesForPath(route.path) }
+}));

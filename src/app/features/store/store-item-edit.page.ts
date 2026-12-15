@@ -1,7 +1,6 @@
 import { channelSupportNavigation } from '../../core/auth/channel-support-navigation';
 import { CAMPAIGN_EDITOR_CONTEXT } from '../../core/auth/campaign-editor-context';
 import { CampaignSupportBannerComponent } from '../../core/auth/campaign-support-banner.component';
-import { AssetDownloadService } from '../../shared/downloads/asset-download.service';
 import { PodProduct } from './store-pod-publishing';
 import { confirmAction } from '../../shared/ui/confirm-action';
 
@@ -49,7 +48,7 @@ import { GridModule } from '@syncfusion/ej2-angular-grids';
 
 import { ImageFieldComponent } from '../../shared/image-field/image-field.component';
 
-import { NgClass } from '@angular/common';
+import { NgClass, NgTemplateOutlet } from '@angular/common';
 
 import { computed, Component, OnInit, ViewChild, inject, signal } from '@angular/core';
 
@@ -74,6 +73,7 @@ import {
   StoreAttribute,
 
   StoreItem,
+  StoreListingDraft,
 
   StoreService,
 
@@ -103,7 +103,7 @@ import {
 
     DropDownListModule,
 
-    NgClass,
+    NgClass, NgTemplateOutlet,
 
     NumericTextBoxModule,
 
@@ -124,6 +124,50 @@ import {
 })
 
 export class StoreItemEditPage implements OnInit {
+  sellingPriceLabel(): string {
+    if (this.podEnabled() && !this.hadPodMapping && this.podPublisher?.marginMode() && !this.podPublisher.quoteCurrent())
+      return 'Awaiting estimate';
+    const value = this.storeForm.controls.price.value;
+    return typeof value === 'number' && Number.isFinite(value)
+      ? new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(value)
+      : 'Enter a selling price';
+  }
+  private fulfillmentListings: { inventory?: StoreListingDraft; pod?: StoreListingDraft } = {};
+
+  acceptPodPreview(url: string): void {
+    if (this.podEnabled()) this.previewUrl.set(url);
+    else if (this.fulfillmentListings.pod) this.fulfillmentListings.pod.previewUrl = url;
+  }
+
+  private captureListing(): StoreListingDraft {
+    const value = this.storeForm.getRawValue();
+    return {
+      name: value.name, description: value.description, price: value.price, image_url: value.image_url,
+      previewUrl: this.previewUrl(), uploadedImage: this.uploadedImage,
+      uploadedImageType: this.uploadedImageType, deletedImage: this.deleteImage,
+      generatedImageUri: this.generatedImageUri, manualImage: this.manualImage,
+      dirtyFields: Object.entries(this.storeForm.controls).filter(([, control]) => control.dirty).map(([key]) => key),
+    };
+  }
+
+  private restoreListing(listing?: StoreListingDraft): void {
+    this.storeForm.patchValue({ name: listing?.name ?? '', description: listing?.description ?? '',
+      price: listing?.price ?? 1, image_url: listing?.image_url ?? '' });
+    for (const key of ['name', 'description', 'price', 'image_url'] as const) {
+      const control = this.storeForm.controls[key];
+      control.markAsUntouched();
+      if (listing?.dirtyFields.includes(key)) control.markAsDirty();
+      else control.markAsPristine();
+    }
+    this.previewUrl.set(listing?.previewUrl || (listing?.uploadedImage
+      ? `data:${listing.uploadedImageType};base64,${listing.uploadedImage}` : listing?.image_url ?? ''));
+    this.uploadedImage = listing?.uploadedImage ?? '';
+    this.uploadedImageType = listing?.uploadedImageType ?? 'image/png';
+    this.deleteImage = listing?.deletedImage ?? false;
+    this.generatedImageUri = listing?.generatedImageUri ?? '';
+    this.manualImage = listing?.manualImage ?? false;
+    this.catalogDetailsNote.set('');
+  }
   readonly supportContext = inject(CAMPAIGN_EDITOR_CONTEXT, { optional: true });
   readonly supportRoute = channelSupportNavigation();
 
@@ -155,6 +199,7 @@ export class StoreItemEditPage implements OnInit {
 
 
 
+  readonly statusLocation = signal('page');
   readonly statusMessage = signal('');
 
   readonly statusType = signal<'info' | 'error' | 'success'>('info');
@@ -185,10 +230,7 @@ export class StoreItemEditPage implements OnInit {
 
   private generatedImageUri = '';
 
-  private readonly catalogAssets = inject(AssetDownloadService);
   readonly catalogDetailsNote = signal('');
-  private catalogImageRevision = 0;
-  private catalogImageUrl = '';
   private manualImage = false;
   private uploadedImage = '';
 
@@ -228,7 +270,7 @@ export class StoreItemEditPage implements OnInit {
 
   readonly restoredPodDraft = signal<{ templateId: string; variantId: string; artwork: string } | null>(null);
 
-  private editorDraftId: string = crypto.randomUUID();
+  private editorDraftId = '';
 
   private allowExit = false;
 
@@ -266,9 +308,15 @@ export class StoreItemEditPage implements OnInit {
 
   readonly podLocked = signal(false);
 
-  private readonly podDraftKey = crypto.randomUUID();
+  private podDraftKey = crypto.randomUUID();
 
   podDraftId = '';
+
+  resetRejectedPodDraft(): void {
+    this.podDraftId = '';
+    this.podDraftKey = crypto.randomUUID();
+    void this.router.navigate([], { relativeTo: this.route, queryParams: { podDraft: null }, queryParamsHandling: 'merge', replaceUrl: true });
+  }
 
 
 
@@ -315,6 +363,8 @@ export class StoreItemEditPage implements OnInit {
     return this.storeService.createPodDraft(this.storeId, {
 
       draft_key: this.podDraftKey,
+      preview_id: this.podPublisher?.preview()?.preview_id,
+      image_index: this.podPublisher?.previewImageIndex() ?? 0,
 
       name: value.name,
 
@@ -376,14 +426,29 @@ export class StoreItemEditPage implements OnInit {
 
 
 
+  private async retireDraft(): Promise<boolean> {
+    const id = this.editorDraftId;
+    if (!id) return true;
+    this.editorDraftId = '';
+    try {
+      const result = await firstValueFrom(this.storeService.deleteItemEditorDraft(this.storeId, id));
+      return result.status === 'deleted';
+    } catch { return false; }
+  }
+
   podPublished(itemId: string): void {
-
     this.storeItemId = itemId;
-
-    this.loaded.set(false);
-
-    this.loadStoreItem();
-
+    this.podDraftId = '';
+    this.restoredPodDraft.set(null);
+    this.storeForm.markAsPristine();
+    this.editorChanged = false;
+    this.allowExit = true;
+    this.setStatus('success', 'Your merchandise is published.');
+    const finish = (removed: boolean) => this.router.navigate(
+      this.supportRoute(['/store', this.storeId, 'item', 'edit', itemId]),
+      removed ? { replaceUrl: true } : { replaceUrl: true, queryParams: { draftCleanup: 'failed' } });
+    if (this.editorDraftId) void this.retireDraft().then(finish);
+    else void finish(true);
   }
 
 
@@ -736,29 +801,24 @@ export class StoreItemEditPage implements OnInit {
 
 
 
-  removeAttribute(index: number): void {
-
+  async removeAttribute(index: number): Promise<void> {
+    if (this.saving() || !this.selectedAttributes()[index]) return;
+    const confirmed = await confirmAction('Remove this attribute? This also removes its variants and inventory settings.',);
+    if (!confirmed) return;
     this.editorChanged = true;
-
-    this.selectedAttributes.set(
-
-      this.selectedAttributes().filter((_, itemIndex) => itemIndex !== index),
-
-    );
-
+    this.selectedAttributes.set(this.selectedAttributes().filter((_, itemIndex) => itemIndex !== index),);
   }
 
 
 
   clickUpload(file: File): void {
     this.manualImage = true;
-    this.catalogImageRevision++;
 
     if (this.podLocked() || this.saving()) return;
 
     if (!/\.(jpe?g|png|webp)$/i.test(file.name) || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 3 * 1024 * 1024) {
 
-      this.setStatus('error', 'Choose a JPG, PNG or WebP image up to 3 MiB.');
+      this.setStatus('error', 'Choose a JPG, PNG or WebP image up to 3 MiB.', 'image');
 
       return;
 
@@ -766,6 +826,7 @@ export class StoreItemEditPage implements OnInit {
 
     this.editorChanged = true;
 
+    if (this.statusLocation() === 'image') this.setStatus('info', '');
     readImageFile(
 
       file,
@@ -786,7 +847,7 @@ export class StoreItemEditPage implements OnInit {
 
         acceptedName: /\.(jpg|jpeg|png|webp)$/i,
 
-        error: (message) => this.setStatus('error', message),
+        error: (message) => this.setStatus('error', message, 'image'),
 
       },
 
@@ -798,7 +859,6 @@ export class StoreItemEditPage implements OnInit {
 
   removeImage(event?: Event): void {
     this.manualImage = true;
-    this.catalogImageRevision++;
 
     if (this.podLocked()) return;
 
@@ -844,7 +904,7 @@ export class StoreItemEditPage implements OnInit {
 
     if (this.podEnabled() && !this.hadPodMapping) {
 
-      this.setStatus('error', 'Use Publish Merchandise to attach artwork and fulfillment before saving this item.');
+      this.setStatus('error', 'Use Publish Merchandise to attach artwork and fulfillment before saving this item.', 'save');
 
       return;
 
@@ -852,7 +912,7 @@ export class StoreItemEditPage implements OnInit {
 
     if (this.loadedOrganizationId && this.loadedOrganizationId !== this.organizationId()) {
 
-      this.setStatus('error', 'Your organization changed. Reopen the item before saving.');
+      this.setStatus('error', 'Your organization changed. Reopen the item before saving.', 'save');
 
       return;
 
@@ -868,7 +928,7 @@ export class StoreItemEditPage implements OnInit {
 
     } catch (error) {
 
-      this.setStatus('error', error instanceof Error ? error.message : 'Check the fulfillment mappings.');
+      this.setStatus('error', error instanceof Error ? error.message : 'Check the fulfillment mappings.', 'save');
 
       return;
 
@@ -876,7 +936,7 @@ export class StoreItemEditPage implements OnInit {
 
     if (!this.previewUrl()) {
 
-      this.setStatus('error', 'An item image is required.');
+      this.setStatus('error', 'An item image is required.', 'image');
 
       return;
 
@@ -890,7 +950,7 @@ export class StoreItemEditPage implements OnInit {
 
     ) {
 
-      this.setStatus('error', 'Select one or two item attributes.');
+      this.setStatus('error', 'Select one or two item attributes.', 'inventory');
 
       return;
 
@@ -906,7 +966,7 @@ export class StoreItemEditPage implements OnInit {
 
     if (!this.storeId) {
 
-      this.setStatus('error', 'Store id is missing.');
+      this.setStatus('error', 'Store id is missing.', 'save');
 
       return;
 
@@ -928,13 +988,13 @@ export class StoreItemEditPage implements OnInit {
 
     ) {
 
-      this.setStatus('error', 'Select at least one available field for each attribute.');
+      this.setStatus('error', 'Select at least one available field for each attribute.', 'inventory');
 
       return;
 
     }
 
-    if (value.manage_inventory && this.inventoryRows().some(row => !Number.isInteger(row.number_on_hand) || row.number_on_hand < 0)) { this.setStatus('error', 'Enter nonnegative whole-number inventory.'); return; }
+    if (value.manage_inventory && this.inventoryRows().some(row => !Number.isInteger(row.number_on_hand) || row.number_on_hand < 0)) { this.setStatus('error', 'Enter nonnegative whole-number inventory.', 'inventory'); return; }
 
     const item = {
 
@@ -1031,18 +1091,22 @@ export class StoreItemEditPage implements OnInit {
           'success',
 
           this.storeItemId ? 'Store item updated successfully.' : 'Store item saved successfully.',
+          'save',
 
         );
 
         this.allowExit = true;
 
-        void this.router.navigate(this.supportRoute(['/store/items', this.storeId]));
+        const finish = (removed: boolean) => this.router.navigate(this.supportRoute(['/store/items', this.storeId]),
+          removed ? {} : { queryParams: { draftCleanup: 'failed' } });
+        if (this.editorDraftId) void this.retireDraft().then(finish);
+        else void finish(true);
 
       },
 
       error: (error: unknown) => {
 
-        this.setStatus('error', errorMessage(error, 'Unable to save store item.'));
+        this.setStatus('error', storeItemSaveErrorMessage(error), 'save');
 
       },
 
@@ -1196,6 +1260,9 @@ export class StoreItemEditPage implements OnInit {
 
         this.setStatus('info', '');
 
+        if (this.route.snapshot.queryParamMap?.get('draftCleanup') === 'failed') {
+          this.setStatus('info', 'Published successfully. Delete the remaining private draft from Drafts.');
+        }
         const draftId = this.route.snapshot.queryParamMap?.get('editorDraft');
 
         if (draftId) void this.restoreEditorDraft(draftId);
@@ -1217,37 +1284,22 @@ export class StoreItemEditPage implements OnInit {
   async populateCatalogDetails(selection: { product: PodProduct; variantId?: string }): Promise<void> {
     if (this.storeItemId || this.podLocked() || !this.podEnabled()) return;
     const { product, variantId } = selection;
-    const revision = ++this.catalogImageRevision;
     const controls = this.storeForm.controls;
     if (!controls.name.dirty && !this.route.snapshot.queryParamMap?.get('editorDraft')) controls.name.setValue(product.name);
     if (!controls.description.dirty && product.description && !this.route.snapshot.queryParamMap?.get('editorDraft')) controls.description.setValue(product.description);
     const variants = variantId ? product.variants.filter(variant => variant.variant_id === variantId) : product.variants;
     const costs = variants.map(variant => variant.production_cost)
       .filter(cost => cost?.currency === 'USD' && Number.isFinite(cost.amount) && cost.amount > 0);
-    if (!controls.price.dirty && costs.length && !this.route.snapshot.queryParamMap?.get('editorDraft')) {
+    if (this.podPublisher?.marginMode() !== false && !controls.price.dirty && costs.length && !this.route.snapshot.queryParamMap?.get('editorDraft')) {
       controls.price.setValue(Math.max(1, Math.min(...costs.map(cost => cost!.amount))));
-      this.catalogDetailsNote.set('Price starts at the estimated production cost. Increase it to cover other costs and fundraising proceeds. Selecting a size and color updates the cost unless you have edited the price.');
+      this.catalogDetailsNote.set('');
     }
     this.editorChanged = true;
-    if (this.manualImage || !product.image_url.startsWith('https://') || this.catalogImageUrl === product.image_url) return;
+    if (this.podPublisher?.preview()?.status === 'generated') return;
     this.uploadedImage = '';
+    this.generatedImageUri = '';
     this.previewUrl.set('');
-    const session = this.sessions.session();
-    try {
-      const blob = await firstValueFrom(this.catalogAssets.fetchBlob(product.image_url));
-      if (blob.size > 3 * 1024 * 1024 || !['image/jpeg', 'image/png', 'image/webp'].includes(blob.type)) throw new Error('Unsupported image');
-      if (revision !== this.catalogImageRevision || !session || !sessionMatches(session, this.sessions.session())) return;
-      readImageFile(new File([blob], 'catalog-image', { type: blob.type }), image => {
-        if (revision !== this.catalogImageRevision || this.manualImage || !this.podEnabled() || this.podLocked() || !sessionMatches(session, this.sessions.session())) return;
-        this.uploadedImage = image.base64;
-        this.uploadedImageType = blob.type;
-        this.previewUrl.set(image.dataUrl);
-        this.deleteImage = false;
-        this.catalogImageUrl = product.image_url;
-      }, { error: () => this.catalogDetailsNote.set('The catalog image could not be loaded. Upload a storefront image to continue.') });
-    } catch {
-      if (revision === this.catalogImageRevision) this.catalogDetailsNote.set('Product details filled in. The catalog image could not be loaded; upload a storefront image to continue.');
-    }
+    this.deleteImage = false;
   }
 
   async chooseFulfillment(enabled: boolean): Promise<void> {
@@ -1258,7 +1310,15 @@ export class StoreItemEditPage implements OnInit {
 
     this.editorChanged = true;
 
+    if (!this.storeItemId) {
+      this.fulfillmentListings[this.podEnabled() ? 'pod' : 'inventory'] = this.captureListing();
+      this.restoreListing(this.fulfillmentListings[enabled ? 'pod' : 'inventory']);
+    }
+
     this.setPodEnabled(enabled);
+    if (enabled && !this.storeItemId && this.podPublisher?.product()) {
+      await this.populateCatalogDetails({ product: this.podPublisher.product()!, variantId: this.podPublisher.variantId() });
+    }
 
   }
 
@@ -1283,10 +1343,10 @@ export class StoreItemEditPage implements OnInit {
 
 
   async canLeave(): Promise<boolean> {
-
+    if (this.allowExit) return true;
     if (this.saving() || this.podPublisher?.busy()) return false;
 
-    return this.allowExit || !(this.storeForm.dirty || this.editorChanged || this.podPublisher?.templateId()) ||
+    return !(this.storeForm.dirty || this.editorChanged || this.podPublisher?.templateId()) ||
 
       await confirmAction('Leave this item? Changes since your last saved draft will be lost.');
 
@@ -1331,6 +1391,10 @@ export class StoreItemEditPage implements OnInit {
       const state = {
 
         version: 1, itemId: this.storeItemId, form: this.storeForm.getRawValue(),
+        // Persist only the inactive listing; the active listing is already in form/image fields.
+        fulfillmentListings: Object.fromEntries(Object.entries(this.fulfillmentListings)
+          .filter(([key]) => key !== (this.podEnabled() ? 'pod' : 'inventory'))
+          .map(([key, listing]) => [key, { ...listing, previewUrl: listing.previewUrl.startsWith('data:') ? '' : listing.previewUrl }])),
 
         attributes: this.selectedAttributes(), inventory: this.inventoryCounts(),
 
@@ -1344,23 +1408,24 @@ export class StoreItemEditPage implements OnInit {
 
       };
 
-      this.editorDraftId = crypto.randomUUID();
+      this.editorDraftId ||= crypto.randomUUID();
 
       await firstValueFrom(this.storeService.saveItemEditorDraft(this.storeId, this.editorDraftId, state));
 
       if (!session || !sessionMatches(session, this.sessions.session())) return;
 
-      await this.router.navigate([], { relativeTo: this.route, queryParams: { editorDraft: this.editorDraftId }, queryParamsHandling: 'merge', replaceUrl: true });
-
       this.storeForm.markAsPristine();
-
       this.editorChanged = false;
-
-      this.setStatus('success', 'Draft saved privately. Nothing has been published. Keep this page link to return to your draft.');
+      this.setStatus('success', 'Draft saved privately. Find it under Store Items in Drafts.');
+      this.allowExit = true;
+      try {
+        await this.router.navigate(this.supportRoute(['/store/items', this.storeId]),
+          { queryParams: { view: 'drafts' }, replaceUrl: true });
+      } finally { this.allowExit = false; }
 
     } catch {
 
-      this.setStatus('error', 'Unable to save the draft. Your entries are still here. Please retry.');
+      this.setStatus('error', 'Unable to save the draft. Your entries are still here. Please retry.', 'save');
 
     } finally { this.saving.set(false); }
 
@@ -1371,6 +1436,7 @@ export class StoreItemEditPage implements OnInit {
   private async restoreEditorDraft(id: string): Promise<void> {
 
     const session = this.sessions.session();
+    const requestedItemId = this.storeItemId;
 
     this.saving.set(true);
 
@@ -1378,13 +1444,14 @@ export class StoreItemEditPage implements OnInit {
 
       const result = await firstValueFrom(this.storeService.getItemEditorDraft(this.storeId, id));
 
-      if (!session || !sessionMatches(session, this.sessions.session())) return;
+      if (!session || !sessionMatches(session, this.sessions.session()) || this.storeItemId !== requestedItemId) return;
 
       const state = result.state;
 
       if (state.version !== 1 || state.itemId !== this.storeItemId) throw new Error('Draft does not match this item.');
 
       this.editorDraftId = id;
+      this.fulfillmentListings = state.fulfillmentListings ?? {};
 
       this.storeForm.patchValue(state.form);
 
@@ -1405,6 +1472,9 @@ export class StoreItemEditPage implements OnInit {
       this.saving.set(false);
 
       this.setPodEnabled(state.podEnabled);
+      // Switching away from a live POD listing resets the local inventory controls.
+      // Reapply the saved form after the switch so the draft wins.
+      if (!state.podEnabled) this.storeForm.patchValue(state.form);
 
       this.localFulfillmentSettings = state.localFulfillmentSettings;
 
@@ -1415,7 +1485,11 @@ export class StoreItemEditPage implements OnInit {
 
       this.setStatus('success', 'Private draft restored. Review the details before publishing.');
 
-    } catch { this.setStatus('error', 'Unable to restore this draft. Please retry from the saved link.'); }
+    } catch {
+      if (this.storeItemId === requestedItemId && session && sessionMatches(session, this.sessions.session())) {
+        this.setStatus('error', 'Unable to restore this draft. Please retry from the saved link.');
+      }
+    }
 
     finally { this.saving.set(false); }
 
@@ -1433,7 +1507,8 @@ export class StoreItemEditPage implements OnInit {
 
 
 
-  private setStatus(type: 'info' | 'error' | 'success', message: string): void {
+  private setStatus(type: 'info' | 'error' | 'success', message: string, location = 'page'): void {
+    this.statusLocation.set(location);
 
     this.statusType.set(type);
 
@@ -1459,5 +1534,12 @@ function attributeKey(attribute: StoreAttribute): string {
 
   );
 
+}
+
+function storeItemSaveErrorMessage(error: unknown): string {
+  const message = errorMessage(error, 'Unable to save store item.', true);
+  return /duplicate|already exists/i.test(message)
+    ? 'An item with this name already exists. Please choose a different name.'
+    : message;
 }
 

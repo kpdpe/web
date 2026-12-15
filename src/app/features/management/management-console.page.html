@@ -1,10 +1,18 @@
 <app-organization-workspace-header />
 
 <main class="inside-body-content">
+  @if (denied) { <p role="alert">You do not have access to that Operations Management module.</p> }
   @if (subscriptionError()) {
     <p role="status">{{ subscriptionError() }}</p>
   }
-  <app-organization-activity-summary />
+  @if (isPlatformDashboard() && !operationsAccess.administrator()) {
+    <h1>Management Console</h1>
+    @if (!operationsAccess.access().allowed_operations_modules?.length) {
+      <p role="status">No Operations Management modules assigned. Contact a platform administrator for access.</p>
+    }
+  } @else {
+    <app-organization-activity-summary />
+  }
 
   <section
     class="giving-engagement-block management-operations-block"
@@ -16,7 +24,8 @@
     </header>
     <section class="section-category-blocks mc-cards">
       <article class="container-fluid">
-        <div class="row dashboard-column-grid">
+        <div class="row dashboard-column-grid" [class.staff-permission-grid]="isStaffMemberType()">
+                  @if (!isPlatformDashboard() || operationsAccess.hasModuleAccess('BusinessDevelopment','Partners','MarketingEmails','ResourceCenter','Promotions','Spotlight','Referrals','ReferralCommissions')) {
           <div class="col-lg-3 col-md-12 col-sm-12 col-12 dashboard-column donation-column">
             <div class="offer-cards">
               <div class="offers-card-options">
@@ -60,6 +69,7 @@
                         </div>
                       </div>
                     </div>
+                    @if (isAllowedCampaignManagement()) {
                     <div class="col-lg-12 col-md-6 col-sm-6 col-12">
                       <div class="option-block">
                         <i class="informationIconsBlock">i</i>
@@ -77,9 +87,9 @@
                             <button
                               ejs-button
                               type="button"
-                              class="Option-small-title no-access"
+                              class="Option-small-title no-access platform-action-secondary"
                               (click)="handleNoAccess('Campaign Management')"
-                            >
+                             iconCss="bi bi-flag">
                               Campaign <span class="light-text">Management</span>
                             </button>
                           }
@@ -93,9 +103,9 @@
                             <button
                               ejs-button
                               type="button"
-                              class="Option-small-title no-access"
+                              class="Option-small-title no-access platform-action-secondary"
                               (click)="handleNoAccess('Campaign Management')"
-                            >
+                             iconCss="bi bi-flag">
                               Campaign <span class="light-text">Management</span>
                             </button>
                           }
@@ -106,8 +116,10 @@
                         </div>
                       </div>
                     </div>
+                    }
                   }
                   @if (isPlatformDashboard()) {
+                  @if (operationsAccess.hasModuleAccess('BusinessDevelopment')) {
                     <div class="col-lg-6 col-md-6 col-sm-6 col-12">
                       <article
                         class="option-block management-module"
@@ -127,6 +139,8 @@
                         </p>
                       </article>
                     </div>
+                  }
+                  @if (operationsAccess.hasModuleAccess('MarketingEmails','ResourceCenter','Promotions','Spotlight')) {
                     <div class="col-lg-6 col-md-6 col-sm-6 col-12">
                       <article class="option-block management-module" aria-label="Marketing">
                         <div class="front-view-card">
@@ -142,6 +156,8 @@
                       </article>
                     </div>
 
+                  }
+                  @if (operationsAccess.hasModuleAccess('Referrals','ReferralCommissions')) {
                     <div class="col-lg-6 col-md-6 col-sm-6 col-12">
                       <article class="option-block management-module" aria-label="Referrals">
                         <div class="front-view-card">
@@ -156,6 +172,8 @@
                         </p>
                       </article>
                     </div>
+                  }
+                  @if (operationsAccess.hasModuleAccess('Partners')) {
                     <div class="col-lg-6 col-md-6 col-sm-6 col-12">
                       <article class="option-block management-module" aria-label="Partners">
                         <div class="front-view-card">
@@ -173,11 +191,14 @@
                       </article>
                     </div>
                   }
+                  }
                 </div>
               </div>
             </div>
           </div>
+                  }
 
+          @if (showRevenueChannels()) {
           <div
             id="organization-revenue-channels"
             tabindex="-1"
@@ -197,6 +218,25 @@
                     </h4>
                   </div>
                   @if (isPlatformDashboard()) {
+                  @if (operationsAccess.hasModuleAccess('DonationsPledges')) {
+                    <div class="col-lg-6 col-md-6 col-sm-6 col-12">
+                      <article
+                        class="option-block management-module"
+                        aria-label="Donations and Pledges"
+                      >
+                        <div class="front-view-card">
+                          <i class="bi bi-heart management-module-icon" aria-hidden="true"></i>
+                          <a class="Option-small-title" routerLink="/operations/donations-pledges"
+                            >Donations &amp; Pledges</a
+                          >
+                        </div>
+                        <p class="small-info-tagline">
+                          Review donations, track pledge balances, and coordinate follow-up.
+                        </p>
+                      </article>
+                    </div>
+                  }
+                  @if (operationsAccess.hasModuleAccess('Campaigns')) {
                     <div class="col-lg-6 col-md-6 col-sm-6 col-12">
                       <div class="option-block">
                         <i class="informationIconsBlock">i</i>
@@ -206,7 +246,7 @@
                             class="img-fluid option-blck-imges"
                             alt="Campaign"
                           />
-                          @if (isAllowedCampaignManagement()) {
+                          @if (isPlatformDashboard() || isAllowedCampaignManagement()) {
                             <a routerLink="/operations/campaigns" class="Option-small-title"
                               >Campaign <span class="light-text">Management</span></a
                             >
@@ -214,15 +254,15 @@
                             <button
                               ejs-button
                               type="button"
-                              class="Option-small-title no-access"
+                              class="Option-small-title no-access platform-action-secondary"
                               (click)="handleNoAccess('Campaign Management')"
-                            >
+                             iconCss="bi bi-flag">
                               Campaign <span class="light-text">Management</span>
                             </button>
                           }
                         </div>
                         <div class="backside-card-view">
-                          @if (isAllowedCampaignManagement()) {
+                          @if (isPlatformDashboard() || isAllowedCampaignManagement()) {
                             <a routerLink="/operations/campaigns" class="Option-small-title"
                               >Campaign <span class="light-text">Management</span></a
                             >
@@ -230,9 +270,9 @@
                             <button
                               ejs-button
                               type="button"
-                              class="Option-small-title no-access"
+                              class="Option-small-title no-access platform-action-secondary"
                               (click)="handleNoAccess('Campaign Management')"
-                            >
+                             iconCss="bi bi-flag">
                               Campaign <span class="light-text">Management</span>
                             </button>
                           }
@@ -244,6 +284,8 @@
                       </div>
                     </div>
                   }
+                  }
+                  @if (isPlatformDashboard() ? operationsAccess.hasModuleAccess('Stores') : isAllowedStoreManagement()) {
                   <div class="col-lg-6 col-md-6 col-sm-6 col-12">
                     <div class="option-block">
                       <i class="informationIconsBlock">i</i>
@@ -263,9 +305,9 @@
                           <button
                             ejs-button
                             type="button"
-                            class="Option-small-title no-access"
+                            class="Option-small-title no-access platform-action-secondary"
                             (click)="handleNoAccess('Store Management')"
-                          >
+                           iconCss="bi bi-shop">
                             Store <span class="light-text">Management</span>
                           </button>
                         }
@@ -281,9 +323,9 @@
                           <button
                             ejs-button
                             type="button"
-                            class="Option-small-title no-access"
+                            class="Option-small-title no-access platform-action-secondary"
                             (click)="handleNoAccess('Store Management')"
-                          >
+                           iconCss="bi bi-shop">
                             Store <span class="light-text">Management</span>
                           </button>
                         }
@@ -297,6 +339,8 @@
                       </div>
                     </div>
                   </div>
+                  }
+                  @if (isPlatformDashboard() ? operationsAccess.hasModuleAccess('Events') : isAllowedEventManagement()) {
                   <div class="col-lg-6 col-md-6 col-sm-6 col-12">
                     <div class="option-block special-offers">
                       <i class="informationIconsBlock">i</i>
@@ -316,9 +360,9 @@
                           <button
                             ejs-button
                             type="button"
-                            class="Option-small-title no-access"
+                            class="Option-small-title no-access platform-action-secondary"
                             (click)="handleNoAccess('Event Management')"
-                          >
+                           iconCss="bi bi-calendar-event">
                             Event <span class="light-text">Management</span>
                           </button>
                         }
@@ -334,9 +378,9 @@
                           <button
                             ejs-button
                             type="button"
-                            class="Option-small-title no-access"
+                            class="Option-small-title no-access platform-action-secondary"
                             (click)="handleNoAccess('Event Management')"
-                          >
+                           iconCss="bi bi-calendar-event">
                             Event <span class="light-text">Management</span>
                           </button>
                         }
@@ -350,6 +394,8 @@
                       </div>
                     </div>
                   </div>
+                  }
+                  @if (isPlatformDashboard() ? operationsAccess.hasModuleAccess('Raffles') : isAllowedRaffleManagement()) {
                   <div class="col-lg-4 col-md-4 col-sm-6 col-12">
                     <div class="option-block">
                       <i class="informationIconsBlock">i</i>
@@ -369,9 +415,9 @@
                           <button
                             ejs-button
                             type="button"
-                            class="Option-small-title no-access"
+                            class="Option-small-title no-access platform-action-secondary"
                             (click)="handleNoAccess('Raffle Management')"
-                          >
+                           iconCss="bi bi-ticket-perforated">
                             Raffle <span class="light-text">Management</span>
                           </button>
                         }
@@ -387,9 +433,9 @@
                           <button
                             ejs-button
                             type="button"
-                            class="Option-small-title no-access"
+                            class="Option-small-title no-access platform-action-secondary"
                             (click)="handleNoAccess('Raffle Management')"
-                          >
+                           iconCss="bi bi-ticket-perforated">
                             Raffle <span class="light-text">Management</span>
                           </button>
                         }
@@ -403,6 +449,8 @@
                       </div>
                     </div>
                   </div>
+                  }
+                  @if (isPlatformDashboard() ? operationsAccess.hasModuleAccess('Auctions') : isAllowedAuctions()) {
                   <div class="col-lg-4 col-md-4 col-sm-6 col-12">
                     <div class="option-block special-offers">
                       <i class="informationIconsBlock">i</i>
@@ -424,9 +472,9 @@
                           <button
                             ejs-button
                             type="button"
-                            class="Option-small-title no-access"
+                            class="Option-small-title no-access platform-action-secondary"
                             (click)="handleNoAccess('Auction Management')"
-                          >
+                           iconCss="bi bi-hammer">
                             Auction <span class="light-text">Management</span>
                           </button>
                         }
@@ -444,9 +492,9 @@
                           <button
                             ejs-button
                             type="button"
-                            class="Option-small-title no-access"
+                            class="Option-small-title no-access platform-action-secondary"
                             (click)="handleNoAccess('Auction Management')"
-                          >
+                           iconCss="bi bi-hammer">
                             Auction <span class="light-text">Management</span>
                           </button>
                         }
@@ -460,6 +508,8 @@
                       </div>
                     </div>
                   </div>
+                  }
+                  @if (isPlatformDashboard() ? operationsAccess.hasModuleAccess('Classes') : isAllowedClass()) {
                   <div class="col-lg-4 col-md-4 col-sm-6 col-12">
                     <div class="option-block special-offers">
                       <i class="informationIconsBlock">i</i>
@@ -479,9 +529,9 @@
                           <button
                             ejs-button
                             type="button"
-                            class="Option-small-title no-access"
+                            class="Option-small-title no-access platform-action-secondary"
                             (click)="handleNoAccess('Class Management')"
-                          >
+                           iconCss="bi bi-mortarboard">
                             Class <span class="light-text">Management</span>
                           </button>
                         }
@@ -497,9 +547,9 @@
                           <button
                             ejs-button
                             type="button"
-                            class="Option-small-title no-access"
+                            class="Option-small-title no-access platform-action-secondary"
                             (click)="handleNoAccess('Class Management')"
-                          >
+                           iconCss="bi bi-mortarboard">
                             Class <span class="light-text">Management</span>
                           </button>
                         }
@@ -513,11 +563,14 @@
                       </div>
                     </div>
                   </div>
+                  }
                 </div>
               </div>
             </div>
           </div>
+          }
 
+          @if (showBackOfficeTools()) {
           <div
             class="col-lg-5 col-md-12 col-sm-12 col-12 dashboard-column backoffice-column"
             [attr.id]="isPlatformDashboard() ? 'platform-operations' : null"
@@ -535,6 +588,7 @@
                     </h4>
                   </div>
                   @if (!isPlatformDashboard()) {
+                    @if (isAllowedReports()) {
                     <div class="col-lg-6 col-md-6 col-sm-6 col-12">
                       <div class="option-block">
                         <i class="informationIconsBlock">i</i>
@@ -550,9 +604,9 @@
                             <button
                               ejs-button
                               type="button"
-                              class="Option-small-title no-access"
+                              class="Option-small-title no-access platform-action-secondary"
                               (click)="handleNoAccess('Reporting')"
-                            >
+                             iconCss="bi bi-bar-chart-line">
                               Reporting
                             </button>
                           }
@@ -564,9 +618,9 @@
                             <button
                               ejs-button
                               type="button"
-                              class="Option-small-title no-access"
+                              class="Option-small-title no-access platform-action-secondary"
                               (click)="handleNoAccess('Reporting')"
-                            >
+                             iconCss="bi bi-bar-chart-line">
                               Reporting
                             </button>
                           }
@@ -576,6 +630,7 @@
                         </div>
                       </div>
                     </div>
+                    }
                   }
                   @if (showStaffMemberHeader()) {
                     <div class="col-lg-6 col-md-6 col-sm-6 col-12">
@@ -588,32 +643,32 @@
                             alt="option-imge"
                           />
                           @if (showStaffMemberHeader()) {
-                            <a routerLink="/staffmember" class="Option-small-title"
+                            <a [routerLink]="isPlatformDashboard() ? '/operations/staff' : '/staffmember'" class="Option-small-title"
                               >Staff Member <span class="light-text">Management</span></a
                             >
                           } @else {
                             <button
                               ejs-button
                               type="button"
-                              class="Option-small-title no-access"
+                              class="Option-small-title no-access platform-action-secondary"
                               (click)="handleNoAccess('Staff Member Management')"
-                            >
+                             iconCss="bi bi-people">
                               Staff Member <span class="light-text">Management</span>
                             </button>
                           }
                         </div>
                         <div class="backside-card-view">
                           @if (showStaffMemberHeader()) {
-                            <a routerLink="/staffmember" class="Option-small-title"
+                            <a [routerLink]="isPlatformDashboard() ? '/operations/staff' : '/staffmember'" class="Option-small-title"
                               >Staff Member <span class="light-text">Management</span></a
                             >
                           } @else {
                             <button
                               ejs-button
                               type="button"
-                              class="Option-small-title no-access"
+                              class="Option-small-title no-access platform-action-secondary"
                               (click)="handleNoAccess('Staff Member Management')"
-                            >
+                             iconCss="bi bi-people">
                               Staff Member <span class="light-text">Management</span>
                             </button>
                           }
@@ -625,15 +680,29 @@
                     </div>
                   }
                   @if (isPlatformDashboard()) {
+                  @if (operationsAccess.hasModuleAccess('Optimization')) {
                     <div class="col-lg-6 col-md-6 col-sm-6 col-12">
-                      <article class="option-block management-module" aria-label="CRM Support">
+                      <article class="option-block management-module" aria-label="Optimization">
+                        <div class="front-view-card">
+                          <i class="bi bi-bar-chart-line management-module-icon" aria-hidden="true"></i>
+                          <a class="Option-small-title" routerLink="/growth/optimization">Optimization</a>
+                        </div>
+                        <p class="small-info-tagline">Review donation measurement, acquisition sources, device behavior, and fee coverage.</p>
+                      </article>
+                    </div>
+                  }
+                  @if (operationsAccess.hasModuleAccess('CRM')) {
+                    <div class="col-lg-6 col-md-6 col-sm-6 col-12">
+                      <article class="option-block management-module" aria-label="CRM">
                         <div class="front-view-card">
                           <img src="/assets/management-console/crm.webp" alt="" class="management-module-image" />
-                          <a class="Option-small-title" routerLink="/operations/crm">CRM Support</a>
+                          <a class="Option-small-title" routerLink="/operations/crm">CRM</a>
                         </div>
                         <p class="small-info-tagline">Help organizations manage contacts, groups, imports, and communications.</p>
                       </article>
                     </div>
+                  }
+                  @if (operationsAccess.hasModuleAccess('AccountManagement')) {
                     <div class="col-lg-6 col-md-6 col-sm-6 col-12">
                       <article
                         class="option-block management-module"
@@ -653,22 +722,8 @@
                         </p>
                       </article>
                     </div>
-                    <div class="col-lg-6 col-md-6 col-sm-6 col-12">
-                      <article
-                        class="option-block management-module"
-                        aria-label="Donations and Pledges"
-                      >
-                        <div class="front-view-card">
-                          <i class="bi bi-heart management-module-icon" aria-hidden="true"></i>
-                          <a class="Option-small-title" routerLink="/operations/donations-pledges"
-                            >Donations &amp; Pledges</a
-                          >
-                        </div>
-                        <p class="small-info-tagline">
-                          Review donations, track pledge balances, and coordinate follow-up.
-                        </p>
-                      </article>
-                    </div>
+                  }
+                  @if (operationsAccess.hasModuleAccess('Support')) {
                     <div class="col-lg-6 col-md-6 col-sm-6 col-12">
                       <article class="option-block management-module" aria-label="Support">
                         <div class="front-view-card">
@@ -682,7 +737,9 @@
                         </p>
                       </article>
                     </div>
+                  }
                   } @else {
+                    @if (isAllowedCRM()) {
                     <div class="col-lg-4 col-md-4 col-sm-6 col-12">
                       <div class="option-block">
                         <i class="informationIconsBlock">i</i>
@@ -698,9 +755,9 @@
                             <button
                               ejs-button
                               type="button"
-                              class="Option-small-title no-access"
+                              class="Option-small-title no-access platform-action-secondary"
                               (click)="handleNoAccess('CRM')"
-                            >
+                             iconCss="bi bi-people">
                               CRM
                             </button>
                           }
@@ -712,9 +769,9 @@
                             <button
                               ejs-button
                               type="button"
-                              class="Option-small-title no-access"
+                              class="Option-small-title no-access platform-action-secondary"
                               (click)="handleNoAccess('CRM')"
-                            >
+                             iconCss="bi bi-people">
                               CRM
                             </button>
                           }
@@ -725,6 +782,8 @@
                         </div>
                       </div>
                     </div>
+                    }
+                    @if (isAllowedCommunity()) {
                     <div class="col-lg-4 col-md-4 col-sm-6 col-12">
                       <div class="option-block">
                         <i class="informationIconsBlock">i</i>
@@ -740,9 +799,9 @@
                             <button
                               ejs-button
                               type="button"
-                              class="Option-small-title no-access"
+                              class="Option-small-title no-access platform-action-secondary"
                               (click)="handleNoAccess('Community')"
-                            >
+                             iconCss="bi bi-people">
                               Community
                             </button>
                           }
@@ -754,9 +813,9 @@
                             <button
                               ejs-button
                               type="button"
-                              class="Option-small-title no-access"
+                              class="Option-small-title no-access platform-action-secondary"
                               (click)="handleNoAccess('Community')"
-                            >
+                             iconCss="bi bi-people">
                               Community
                             </button>
                           }
@@ -767,6 +826,8 @@
                         </div>
                       </div>
                     </div>
+                    }
+                    @if (isAllowedPersonalization()) {
                     <div class="col-lg-4 col-md-4 col-sm-6 col-12">
                       <div class="option-block">
                         <i class="informationIconsBlock">i</i>
@@ -784,9 +845,9 @@
                             <button
                               ejs-button
                               type="button"
-                              class="Option-small-title no-access"
+                              class="Option-small-title no-access platform-action-secondary"
                               (click)="handleNoAccess('Personalization')"
-                            >
+                             iconCss="bi bi-person-lines-fill">
                               Personalization
                             </button>
                           }
@@ -800,9 +861,9 @@
                             <button
                               ejs-button
                               type="button"
-                              class="Option-small-title no-access"
+                              class="Option-small-title no-access platform-action-secondary"
                               (click)="handleNoAccess('Personalization')"
-                            >
+                             iconCss="bi bi-person-lines-fill">
                               Personalization
                             </button>
                           }
@@ -813,6 +874,7 @@
                         </div>
                       </div>
                     </div>
+                    }
                   }
                   @if (isAllowedOperations()) {
                     <div class="col-lg-12 col-md-12 col-sm-6 col-12">
@@ -832,11 +894,12 @@
                         </div>
                       </div>
                     </div>
-                  }
+                }
                 </div>
               </div>
             </div>
           </div>
+          }
         </div>
       </article>
     </section>

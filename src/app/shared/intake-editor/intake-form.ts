@@ -1,12 +1,26 @@
 import { FormBuilder, FormControl, Validators } from "@angular/forms";
 import { IntakeBankAccount } from "../ui/intake-bank-account.component";
+import { DonationIntervalConfiguration, intervalErrors, legacyInterval, givingFrequencies } from './donation-intervals';
 
 import type { RegistrationField } from "../registration-additional-info/registration-additional-info.component";
 
 /** Context preserves existing Campaign and Home Page defaults and validators. */
 export type IntakeContext = "campaign" | "home";
+export function normalizeIntakeSettings(
+  response: Record<string, unknown>,
+): Record<string, unknown> {
+  const data = recordValue(response["data"]) ?? response;
+  return recordValue(data["intake_settings"]) ?? data;
+}
+
 export function createIntakeForm(builder: FormBuilder, context: IntakeContext) {
   return builder.group({
+    intervalConfigurations: new FormControl<DonationIntervalConfiguration[] | null>(null),
+    maximumPredefinedAmounts: [0],
+    configurationRevision: [0],
+    supportedIntervals: new FormControl<string[] | null>(null),
+    currencies: new FormControl<string[]>(['USD'], { nonNullable: true }),
+    optimization: [false],
     useOrganizationBranding: [false],
     additionalInformationEnabled: [false],
     additionalInformationVersion: [""],
@@ -52,10 +66,12 @@ export function createDonationAmount(
   builder: FormBuilder,
   amount = 1,
   description = "",
+  frequency = "onetime",
 ) {
   return builder.group({
     amount: [amount, [Validators.required, Validators.min(1)]],
     description: [description],
+    frequency: [frequency.trim() || "onetime", Validators.required],
   });
 }
 export function patchIntakeForm(
@@ -78,12 +94,34 @@ export function patchIntakeForm(
           builder,
           numberValue(amount?.["amount"], 0, context),
           stringValue(amount?.["description"]),
+          stringValue(amount?.["frequency"]),
         ),
       );
     }
   }
   const additional = recordValue(settings["additional_information"]);
   form.patchValue({
+    maximumPredefinedAmounts: Number(settings['maximum_predefined_amounts'] ?? 0),
+    configurationRevision: Number(settings['configuration_revision'] ?? 0),
+    supportedIntervals: Array.isArray(settings['available_donation_intervals']) ? settings['available_donation_intervals'] as string[] : null,
+    currencies: Array.isArray(settings['allow_currencies']) ? settings['allow_currencies'] as string[] : ['USD'],
+    intervalConfigurations: Array.isArray(settings['interval_configurations'])
+      ? (structuredClone(settings['interval_configurations']) as DonationIntervalConfiguration[]).map(configuration => ({
+        ...configuration,
+        amounts: [...configuration.amounts].sort((left, right) => left.display_order - right.display_order),
+        allow_custom_amount: configuration.allow_custom_amount == null
+          ? settings['allow_custom_donation'] === undefined
+            ? true
+            : booleanValue(settings['allow_custom_donation'])
+          : booleanValue(configuration.allow_custom_amount),
+      }))
+      : Number(settings['maximum_predefined_amounts']) > 0 &&
+        (!Array.isArray(settings['allow_currencies']) ||
+          (settings['allow_currencies'].length === 1 && settings['allow_currencies'][0] === 'USD'))
+        ? (Array.isArray(settings['recurring_frequencies']) && settings['recurring_frequencies'].length
+          ? settings['recurring_frequencies'] as string[] : ['onetime']).map(interval => legacyInterval(settings, interval))
+        : null,
+    optimization: context === "campaign" && settings["optimization"] === true,
     additionalInformationEnabled: additional?.["enabled"] === true,
     additionalInformationVersion: String(additional?.["version"] ?? ""),
     additionalInformationFields: Array.isArray(additional?.["fields"]) ? additional["fields"] as RegistrationField[] : [],
@@ -149,6 +187,13 @@ export function intakePayload(
 ): Record<string, unknown> {
   const value = form.getRawValue();
   return {
+    ...(value.intervalConfigurations === null ? {} : {
+      interval_configurations: value.intervalConfigurations.map(configuration => ({
+        ...configuration, allow_custom_amount: configuration.allow_custom_amount ?? value.allowCustomDonation,
+      })), allow_currencies: value.currencies,
+      configuration_revision: value.configurationRevision,
+    }),
+    ...(context === "campaign" ? { optimization: value.optimization === true } : {}),
     campaign_bank_account: bankAccount,
     background_color: value.backgroundColor,
     use_organization_branding: value.useOrganizationBranding === true,
@@ -169,13 +214,11 @@ export function intakePayload(
       context === "home"
         ? (value.recurringFrequencies ?? ["onetime"])
         : value.recurringFrequencies,
-    tracking_code: value.allowTrackingCode
-      ? {
-          label: value.trackingLabel,
-          codes: splitCsv(value.trackingCodes).join(","),
-          code_list: splitCsv(value.trackingCodes),
-        }
-      : undefined,
+    tracking_code: trackingCodeSettings(
+      value.allowTrackingCode === true,
+      value.trackingLabel ?? "",
+      value.trackingCodes ?? "",
+    ),
     allow_tracking_code: value.allowTrackingCode,
     allow_swift_payments: value.allowSwiftPayments,
     allow_crypto_payment: value.allowCryptoPayment,
@@ -191,10 +234,47 @@ export function intakePayload(
     allow_paypal_payment: value.allowPaypalPayment,
   };
 }
+
+export function intakePreviewSettings(
+  form: IntakeForm,
+  recommendedFrequency: string,
+  hasUnsavedChanges = true,
+): Record<string, unknown> | null {
+  if (!hasUnsavedChanges) return null;
+  const value = form.getRawValue();
+  const previewSettings = {
+    use_organization_branding: value.useOrganizationBranding === true,
+    allow_tracking_code: value.allowTrackingCode === true,
+    tracking_code: trackingCodeSettings(
+      value.allowTrackingCode === true,
+      value.trackingLabel ?? "",
+      value.trackingCodes ?? "",
+    ),
+  };
+  if (value.intervalConfigurations === null) return previewSettings;
+  return {
+    ...previewSettings,
+    interval_configurations: value.intervalConfigurations,
+    recurring_frequencies: value.recurringFrequencies,
+    default_frequency: value.defaultFrequency,
+    recommended_frequency: recommendedFrequency,
+    minimum_donation_amount: value.minimumDonationAmount,
+    allow_currencies: value.currencies,
+  };
+}
 export function hasInvalidIntakeOptions(form: IntakeForm): boolean {
   const settings = form.getRawValue();
   return Boolean(
-    (!settings.allowCustomDonation &&
+    !settings.recurringFrequencies?.length ||
+    new Set(settings.recurringFrequencies).size !== settings.recurringFrequencies?.length ||
+    settings.recurringFrequencies?.some(interval => !givingFrequencies.some(option => option.value === interval)) ||
+    (settings.supportedIntervals !== null && settings.recurringFrequencies?.some(interval => !settings.supportedIntervals!.includes(interval))) ||
+    (settings.intervalConfigurations !== null && intervalErrors(settings.intervalConfigurations,
+      settings.recurringFrequencies ?? [], settings.minimumDonationAmount ?? 1,
+      settings.maximumPredefinedAmounts ?? 0,
+      Math.min(...settings.currencies.map(currency => new Intl.NumberFormat('en', { style: 'currency', currency })
+        .resolvedOptions().maximumFractionDigits ?? 2))).length > 0) ||
+    (settings.intervalConfigurations === null && !settings.allowCustomDonation &&
       settings.predefinedAmounts.length === 0) ||
     !(settings.recurringFrequencies ?? []).includes(
       settings.defaultFrequency ?? "",
@@ -226,4 +306,17 @@ function splitCsv(value: unknown): string[] {
     .split(",")
     .map((item) => item.trim())
     .filter(Boolean);
+}
+function trackingCodeSettings(
+  enabled: boolean,
+  label: string,
+  codes: string,
+): Record<string, unknown> | undefined {
+  if (!enabled) return undefined;
+  const codeList = splitCsv(codes);
+  return {
+    label,
+    codes: codeList.join(","),
+    code_list: codeList,
+  };
 }

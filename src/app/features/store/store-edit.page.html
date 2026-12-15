@@ -62,16 +62,18 @@
               ejs-button
               [routerLink]="supportContext ? ['/operations/stores/support'] : supportRoute('/store')"
               [queryParams]="supportContext ? { organization: supportContext.value.organization.organization_id, record: supportContext.value.record?.record_id, type: 'store' } : null"
-              class="ga-back-button btn custom-btn lightBtn py-2 me-lg-3 me-md-3 me-sm-3 me-0 mb-3 align-self-center"
-              >Go Back</a
-            >
+              class="ga-back-button btn custom-btn lightBtn py-2 me-lg-3 me-md-3 me-sm-3 me-0 mb-3 align-self-center platform-action-back"
+               iconCss="bi bi-arrow-left">Go Back</a>
           </div>
         </div>
       </div>
 
-      @if (statusMessage()) {
-      <p class="home-config-status" [ngClass]="statusType()">{{ statusMessage() }}</p>
-      }
+      <ng-template #feedback let-location>
+        @if (statusMessage() && statusLocation() === location) {
+          <p class="home-config-status" [ngClass]="statusType()" [attr.role]="statusType() === 'error' ? 'alert' : 'status'">{{ statusMessage() }}</p>
+        }
+      </ng-template>
+      <ng-container *ngTemplateOutlet="feedback; context: { $implicit: 'page' }" />
 
       <div
         class="d-flex align-items-start flex-lg-nowrap flex-md-nowrap flex-sm-wrap flex-wrap w-100 accounts-tabs"
@@ -84,7 +86,7 @@
           <section class="tab-pane fade show active px-lg-3 px-md-3 px-sm-0 px-0">
             <div class="profile-settings">
               @if (section() === 'information') {
-              @if (!storeId) {
+              @if (!storeId && !supportContext?.creationChannel) {
                 <app-channel-guided-creation channel="store" (expertChange)="guidedExpert.set($event)" />
               }
               @if (storeId || guidedExpert()) {
@@ -163,6 +165,7 @@
                           (selected)="clickUpload($event)"
                           (removed)="removeImage($event)"
                         />
+                        <ng-container *ngTemplateOutlet="feedback; context: { $implicit: 'image' }" />
                         @if (storeId) {
                         <div class="mb-10 d-flex align-items-center justify-content-between">
                           <label class="form-lable-update mb-0">Make available on Web Page</label>
@@ -193,24 +196,25 @@
                           "
                         [moduleId]="storeId"
                       />
+                      <ng-container *ngTemplateOutlet="feedback; context: { $implicit: 'save' }" />
                       <div
                         class="table-top-btns d-flex justify-content-end flex-lg-nowrap flex-wrap mt-4 col-sm-12"
                       >
                         <button
                           ejs-button
                           type="button"
-                          class="btn custom-btn greenBtn py-2 me-2"
+                          class="btn custom-btn greenBtn py-2 me-2 platform-action-forward"
                           [disabled]="saving() || !loaded() || (storeId && !itemsLoaded())"
                           (click)="saveStore()"
-                        >
+                         iconCss="bi bi-save">
                           {{ saving() ? 'Saving store…' : 'Save Store' }}
                         </button>
                         <button
                           ejs-button
                           type="button"
-                          class="btn custom-btn pinkBtn py-2"
+                          class="btn custom-btn pinkBtn py-2 platform-action-stop"
                           (click)="cancel()"
-                        >
+                         iconCss="bi bi-x-lg">
                           Cancel
                         </button>
                       </div>
@@ -223,47 +227,12 @@
             </div>
             @if (storeId && section() === 'information') {
             <h2>Store Items</h2>
-            <a ejs-button [routerLink]="supportRoute(['/store', storeId, 'item', 'add'])">Add Store Item</a>
+            <ng-container *ngTemplateOutlet="feedback; context: { $implicit: 'grid' }" />
+            <a ejs-button [routerLink]="supportRoute(['/store', storeId, 'item', 'add'])" iconCss="bi bi-plus-lg" class="platform-action-forward">Add Store Item</a>
             @if (storeOpen()) {
-            <a ejs-button [href]="storeUrl()" target="_blank" rel="noopener">Go To Store Page</a>
+            <a ejs-button [href]="storeUrl()" target="_blank" rel="noopener" iconCss="bi bi-shop" class="platform-action-primary">Go To Store Page</a>
             }
-            <ejs-grid [dataSource]="items()" [allowPaging]="true" [allowSorting]="true"
-              ><e-columns>
-                <e-column field="name" headerText="Name" width="180" headerTextAlign="Left" />
-                <e-column
-                  field="description"
-                  headerText="Description"
-                  width="220"
-                  headerTextAlign="Left"
-                />
-                <e-column
-                  field="price"
-                  headerText="Price"
-                  format="C2"
-                  textAlign="Right"
-                  width="110"
-                  headerTextAlign="Right"
-                />
-                <e-column headerText="Actions" width="160"
-                  ><ng-template #template let-item>
-                    <a
-                      ejs-button
-                      [routerLink]="supportRoute(['/store', storeId, 'item', 'edit', item.storefront_item_id])"
-                      aria-label="Edit store item"
-                      ><i class="bi bi-pencil-square"></i> Edit</a
-                    >
-                    <button
-                      ejs-button
-                      type="button"
-                      (click)="deleteItem(item)"
-                      aria-label="Delete store item"
-                    >
-                      <i class="bi bi-trash2"></i> Delete
-                    </button>
-                  </ng-template></e-column
-                >
-              </e-columns></ejs-grid
-            >
+            <app-store-item-list [storeId]="storeId" [items]="items()" (removeItem)="deleteItem($event)" />
             } @if (storeId && section() === 'import') {
             <section class="store-import-panel" aria-labelledby="store-import-heading">
               <h2 id="store-import-heading">Import Store Items</h2>
@@ -285,14 +254,15 @@
                   placeholder="Select Store Item(s)"
                   [htmlAttributes]="{ 'aria-label': 'Select Store Items' }"
                 />
+                <ng-container *ngTemplateOutlet="feedback; context: { $implicit: 'import' }" />
                 <div class="store-import-actions">
                   <button
                     ejs-button
-                    class="store-import-submit"
+                    class="store-import-submit platform-action-secondary"
                     type="button"
                     [disabled]="importing() || !selectedImportIds().length"
                     (click)="importSelectedItems()"
-                  >
+                   iconCss="bi bi-box-arrow-in-down">
                     {{ importing() ? 'Importing…' : 'Import' }}
                   </button>
                 </div>
@@ -335,8 +305,9 @@
                   />
                 </article>
               </div>
+              <ng-container *ngTemplateOutlet="feedback; context: { $implicit: 'download' }" />
               @if (downloading()) {
-              <p role="status">Preparing your download…</p>
+              <p role="status" class="platform-wait">Preparing your download…</p>
               }
             </section>
             }

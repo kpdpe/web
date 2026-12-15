@@ -1,0 +1,53 @@
+<h3>How would you like to create your email?</h3>
+<p>Choose the option that works best for you.</p>
+<div class="email-creation-options" role="group" aria-label="Email creation method">
+  @for (choice of options; track choice.id) {
+    <button
+      ejs-button
+      type="button"
+      class="platform-action-secondary email-creation-option"
+      [attr.aria-pressed]="selected === choice.id"
+      [disabled]="disabled || started || !available(choice.id)"
+      (click)="select(choice.id)"
+    >
+      <span class="email-creation-option-heading"
+        ><i [class]="choice.icon" aria-hidden="true"></i
+        ><i
+          [class]="selected === choice.id ? 'bi bi-check-circle-fill' : 'bi bi-circle'"
+          aria-hidden="true"
+        ></i
+      ></span>
+      <strong>{{ choice.title }}</strong
+      ><span>{{ choice.description }}</span>
+      @if (choice.id === 'ai') {
+        <small>Recommended for getting started</small>
+      }
+      @if (!available(choice.id)) {
+        <small>Not available for this account</small>
+      }
+    </button>
+  }
+</div>
+@if (started) {
+  <p>
+    Your email is already started. Continue to keep editing it, or return to Communications to start
+    a separate email.
+  </p>
+}
+@if (draftCount || hasMoreDrafts) {
+  <section class="email-compose-drafts platform-panel">
+    <div>
+      <strong>Already started an email?</strong>
+      <p>Pick up where you left off.</p>
+    </div>
+    <button
+      ejs-button
+      type="button"
+      class="platform-action-secondary"
+      iconCss="bi bi-arrow-right"
+      (click)="draftsRequested.emit()"
+    >
+      View drafts{{ !hasMoreDrafts ? ' (' + draftCount + ')' : '' }}
+    </button>
+  </section>
+}

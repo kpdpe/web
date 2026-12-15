@@ -13,15 +13,21 @@ export function numberValue(value: unknown): number {
 }
 
 export function dateValue(value: unknown): Date | null {
-  if (!value) return null;
-  const date = new Date(String(value));
-  return Number.isNaN(date.getTime()) ? null : date;
+  const date = parseDate(value);
+  return date ? new Date(date.getTime()) : null;
 }
 
 export function parseDate(value: unknown): Date | null {
-  if (!value) return null;
-  const date = value instanceof Date ? value : new Date(String(value));
-  return Number.isNaN(date.getTime()) ? null : date;
+  if (!value || /^(?:000[01]-|0?1[-/]0?1[-/]000[01](?:$|[T\s]))/.test(String(value).trim())) return null;
+  const date = value instanceof Date ? value : new Date(utcTimestampText(String(value)));
+  // Legacy APIs use DateTime.MinValue for an unset date. Never put it in a date picker.
+  return Number.isNaN(date.getTime()) || date.getUTCFullYear() <= 1 ? null : date;
+}
+
+export function utcTimestampText(value: string): string {
+  const text = value.trim();
+  const legacyUtcDateTime = /^(\d{4}-\d{2}-\d{2})[T\s](\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?)$/.exec(text);
+  return legacyUtcDateTime ? `${legacyUtcDateTime[1]}T${legacyUtcDateTime[2]}Z` : text;
 }
 
 export function recordValue(value: unknown): Record<string, unknown> | null {

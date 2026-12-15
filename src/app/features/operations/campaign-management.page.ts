@@ -1,3 +1,4 @@
+import { permits, routeAllowed } from '../../core/auth/operations-modules';
 import { CampaignSupportHistoryComponent } from './campaign-support-history.component';
 import { CampaignOverviewComponent } from './campaign-overview.component';
 import { CampaignSupportActionsComponent } from './campaign-support-actions.component';
@@ -41,7 +42,7 @@ export class CampaignManagementPage {
   organizationInput = '';
   readonly permitted = computed(() => {
     const access = this.operations.access();
-    return access.allowed && (access.can_delegate || access.is_platform_operator);
+    return permits(access, 'Campaigns');
   });
   readonly tabs = CAMPAIGN_MANAGEMENT_TABS;
   readonly view = signal(0);

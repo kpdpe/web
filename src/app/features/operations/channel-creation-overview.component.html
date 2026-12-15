@@ -11,9 +11,9 @@
   <div class="platform-campaign-filter"><label for="creation-channel">Channel</label><ejs-dropdownlist id="creation-channel" width="100%" [dataSource]="channels" [fields]="fields" [value]="channel()" (change)="channel.set($event.value)" /></div>
   }
 
-  <button ejs-button type="button" cssClass="e-primary" [disabled]="loading()" (click)="retry()">{{ loading() ? 'Refreshing…' : 'Refresh' }}</button>
+  <button ejs-button type="button" cssClass="e-primary platform-action-secondary" [disabled]="loading()" (click)="retry()" iconCss="bi bi-arrow-clockwise">{{ loading() ? 'Refreshing…' : 'Refresh' }}</button>
 </div>
-@if (loading()) { <p role="status">Loading creation metrics…</p> }
+@if (loading()) { <p role="status" class="platform-wait">Loading creation metrics…</p> }
 @if (error()) { <p role="alert">{{ error() }}</p> }
 @if (snapshot(); as data) {
   @if ((includesClass() && !data.coverage.class_available) || (includesStore() && !data.coverage.store_provenance_available) || ((includesClass() || includesStore()) && !data.coverage.history_complete)) {

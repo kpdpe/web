@@ -3,7 +3,7 @@ import { IndividualFeatureShellComponent } from "./individual-feature-shell.comp
 
 import { CurrencyPipe, DatePipe } from "@angular/common";
 import { Component, OnInit, inject, signal } from "@angular/core";
-import { AuthSessionService } from '../../core/auth/auth-session.service';
+
 
 import { ActivatedRoute, RouterLink } from "@angular/router";
 import { ButtonModule } from "@syncfusion/ej2-angular-buttons";
@@ -37,7 +37,7 @@ export class IndividualPledgeHistoryComponent implements OnInit {
   readonly compareGridDates = compareGridDates;
   private readonly route = inject(ActivatedRoute);
   private readonly individual = inject(IndividualService);
-  private readonly sessions = inject(AuthSessionService);
+
   readonly receiptError = signal('');
   readonly details = signal<Record<string, unknown> | null>(null);
   readonly rows = signal<readonly IndividualGridRow[]>([]);
@@ -59,21 +59,14 @@ export class IndividualPledgeHistoryComponent implements OnInit {
         }
         this.details.set(result);
         this.rows.set(
-          arrayFromApi<IndividualGridRow>(result ?? {}, "pledge_payments"),
+          arrayFromApi<IndividualGridRow>(result, "pledge_payments").map(payment => ({
+            ...payment,
+            donationType: stringValue(payment['donation_type']),
+            receiptUrl: this.safeReceiptUrl(payment['tax_receipt_url']),
+          })),
         );
-        const session = this.sessions.session();
-        if (session && this.rows().some(row => row['transaction_id'])) {
-          this.individual.getDonationRows(session).subscribe({
-            next: donations => this.rows.update(payments => payments.map(payment => {
-              const donation = donations.find(row => row['transactionid'] === payment['transaction_id']);
-              return { ...payment, donationType: donation?.['donationtype'] || payment['donation_type'] || '', receiptUrl: this.safeReceiptUrl(donation?.['taxReceiptURL']) };
-            })),
-            error: () => this.receiptError.set('Tax receipts could not be loaded. Please reload to retry.'),
-          });
-        }
       });
   }
-
   private safeReceiptUrl(value: unknown): string {
     try {
       const url = new URL(String(value || ''));

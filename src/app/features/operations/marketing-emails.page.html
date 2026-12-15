@@ -1,7 +1,44 @@
 @if (!allowed()) {
   <div class="alert alert-warning">You need marketing access to manage these emails.</div>
 } @else {
-  <div class="marketing-panel marketing-builder" [attr.aria-busy]="busy()">
+  <div class="marketing-panel marketing-builder crm-send-email-panel email-creation-workspace" [attr.aria-busy]="busy()">
+    @if (standaloneMediaOpen && supportsMedia) {
+      <app-email-media-library context="PLATFORM_MARKETING" [adapter]="mediaAdapter" [contextEnabled]="supportsMedia" [disabled]="busy()" (selected)="insertStandaloneMedia($event)" (closed)="standaloneMediaOpen = false" />
+    }
+    @if (aiOpen && supportsAi) {
+      <app-marketing-ai-email [resources]="aiResources" (accepted)="acceptAiProposal($event)" (closed)="aiOpen = false" />
+    }
+    @if (contentPreview(); as state) {
+      <app-email-content-preview [loading]="state.loading" [html]="state.html" [error]="state.error"
+        [imported]="selection.editor_mode === 'HTML'" (closed)="contentPreview.set(null)" />
+    }
+    @if (importOpen) {
+      <app-email-html-import context="PLATFORM_MARKETING" organizationId="platform-marketing" [allowedSources]="importSources" [maximumFileBytes]="40000" [categories]="importCategories" [canConvert]="supportsDesigner" [commandProvider]="importCommand" (accepted)="acceptHtmlImport($event)" (closed)="importOpen = false" />
+    }
+    @if (libraryOpen) {
+      <app-marketing-design-library [kind]="libraryKind" [documentToSave]="libraryDocument" [subject]="selection.subject" (selected)="useLibraryItem($event)" (closed)="libraryOpen = false" />
+    }
+    @if (contentKind) {
+      <ejs-dialog [header]="'Choose ' + (contentKind === 'platform-resource' ? 'a Resource' : contentKind === 'platform-promotion' ? 'a Promotion' : contentKind === 'platform-plan' ? 'a Subscription Plan' : 'a Nonprofit Spotlight')" [visible]="true" [isModal]="true" width="800px" [showCloseIcon]="true" (close)="contentKind = ''">
+        <ng-template #content>
+          <p>Choose approved public content. Promotion availability and expiry are checked again before sending.</p>
+          <div class="marketing-actions">
+            <ejs-textbox placeholder="Search approved content" aria-label="Search approved content" [showClearButton]="true" [(ngModel)]="contentSearch" />
+            <button ejs-button iconCss="bi bi-search" cssClass="platform-action-forward" [disabled]="contentLoading" (click)="loadDesignContent()">Search</button>
+          </div>
+          @if (contentLoading) { <p role="status" class="platform-wait">Loading content…</p> }
+          @if (contentError) { <p role="alert">{{ contentError }}</p> }
+          @for (item of contentItems; track item.id) {
+            <article class="platform-panel">
+              <h3>{{ item.name }}</h3><p>{{ item.summary }}</p>
+              <button ejs-button iconCss="bi bi-plus-lg" cssClass="platform-action-forward" [disabled]="contentLoading" (click)="insertDesignContent(item)">Insert {{ item.name }}</button>
+            </article>
+          } @empty { @if (!contentLoading) { <p>No eligible items on this page. Try another search or load the next page.</p> } }
+          @if (contentCursor) { <button ejs-button iconCss="bi bi-chevron-down" cssClass="platform-action-secondary" [disabled]="contentLoading" (click)="loadDesignContent(true)">Load next page</button> }
+        </ng-template>
+        <ng-template #footerTemplate><button ejs-button iconCss="bi bi-x-lg" cssClass="platform-action-stop" (click)="contentKind = ''">Close</button></ng-template>
+      </ejs-dialog>
+    }
     @if (showContentPicker()) {
       <ejs-dialog
         header="Choose content for your email"
@@ -50,7 +87,7 @@
                     }}</span>
                     <button
                       ejs-button
-                      cssClass="btn custom-btn lightBtn"
+                      cssClass="btn custom-btn lightBtn platform-action-secondary"
                       [attr.aria-pressed]="pendingContentIds.includes(item.id)"
                       [attr.aria-label]="
                         (pendingContentIds.includes(item.id) ? 'Remove ' : 'Add ') + item.name
@@ -94,7 +131,7 @@
             ejs-button
             cssClass="btn custom-btn platform-action-stop"
             (click)="showContentPicker.set(false)"
-          >
+           iconCss="bi bi-x-lg">
             Cancel
           </button>
           <button
@@ -102,7 +139,7 @@
             cssClass="btn custom-btn platform-action-forward"
             [disabled]="busy()"
             (click)="applyContentPicker()"
-          >
+           iconCss="bi bi-pencil-square">
             {{
               pendingContentIds.length
                 ? isWebsiteLink
@@ -131,73 +168,274 @@
       <p role="status">Working on your email…</p>
     }
 
-    @if (view() === 'list') {
-      <p>
-        Share helpful content with your subscribers. Start an email, choose what to include, and
-        we’ll guide you through sending it.
-      </p>
-      <div class="marketing-actions">
-        <ejs-dropdownlist
-          aria-label="Filter emails"
-          [dataSource]="filters"
-          [fields]="fields"
-          [value]="listFilter()"
-          (change)="listFilter.set($event.value)"
-          [enabled]="!busy()"
+    @if (view() !== 'list' && view() !== 'detail') {
+      <app-email-workflow-progress setupTitle="Create Marketing Email" [currentIndex]="workflowIndex"
+        [status]="designerSaveStatus()" [disabled]="busy() || designerSaving() || submitted()"
+        (stepSelected)="returnToWorkflowStep($event)" />
+    }
+    @if (view() === 'setup') {
+      @if (startingPanel() === 'choose') {
+        <app-email-starting-points
+          [selected]="selectedCreation()"
+          [disabled]="busy() || designerSaving()"
+          [started]="hasStartedEmail"
+          [availableModes]="availableCreationModes"
+          [draftCount]="hasStartedEmail ? 0 : draftCount"
+          (selectedChange)="selectedCreation.set($event)"
+          (draftsRequested)="startingPanel.set('drafts')"
         />
-        <button
-          ejs-button
-          cssClass="btn custom-btn platform-secondary-action"
-          [disabled]="busy()"
-          (click)="create()"
-        >
-          Create email
-        </button>
-      </div>
-      @if (!busy() && !filteredEmails.length) {
-        <p class="marketing-empty">No emails here yet. Select “Create email” to get started.</p>
-      }
-      @for (email of filteredEmails; track email.email_id) {
-        <article class="marketing-email-row">
-          <div>
-            <h3>{{ email.name || email.subject || 'Untitled email' }}</h3>
-            <p>{{ email.subject }}</p>
-            <span class="text-muted"
-              >{{ reason(email.status) }} · {{ email.resource_ids.length }} content items ·
-              {{ displayDate(email.updated_at) }}</span
-            >
+        @if (!hasStartedEmail) {
+          <div class="marketing-actions" role="group" aria-label="Additional marketing email sources">
+            @if (supportsHtmlImport) {
+              <button ejs-button class="platform-action-secondary" iconCss="bi bi-folder2" [disabled]="busy()" (click)="startingPanel.set('resources'); refreshLibrary()">Select from Resource Center</button>
+              <button ejs-button class="platform-action-secondary" iconCss="bi bi-code-slash" [disabled]="busy()" (click)="selectCreation('import')">Import HTML</button>
+            }
+            <button ejs-button class="platform-action-secondary" iconCss="bi bi-link" [disabled]="busy()" (click)="selectCreation('content')">Use Existing Content</button>
           </div>
+        }
+      } @else if (startingPanel() === 'resources') {
+        <section class="platform-panel mail-library">
+          <h3>Select an Email from Resource Center</h3>
+          <p>Choose ready-to-use marketing email content.</p>
           <div class="marketing-actions">
-            <button ejs-button cssClass="btn custom-btn lightBtn" title="View email" aria-label="View email" [disabled]="busy()" (click)="open(email)">
-              <i class="bi bi-eye" aria-hidden="true"></i>
-            </button>
-            @if (canDeleteEmail(email)) {
-              <button ejs-button cssClass="btn custom-btn lightBtn" title="Delete draft" aria-label="Delete draft" [disabled]="busy()" (click)="deleteEmail(email)">
-                <i class="bi bi-trash2 text-danger" aria-hidden="true"></i>
-              </button>
+            <ejs-textbox placeholder="Search emails" aria-label="Search emails" [(ngModel)]="startingSearch" [showClearButton]="true" />
+            <ejs-dropdownlist aria-label="Category" [dataSource]="resourceCategories" placeholder="All categories" [showClearButton]="true" [(ngModel)]="resourceCategory" />
+            <ejs-dropdownlist aria-label="Sort resources" [dataSource]="sortChoices" [fields]="fields" [(ngModel)]="resourceSort" />
+            <button ejs-button cssClass="platform-action-secondary" iconCss="bi bi-arrow-clockwise" [disabled]="busy()" (click)="refreshLibrary()">Refresh</button>
+          </div>
+          <div class="mail-catalog">
+            <div>
+              @for (item of resourceRows; track item.id) {
+                <button ejs-button cssClass="platform-action-secondary" class="mail-choice" [attr.aria-pressed]="item === resourceChoice" [disabled]="busy()" (click)="inspectResource(item)">
+                  <i class="bi bi-envelope"></i><span><strong>{{ item.name }}</strong>{{ item.summary }}<small>{{ item.category }} · {{ displayDate(item.updated_at || '') }} · {{ reason(item.status || '') }}</small></span>
+                </button>
+              } @empty { @if (!busy()) { <p role="status">No matching email designs. Check your filters or add an email-only HTML design in Resource Center.</p> } }
+            </div>
+            @if (resourceChoice && resourceRows.includes(resourceChoice) && resourceHtml) {
+              <section>
+                <h4>{{ resourceChoice.name }}</h4>
+                <button ejs-button cssClass="platform-action-secondary" iconCss="bi bi-display" [attr.aria-pressed]="!mobilePreview" (click)="mobilePreview=false">Desktop</button>
+                <button ejs-button cssClass="platform-action-secondary" iconCss="bi bi-phone" [attr.aria-pressed]="mobilePreview" (click)="mobilePreview=true">Mobile</button>
+                <iframe sandbox="" referrerpolicy="no-referrer" title="Resource Center email preview" [style.max-width.px]="mobilePreview ? 375 : 900" [srcdoc]="resourceHtml | emailPreview:true"></iframe>
+                <button ejs-button iconCss="bi bi-check-lg" cssClass="platform-action-forward" [disabled]="busy()" (click)="useResource()">Use This Email</button>
+              </section>
             }
           </div>
-        </article>
+          <button ejs-button cssClass="platform-action-back" iconCss="bi bi-arrow-left" [disabled]="busy()" (click)="startingPanel.set('choose'); startingSearch=''">Back to sources</button>
+        </section>
+      } @else {
+        <button ejs-button type="button" class="platform-action-back" iconCss="bi bi-arrow-left" [disabled]="busy()" (click)="startingPanel.set('choose')">Back to Starting Points</button>
+        @if (startingPanel() === 'templates') {
+          <h3>Use an Existing Template</h3>
+          <div class="marketing-actions">
+            @if (supportsDesignLibrary) {
+              <button ejs-button cssClass="platform-action-forward" iconCss="bi bi-grid" [disabled]="busy()" (click)="selectCreation('gallery')">Designed templates</button>
+            }
+            @if (options().templates.length) {
+              <button ejs-button cssClass="platform-action-secondary" iconCss="bi bi-file-earmark" [disabled]="busy()" (click)="startEmail(false); selectEmailStyle(''); showTemplates=true">Saved email designs</button>
+            }
+          </div>
+        } @else {
+          <h3>{{ startingPanel() === 'drafts' ? 'Continue a draft' : 'Reuse a previous email' }}</h3>
+          <ejs-textbox aria-label="Search name or subject" placeholder="Search by email name or subject" [(ngModel)]="startingSearch" [showClearButton]="true" />
+          @for (email of startingEmails; track email.email_id) {
+            <article class="marketing-email-row"><div><h3>{{ email.name || email.subject || 'Untitled email' }}</h3><p>{{ email.subject }}</p><span>{{ emailFormat(email.editor_mode) }} · {{ displayDate(email.updated_at) }}</span></div><button ejs-button class="platform-action-forward" iconCss="bi bi-arrow-right" [disabled]="busy()" (click)="selectStartingEmail(email)">{{ startingPanel() === 'drafts' ? 'Continue editing' : 'Use as a new email' }}</button></article>
+          } @empty { <p>No matching emails.</p> }
+        }
       }
+      <div class="crm-send-email-actions">
+        <button ejs-button type="button" class="platform-action-stop" iconCss="bi bi-x-lg" [disabled]="busy() || designerSaving()" (click)="backToList()">{{ hasStartedEmail ? 'Return to emails' : 'Cancel' }}</button>
+        @if (startingPanel() === 'choose') {
+          <button ejs-button type="button" class="platform-action-forward" iconCss="bi bi-arrow-right"
+            [disabled]="busy() || designerSaving() || (!hasStartedEmail && !availableCreationModes.includes(selectedCreation()))"
+            (click)="continueCreation()">Continue</button>
+        }
+      </div>
+      @if (startingPanel() === 'choose' && !selectedCreation() && !hasStartedEmail) {
+        <p>Choose a creation method to continue.</p>
+      }
+    } @else if (view() === 'list') {
+<section class="mail-home">
+        <header>
+          <i class="bi bi-envelope"></i>
+          <div><h2>Marketing Emails</h2>Create, send and track communications with your subscribers.</div>
+          <button ejs-button cssClass="platform-action-secondary" iconCss="bi bi-arrow-clockwise" [disabled]="busy()" (click)="reloadDashboard()">Refresh</button>
+          <button ejs-button iconCss="bi bi-plus-lg" cssClass="platform-action-forward" [disabled]="busy()" (click)="chooseStartingPoint()">Create Email</button>
+        </header>
+        <div class="mail-counts" role="group" aria-label="Email status summaries">
+          @for (filter of filters; track filter.id) {
+            <button ejs-button cssClass="platform-action-secondary" [attr.aria-pressed]="listFilter() === filter.id" (click)="listFilter.set(filter.id); pageNumber=1">
+              <i [class]="'bi bi-' + summaryIcons[$index]"></i><span>{{ filter.name }}<strong>{{ countEmails(filter.id) }}</strong></span>
+            </button>
+          }
+        </div>
+        <div class="mail-layout">
+          <section class="platform-panel">
+            <header>
+              <h3>Email Communications ({{ filteredEmails.length }})</h3>
+              <button ejs-button cssClass="platform-action-secondary" iconCss="bi bi-list" [attr.aria-pressed]="!gridView" (click)="gridView=false">List</button>
+              <button ejs-button cssClass="platform-action-secondary" iconCss="bi bi-grid" [attr.aria-pressed]="gridView" (click)="gridView=true">Grid</button>
+            </header>
+            <div class="marketing-actions">
+              <ejs-textbox aria-label="Search emails" placeholder="Search name or subject" [(ngModel)]="emailSearch" (ngModelChange)="pageNumber=1" [showClearButton]="true" />
+              <ejs-dropdownlist aria-label="Filter editor format" [dataSource]="formatOptions" [fields]="fields" [(ngModel)]="formatFilter" (ngModelChange)="pageNumber=1" />
+              <ejs-dropdownlist aria-label="Sort emails" [dataSource]="sortChoices" [fields]="fields" [(ngModel)]="sortKey" (ngModelChange)="pageNumber=1" />
+            </div>
+            <div [class.mail-grid]="gridView">
+              @if (!gridView) { <div class="mail-row mail-labels"><span>Email Name / Subject</span><span>Status</span><span>Format</span><span>Last Updated</span><span>Actions</span></div> }
+              @for (email of visibleRows; track email.email_id) {
+                <article class="mail-row">
+                  <div><strong>{{ email.name || email.subject || 'Untitled email' }}</strong><small>{{ email.subject }}</small>
+                    @if (email.source_resource_id) { <small><i class="bi bi-folder2"></i> Resource Center</small> }
+                  </div>
+                  <div><span class="mail-state" [attr.data-status]="email.status">{{ email.status === 'queued' && email.scheduled_at ? 'Scheduled' : email.status === 'tested' ? 'Draft · Test sent' : reason(email.status) }}</span>
+                    @if (email.status === 'queued' && email.scheduled_at) { <small>{{ displayDate(email.scheduled_at) }}</small> }
+                    @if (reports()[email.email_id]; as metrics) { <small>{{ metrics['delivered'] }} delivered · {{ metrics['opened'] }} opened · {{ metrics['clicked'] }} clicked</small> }
+                  </div>
+                  <span class="mail-format">{{ emailFormat(email.editor_mode) }}</span>
+                  <small>{{ displayDate(email.updated_at) }}</small>
+                  <div class="mail-controls platform-action-cell">
+                    @let editable = canDeleteEmail(email);
+                    @let scheduled = email.status === 'queued' && email.scheduled_at;
+                    @let issue = email.status.includes('needs_review');
+                    @let actionLabel = editable ? (email.status === 'draft' ? 'Continue Editing' : 'Edit a Copy')
+                      : email.status === 'complete' ? 'View Report' : scheduled ? 'Manage Schedule' : issue ? 'Review Issue' : 'View Details';
+                    <button ejs-button type="button" class="platform-grid-icon-action platform-action-secondary"
+                      [title]="actionLabel" [attr.aria-label]="actionLabel" [disabled]="busy()"
+                      (click)="editable ? draftAction(email,'edit') : open(email)">
+                      <i aria-hidden="true" [class]="editable ? 'bi bi-pencil-square' : email.status === 'complete' ? 'bi bi-bar-chart'
+                        : scheduled ? 'bi bi-calendar-event' : issue ? 'bi bi-exclamation-triangle' : 'bi bi-eye'"></i>
+                    </button>
+                    <details name="mail-actions" (keydown.escape)="menu.open=false" #menu>
+                      <summary class="platform-grid-icon-action" aria-label="More email actions" title="More email actions">
+                        <i class="bi bi-three-dots" aria-hidden="true"></i>
+                      </summary>
+                      <div>
+                        <button ejs-button cssClass="platform-action-secondary" iconCss="bi bi-eye" [disabled]="busy()" (click)="open(email)">Preview Email</button>
+                        @if (canDeleteEmail(email)) {
+                          <button ejs-button cssClass="platform-action-secondary" iconCss="bi bi-send" [disabled]="busy()" (click)="draftAction(email,'test')">Send Test Email</button>
+                          <button ejs-button cssClass="platform-action-secondary" iconCss="bi bi-calendar-event" [disabled]="busy() || !timezone" (click)="draftAction(email,'schedule')">Schedule Send…</button>
+                        }
+                        <button ejs-button cssClass="platform-action-secondary" iconCss="bi bi-files" [disabled]="busy()" (click)="draftAction(email,'copy')">Duplicate</button>
+                        @if (canDeleteEmail(email)) { <button ejs-button iconCss="bi bi-trash2" cssClass="platform-action-stop" [disabled]="busy()" (click)="deleteEmail(email)">Delete Draft</button> }
+                      </div>
+                    </details>
+                  </div>
+                </article>
+              } @empty { @if (!busy()) { <p role="status">No emails match this view. Change filters or create an email.</p> } }
+            </div>
+            <footer>
+              <button ejs-button cssClass="platform-action-secondary" iconCss="bi bi-chevron-left" [disabled]="currentPage<=1" (click)="pageNumber=currentPage-1">Previous</button>
+              {{ currentPage }} of {{ pages }}
+              <button ejs-button cssClass="platform-action-secondary" iconCss="bi bi-chevron-right" [disabled]="currentPage>=pages" (click)="pageNumber=currentPage+1">Next</button>
+              <label>Rows per page <ejs-dropdownlist [dataSource]="[10,25,50]" [(ngModel)]="pageSize" (ngModelChange)="pageNumber=1" /></label>
+            </footer>
+          </section>
+          <aside>
+            <section class="platform-panel">
+              <h3><i class="bi bi-bar-chart"></i> Email Performance</h3>
+              <p>Last 30 days</p>
+              <strong>{{ recentSent.length }} sent</strong>
+              @if (performance; as stats) { <p>{{ stats.delivered }} delivered</p><p>{{ stats.opens }} open rate · {{ stats.clicks }} click rate</p> }
+              <div role="status">
+                @if (trackingNotice) { <p>{{ trackingNotice }}</p> }
+              </div>
+              @if (recentSent.length) {
+                <button ejs-button cssClass="platform-action-secondary" iconCss="bi bi-arrow-clockwise"
+                  [disabled]="busy() || loadingReports()" (click)="loadReports()">Refresh engagement</button>
+              }
+            </section>
+            <section class="platform-panel">
+              <h3><i class="bi bi-lightning"></i> Quick Actions</h3>
+              @if (moduleVisibility.hasModuleAccess('ResourceCenter')) { <button ejs-button cssClass="platform-action-secondary" iconCss="bi bi-folder2" routerLink="/operations/resources">Resource Center</button> }
+              <button ejs-button cssClass="platform-action-secondary" iconCss="bi bi-calendar-event" (click)="listFilter.set('queued'); pageNumber=1">Manage Scheduled Emails</button>
+              <button ejs-button cssClass="platform-action-secondary" iconCss="bi bi-bar-chart" (click)="listFilter.set('complete'); pageNumber=1">View Recent Reports</button>
+            </section>
+          </aside>
+        </div>
+      </section>
       @if (nextCursor) {
         <button
           ejs-button
-          cssClass="btn custom-btn lightBtn"
+          cssClass="btn custom-btn lightBtn platform-action-secondary"
           [disabled]="busy()"
           (click)="loadMore()"
-        >
+         iconCss="bi bi-envelope">
           Load more emails
         </button>
       }
     } @else {
-      @if (view() !== 'detail') {
-        <ol class="marketing-progress" aria-label="Email progress">
-          <li [attr.aria-current]="view() === 'compose' ? 'step' : null">1. Write & add content</li>
-          <li [attr.aria-current]="view() === 'audience' ? 'step' : null">2. Choose recipients</li>
-          <li [attr.aria-current]="view() === 'review' ? 'step' : null">3. Review & send</li>
-        </ol>
+
+      @if (view() === 'compose' || view() === 'audience') {
+        <app-email-recipient-panel [control]="audienceControl" [modes]="audiences" [summary]="audienceSummary" [expanded]="recipientsExpanded()" (expandedChange)="recipientsExpanded.set($event)" [disabled]="busy()" (modeSelected)="selectAudience($event)">
+          @if (selection.audience === 'groups') {
+            <app-bulk-contact-picker [groupMode]="true" [groups]="$any(options().groups)" [control]="groupControl" selectionContext="marketing-groups" [disabled]="busy()" (selectionApplied)="selectAudienceMembers('groups', $event)" />
+          }
+          @if (selection.audience === 'contacts') {
+            <app-bulk-contact-picker [contacts]="audienceContacts()" [control]="contactControl" selectionContext="marketing-contacts" [disabled]="busy()" [loading]="contactsLoading()" [loadError]="contactsError()" (selectionApplied)="selectAudienceMembers('contacts', $event)" />
+            <button ejs-button class="platform-action-secondary" iconCss="bi bi-arrow-clockwise" [disabled]="contactsLoading()" (click)="loadAudienceContacts()">Refresh contacts</button>
+            @if (contactsError()) { <p role="alert">{{ contactsError() }}</p> }
+          }
+          <p>Only eligible subscribed contacts will receive this email. Duplicate recipients are removed.</p>
+        </app-email-recipient-panel>
       }
-      @if (view() === 'compose') {
+      @if (view() === 'compose' && (isDesigned || isStandalone)) {
+        @let enabled = !busy() && (isDesigned ? supportsDesigner : standaloneEnabled);
+        <app-email-message-details fieldsId="marketing-detail-fields" [expanded]="detailsExpanded()"
+          (expandedChange)="detailsExpanded.set($event)" [subject]="selection.subject" [sender]="senderLabel">
+          <label for="marketing-from">From</label>
+          <ejs-dropdownlist id="marketing-from" [dataSource]="options().senders" [fields]="fields" [(ngModel)]="selection.sender_id" (ngModelChange)="invalidate()" [enabled]="enabled" />
+          <label for="marketing-name">Internal email name</label>
+          <ejs-textbox id="marketing-name" [(ngModel)]="selection.name" (ngModelChange)="invalidate()" [enabled]="enabled" />
+          <label for="marketing-subject">Email subject (required)</label>
+          <ejs-textbox id="marketing-subject" [(ngModel)]="selection.subject" (ngModelChange)="invalidate()" [enabled]="enabled" />
+          @if (isStandalone) {
+            <label for="marketing-preheader">Short inbox message (optional)</label>
+            <ejs-textbox id="marketing-preheader" [(ngModel)]="selection.preview_text" (ngModelChange)="invalidate()" [enabled]="enabled" />
+          }
+          <label for="marketing-signature">Signature</label>
+          <ejs-dropdownlist id="marketing-signature" [dataSource]="signatureOptions()" [fields]="fields" [(ngModel)]="selection.signature_id" (ngModelChange)="invalidate()" [enabled]="enabled" />
+        </app-email-message-details>
+        <section class="email-composition-section" aria-label="Email content">
+          <h3>Email content</h3>
+          <p>Choose how you want your email to look.</p>
+          <app-email-format-selector [designed]="isDesigned" [imported]="selection.editor_mode === 'HTML'"
+            [canImport]="supportsHtmlImport" [canChangeTemplate]="supportsDesignLibrary"
+            [busy]="!enabled" [saving]="designerSaving()" (importHtml)="openHtmlImport()"
+            (previewEmail)="previewMessage()" (changeTemplate)="openDesignLibrary()"
+            [classicEnabled]="enabled && !designerSaving() && supportsClassic && (!isDesigned || !hasFormatContent)"
+            [designedEnabled]="enabled && !designerSaving() && supportsDesigner"
+            [showNote]="!busy() && !designerSaving() && hasFormatContent"
+            (formatSelected)="selectMessageFormat($event)" />
+          @if (selection.source_resource_id) { <p>Resource Center · Editing an independent copy</p> }
+          @if (designerSaveError()) {
+            <p role="alert">{{ designerSaveError() }}</p>
+            <button ejs-button cssClass="platform-action-secondary" iconCss="bi bi-arrow-clockwise" [disabled]="busy() || designerSaving()" (click)="saveDraft()">Retry save</button>
+          }
+          @if (isDesigned) {
+            @if (!supportsDesigner) { <p role="alert">Designed emails are currently unavailable. This draft is read-only.</p> }
+            @if (selection.design_document; as document) {
+              @if (supportsDesignLibrary) {
+                <div class="marketing-actions">
+                  <button ejs-button cssClass="platform-action-forward" iconCss="bi bi-bookmark-plus" [disabled]="busy()" (click)="openDesignLibrary('template', document)">Save as template</button>
+                </div>
+              }
+              <app-email-builder [mediaEnabled]="supportsMedia" [mediaAdapter]="mediaAdapter" [extensionBlocks]="designExtensions" (extensionRequested)="openDesignContent($event)" [savedBlocksEnabled]="supportsDesignLibrary" (saveBlockRequested)="openDesignLibrary('block', $event)" [document]="document" [config]="designerConfig" [saveStatus]="designerSaveStatus()" [saveError]="designerSaveError()" [subject]="selection.subject" (subjectChange)="updateDesignDetails('subject', $event)" [templateName]="selection.name || ''" (templateNameChange)="updateDesignDetails('name', $event)" [saving]="designerSaving()" (saveRequested)="saveDraft()" [disabled]="busy() || !supportsDesigner" (documentChange)="updateDesign($event)" />
+            }
+          } @else {
+            @if (!standaloneEnabled) { <p role="alert">This editor is currently unavailable. Your saved draft is read-only.</p> }
+            @if (supportsMedia) { <button ejs-button cssClass="platform-action-secondary" iconCss="bi bi-image" [disabled]="busy() || !standaloneEnabled" (click)="standaloneMediaOpen = true">Media library</button> }
+            @if (selection.editor_mode === 'CLASSIC') {
+              <app-marketing-email-editor [html]="editorHtml" [selection]="selection" [signature]="selectedSignatureHtml" [disabled]="busy() || !supportsClassic" (htmlChange)="editHtml($event)" (validityChange)="editorValid.set($event)" />
+            } @else {
+              <p>Edit the HTML source to retain its layout. Use Review Email to check the sanitized content, branding, and signature before sending.</p>
+              <label>HTML source<ejs-textbox [multiline]="true" [value]="selection.imported_html || ''" [enabled]="!busy() && supportsHtmlImport" (input)="editImportedHtml($event.value || '')" /></label>
+              <iframe class="marketing-rendered-email" title="Imported HTML layout preview" sandbox="" referrerpolicy="no-referrer" [srcdoc]="(selection.imported_html || '') | emailPreview:true"></iframe>
+            }
+          }
+        </section>
+      }
+      @if (view() === 'compose' && !isDesigned && !isStandalone) {
         <div class="marketing-composition">
           <section class="marketing-builder-columns" aria-label="Email configuration">
             <article
@@ -275,7 +513,7 @@
                 <div class="marketing-actions marketing-destination-actions marketing-icon-actions">
                   <button
                     ejs-button
-                    cssClass="btn custom-btn purpleBtn"
+                    cssClass="btn custom-btn purpleBtn platform-action-secondary"
                     [disabled]="busy()"
                     (click)="openContentPicker()"
                   >
@@ -283,7 +521,7 @@
                   </button>
                   <button
                     ejs-button
-                    cssClass="btn custom-btn lightBtn"
+                    cssClass="btn custom-btn lightBtn platform-action-secondary"
                     [disabled]="busy()"
                     (click)="showUpload.set(true)"
                   >
@@ -306,35 +544,35 @@
                     <div class="marketing-actions">
                       <button
                         ejs-button
-                        cssClass="btn custom-btn lightBtn"
+                        cssClass="btn custom-btn lightBtn platform-action-secondary"
                         [disabled]="busy()"
                         (click)="openContentPicker()"
-                      >
+                       iconCss="bi bi-sliders">
                         Change
                       </button>
                       <button
                         ejs-button
-                        cssClass="btn custom-btn lightBtn"
+                        cssClass="btn custom-btn lightBtn platform-action-secondary"
                         [disabled]="busy()"
                         (click)="toggleContent(item)"
-                      >
+                       iconCss="bi bi-eraser">
                         Clear
                       </button>
                       @if (!isWebsiteLink) {
                         <button
                           ejs-button
-                          cssClass="btn custom-btn lightBtn"
+                          cssClass="btn custom-btn lightBtn platform-action-secondary"
                           [disabled]="busy() || index === 0"
                           (click)="moveContent(index, -1)"
-                        >
+                         iconCss="bi bi-arrow-up">
                           Move up
                         </button>
                         <button
                           ejs-button
-                          cssClass="btn custom-btn lightBtn"
+                          cssClass="btn custom-btn lightBtn platform-action-secondary"
                           [disabled]="busy() || index === selectedContent.length - 1"
                           (click)="moveContent(index, 1)"
-                        >
+                         iconCss="bi bi-arrow-down">
                           Move down
                         </button>
                       }
@@ -355,11 +593,11 @@
                 @if (!isWebsiteLink && options().templates.length) {
                   <button
                     ejs-button
-                    cssClass="btn custom-btn lightBtn"
+                    cssClass="btn custom-btn lightBtn platform-action-secondary"
                     [disabled]="busy()"
                     [attr.aria-expanded]="showTemplates"
                     (click)="showTemplates = !showTemplates"
-                  >
+                   iconCss="bi bi-layout-text-window">
                     {{ showTemplates ? 'Hide saved designs' : 'Use a saved email design instead' }}
                   </button>
                   @if (showTemplates) {
@@ -403,16 +641,15 @@
                   />
                   <div class="marketing-actions marketing-destination-actions marketing-icon-actions">
                     <a
-                      class="btn custom-btn lightBtn"
+                      class="btn custom-btn lightBtn platform-action-forward"
                       routerLink="/operations/marketing/senders/add"
                       target="_blank"
                       rel="noopener"
                       (click)="senderSetupOpened.set(true)"
-                      ><i class="bi bi-envelope-plus" aria-hidden="true"></i><span>Add sender email</span></a
-                    >
+                      ><i class="bi bi-envelope-plus" aria-hidden="true"></i><span>Add sender email</span></a>
                     <button
                       ejs-button
-                      cssClass="btn custom-btn lightBtn"
+                      cssClass="btn custom-btn lightBtn platform-action-secondary"
                       [disabled]="busy()"
                       (click)="refreshSenders()"
                     >
@@ -459,14 +696,7 @@
                   </p>
                 </div>
               </div>
-              <button
-                ejs-button
-                cssClass="btn custom-btn platform-secondary-action"
-                [disabled]="busy() || designLoading() || !editorValid()"
-                (click)="saveDraft()"
-              >
-                Save changes
-              </button>
+
             </div>
             @if (!supportsEditor) {
               <p class="alert alert-info" role="status">
@@ -475,15 +705,15 @@
               </p>
             }
             @if (!isWebsiteLink && designLoading()) {
-              <p role="status">Loading email content…</p>
+              <p role="status" class="platform-wait">Loading email content…</p>
             }
             @if (designError()) {
               <p role="alert">{{ designError() }}</p>
               <button
                 ejs-button
-                cssClass="btn custom-btn lightBtn"
+                cssClass="btn custom-btn lightBtn platform-action-secondary"
                 (click)="refreshDesignPreview()"
-              >
+               iconCss="bi bi-arrow-clockwise">
                 Retry
               </button>
             }
@@ -501,51 +731,17 @@
           </section>
         </div>
       }
-      @if (view() === 'audience') {
-        <h3>Who should receive this email?</h3>
-        <p>We’ll include subscribed contacts only and remove duplicates for you.</p>
-        <div class="marketing-fields">
-          <div>
-            <label for="marketing-audience">Send to</label
-            ><ejs-dropdownlist
-              id="marketing-audience"
-              [dataSource]="audiences"
-              [fields]="fields"
-              [enabled]="!busy()"
-              [(ngModel)]="selection.audience"
-              (ngModelChange)="invalidate()"
-            />
-          </div>
-          @if (selection.audience === 'groups') {
-            <div>
-              <label for="marketing-groups">Contact groups</label
-              ><ejs-multiselect
-                id="marketing-groups"
-                mode="CheckBox"
-                [dataSource]="options().groups"
-                [fields]="fields"
-                [enabled]="!busy()"
-                [(ngModel)]="selection.group_ids"
-                (ngModelChange)="invalidate()"
-                placeholder="Choose one or more groups"
-              />
-            </div>
-          }
-        </div>
-        @if (selection.audience === 'organizations') {
-          <p class="text-muted">Only organizations that have completed onboarding are included.</p>
-        }
-      }
       @if (view() === 'review') {
         @if (preview(); as p) {
-          <h3>Ready for a final look?</h3>
-          @if (selection.audience === 'groups') {
-            <p><strong>Contact groups:</strong> {{ selectedAudienceGroups }}</p>
-          }
-          <p>
-            <strong>{{ selection.subject }}</strong>
-          </p>
-          <p>{{ p.eligible }} eligible recipients · {{ selectedIds.length }} content items</p>
+          <app-email-review-summary [format]="emailFormat(selection.editor_mode)" [sender]="senderLabel"
+            [name]="selection.name" [subject]="selection.subject" [audience]="audienceSummary"
+            [editable]="!submitted()" [disabled]="busy() || designerSaving()"
+            (editEmail)="returnToWorkflowStep('customize')" (editRecipients)="returnToWorkflowStep('customize'); recipientsExpanded.set(true)">
+            <div class="email-review-counts">
+              <p><strong>{{ p.eligible }}</strong>Eligible recipients</p>
+              <p><strong>{{ excludedCount }}</strong>Excluded contacts</p>
+            </div>
+          </app-email-review-summary>
           @if (isWebsiteLink && !selection.edited_html) {
             <app-marketing-link-preview
               [selection]="selection"
@@ -646,17 +842,17 @@
               <div class="marketing-actions">
                 <button
                   ejs-button
-                  cssClass="btn custom-btn lightBtn"
+                  cssClass="btn custom-btn lightBtn platform-action-forward"
                   [disabled]="busy() || !testContact || tested()"
                   (click)="sendTest()"
-                >
+                 iconCss="bi bi-send">
                   {{ tested() ? 'Test email sent' : 'Send test email' }}
                 </button>
               </div>
             </section>
             <section class="marketing-step">
               <h3>2. Choose when to send</h3>
-              <p>Leave the date empty to send now.</p>
+              <p>Choose Send now or schedule delivery in your organization’s time zone.</p>
               @if (isWebsiteLink) {
                 <p role="note">
                   Sending or scheduling also makes the selected content available immediately to
@@ -665,15 +861,19 @@
                 </p>
               }
               @if (timezone) {
-                <label for="marketing-date"
-                  >Schedule for later <span class="text-muted">({{ timezone }})</span></label
-                ><ejs-datetimepicker
-                  id="marketing-date"
-                  [enabled]="!busy()"
-                  [(ngModel)]="scheduledAt"
-                  (ngModelChange)="refreshCampaignRecipients()"
-                  placeholder="Send now, or choose a date and time"
-                />
+<section class="platform-panel mail-schedule">
+                  <h3><i class="bi bi-calendar-event"></i> Schedule Email Send</h3>
+                  <p><strong>{{ selection.name || selection.subject }}</strong> · {{ p.eligible }} eligible recipients · {{ audienceSummary }}</p>
+                  <div class="marketing-actions">
+                    <button ejs-button cssClass="platform-action-secondary" iconCss="bi bi-send" [attr.aria-pressed]="!scheduleMode" [disabled]="busy()" (click)="scheduleMode=false; scheduledAt=null; confirmed=false">Send now</button>
+                    <button ejs-button cssClass="platform-action-secondary" iconCss="bi bi-calendar-event" [attr.aria-pressed]="scheduleMode" [disabled]="busy()" (click)="scheduleMode=true; confirmed=false">Schedule for later</button>
+                  </div>
+                  @if (scheduleMode) {
+                    <label for="marketing-date">Send date and time · {{ timezone }}</label>
+                    <ejs-datetimepicker id="marketing-date" [enabled]="!busy()" [(ngModel)]="scheduledAt" (ngModelChange)="confirmed=false; refreshCampaignRecipients()" placeholder="Choose a date and time" />
+                    @if (scheduledAt && futureTime(scheduledAt)) { <p role="status">Planned delivery: {{ scheduledAt.toLocaleString() }} ({{ timezone }}).</p> }
+                  }
+                </section>
               } @else {
                 <p class="text-muted">
                   To schedule for later, ask your administrator to set your organization’s time
@@ -704,19 +904,19 @@
               <span>{{ reason(record.status) }} · {{ displayDate(record.updated_at) }}</span>
               <button
                 ejs-button
-                cssClass="btn custom-btn lightBtn"
+                cssClass="btn custom-btn lightBtn platform-action-secondary"
                 [disabled]="busy() || detailId === record.email_id"
                 (click)="open(record)"
-              >
+               iconCss="bi bi-eye">
                 {{ detailId === record.email_id ? 'Viewing' : 'View record' }}
               </button>
               @if (record.status === 'draft') {
                 <button
                   ejs-button
-                  cssClass="btn custom-btn lightBtn"
+                  cssClass="btn custom-btn lightBtn platform-action-forward"
                   [disabled]="busy()"
                   (click)="open(record, true)"
-                >
+                 iconCss="bi bi-arrow-right">
                   Continue editing
                 </button>
               }
@@ -728,6 +928,12 @@
         <p>{{ selectedIds.length }} associated content items</p>
         @if (detailSchedule) {
           <p>Scheduled: {{ displayDate(detailSchedule) }}</p>
+        }
+        @if (status()?.status === 'queued' && detailSchedule) {
+          <label>New delivery time ({{ timezone }})<ejs-datetimepicker [(ngModel)]="replacementSchedule" [enabled]="!busy()" /></label>
+          <button ejs-button cssClass="platform-action-primary" iconCss="bi bi-calendar-check" [disabled]="busy() || !replacementSchedule" (click)="changeSchedule(false)">Update schedule</button>
+          <button ejs-button cssClass="platform-action-stop" iconCss="bi bi-x-lg" [disabled]="busy()" (click)="changeSchedule(true)">Cancel scheduled delivery</button>
+          <p>Only schedules that have not started can change. Editing email content requires a copy and a new test.</p>
         }
         @if (detailHtml) {
           <iframe
@@ -765,7 +971,7 @@
       }
       @if (view() === 'review' && !submitted() && sendDisabledReasons.length) {
         <section id="marketing-send-disabled-reasons" class="marketing-step" aria-live="polite">
-          <h3>{{ scheduledAt ? 'Schedule email is unavailable' : 'Send email is unavailable' }}</h3>
+          <h3>{{ scheduleMode || scheduledAt ? 'Schedule email is unavailable' : 'Send email is unavailable' }}</h3>
           <ul>
             @for (reason of sendDisabledReasons; track reason) {
               <li>{{ reason }}</li>
@@ -774,118 +980,56 @@
           @if (recipientRefreshError() || !preview()?.eligible) {
             <button
               ejs-button
-              cssClass="btn custom-btn lightBtn"
+              cssClass="btn custom-btn lightBtn platform-action-secondary"
               [disabled]="busy()"
               (click)="refreshCampaignRecipients()"
-            >
+             iconCss="bi bi-people">
               Refresh campaign recipients
             </button>
           }
         </section>
       }
+      @if (view() === 'compose' || view() === 'audience' || (view() === 'review' && !submitted())) {
+        @if (view() === 'compose' && timezone) {
+          <div class="marketing-actions">
+            <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-calendar-event"
+              [disabled]="busy() || designerSaving() || !canContinue || !recipientSelectionValid"
+              (click)="scheduleMode = true; continueToAudience()">Schedule Send</button>
+          </div>
+        }
+        @let review = view() === 'review';
+        <app-email-workflow-actions [disabled]="busy()" [saving]="designerSaving()"
+          [nextDisabled]="review ? sendDisabledReasons.length > 0 : !canContinue || !recipientSelectionValid"
+          [nextLabel]="review ? scheduleMode || scheduledAt ? 'Schedule Send' : 'Send email now' : 'Continue to review'"
+          [nextIcon]="review ? scheduleMode || scheduledAt ? 'bi bi-calendar-event' : 'bi bi-send' : 'bi bi-arrow-right'"
+          [describedBy]="review && sendDisabledReasons.length ? 'marketing-send-disabled-reasons' : null"
+          (previous)="view() === 'compose' ? chooseStartingPoint() : returnToWorkflowStep('customize')"
+          (saveDraft)="saveDraft()" (advance)="review ? submit() : continueToAudience()" />
+      } @else {
       <div class="marketing-actions marketing-footer">
-        <button
-          ejs-button
-          cssClass="btn custom-btn ga-back-button"
-          [disabled]="busy()"
-          (click)="backToList()"
-        >
-          <i class="bi bi-arrow-left" aria-hidden="true"></i>
-          {{
-            dirty && !submitted() && view() !== 'detail'
-              ? 'Save & return to emails'
-              : 'Return to emails'
-          }}
-        </button>
-        @if (view() === 'audience') {
-          <button
-            ejs-button
-            cssClass="btn custom-btn lightBtn"
-            [disabled]="busy()"
-            (click)="saveDraft()"
-          >
-            Save draft
-          </button>
-        }
-        @if (view() === 'compose') {
-          <button
-            ejs-button
-            cssClass="btn custom-btn platform-action-forward"
-            [disabled]="busy() || !canContinue"
-            (click)="continueToAudience()"
-          >
-            Choose recipients →
-          </button>
-        }
-        @if (view() === 'audience') {
-          <button
-            ejs-button
-            cssClass="btn custom-btn lightBtn"
-            [disabled]="busy()"
-            (click)="view.set('compose')"
-          >
-            Back to email
-          </button>
-          <button
-            ejs-button
-            cssClass="btn custom-btn platform-action-forward"
-            [disabled]="
-              busy() ||
-              !canContinue ||
-              (selection.audience === 'groups' && !selection.group_ids.length)
-            "
-            (click)="previewAudience()"
-          >
-            Review email →
-          </button>
-        }
-        @if (view() === 'review' && !submitted()) {
-          <button
-            ejs-button
-            cssClass="btn custom-btn lightBtn"
-            [disabled]="busy()"
-            (click)="view.set('compose')"
-          >
-            Edit email</button
-          ><button
-            ejs-button
-            cssClass="btn custom-btn lightBtn"
-            [disabled]="busy()"
-            (click)="view.set('audience')"
-          >
-            Change recipients
-          </button>
-          <button
-            ejs-button
-            cssClass="btn custom-btn platform-action-forward"
-            [disabled]="sendDisabledReasons.length > 0"
-            aria-describedby="marketing-send-disabled-reasons"
-            (click)="submit()"
-          >
-            {{ scheduledAt ? 'Schedule email' : 'Send email now' }}
-          </button>
-        }
+        <button ejs-button class="platform-action-back" iconCss="bi bi-arrow-left" [disabled]="busy()" (click)="backToList()">Return to emails</button>
         @if (submitted() || (view() === 'detail' && !detailIsDraft)) {
           <button
             ejs-button
-            cssClass="btn custom-btn lightBtn"
+            cssClass="btn custom-btn lightBtn platform-action-secondary"
             [disabled]="busy()"
             (click)="refresh()"
-          >
+           iconCss="bi bi-arrow-clockwise">
             Refresh delivery status
           </button>
         }
         @if (view() === 'detail') {
           <button
             ejs-button
-            cssClass="btn custom-btn purpleBtn"
+            cssClass="btn custom-btn purpleBtn platform-action-secondary"
             [disabled]="busy()"
             (click)="copyEmail()"
-          >
+           iconCss="bi bi-envelope">
             Use as a new email
           </button>
         }
       </div>
+      }
     }
   </div>
 }

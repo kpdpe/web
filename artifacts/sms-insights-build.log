@@ -1,0 +1,43 @@
+> Building...
+√ Building...
+Initial chunk files | Names                     |  Raw size
+styles.css          | styles                    |   2.94 MB | 
+chunk-VPX633FD.js   | -                         | 872.72 kB | 
+chunk-NPEMUVRD.js   | -                         | 518.22 kB | 
+chunk-EKRWAVEL.js   | -                         | 445.56 kB | 
+chunk-L4P3Z5JP.js   | -                         | 146.99 kB | 
+main.js             | main                      |  71.92 kB | 
+chunk-M42J7RR7.js   | -                         |  11.21 kB | 
+chunk-7G5QXPW5.js   | -                         |   7.71 kB | 
+chunk-ADCZOCII.js   | -                         |   6.97 kB | 
+chunk-GUKZRPTA.js   | -                         |   3.94 kB | 
+chunk-3BWXA2SK.js   | -                         |   3.75 kB | 
+chunk-2DQ4TFX6.js   | -                         |   3.04 kB | 
+chunk-FDMHZOCR.js   | -                         |   2.73 kB | 
+chunk-GW5HNTJ2.js   | -                         |   1.92 kB | 
+chunk-X7E3CQR7.js   | -                         |   1.90 kB | 
+
+                    | Initial total             |   5.04 MB
+
+Lazy chunk files    | Names                     |  Raw size
+chunk-4XYRF6QW.js   | -                         |   7.15 MB | 
+chunk-6E5S5NEN.js   | -                         |   3.89 MB | 
+chunk-VW45MZGN.js   | -                         |   2.52 MB | 
+chunk-4UUQ55AL.js   | -                         |   1.08 MB | 
+chunk-SFAV7WU4.js   | -                         |   1.04 MB | 
+chunk-MWH6EQS4.js   | -                         |   1.02 MB | 
+chunk-CBU2A6OL.js   | -                         | 977.10 kB | 
+chunk-CRQEYYWW.js   | -                         | 657.08 kB | 
+chunk-5YH6IV5A.js   | -                         | 618.52 kB | 
+chunk-TZD7BB4X.js   | individual-web-repo-pages | 470.47 kB | 
+chunk-KXE6K3PR.js   | ai-assistant-page         | 463.11 kB | 
+chunk-W2VFHWRX.js   | html2canvas               | 399.54 kB | 
+chunk-AOVIJPGO.js   | index-es                  | 380.41 kB | 
+chunk-MHDWEIO6.js   | -                         | 290.67 kB | 
+chunk-HICICCGE.js   | reporting-page            | 289.45 kB | 
+...and 339 more lazy chunks files. Use "--verbose" to show all the files.
+
+Application bundle generation complete. [82.052 seconds] - 2026-11-09T21:07:16.703Z
+
+Output location: E:\GiveAnywhere\WebApps\Web2.0\dist\NewWeb
+

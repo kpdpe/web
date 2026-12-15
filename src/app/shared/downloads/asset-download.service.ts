@@ -85,6 +85,10 @@ export class AssetDownloadService {
     this.saveFile(blob, (kind === 'poster' ? 'poster' : 'QrCode') + '.' + extension);
   }
 
+  saveJson(value: unknown, filename: string): void {
+    this.saveFile(new Blob([JSON.stringify(value, null, 2)], { type: 'application/json' }), filename);
+  }
+
   private saveFile(blob: Blob, filename: string): void {
     const objectUrl = URL.createObjectURL(blob);
     const anchor = document.createElement('a');

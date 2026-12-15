@@ -1,6 +1,9 @@
+import { apiDate } from '../../shared/forms/api-date';
+import { calendarDate } from '../../shared/forms/value-conversion';
 import { trimmedStringValue as stringValue } from '../../shared/forms/value-conversion';
 import { assertApiSuccess } from '../../core/api/api-response';
 import { RecurringDonation, nextRecurringDonationDate } from './recurring-donation.model';
+import * as campaignAdminApi from '../../shared/teams/campaign-admin-api';
 import { Injectable } from '@angular/core';
 import { Observable, firstValueFrom, catchError, forkJoin, map, of, switchMap } from 'rxjs';
 import { ApiClientService } from '../../core/api/api-client.service';
@@ -110,7 +113,7 @@ export class IndividualService {
       map((response) =>
         arrayFromApi<IndividualGridRow>(response, 'data_set').map((row) => ({
           ...row,
-          transactionDate: row['transactiondate'] ? new Date(String(row['transactiondate'])) : null,
+          transactionDate: row['transactiondate'] ? apiDate(row['transactiondate']) : null,
           campaignName: row['campaign'],
           amount: Number(row['giveamount'] ?? 0),
           giveMethod: row['givemethod'],
@@ -171,7 +174,7 @@ export class IndividualService {
               if (row['paid_date']) {
                 paidDates.set(
                   `${row['organizationid']}|${row['campaignid']}`,
-                  new Date(String(row['paid_date'])),
+                  apiDate(row['paid_date']),
                 );
               }
             }
@@ -204,7 +207,7 @@ export class IndividualService {
             arrayFromApi<IndividualGridRow>(response, 'pledgeData', 'pledges', 'items').map(
               (row) => ({
                 ...row,
-                due_date: row['due_date'] ? new Date(String(row['due_date'])) : null,
+                due_date: row['due_date'] ? calendarDate(row['due_date']) : null,
               }),
             ),
           ),
@@ -443,6 +446,10 @@ export class IndividualService {
     return this.api.get<Record<string, unknown>>(`campaign/${encodeURIComponent(campaignId)}/info`);
   }
 
+  getCampaignIntakeSettings(campaignId: string): Observable<Record<string, unknown>> {
+    return campaignAdminApi.getCampaignIntakeSettings(this.api, campaignId, false);
+  }
+
   recordGivingEmailAction(
     session: AuthSession,
     emailId: string,
@@ -497,13 +504,11 @@ export class IndividualService {
             `${accountId}/give/recurring/${schedulePaymentId}`,
             request,
           )
-          .pipe(catchError(() => of(null)))
       : this.api
           .post<Record<string, unknown>, Record<string, unknown>>(
             `${accountId}/give/recurring`,
             request,
-          )
-          .pipe(catchError(() => of(null)));
+          );
   }
 
   savePledgePayment(

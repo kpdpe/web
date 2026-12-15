@@ -4,7 +4,7 @@
     <p class="e-error" role="alert">{{ error() }}</p>
   }
   @if (busy()) {
-    <p role="status">Please wait…</p>
+    <p role="status" class="platform-wait">Please wait…</p>
   }
   <label
     >Cardholder Name<ejs-textbox
@@ -32,21 +32,21 @@
     <button
       ejs-button
       type="submit"
-      class="btn custom-btn addstoreBtn py-2"
+      class="btn custom-btn addstoreBtn py-2 platform-action-forward"
       [disabled]="busy() || !ready()"
-    >
+     iconCss="bi bi-credit-card">
       Setup Card
     </button>
     @if (!ready() && !busy()) {
-      <button ejs-button type="button" (click)="initialize()">Retry</button>
+      <button ejs-button type="button" (click)="initialize()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">Retry</button>
     }
     <button
       ejs-button
       type="button"
-      class="btn custom-btn lightBtn py-2"
+      class="btn custom-btn lightBtn py-2 platform-action-stop"
       [disabled]="busy()"
       (click)="cancel()"
-    >
+     iconCss="bi bi-x-lg">
       Cancel
     </button>
   </div>

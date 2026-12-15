@@ -1,7 +1,7 @@
 <app-account-workspace-header />
 <main class="inside-body-content platform-page platform-channel-operations">
   <div class="platform-page-actions">
-    <a routerLink="/dashboard" class="ga-back-button">Go Back</a>
+    <a routerLink="/dashboard" class="ga-back-button platform-action-back"><i class="bi bi-arrow-left" aria-hidden="true"></i> Go Back</a>
   </div>
   <header class="platform-channel-heading">
     <img
@@ -27,7 +27,7 @@
       iconCss="bi bi-arrow-clockwise"
       [disabled]="loading() || !allowed()"
       (click)="load()"
-    >
+     class="platform-action-secondary">
       Refresh
     </button>
   </header>
@@ -76,7 +76,7 @@
       amounts are lifetime totals, shown separately by currency.
     </p>
     @if (loading()) {
-      <p role="status">Loading all channel pages before showing totals…</p>
+      <p role="status" class="platform-wait">Loading all channel pages before showing totals…</p>
     }
     @if (error()) {
       <p class="alert alert-danger" role="alert">{{ error() }}</p>
@@ -148,9 +148,9 @@
                 <button
                   ejs-button
                   type="button"
-                  class="platform-channel-record-link"
+                  class="platform-channel-record-link platform-action-secondary"
                   (click)="open(row)"
-                >
+                 iconCss="bi bi-person-lines-fill">
                   <strong>{{ row.name }}</strong
                   ><span>{{ row.organization_name }}</span
                   ><span>{{ formatDate(row.end_date, row.time_zone) }}</span>
@@ -167,9 +167,9 @@
                 <button
                   ejs-button
                   type="button"
-                  class="platform-channel-record-link"
+                  class="platform-channel-record-link platform-action-secondary"
                   (click)="open(row)"
-                >
+                 iconCss="bi bi-pencil-square">
                   <strong>{{ row.name }}</strong
                   ><span
                     >{{ row.organization_name }} ·
@@ -189,14 +189,14 @@
                 <button
                   ejs-button
                   type="button"
-                  class="platform-channel-record-link"
+                  class="platform-channel-record-link platform-action-secondary"
                   (click)="open(row)"
-                >
+                 iconCss="bi bi-person-lines-fill">
                   <strong>{{ row.name || row.record_id }}</strong
                   ><span>{{ issues(row).join(' · ') }}</span>
                 </button>
               }
-              <button ejs-button type="button" (click)="view.set(2)">
+              <button ejs-button type="button" (click)="view.set(2)" iconCss="bi bi-eye" class="platform-action-secondary">
                 View all attention items
               </button>
             </div>
@@ -216,7 +216,7 @@
               iconCss="bi bi-download"
               [disabled]="!gridRows().length"
               (click)="export()"
-            >
+             class="platform-action-secondary">
               Export Excel
             </button>
           </div>
@@ -238,9 +238,8 @@
                 [headerText]="config.singular"
                 width="220"
                 ><ng-template #template let-row
-                  ><button ejs-button type="button" cssClass="e-flat" (click)="open(row)">
-                    {{ row.name || row.record_id }}</button
-                  ><small>{{ row.record_id }}</small></ng-template
+                  ><button ejs-button type="button" cssClass="e-flat platform-action-secondary" (click)="open(row)" iconCss="bi bi-person-lines-fill">
+                    {{ row.name || row.record_id }}</button><small>{{ row.record_id }}</small></ng-template
                 ></e-column
               >
               <e-column
@@ -341,7 +340,7 @@
           } @else {
             <div class="platform-channel-section-body">
               <p>Select a record from All {{ config.plural }} to review details.</p>
-              <button ejs-button (click)="view.set(1)">Browse {{ config.plural }}</button>
+              <button ejs-button (click)="view.set(1)" iconCss="bi bi-list-ul" class="platform-action-primary">Browse {{ config.plural }}</button>
             </div>
           }
         </section>
@@ -367,7 +366,7 @@
 
 <ng-template #details>
   @if (detailLoading()) {
-    <p role="status">Loading record details…</p>
+    <p role="status" class="platform-wait">Loading record details…</p>
   }
   @if (detailError()) {
     <p role="alert">{{ detailError() }}</p>
@@ -527,9 +526,9 @@
             Internal notes are stored on support incidents. Open the relevant incident in Operations
             Support to add or review a note.
           </p>
-          <a routerLink="/operations/support-center" [queryParams]="{ q: row.record_id }"
+          @if (moduleVisibility.hasModuleAccess('Support')) { <a routerLink="/operations/support-center" [queryParams]="{ q: row.record_id }"
             >Open Operations Support</a
-          >
+          > }
         }
         @case ('support') {
           <h4>Support Actions</h4>
@@ -537,9 +536,9 @@
             Use the existing incident workflow to assign staff, record notes, and track resolution.
             Find the incident using this record or organization ID.
           </p>
-          <a routerLink="/operations/support-center" [queryParams]="{ q: row.record_id }"
+          @if (moduleVisibility.hasModuleAccess('Support')) { <a routerLink="/operations/support-center" [queryParams]="{ q: row.record_id }"
             >Open Operations Support</a
-          >
+          > }
         }
         @case ('audit') {
           <h4>Audit Log</h4>
@@ -547,9 +546,9 @@
             Support changes have an incident activity history. A channel-wide administrative audit
             feed is not currently available.
           </p>
-          <a routerLink="/operations/support-center" [queryParams]="{ q: row.record_id }"
+          @if (moduleVisibility.hasModuleAccess('Support')) { <a routerLink="/operations/support-center" [queryParams]="{ q: row.record_id }"
             >Review Support Activity</a
-          >
+          > }
         }
       }
     </div>

@@ -1,3 +1,31 @@
+vi.mock(
+  '@syncfusion/ej2-angular-buttons',
+  () => new Proxy({}, { has: () => true, get: (_t, n) => (n === 'then' ? undefined : class {}) }),
+);
+vi.mock(
+  '@syncfusion/ej2-angular-inputs',
+  () => new Proxy({}, { has: () => true, get: (_t, n) => (n === 'then' ? undefined : class {}) }),
+);
+vi.mock(
+  '@syncfusion/ej2-angular-grids',
+  () => new Proxy({}, { has: () => true, get: (_t, n) => (n === 'then' ? undefined : class {}) }),
+);
+vi.mock(
+  '@syncfusion/ej2-angular-navigations',
+  () => new Proxy({}, { has: () => true, get: (_t, n) => (n === 'then' ? undefined : class {}) }),
+);
+vi.mock(
+  '@syncfusion/ej2-angular-popups',
+  () => new Proxy({}, { has: () => true, get: (_t, n) => (n === 'then' ? undefined : class {}) }),
+);
+vi.mock(
+  '@syncfusion/ej2-angular-calendars',
+  () => new Proxy({}, { has: () => true, get: (_t, n) => (n === 'then' ? undefined : class {}) }),
+);
+vi.mock(
+  '@syncfusion/ej2-angular-dropdowns',
+  () => new Proxy({}, { has: () => true, get: (_t, n) => (n === 'then' ? undefined : class {}) }),
+);
 import { ApiResponseError } from '../../core/api/api-response';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
@@ -24,6 +52,8 @@ describe('SMS donor engagement interactions', () => {
     sendTextMessage: vi.fn(() => of({})),
     sendBulkTextMessages: vi.fn(() => of({})),
     scheduleTextMessage: vi.fn(() => of({})),
+    previewTextMessage: vi.fn((_org: string, _request: object) => of({preview_only:true, body_preview:'Tracked preview', credits_per_recipient:2,
+      tracking:{status:'tracked',text_message_campaign_id:'outreach-1'}})),
     cancelTextMessage: vi.fn(() => of({})),
   };
   const crm = {
@@ -81,6 +111,8 @@ describe('SMS donor engagement interactions', () => {
     expect(component.body).toBe('Hello');
   });
   it.each([
+    { status: 400, error: { errorType: 'Exception', errorMessage: JSON.stringify({ Status: 400, Message: 'Invalid phone number' }) } },
+    { status: 502, error: { errorType: 'Exception', errorMessage: JSON.stringify({ Status: 429, Message: 'Monthly limit exceeded' }) } },
     new ApiResponseError('Invalid phone number', 400),
     new ApiResponseError('Monthly limit exceeded', 429),
     { status: 400, error: { Message: 'Invalid phone number' } },
@@ -140,19 +172,18 @@ describe('SMS donor engagement interactions', () => {
     await component.send();
     expect(api.scheduleTextMessage).not.toHaveBeenCalled();
   });
-  it('schedules multiple recipients and preserves partial-failure warning', async () => {
+  it('schedules multiple recipients in one retryable bulk request', async () => {
     component.audience.set([eligible, { ...eligible, contact_id: 'second', phone: '456' }]);
-    component.body = 'Hello';
+    component.body = 'Hello {{first_name}}';
     component.schedule = true;
     component.scheduledAt = new Date(2030, 0, 1, 12);
-    api.scheduleTextMessage
-      .mockReturnValueOnce(of({}))
-      .mockReturnValueOnce(throwError(() => new Error('timeout')));
     await component.send();
-    expect(api.scheduleTextMessage).toHaveBeenCalledTimes(2);
-    expect(component.error()).toContain('1 of 2 schedules confirmed');
-    expect(component.body).toBe('Hello');
-    expect(component.busy()).toBe(false);
+    expect(api.scheduleTextMessage).not.toHaveBeenCalled();
+    expect(api.sendBulkTextMessages).toHaveBeenCalledWith('org', expect.objectContaining({
+      scheduled_at_utc: '2030-01-01T12:00:00.000Z',
+      messages: expect.arrayContaining([expect.objectContaining({body: 'Hello Sam'})]),
+    }));
+    expect(component.body).toBe('');
   });
   it('keeps sending unavailable while the audience is loading', () => {
     component.audience.set([eligible]);
@@ -270,4 +301,25 @@ describe('SMS donor engagement interactions', () => {
     expect(component.preview()).toBe(component.body);
   });
 
+  it('previews tracking safely and submits the original placeholder with campaign metadata', async () => {
+    component.audience.set([eligible]);
+    component.body = 'Give {{donation_link}}';
+    component.changeTrackingCampaign('giving-1');
+    await component.send();
+    expect(api.previewTextMessage).toHaveBeenCalledWith('org', expect.objectContaining({resource_id:'giving-1'}));
+    expect(api.previewTextMessage.mock.calls[0][1]).not.toHaveProperty('to_phone_number');
+    expect(api.sendTextMessage).toHaveBeenCalledWith('org', expect.objectContaining({
+      body:'Give {{donation_link}}',resource_id:'giving-1',text_message_campaign_id:'outreach-1',
+    }));
+  });
+  it('stops sending when tracked preview fails', async () => {
+    component.audience.set([eligible]);
+    component.body = 'Give {{donation_link}}';
+    component.changeTrackingCampaign('giving-1');
+    api.previewTextMessage.mockReturnValueOnce(throwError(() => new Error('Unavailable')));
+    await component.send();
+    expect(api.sendTextMessage).not.toHaveBeenCalled();
+    expect(component.body).toBe('Give {{donation_link}}');
+    expect(component.trackingPreviewError()).toBeTruthy();
+  });
 });

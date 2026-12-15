@@ -1,0 +1,27 @@
+@if (open) {
+  <ejs-dialog [header]="title" cssClass="email-create-dialog platform-dialog-accent-header" [visible]="true" [isModal]="true" [showCloseIcon]="true" width="960px" (close)="closed.emit()">
+    <ng-template #content>
+      <p>How would you like to get started?</p>
+      <div class="email-template-create-choices">
+        <button ejs-button type="button" cssClass="email-create-recommended platform-journey-choice platform-action-secondary" [disabled]="disabled || !available('ai')" (click)="chooseCreation('ai')">
+          <span class="email-create-card-title"><strong>Create with AI</strong><span class="email-create-badge">Recommended</span></span>
+          <i class="bi bi-stars" aria-hidden="true"></i>
+          <span>Let GiveAnywhere help you create a professional, branded email in minutes.</span><i class="bi bi-chevron-right email-create-arrow" aria-hidden="true"></i>
+        </button>
+        <button ejs-button type="button" [disabled]="disabled || !available('gallery')" (click)="chooseCreation('gallery')" class="platform-journey-choice platform-action-secondary"><strong>Browse Templates</strong><i class="bi bi-layers" aria-hidden="true"></i><span>Choose a ready-made email design and customize it.</span><i class="bi bi-chevron-right email-create-arrow" aria-hidden="true"></i></button>
+        <button ejs-button type="button" [disabled]="disabled || !available('visual')" (click)="chooseCreation('visual')" class="platform-journey-choice platform-action-secondary"><strong>Start from Scratch</strong><i class="bi bi-grid" aria-hidden="true"></i><span>Build your own email with drag-and-drop blocks.</span><i class="bi bi-chevron-right email-create-arrow" aria-hidden="true"></i></button>
+        <button ejs-button type="button" [disabled]="disabled || !available('import')" (click)="chooseCreation('import')" class="platform-journey-choice platform-action-secondary">
+          <strong>Import HTML</strong>
+          <i class="bi bi-code-slash" aria-hidden="true"></i>
+          <span>{{ importDescription }}</span>
+          <i class="bi bi-chevron-right email-create-arrow" aria-hidden="true"></i>
+        </button>
+        @if (allowExistingContent) {
+          <button ejs-button type="button" class="platform-journey-choice platform-action-secondary" [disabled]="disabled" (click)="chooseCreation('content')"><strong>Use Existing Content</strong><i class="bi bi-file-earmark-text" aria-hidden="true"></i><span>Build an email from your approved marketing content.</span><i class="bi bi-chevron-right email-create-arrow" aria-hidden="true"></i></button>
+        }
+      </div>
+    </ng-template>
+    <ng-template #footerTemplate><div class="email-create-footer"><span>Prefer the classic editor? <button ejs-button type="button" cssClass="e-flat email-create-classic platform-action-secondary" [disabled]="disabled || !available('classic')" (click)="chooseCreation('classic')" iconCss="bi bi-pencil-square">Use Classic Editor</button></span><button ejs-button type="button" cssClass="platform-action-stop" (click)="closed.emit()" iconCss="bi bi-x-lg">Cancel</button></div></ng-template>
+  </ejs-dialog>
+}
+

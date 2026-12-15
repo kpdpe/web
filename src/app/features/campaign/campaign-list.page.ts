@@ -24,6 +24,7 @@ import {
   SortService,
 } from '@syncfusion/ej2-angular-grids';
 import { appEnvironment } from '../../core/config/app-environment';
+import { validationErrorMessage } from '../../core/api/api-error';
 import { AuthSessionService } from '../../core/auth/auth-session.service';
 import { Campaign, CampaignService } from './campaign.service';
 
@@ -69,7 +70,7 @@ export class CampaignListPage {
 
   readonly campaigns = signal<readonly CampaignRow[]>([]);
   readonly statusMessage = signal('');
-  readonly statusType = signal<'info' | 'error'>('info');
+  readonly statusType = signal<'info' | 'success' | 'error'>('info');
   readonly campaignListMenu = [
     { id: 'campaignlist', label: 'Campaigns', icon: PLATFORM_ICONS.campaigns },
   ];
@@ -126,11 +127,14 @@ export class CampaignListPage {
       // The API must independently enforce ownership and deletion eligibility.
       await firstValueFrom(this.campaignService.deleteCampaign(campaignId));
       if (session !== this.sessions.session()) return;
-      this.setStatus('info', 'Campaign deleted successfully.');
-      this.loadCampaigns();
+      this.campaigns.update((campaigns) =>
+        campaigns.filter((campaign) => campaign.qrcodeId !== campaignId),
+      );
+      this.setStatus('success', 'Campaign deleted successfully.');
+      this.loadCampaigns(true);
     } catch (error) {
       if (session === this.sessions.session()) {
-        this.setStatus('error', errorMessage(error, 'Unable to delete campaign.'));
+        this.setStatus('error', validationErrorMessage(error, 'Unable to delete campaign.'));
       }
     } finally {
       this.deletingCampaign.set(false);
@@ -204,7 +208,7 @@ export class CampaignListPage {
     return `${appEnvironment.campaignSiteUrl}/home?organizationid=${encodeURIComponent(organizationId)}`;
   }
 
-  private loadCampaigns() {
+  private loadCampaigns(preserveStatus = false) {
     const session = this.sessions.session();
     const organizationId = organizationIdFor(session);
 
@@ -213,7 +217,9 @@ export class CampaignListPage {
       return;
     }
 
-    this.setStatus('info', 'Loading campaigns...');
+    if (!preserveStatus) {
+      this.setStatus('info', 'Loading campaigns...');
+    }
     return this.campaignService.getCampaigns(organizationId).subscribe({
       next: (campaigns) => {
         if (organizationIdFor(this.sessions.session()) !== organizationId) return;
@@ -222,14 +228,23 @@ export class CampaignListPage {
             toCampaignRow(campaign),
           ),
         );
-        this.setStatus('info', this.campaigns().length ? '' : 'No campaigns to display.');
+        if (!preserveStatus) {
+          this.setStatus('info', this.campaigns().length ? '' : 'No campaigns to display.');
+        }
       },
-      error: (error: unknown) =>
-        this.setStatus('error', errorMessage(error, 'Unable to load campaigns.')),
+      error: (error: unknown) => {
+        const message = errorMessage(error, 'Unable to load campaigns.');
+        this.setStatus(
+          'error',
+          preserveStatus
+            ? `Campaign was deleted, but the list could not be refreshed: ${message}`
+            : message,
+        );
+      },
     });
   }
 
-  private setStatus(type: 'info' | 'error', message: string): void {
+  private setStatus(type: 'info' | 'success' | 'error', message: string): void {
     this.statusType.set(type);
     this.statusMessage.set(message);
   }

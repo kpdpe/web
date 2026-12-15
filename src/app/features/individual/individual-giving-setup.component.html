@@ -7,9 +7,9 @@
   <div class="platform-page-actions"><button
         ejs-button
         type="button"
-        class="ga-back-button btn custom-btn lightBtn py-2"
+        class="ga-back-button btn custom-btn lightBtn py-2 platform-action-back"
         (click)="cancel()"
-      >
+       iconCss="bi bi-arrow-left">
         Go Back
       </button></div>
   <form class="pledge-edit-page" [formGroup]="form" (ngSubmit)="save()">
@@ -18,18 +18,23 @@
       @if (needsPaymentSource()) {
       <a
         ejs-button
-        class="btn custom-btn greenBtn py-2"
+        class="btn custom-btn greenBtn py-2 platform-action-secondary"
         routerLink="/individualdashboard/settings"
         [queryParams]="paymentSourceQuery"
-        >New Payment Source</a
-      >
+         iconCss="bi bi-plus-lg">New Payment Source</a>
       }
       <button
         ejs-button
         type="submit"
-        class="btn custom-btn addstoreBtn py-2"
-        [disabled]="busy() || !detailsReady()"
-      >
+        class="btn custom-btn addstoreBtn py-2 platform-action-forward"
+        [disabled]="
+          busy() ||
+          !detailsReady() ||
+          (form.controls.type.value === 'recurring' &&
+            !editing &&
+            (!frequencySettingsLoaded() || frequencySettingsFailed() || !frequencies().length))
+        "
+       iconCss="bi bi-save">
         {{
           form.controls.type.value === 'recurring'
             ? 'Save Recurring Donation'
@@ -38,7 +43,7 @@
       </button>
     </div>
     @if (busy()) {
-      <p role="status">Please wait…</p>
+      <p role="status" class="platform-wait">Please wait…</p>
     }
     @if (error()) {
       <p role="alert">{{ error() }}</p>
@@ -89,7 +94,7 @@
                   placeholder="Search nonprofit by name"
                 />
               </label>
-              <button ejs-button type="button" [disabled]="busy()" (click)="searchOrganizations()">
+              <button ejs-button type="button" [disabled]="busy()" (click)="searchOrganizations()" iconCss="bi bi-search" class="platform-action-secondary">
                 Search
               </button>
               <label
@@ -151,11 +156,14 @@
                 >Frequency
                 <ejs-dropdownlist
                   formControlName="frequency"
-                  [dataSource]="frequencies"
+                  [dataSource]="frequencies()"
                   [fields]="{ text: 'name', value: 'value' }"
                   popupHeight="280px"
                   [allowFiltering]="true"
                 />
+                @if (frequencySettingsLoaded() && !frequencies().length) {
+                  <small role="status">No recurring frequencies are enabled for this campaign.</small>
+                }
               </label>
               <label
                 >Tip Percent

@@ -31,9 +31,8 @@
             <a
               ejs-button
               [routerLink]="supportRoute(['/raffle', raffleId, 'prizes'])"
-              class="ga-back-button btn custom-btn lightBtn py-2 mb-3"
-              >Go Back</a
-            >
+              class="ga-back-button btn custom-btn lightBtn py-2 mb-3 platform-action-back"
+               iconCss="bi bi-arrow-left">Go Back</a>
           </div>
         </div>
       </div>
@@ -50,7 +49,7 @@
           <button
             ejs-button
             type="button"
-            class="web-campaign-menu-item"
+            class="web-campaign-menu-item platform-action-secondary"
             [routerLink]="supportRoute(['/raffle/edit', raffleId])"
           >
             <img
@@ -59,7 +58,7 @@
               aria-hidden="true"
             /><span>Information</span>
           </button>
-          <button ejs-button type="button" class="web-campaign-menu-item active">
+          <button ejs-button type="button" class="web-campaign-menu-item active platform-action-secondary">
             <img src="/assets/images/new-ui-image/trophy.png" alt="" aria-hidden="true" /><span
               >Raffle Prizes</span
             >
@@ -67,7 +66,7 @@
           <button
             ejs-button
             type="button"
-            class="web-campaign-menu-item"
+            class="web-campaign-menu-item platform-action-secondary"
             [routerLink]="supportRoute(['/raffle/drawing', raffleId])"
           >
             <img src="/assets/images/new-ui-image/drawing.png" alt="" aria-hidden="true" /><span
@@ -78,7 +77,7 @@
           <button
             ejs-button
             type="button"
-            class="web-campaign-menu-item"
+            class="web-campaign-menu-item platform-action-secondary"
             [routerLink]="supportRoute(['/raffle/winners', raffleId])"
           >
             <img src="/assets/images/new-ui-image/winners.png" alt="" aria-hidden="true" /><span
@@ -92,7 +91,7 @@
             <div class="tabel-data table-preview-box raffle-form-card" [formGroup]="prizeForm">
               <form class="edit-store-form-update">
                 <div class="form-row row w-100 m-0">
-                  <div class="col-lg-6 col-md-6 col-sm-12 col-12">
+                  <div class="col-lg-12 col-md-12 col-sm-12 col-12">
                     <div class="form-group mb-2">
                       <label class="form-lable-update">Name</label>
                       <ejs-textbox
@@ -132,7 +131,7 @@
                       ></ejs-textbox>
                     </div>
                   </div>
-                  <div class="col-lg-6 col-md-6 col-sm-12 col-12">
+                  <div class="col-lg-12 col-md-12 col-sm-12 col-12">
                     <div class="form-group mb-2">
                       <label class="form-lable-update">Prize Value</label>
                       <ejs-numerictextbox
@@ -176,18 +175,18 @@
                     <button
                       ejs-button
                       type="button"
-                      class="btn custom-btn greenBtn py-2 me-2"
+                      class="btn custom-btn greenBtn py-2 me-2 platform-action-forward"
                       [disabled]="saving()"
                       (click)="savePrize()"
-                    >
+                     iconCss="bi bi-save">
                       Save Raffle Prize
                     </button>
                     <button
                       ejs-button
                       type="button"
-                      class="btn custom-btn pinkBtn py-2"
+                      class="btn custom-btn pinkBtn py-2 platform-action-stop"
                       [routerLink]="supportRoute(['/raffle', raffleId, 'prizes'])"
-                    >
+                     iconCss="bi bi-x-lg">
                       Cancel
                     </button>
                   </div>

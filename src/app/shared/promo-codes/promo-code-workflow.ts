@@ -43,7 +43,7 @@ export function savePromoCode(workflow: PromoCodeWorkflow): void {
   }
   const promoCodeId = workflow.promoCodeId();
   const request =
-    workflow.category === 'store'
+    (workflow.category === 'store' || workflow.buildRequest)
       ? workflow.buildRequest?.()
       : promoCodeRequest(workflow.form.getRawValue(), workflow.category);
   if (!request) return;
@@ -69,7 +69,7 @@ export function savePromoCode(workflow: PromoCodeWorkflow): void {
           'error',
           workflow.category === 'class'
             ? 'Unable to save promo code.'
-            : errorMessage(error, 'Unable to save promo code.'),
+            : errorMessage(error, 'Unable to save promo code.', true),
         );
     },
   });
@@ -112,7 +112,23 @@ export function promoCodeValues(
     response,
     category === 'class' ? 'promo_code' : 'promoCode',
     'promocode',
+    'promo_code',
   );
+  if (Array.isArray(row['category_items'])) {
+    const attributes = (row['code_attributes'] ?? {}) as Record<string, unknown>;
+    const rawType = stringValue(row['promo_type'] ?? row['type']);
+    const type = rawType === 'percent_discount' ? '% Discount' : rawType === 'fixed_amount_discount' ? '$ Off' : rawType;
+    return {
+      applicableItems: (row['category_items'] as Record<string, unknown>[]).map(item => stringValue(item['category_id'])),
+      description: stringValue(row['description']),
+      start_date: dateValue(row['start_date']),
+      end_date: dateValue(row['end_date']),
+      activate_code: stringValue(row['status_state']).toLowerCase() === 'active',
+      promocode: stringValue(row['code'] ?? row['promocode']),
+      type,
+      type_value: Number(type === '% Discount' ? attributes['percent_discount'] : attributes['amount_discount']),
+    };
+  }
   const selected = category === 'class' ? row['applicable_classes'] : row['applicableItems'];
   const applicableItems =
     category === 'event'

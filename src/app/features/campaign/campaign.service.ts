@@ -1,3 +1,4 @@
+import { completeChannelRemoval } from './channel-removal-request';
 import type { CampaignActivityPage, CampaignSupportActivity } from '../operations/campaign-support-history.component';
 import { CampaignOverview, validateOverview } from '../operations/campaign-overview.model';
 import type { CampaignPosterJob } from '../operations/campaign-support-actions.component';
@@ -83,8 +84,8 @@ export interface CampaignDetails {
   readonly name: string;
   readonly tagline: string;
   readonly description: string;
-  readonly start_date: string;
-  readonly end_date: string;
+  readonly start_date: string | null;
+  readonly end_date: string | null;
   readonly goal_amount: number;
   readonly image: string;
   readonly image_uri?: string;
@@ -103,6 +104,7 @@ export interface CampaignDetails {
 
 export interface SaveCampaignRequest {
   readonly account_id: string;
+  readonly campaign_id?: string;
   readonly campaign_details: CampaignDetails;
   readonly owner_account_id?: string;
 }
@@ -184,6 +186,20 @@ export class CampaignService {
       .pipe(timeout(30000), map(assertApiSuccess));
   }
 
+  checkPlatformChannelDeletion(record: { organization_id: string; record_id: string; record_type: string }): Observable<{ allowed: boolean; reason: string; organization_id: string; record_id: string; record_type: string }> {
+    const mutationId = crypto.randomUUID();
+    return completeChannelRemoval(() => this.api.post<{ allowed: boolean; reason: string; organization_id: string; record_id: string; record_type: string }, object>('/operations/campaigns', {
+      operation: 'channel-delete-check', mutation_id: mutationId, organization_id: record.organization_id, record_id: record.record_id, record_type: record.record_type,
+    }).pipe(map(assertApiSuccess)), record);
+  }
+
+  deletePlatformChannel(record: { organization_id: string; record_id: string; record_type: string }, reason: string, mutationId: string): Observable<{ outcome: string; message: string }> {
+    return completeChannelRemoval(() => this.api.post<{ outcome: string; message: string }, object>('/operations/campaigns', {
+      operation: 'channel-delete', organization_id: record.organization_id, record_id: record.record_id, record_type: record.record_type,
+      reason, mutation_id: mutationId,
+    }).pipe(map(assertApiSuccess)), record);
+  }
+
   getPlatformSupportContext(organizationId: string, recordId?: string, recordType?: CampaignRecordType): Observable<CampaignSupportContext> {
     const query = new URLSearchParams({ operation: recordType && ['event', 'raffle', 'auction', 'store', 'class'].includes(recordType) ? recordType + '-context' : 'campaign-context', organization_id: organizationId });
     if (recordId && recordType) {
@@ -244,7 +260,7 @@ export class CampaignService {
     return this.api
       .put<Record<string, unknown>, SaveCampaignRequest>(
         `/campaign/${campaignId}`,
-        this.requestBody(session, request),
+        this.requestBody(session, request, campaignId),
       )
       .pipe(map(assertApiSuccess));
   }
@@ -445,9 +461,10 @@ export class CampaignService {
       .pipe(map(assertApiSuccess));
   }
 
-  private requestBody(session: AuthSession, campaignDetails: CampaignDetails): SaveCampaignRequest {
+  private requestBody(session: AuthSession, campaignDetails: CampaignDetails,campaignId?: string,): SaveCampaignRequest {
     const body: SaveCampaignRequest = {
       account_id: session.accountId,
+      ...(campaignId ? { campaign_id: campaignId } : {}),
       campaign_details: campaignDetails,
     };
 

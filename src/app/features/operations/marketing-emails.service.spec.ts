@@ -9,6 +9,33 @@ describe('Platform marketing API', () => {
   let service: MarketingEmailsService; let http: HttpTestingController;
   beforeEach(() => { TestBed.resetTestingModule(); TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), { provide: ApiClientService, useFactory: (client: HttpClient) => new ApiClientService(client), deps: [HttpClient] }] }); service = TestBed.inject(MarketingEmailsService); http = TestBed.inject(HttpTestingController); });
   afterEach(() => http.verify());
+  it('uses the dedicated media routes without posting account scope', () => {
+    service.media.list('cursor/+').subscribe();
+    http.expectOne(`${appEnvironment.apiBaseUrl}/operations/marketing/media?cursor=cursor%2F%2B`).flush({ items: [] });
+    service.media.upload('photo.png', 'image/png', 'YWJj').subscribe();
+    const upload = http.expectOne(`${appEnvironment.apiBaseUrl}/operations/marketing/media`);
+    expect(upload.request.body).toEqual({ name: 'photo.png', content_type: 'image/png', image: 'YWJj' }); upload.flush({});
+    const item = {id:'email-media-'+'a'.repeat(64),name:'Photo',url:'https://example.org/photo.png',thumbnail_url:'https://example.org/thumb.png',width:80,height:40,version:2};
+    service.media.archive(item).subscribe();
+    const archive = http.expectOne(`${appEnvironment.apiBaseUrl}/operations/marketing/media/${item.id}/archive`);
+    expect(archive.request.body).toEqual({ version: 2 }); archive.flush({ archived: true });
+  });
+  it('changes only a reviewed schedule with the expected due time', async () => {
+    const result = service.changeSchedule('snapshot', 'old-due', '2026-12-08T09:30', false);
+    const request = http.expectOne(`${appEnvironment.apiBaseUrl}/operations/marketing/schedule`);
+    expect(request.request.body).toEqual({ preview_id: 'snapshot', expected_due: 'old-due', scheduled_local: '2026-12-08T09:30', cancel: false });
+    request.flush({ status: 'queued', scheduled_at: 'new-due' }); await result;
+  });
+  it('routes paginated library and content requests through marketing only', async () => {
+    const list = service.libraryList('block', 'cursor');
+    const request = http.expectOne(`${appEnvironment.apiBaseUrl}/operations/marketing/library`);
+    expect(request.request.body).toEqual({ action: 'list', kind: 'block', cursor: 'cursor' });
+    request.flush({ items: [], next_cursor: null }); await list;
+    const content = service.designContent('platform-resource', 'next', 'guide');
+    const picker = http.expectOne(`${appEnvironment.apiBaseUrl}/operations/marketing/design_content`);
+    expect(picker.request.body).toEqual({ kind: 'platform-resource', cursor: 'next', search: 'guide' });
+    picker.flush({ items: [], next_cursor: null }); await content;
+  });
   it('sends only selection metadata for preview, not HTML or recipient addresses', async () => {
     const selection = { resource_id: 'newsletter', template_id: '', subject: 'News', sender_id: 'sender', audience: 'groups', group_ids: ['group'] };
     const promise = service.preview(selection);

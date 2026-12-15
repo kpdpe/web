@@ -74,14 +74,17 @@ export class OperationalReportsComponent implements OnChanges, OnDestroy {
   private request?: Subscription;
   readonly results = signal<Record<string, ReportResult>>({});
   readonly loading = signal(false);
-  readonly categoryAxis = { valueType: 'Category', labelIntersectAction: 'Trim' };
+  readonly categoryAxis = { valueType: 'Category', labelIntersectAction: 'Rotate45', majorGridLines: { width: 0 } };
   readonly dateAxis = {
     valueType: 'DateTime',
     intervalType: 'Months',
     interval: 1,
     rangePadding: 'Additional',
     labelFormat: 'MMM yy',
+    labelIntersectAction: 'Rotate45',
+    majorGridLines: { width: 0 },
   };
+  readonly chartLegend = { visible: true, position: 'Bottom' };
   readonly tooltip = { enable: true, format: '${point.x}: ${point.y}' };
   readonly pageSettings = { pageSize: 20, pageSizes: [20, 50, 100, 200] };
   readonly segments = [
@@ -185,6 +188,13 @@ export class OperationalReportsComponent implements OnChanges, OnDestroy {
     );
   }
 
+  promoChannelColor(channel: string): string {
+    const colors: Record<string, string> = {
+      store: '#00bdae', event: '#404041', class: '#357cd2', raffle: '#e56590',
+      auction: '#f8b883', donate: '#70ad47', campaign: '#70ad47',
+    };
+    return colors[channel.toLowerCase()] ?? '#6f42c1';
+  }
   promoChannels(): string[] {
     return [...new Set(this.rows('promoTrend').map((row) => String(row['channel'] ?? '')))];
   }
@@ -255,6 +265,51 @@ export class OperationalReportsComponent implements OnChanges, OnDestroy {
       ];
     }
     return [];
+  }
+
+  chartSummaryGroups(key: string): { title: string; items: { label: string; value: string }[] }[] {
+    if (key === 'fees') {
+      const rows = this.chartData('fees');
+      if (!rows.length) return [];
+      const total = (field: string) => rows.reduce((sum, row) => sum + numeric(row[field]), 0);
+      const participation = this.results()['participation'];
+      const percentage = (field: string) => participation && !participation.failed && participation.rows.length
+        ? numeric(participation.rows[0][field]).toFixed(2) + '%' : '—';
+      return [
+        { title: 'Organization Paid Fees', items: [{ label: '# ' + total('noorgcoveringtrans').toLocaleString('en-US'), value: percentage('coveringorgtranspct') }] },
+        { title: 'Donor Paid Fees', items: [{ label: '# ' + total('nodonorcoveringtrans').toLocaleString('en-US'), value: percentage('coveringdonorstranspct') }] },
+        { title: 'Total Donations', items: [{ label: '# ' + total('nooftransinmonth').toLocaleString('en-US'), value: '' }] },
+      ];
+    }
+    const summary = this.chartSummary(key);
+    if (!summary.length) return [];
+    if (key === 'donations') {
+      return [
+        { type: 'onetime', title: 'One Time' },
+        { type: 'recurring', title: 'Recurring' },
+        { type: 'pledge', title: 'Pledge' },
+      ].map(({ type, title }) => {
+        const metrics = this.chartSummary('donations-' + type);
+        const value = (label: string) => metrics.find((item) => item.label === label)?.value;
+        return {
+          title,
+          items: [
+            { label: '# ' + (value('Donation Count') ?? '0'), value: value('Total Donations') ?? '$0.00' },
+            { label: 'Avg', value: value('Average') ?? '$0.00' },
+          ],
+        };
+      });
+    }
+    if (key === 'forecast') {
+      return ['Recurring', 'Pledge', 'Overall'].map((title) => ({
+        title,
+        items: summary.filter((item) => item.label.startsWith(title + ' — ')).map((item) => ({
+          label: item.label.slice(title.length + 3),
+          value: item.value,
+        })),
+      }));
+    }
+    return summary.map((item) => ({ title: item.label, items: [{ label: item.label, value: item.value }] }));
   }
 
   chartData(key: string): Record<string, unknown>[] {
@@ -511,7 +566,7 @@ export class OperationalReportsComponent implements OnChanges, OnDestroy {
     return [
       {
         key: 'promoRevenue',
-        title: 'Top 10 Promo Codes By Revenue',
+        title: 'Promo Revenue',
         kind: 'cartesian',
         x: 'label',
         series: [{ field: 'value', label: 'Revenue', type: 'Bar' }],
@@ -519,7 +574,7 @@ export class OperationalReportsComponent implements OnChanges, OnDestroy {
     ];
   }
 
-  cards(): { label: string; value: string }[] {
+  cards(): { label: string; value: string; icon: string; tone: string; detail?: string }[] {
     const value = (key: string, field: string, currency = false): string => {
       const result = this.results()[key];
       if (!result || result.failed || !result.rows.length) return '—';
@@ -528,37 +583,49 @@ export class OperationalReportsComponent implements OnChanges, OnDestroy {
         ? new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount)
         : amount.toLocaleString('en-US', { maximumFractionDigits: 2 });
     };
-    if (this.report === 'platformfees')
+    const percentage = (key: string, field: string): string => {
+      const result = this.results()[key];
+      if (!result || result.failed || !result.rows.length) return '—';
+      return numeric(result.rows[0][field]).toFixed(2) + '%';
+    };
+    if (this.report === 'platformfees') {
+      const participation = this.results()['participation'];
+      const counts = participation && !participation.failed ? participation.rows[0] : undefined;
+      const since = this.criteria
+        ? this.criteria.startDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+        : '';
+      const donorCount = numeric(counts?.['countdonorcovertrans']);
+      const organizationCount = numeric(counts?.['countdonornotcovertrans']);
+      const totalCount = numeric(counts?.['totaltransactions']);
       return [
-        { label: 'Total fees paid by donor', value: value('donorFees', 'feepaidbydonor', true) },
         {
-          label: 'Total fees paid by organization',
-          value: value('organizationFees', 'feepaidbyorg', true),
+          label: 'Total fees paid by donor', value: value('donorFees', 'feepaidbydonor', true),
+          icon: 'bi bi-person-hearts', tone: 'green',
+          detail: donorCount > 0 ? donorCount.toLocaleString('en-US') + ' Transactions where Donor covered fees since ' + since : '',
+        },
+        {
+          label: 'Total fees paid by organization', value: value('organizationFees', 'feepaidbyorg', true),
+          icon: 'bi bi-people-fill', tone: 'blue',
+          detail: organizationCount > 0 ? organizationCount.toLocaleString('en-US') + ' Transactions where Organization covered fees since ' + since : '',
         },
         {
           label: 'Organization Actual platform fee % after factoring donor cover fees',
-          value: value('participation', 'actualpctpaidbyorg'),
+          value: percentage('participation', 'actualpctpaidbyorg'), icon: 'bi bi-percent', tone: 'blue',
+          detail: totalCount > 0 ? totalCount.toLocaleString('en-US') + ' Transactions since ' + since : '',
         },
         {
           label: 'Percentage of Donors that cover fees',
-          value: value('participation', 'coveringdonorstranspct'),
+          value: percentage('participation', 'coveringdonorstranspct'), icon: 'bi bi-person-hearts', tone: 'green',
+          detail: donorCount > 0 && totalCount > 0 ? donorCount.toLocaleString('en-US') + ' of ' + totalCount.toLocaleString('en-US') + ' Transactions covered fees since ' + since : '',
         },
-        {
-          label: 'Donor covered transactions',
-          value: value('participation', 'countdonorcovertrans'),
-        },
-        {
-          label: 'Organization covered transactions',
-          value: value('participation', 'countdonornotcovertrans'),
-        },
-        { label: 'Total transactions', value: value('participation', 'totaltransactions') },
       ];
+    }
     if (this.report === 'promocodes')
       return [
-        { label: 'Promo Codes Used', value: value('promoSummary', 'promotransactions') },
-        { label: 'Promo Codes Discounts', value: value('promoSummary', 'promodiscount', true) },
-        { label: 'Revenue Promo Code %', value: value('promoSummary', 'pctpromorevenue') },
-        { label: 'Redemption Rate %', value: value('promoSummary', 'promoredeempct') },
+        { label: 'Promo Codes Used', value: value('promoSummary', 'promotransactions'), icon: 'bi bi-ticket-perforated', tone: 'green' },
+        { label: 'Promo Codes Discounts', value: value('promoSummary', 'promodiscount', true), icon: 'bi bi-coin', tone: 'blue' },
+        { label: 'Revenue Promo Code %', value: percentage('promoSummary', 'pctpromorevenue'), icon: 'bi bi-percent', tone: 'blue' },
+        { label: 'Promo Redemption Rate', value: percentage('promoSummary', 'promoredeempct'), icon: 'bi bi-check-circle', tone: 'green' },
       ];
     return [];
   }

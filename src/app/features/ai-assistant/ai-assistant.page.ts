@@ -1,6 +1,6 @@
 import { imagePublicationBlocked, isChannelPublishAction, recommendationImageUrl } from '../../shared/image-field/recommendation-image-policy';
 import { CampaignRecommendationCardComponent } from '../campaign/campaign-recommendation-card.component';
-import { campaignDrawing, campaignTiers, campaignGivingLabel, campaignReasons } from '../campaign/campaign-recommendation-display';
+import { campaignDrawing, campaignTiers, campaignHasRecurring, campaignGivingLabel, campaignReasons } from '../campaign/campaign-recommendation-display';
 import { eventRecommendationValues } from '../event/event-recommendation.model';
 import { EventRecommendationComponent } from '../event/event-recommendation.component';
 import { SpeechToTextComponent } from '../../shared/ui/speech-to-text.component';
@@ -204,7 +204,7 @@ export class AiAssistantPage implements OnInit {
     }));
   });
 
-  metricValue(value: number | null): string { return value === null ? 'â€”' : value.toLocaleString(); }
+  metricValue(value: number | null): string { return value === null ? '—' : value.toLocaleString(); }
   metricRate(value: number | null): string { return value === null ? 'Unavailable' : `${value.toLocaleString()}%`; }
 
   selectPerformanceTask(value: unknown): void {
@@ -362,15 +362,22 @@ export class AiAssistantPage implements OnInit {
   }
 
   outreachValidation(value: Record<string, unknown>): string {
+    const smsCount = this.numberValue(value['sms_count']);
+    if (!Number.isInteger(smsCount) || smsCount < 0 || smsCount > 4)
+      return 'Enter an SMS count between 0 and 4.';
+    if (smsCount > 0 && value['can_use_sms'] === false)
+      return 'SMS outreach requires available organization credits.';
+    if (this.numberValue(value['social_post_count']) > 0 && !arrayData(value['social_platforms']).some(platform => platform['selected'] === true))
+      return 'Select a connected social platform.';
     if (!Number.isInteger(value['duration_weeks']) || this.numberValue(value['duration_weeks']) < 1)
       return 'Enter a duration of at least one week.';
     if (!Number.isInteger(value['email_count']) || this.numberValue(value['email_count']) < 0)
       return 'Enter a valid email count.';
     if (
-      this.numberValue(value['email_count']) > 0 &&
+      (this.numberValue(value['email_count']) > 0 || this.numberValue(value['sms_count']) > 0) &&
       !arrayData(value['donor_groups']).some((group) => group['selected'] === true)
     )
-      return 'Select at least one donor group for CRM email.';
+      return 'Select at least one donor group for email or SMS.';
     return '';
   }
 
@@ -1246,10 +1253,10 @@ export class AiAssistantPage implements OnInit {
   }
 
   private updateCampaignGiving(campaign: Record<string, unknown>): void {
-    const monthly = this.campaignTiers(campaign, 'monthly').length > 0;
+    const recurring = campaignHasRecurring(campaign);
     const once = this.campaignTiers(campaign, 'onetime').length > 0;
-    campaign['giving_model'] = monthly ? (once ? 'both' : 'recurring') : 'one_time';
-    campaign['supports_recurring'] = monthly;
+    campaign['giving_model'] = recurring ? (once ? 'both' : 'recurring') : 'one_time';
+    campaign['supports_recurring'] = recurring;
   }
 
   campaignValidation(campaign: Record<string, unknown>): string {

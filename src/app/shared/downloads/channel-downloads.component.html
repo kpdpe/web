@@ -10,7 +10,7 @@
   </section>
   <section>
     <h2>Iframe Block</h2>
-    <app-download-card [image]="'/assets/channel-downloads/download-' + channel + '.png'"
+    <app-download-card [image]="downloadBlockImage"
       title="HTML Block" [description]="'Embed the ' + channel + ' page on your website.'"
       [buttonLabel]="'Download ' + title + ' Iframe'" [busy]="busy()"
       [available]="!!downloadId && !!organizationId()"

@@ -68,6 +68,9 @@ importers:
       '@syncfusion/ej2-calendars':
         specifier: 34.2.6
         version: 34.2.6
+      '@syncfusion/ej2-charts':
+        specifier: 34.2.6
+        version: 34.2.6
       '@syncfusion/ej2-data':
         specifier: ^34.2.6
         version: 34.2.6
@@ -92,6 +95,9 @@ importers:
       '@syncfusion/ej2-richtexteditor':
         specifier: 34.2.7
         version: 34.2.7
+      '@syncfusion/ej2-splitbuttons':
+        specifier: 34.2.6
+        version: 34.2.6
       '@types/qrcode':
         specifier: ^1.5.6
         version: 1.5.6

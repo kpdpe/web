@@ -17,7 +17,7 @@
       <ng-content select="[guided-result]" />
       @if (managementLink; as link) {
         <div class="campaign-draft-actions ai-event-actions">
-          <a ejs-button [routerLink]="link.route" class="btn custom-btn ga-back-button">{{ link.label }}</a>
+          <a ejs-button [routerLink]="link.route" class="btn custom-btn ga-back-button platform-action-back" iconCss="bi bi-arrow-left">{{ link.label }}</a>
         </div>
       }
     } @else {
@@ -45,7 +45,7 @@
         <button
           ejs-button
           type="button"
-          class="btn custom-btn ai-journey-forward"
+          class="btn custom-btn ai-journey-forward platform-action-forward"
           [class.ai-journey-loading]="publishing"
           [disabled]="
             publishDisabled ||
@@ -57,7 +57,7 @@
           "
           [attr.aria-busy]="publishing"
           (click)="publish.emit()"
-        >
+         iconCss="bi bi-arrow-clockwise">
           @if (publishing) {
             <span class="onboarding-progress-spinner me-2" aria-hidden="true"></span>
           }
@@ -74,14 +74,14 @@
         <button
           ejs-button
           type="button"
-          class="btn custom-btn guided-save-action"
+          class="btn custom-btn guided-save-action platform-action-forward"
           [class.ai-journey-loading]="saving"
           [disabled]="
             saveDisabled || generating || publishing || saving || editing || (locked && !savingOnly)
           "
           [attr.aria-busy]="saving"
           (click)="save.emit()"
-        >
+         iconCss="bi bi-arrow-clockwise">
           @if (saving) {
             <span class="onboarding-progress-spinner me-2" aria-hidden="true"></span>
           }
@@ -90,10 +90,10 @@
         <button
           ejs-button
           type="button"
-          class="platform-undo-action btn custom-btn lightBtn"
+          class="platform-undo-action btn custom-btn lightBtn platform-action-secondary"
           [disabled]="generating || publishing || saving || locked || editing"
           (click)="undo.emit()"
-        >
+         iconCss="bi bi-arrow-counterclockwise">
           Undo Changes
         </button>
       </div>

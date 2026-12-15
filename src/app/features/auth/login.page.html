@@ -19,22 +19,16 @@
 
       <label>
         Password
-        <span class="auth-password-field">
-        <ejs-textbox
-          #passwordInput
-          formControlName="password"
-          [htmlAttributes]="{ 'aria-label': 'Password' }"
-          [type]="showPassword ? 'text' : 'password'"
-          autocomplete="current-password"
-          placeholder="Password"
-        />
-        <button ejs-button type="button" class="auth-password-toggle"
-          (click)="togglePasswordVisibility(passwordInput)"
-          [attr.aria-pressed]="showPassword"
-          [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'">
-          <span [class]="showPassword ? 'bi bi-eye-fill' : 'bi bi-eye-slash-fill'" aria-hidden="true"></span>
-        </button>
-        </span>
+        <app-password-field label="password">
+          <ejs-textbox
+            formControlName="password"
+            [htmlAttributes]="{ 'aria-label': 'Password' }"
+            type="password"
+            autocomplete="current-password"
+            placeholder="Password"
+          />
+        </app-password-field>
+
       </label>
     }
     @if (challengeMode === 'mfa') {
@@ -56,11 +50,11 @@
       <small id="mfa-code-help">Enter all six digits, including any leading zeros.</small>
       <button
         ejs-button
-        class="button secondary"
+        class="button secondary platform-action-back"
         type="button"
         (click)="restartLogin()"
         [disabled]="isSubmitting"
-      >
+       iconCss="bi bi-arrow-left">
         Back to login
       </button>
     }
@@ -68,23 +62,35 @@
     @if (challengeMode === 'new-password') {
       <label>
         New password
-        <ejs-textbox
-          formControlName="newPassword"
-          [htmlAttributes]="{ 'aria-label': 'New password' }"
-          type="password"
-          autocomplete="new-password"
-          placeholder="New password"
+        <app-password-field label="new password">
+          <ejs-textbox
+            formControlName="newPassword"
+            [htmlAttributes]="{ 'aria-describedby': 'login-new-password-rules', 'aria-label': 'New password' }"
+            type="password"
+            autocomplete="new-password"
+            placeholder="New password"
+          />
+        </app-password-field>
+        <app-password-requirements
+          requirementsId="login-new-password-rules"
+          [password]="loginForm.controls.newPassword.value"
         />
       </label>
 
       <label>
         Confirm new password
-        <ejs-textbox
-          formControlName="confirmPassword"
-          [htmlAttributes]="{ 'aria-label': 'Confirm new password' }"
-          type="password"
-          autocomplete="new-password"
-          placeholder="Confirm new password"
+        <app-password-field label="confirm new password">
+          <ejs-textbox
+            formControlName="confirmPassword"
+            [htmlAttributes]="{ 'aria-describedby': 'login-confirm-password-rules', 'aria-label': 'Confirm new password' }"
+            type="password"
+            autocomplete="new-password"
+            placeholder="Confirm new password"
+          />
+        </app-password-field>
+        <app-password-requirements
+          requirementsId="login-confirm-password-rules"
+          [password]="loginForm.controls.confirmPassword.value"
         />
       </label>
     }
@@ -101,7 +107,7 @@
       <p class="form-success">{{ successMessage }}</p>
     }
 
-    <button ejs-button class="button login-submit" type="submit" [disabled]="isSubmitting">
+    <button ejs-button class="button login-submit platform-action-forward" type="submit" [disabled]="isSubmitting" iconCss="bi bi-box-arrow-in-right">
       {{ submitLabel }}
     </button>
 
@@ -118,8 +124,7 @@
       GiveAnywhere supports nonprofit organization accounts and individual donor accounts. If you
       are unsure which account type you need, contact support before creating a duplicate account.
     </p>
-    <a class="button secondary" routerLink="/contact" [queryParams]="query.merge()"
-      >Contact Support</a
-    >
+    <a class="button secondary platform-action-primary" routerLink="/contact" [queryParams]="query.merge()"
+      ><i class="bi bi-person-lines-fill" aria-hidden="true"></i> Contact Support</a>
   </aside>
 </section>

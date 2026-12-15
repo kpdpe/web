@@ -57,9 +57,12 @@ export interface CampaignAdminWorkflow {
 }
 
 function updateIdOf(context: CampaignAdminWorkflow, update: CampaignUpdate): string {
-  return context.context === 'home'
-    ? (update.update_id ?? '')
-    : String(update.update_id ?? update.id ?? '');
+  const rawId =
+    update.update_id ??
+    update.id ??
+    (update as Record<string, unknown>)['_id'] ??
+    (update as Record<string, unknown>)['campaign_update_id'];
+  return rawId ? String(rawId).trim() : '';
 }
 
 export function loadUpdates(context: CampaignAdminWorkflow): void {
@@ -76,7 +79,7 @@ export function loadUpdates(context: CampaignAdminWorkflow): void {
       context.updates.set(rows);
       const selectedId = context.selectedUpdateId();
       const selected = selectedId
-        ? rows.find((row) => String(row.update_id ?? '') === selectedId)
+        ? rows.find((row) => updateIdOf(context, row) === selectedId)
         : undefined;
       if (selected) editUpdate(context, selected);
     },
@@ -221,7 +224,7 @@ export function saveContribution(context: CampaignAdminWorkflow): void {
     });
 }
 
-export function saveTeam(context: CampaignAdminWorkflow): void {
+export function saveTeam(context: CampaignAdminWorkflow, manageMembersAfterCreate = false): void {
   const current = currentCampaign(context);
   if (context.teamLoading() || context.teamLoadFailed()) return;
   syncTeamGoal(context.teamForm);
@@ -251,8 +254,49 @@ export function saveTeam(context: CampaignAdminWorkflow): void {
     : context.service.saveCampaignTeam(context.campaignId(), request);
   context.saving.set(true);
   save$.pipe(finalize(() => context.saving.set(false))).subscribe({
-    next: () => {
+    next: (response) => {
       if (!current()) return;
+      if (manageMembersAfterCreate && !teamId) {
+        const createdTeamId = String(teamDetails(response)['team_id'] ?? '').trim();
+        if (createdTeamId) {
+          context.editingTeamId.set(createdTeamId);
+          context.teamEditorTab.set(1);
+          context.showTeamForm.set(true);
+          context.teamLoadFailed.set(false);
+          context.teamLoading.set(false);
+          context.setStatus('success', 'Team created. You can now manage its members.');
+          loadTeams(context);
+          return;
+        }
+        const targetName = String(context.teamForm.controls.name.value ?? '').trim().toLowerCase();
+        context.service.getCampaignTeams(context.campaignId()).subscribe({
+          next: (teamsResponse) => {
+            if (!current()) return;
+            const rows = context.normalizeTeams(teamsResponse).map(context.formatTeam).sort(context.compareTeams);
+            context.teams.set(rows);
+            const matched = rows.find((r) => (r.name ?? '').trim().toLowerCase() === targetName) || rows[0];
+            const foundId = String(matched?.team_id ?? matched?.id ?? '').trim();
+            if (foundId) {
+              context.editingTeamId.set(foundId);
+              context.teamEditorTab.set(1);
+              context.showTeamForm.set(true);
+              context.teamLoadFailed.set(false);
+              context.teamLoading.set(false);
+              context.setStatus('success', 'Team created. You can now manage its members.');
+            } else {
+              context.setStatus('success', 'Team created successfully.');
+              cancelTeamEdit(context);
+            }
+          },
+          error: () => {
+            if (!current()) return;
+            context.setStatus('success', 'Team created successfully.');
+            cancelTeamEdit(context);
+            loadTeams(context);
+          },
+        });
+        return;
+      }
       context.setStatus(
         'success',
         teamId ? 'Team updated successfully.' : 'Team created successfully.',

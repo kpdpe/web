@@ -1,3 +1,5 @@
+import { SaveNoticeService } from '../ui/save-notice.service';
+import { validationErrorMessage } from '../../core/api/api-error';
 import { ThankYouGiftSetupComponent } from '../intake-editor/thank-you-gift-setup.component';
 import { DONOR_REQUEST_CATALOG, DonorRequestPreset } from './donor-request-catalog';
 import { CAMPAIGN_EDITOR_CONTEXT } from '../../core/auth/campaign-editor-context';
@@ -40,6 +42,36 @@ export interface RegistrationField {
   [key: string]: unknown;
 }
 
+type RegistrationDateField = 'min_date' | 'max_date' | 'default_date';
+
+/**
+ * Phrases that ask donors for a government-issued identifier. The Donation
+ * Intake question guidelines forbid these ("Do not request medical
+ * information, government identifiers, payment credentials, or marketing
+ * consent."), so a question that requests one is blocked at save time with a
+ * validation message instead of being added to the draft.
+ */
+export const GOVERNMENT_ID_REQUEST_PATTERNS: readonly RegExp[] = [
+  /\bgovernment[\s-]*id/,
+  /\bgovt\.?[\s-]*id/,
+  /\bgov[\s-]*id\b/,
+  /\bgovernment[\s-]*identifier/,
+  /\bgovernment[\s-]*issued/,
+  /\bgovernment[\s-]*identification/,
+  /\bnational[\s-]*id\b/,
+  /\bsocial[\s-]*security/,
+  /\bssn\b/,
+  /\bdriver'?s[\s-]*licen[cs]e/,
+  /\bdriving[\s-]*licen[cs]e/,
+  /\bpassport/,
+  /\bstate[\s-]*id\b/,
+];
+
+export function requestsGovernmentId(text: string): boolean {
+  const normalized = text.toLowerCase().replace(/[’‘]/g, "'");
+  return GOVERNMENT_ID_REQUEST_PATTERNS.some((pattern) => pattern.test(normalized));
+}
+
 @Component({
   selector: 'app-registration-additional-info',
   imports: [
@@ -63,7 +95,7 @@ export interface RegistrationField {
 })
 export class RegistrationAdditionalInfoComponent implements OnChanges {
   readonly supportContext = inject(CAMPAIGN_EDITOR_CONTEXT, { optional: true });
-  @Input() source: 'event' | 'class' | 'raffle' | 'auction' | 'store' | 'campaign' = 'event';
+  @Input() source: 'event' | 'tickettype' | 'class' | 'raffle' | 'auction' | 'store' | 'campaign' = 'event';
   @Input() moduleId = '';
   @Output() readonly givingOptionsRequested = new EventEmitter<void>();
   @Input() readOnly = false;
@@ -76,7 +108,9 @@ export class RegistrationAdditionalInfoComponent implements OnChanges {
     { type: 'Phone', name: 'Phone' }, { type: 'Email', name: 'Email' },
     { type: 'Address', name: 'Address' }, { type: 'Numeric', name: 'Number' },
   ];
-  get previewFields(): RegistrationField[] { return this.fields().filter(field => field['enabled'] !== false); }
+  get previewFields(): RegistrationField[] {
+    return this.fields().filter(field => field['enabled'] !== false);
+  }
   readonly previewAddressLabels = ['Street address', 'Apartment / suite (optional)', 'City', 'State / province', 'Postal code', 'Country'];
   readonly requestCatalog = DONOR_REQUEST_CATALOG;
   readonly previewOpen = signal(false);
@@ -149,7 +183,10 @@ export class RegistrationAdditionalInfoComponent implements OnChanges {
     this.form.patchValue({ label: preset.label, type: preset.type });
   }
 
-  updateFieldToggle(field: RegistrationField, key: 'enabled' | 'required', checked: boolean): void {
+  updateFieldToggle(field: RegistrationField, key: 'enabled' | 'required', checked: boolean | undefined): void {
+    // Native change events also bubble from Syncfusion's checkbox input.
+    // Only its component event carries the selected state; missing is not false.
+    if (typeof checked !== 'boolean') return;
     if (this.source !== 'campaign' || this.readOnly || !this.canEdit(field) || this.busy()) return;
     const fields = this.fields().map(item => item.datafield_id === field.datafield_id ? { ...item, [key]: checked } : item);
     if (fields.filter(item => item.required).length > 10) {
@@ -183,6 +220,7 @@ export class RegistrationAdditionalInfoComponent implements OnChanges {
   }
   @Input() enabled = false;
   @Input() heading = 'Attendee Information Request';
+  @Input() availableDonationFrequencies: string[] = ['onetime'];
   private readonly raffle = inject(RaffleService);
   private readonly auction = inject(AuctionService);
   private readonly store = inject(StoreService);
@@ -197,9 +235,12 @@ export class RegistrationAdditionalInfoComponent implements OnChanges {
   readonly fields = signal<RegistrationField[]>([]);
   readonly loading = signal(false);
   readonly busy = signal(false);
+  private readonly saveNotice = inject(SaveNoticeService);
   readonly error = signal('');
   readonly editorOpen = signal(false);
   readonly fieldError = signal('');
+  readonly fieldValidationError = signal('');
+  readonly dateInputErrors = signal<Partial<Record<RegistrationDateField, string>>>({});
   readonly options = signal<NonNullable<RegistrationField['list_items']>>([]);
   readonly promoCodes = signal<string[]>([]);
   readonly loadingPromoCodes = signal(false);
@@ -245,6 +286,19 @@ export class RegistrationAdditionalInfoComponent implements OnChanges {
     max_timeofday: [null as Date | null],
     default_timeofday: [null as Date | null],
   });
+
+  get eligibilityFrequencyOptions(): { text: string; value: string }[] {
+    const frequencies = new Set(this.availableDonationFrequencies.map(value =>
+      value.toLowerCase().replace(/[-_]/g, '')));
+    const supportsOneTime = frequencies.has('onetime');
+    const supportsRecurring = [...frequencies].some(value => value !== 'onetime');
+    return [
+      ...(supportsOneTime && supportsRecurring ? [{ text: 'One-time and recurring', value: 'both' }] : []),
+      ...(supportsOneTime ? [{ text: 'One-time', value: 'onetime' }] : []),
+      ...(supportsRecurring ? [{ text: 'Any recurring', value: 'recurring' }] : []),
+      ...(frequencies.has('monthly') ? [{ text: 'Monthly', value: 'monthly' }] : []),
+    ];
+  }
 
   get organizationId(): string {
     return (this.supportContext?.value.organization.organization_id ?? organizationIdFor(this.sessions.session())) || '';
@@ -312,17 +366,29 @@ export class RegistrationAdditionalInfoComponent implements OnChanges {
     return !field.private_id?.trim() && (!field.privacy_state || field.privacy_state === 'public');
   }
 
+  openGridEditor(id: string): void {
+    // Grid template contexts include UI functions; edit the original API record.
+    const field = this.fields().find((record) => record.datafield_id === id);
+    if (field) this.openEditor(field);
+  }
+
   openEditor(field?: RegistrationField): void {
     if (this.readOnly || this.busy() || this.loading() || !this.moduleId || (field && !this.canEdit(field))) return;
     this.editingField = field ? structuredClone(field) : null;
+    const savedEligibilityFrequency = field?.intake_condition?.frequency ?? 'both';
+    const eligibilityFrequency = this.eligibilityFrequencyOptions.some(option => option.value === savedEligibilityFrequency)
+      ? savedEligibilityFrequency
+      : this.eligibilityFrequencyOptions[0]?.value ?? 'onetime';
     this.fieldError.set('');
+    this.fieldValidationError.set('');
+    this.dateInputErrors.set({});
     this.options.set(structuredClone(field?.list_items ?? []));
     this.optionText.reset();
     this.form.reset({
       eligibility_enabled: !!field?.intake_condition,
       eligibility_minimum: field?.intake_condition?.minimum_amount ?? 0,
       eligibility_exclusive: field?.intake_condition?.exclusive_minimum ?? false,
-      eligibility_frequency: field?.intake_condition?.frequency ?? 'both',
+      eligibility_frequency: eligibilityFrequency,
       help_text: String(field?.['help_text'] ?? ''),
       placeholder: String(field?.['placeholder'] ?? ''),
       enabled: field?.['enabled'] !== false,
@@ -336,7 +402,7 @@ export class RegistrationAdditionalInfoComponent implements OnChanges {
           : this.fields().length + (field ? 0 : 1),
       min_len: this.number(field?.['min_len']),
       max_len: this.number(field?.['max_len']),
-      default_text: String(field?.['default_text'] ?? ''),
+      default_text: String(field?.['default_text'] ?? '').trim(),
       min_number: this.number(field?.['min_number']),
       max_number: this.number(field?.['max_number']),
       default_number: this.number(field?.['default_number']),
@@ -387,6 +453,67 @@ export class RegistrationAdditionalInfoComponent implements OnChanges {
     );
   }
 
+  trackDateInput(field: RegistrationDateField, event: unknown): void {
+    const text = this.nativeInputText(event).trim();
+    if (!text || this.isFormattedCalendarDate(text)) {
+      this.setDateInputError(field, '');
+      return;
+    }
+    this.setDateInputError(field, 'Enter a valid date in MM/DD/YYYY format.');
+  }
+
+  datePickerValueChanged(field: RegistrationDateField, event: unknown): void {
+    if (
+      typeof event === 'object' &&
+      event !== null &&
+      'value' in event &&
+      this.isValidDate(event.value)
+    ) {
+      this.setDateInputError(field, '');
+    }
+  }
+
+  clearDateInputError(field: RegistrationDateField): void {
+    this.setDateInputError(field, '');
+  }
+
+  private nativeInputText(event: unknown): string {
+    if (typeof event !== 'object' || event === null || !('target' in event)) return '';
+    const target = event.target;
+    if (
+      typeof target === 'object' &&
+      target !== null &&
+      'value' in target &&
+      typeof target.value === 'string'
+    ) {
+      return target.value;
+    }
+    return '';
+  }
+
+  private setDateInputError(field: RegistrationDateField, message: string): void {
+    this.dateInputErrors.update((errors) => {
+      const updated = { ...errors };
+      if (message) updated[field] = message;
+      else delete updated[field];
+      return updated;
+    });
+  }
+
+  private isValidDate(value: unknown): value is Date {
+    return value instanceof Date && Number.isFinite(value.getTime());
+  }
+
+  private isFormattedCalendarDate(value: string): boolean {
+    const parts = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(value);
+    if (!parts) return false;
+    const month = Number(parts[1]);
+    const day = Number(parts[2]);
+    const year = Number(parts[3]);
+    const date = new Date(year, month - 1, day);
+    return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
+  }
+
   loadPromoCodes(): void {
     if (this.source !== 'class' || !this.moduleId || this.loadingPromoCodes()) return;
     this.loadingPromoCodes.set(true);
@@ -422,6 +549,8 @@ export class RegistrationAdditionalInfoComponent implements OnChanges {
 
   saveField(): void {
     if (this.busy() || !this.moduleId || !this.organizationId) return;
+    this.fieldError.set('');
+    this.fieldValidationError.set('');
     this.form.markAllAsTouched();
     if (this.form.invalid) {
       this.fieldError.set('Complete the field label, type, and display order.');
@@ -446,6 +575,18 @@ export class RegistrationAdditionalInfoComponent implements OnChanges {
       source: this.source,
       source_id: this.moduleId,
     };
+    if (value.type === 'Date') {
+      const dateFields: RegistrationDateField[] = ['min_date', 'max_date', 'default_date'];
+      const invalidDateField = dateFields.find((key) => {
+        const date: unknown = value[key];
+        return date !== null && date !== '' && !this.isValidDate(date);
+      });
+      if (invalidDateField) {
+        this.setDateInputError(invalidDateField, 'Enter a valid date in MM/DD/YYYY format.');
+        return;
+      }
+      if (Object.values(this.dateInputErrors()).some(Boolean)) return;
+    }
     if (this.source === 'class' || this.source === 'campaign') {
       const ranges: Record<string, [string, string, string]> = {
         Text: ['min_len', 'max_len', 'default_text'],
@@ -463,23 +604,54 @@ export class RegistrationAdditionalInfoComponent implements OnChanges {
         const comparableDefault =
           value.type === 'Text' ? String(fallback).length : (fallback as number | Date | null);
         if (
-          (minimum !== null && maximum !== null && minimum > maximum) ||
-          (fallback !== null &&
-            fallback !== '' &&
-            comparableDefault !== null &&
-            ((minimum !== null && comparableDefault < minimum) ||
-              (maximum !== null && comparableDefault > maximum)))
+          value.type === 'Text' &&
+          ((minimum !== null && Number(minimum) < 0) || (maximum !== null && Number(maximum) < 1))
         ) {
-          this.fieldError.set(
-            'Minimum must not exceed maximum, and the default must be within that range.',
+          this.fieldValidationError.set(
+            'Minimum Length must be zero or greater, and Maximum Length must be at least one.',
+          );
+          return;
+        }
+        if (minimum !== null && maximum !== null && minimum > maximum) {
+          this.fieldValidationError.set(
+            value.type === 'Text'
+              ? `Minimum Length (${minimum}) must not exceed Maximum Length (${maximum}).`
+              : value.type === 'Date'
+                ? 'Minimum Date must not be after Maximum Date.'
+                : 'Minimum value must not exceed maximum value.',
           );
           return;
         }
         if (
-          value.type === 'Text' &&
-          ((minimum !== null && Number(minimum) < 0) || (maximum !== null && Number(maximum) < 1))
+          fallback !== null &&
+          fallback !== '' &&
+          comparableDefault !== null &&
+          minimum !== null &&
+          comparableDefault < minimum
         ) {
-          this.fieldError.set('Text lengths must be non-negative, with a maximum of at least one.');
+          this.fieldValidationError.set(
+            value.type === 'Text'
+              ? `Default Text length (${comparableDefault}) is below Minimum Length (${minimum}).`
+              : value.type === 'Date'
+                ? 'Default Date must not be before Minimum Date.'
+                : 'Default value is below the minimum value.',
+          );
+          return;
+        }
+        if (
+          fallback !== null &&
+          fallback !== '' &&
+          comparableDefault !== null &&
+          maximum !== null &&
+          comparableDefault > maximum
+        ) {
+          this.fieldValidationError.set(
+            value.type === 'Text'
+              ? `Default Text length (${comparableDefault}) exceeds Maximum Length (${maximum}).`
+              : value.type === 'Date'
+                ? 'Default Date must not be after Maximum Date.'
+                : 'Default value exceeds the maximum value.',
+          );
           return;
         }
         for (const key of range) field[key] = values[key];
@@ -515,6 +687,16 @@ export class RegistrationAdditionalInfoComponent implements OnChanges {
       field['require_true'] = value.require_true;
       field['reg_ex'] = '';
       field['max_len'] = value.max_len ?? (value.type === 'LongText' ? 2000 : 500);
+      if (
+        requestsGovernmentId(
+          [field.label, value.help_text, value.placeholder, ...this.options().map((option) => option.list_item_text)].join('\n'),
+        )
+      ) {
+        this.fieldError.set(
+          "Do not request government ID information. Remove any request for a government ID number, Social Security number, driver's license, or passport number.",
+        );
+        return;
+      }
       const changes = this.isEditing ? this.reorderedFields(field) : [field];
       const fields = [...this.fields().filter(item => !changes.some(change => change.datafield_id === item.datafield_id)), ...changes].map(item => {
           if (item.intake_condition?.depends_on !== field.datafield_id) return item;
@@ -543,21 +725,28 @@ export class RegistrationAdditionalInfoComponent implements OnChanges {
           datafield: field,
         });
     this.busy.set(true);
+    this.form.controls.required.disable();
     this.fieldError.set('');
+    if (this.source === 'event') this.saveNotice.begin('Saving additional information…');
     request
       .pipe(
         takeUntilDestroyed(this.destroyRef),
-        finalize(() => this.busy.set(false)),
+        finalize(() => {
+          this.busy.set(false);
+          this.form.controls.required.enable();
+        }),
       )
       .subscribe({
         next: () => {
           this.editorOpen.set(false);
+          if (this.source === 'event') this.saveNotice.show('success', 'Additional information saved successfully.');
           this.load();
         },
-        error: () =>
-          this.fieldError.set(
-            'Unable to save this data request. Your changes are still here; please retry.',
-          ),
+        error: (error: unknown) => {
+          const message = validationErrorMessage(error, 'Unable to save this data request. Your changes are still here; please retry.');
+          this.fieldError.set(message);
+          if (this.source === 'event') this.saveNotice.show('error', message);
+        },
       });
   }
 
@@ -611,6 +800,3 @@ export class RegistrationAdditionalInfoComponent implements OnChanges {
     return dateValue(value);
   }
 }
-
-
-

@@ -26,6 +26,8 @@ export class IndividualTicketStatusComponent implements OnInit {
   private readonly individual = inject(IndividualService);
   readonly ticketInfo = signal<Record<string, unknown> | null>(null);
   readonly session = this.sessions.session;
+  readonly admitting = signal(false);
+  readonly admissionFailed = signal(false);
   ticketId = '';
 
   ngOnInit(): void {
@@ -39,11 +41,18 @@ export class IndividualTicketStatusComponent implements OnInit {
 
   admit(): void {
     const id = this.ticketId;
+    if (!id || !this.session() || this.admitting() || this.ticketInfo()?.['ticket_status'] === 'used') return;
+    this.admitting.set(true);
+    this.admissionFailed.set(false);
     admitIndividualRecord({
       sessions: this.sessions,
       update: (session) => this.individual.updateTicketStatus(session, id, 'used'),
       reload: () => this.individual.getTicketStatus(id),
-      apply: (info) => this.ticketInfo.set(info),
+      apply: (info) => {
+        if (info?.['ticket_status'] === 'used') this.ticketInfo.set(info);
+        else this.admissionFailed.set(true);
+      },
+      finished: () => this.admitting.set(false),
       current: () => id === this.ticketId,
     });
   }

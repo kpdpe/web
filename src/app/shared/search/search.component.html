@@ -12,7 +12,7 @@
       ></ejs-textbox>
     </label>
     @if (showSearchButton) {
-      <button ejs-button type="button" class="platform-search-submit" iconCss="bi bi-search" (click)="submitSearch()">Search</button>
+      <button ejs-button type="button" class="platform-search-submit platform-action-secondary" iconCss="bi bi-search" (click)="submitSearch()">Search</button>
     }
     @if (isFromReport && isForPayType) {
       <label class="campaign-filter"
@@ -40,7 +40,7 @@
       <button
         ejs-button
         type="button"
-        class="btn custom-btn pinkBtn excel-btn"
+        class="btn custom-btn pinkBtn excel-btn platform-action-secondary"
         [disabled]="exporting()"
         (click)="exporToExcel()"
       >

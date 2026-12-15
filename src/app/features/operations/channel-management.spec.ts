@@ -12,7 +12,7 @@ describe('Channel management boundaries', () => {
       expect(() => validateInventory(page, { ...inventoryDefaults(), organization_id: 'foreign' }, channel)).toThrow();
     });
     it(`verifies ${channel} support target identity`, () => {
-      const context = { operator_id: 'operator', runway: 'dev', organization: { organization_id: 'owner', name: 'Owner', status_state: 'active', time_zone: 'America/Los_Angeles', currency: 'USD' }, record: { ...row, donation_count: 0 } } as CampaignSupportContext;
+      const context = { operator_id: 'operator', runway: 'dev', organization: { organization_id: 'owner' }, record: row } as unknown as CampaignSupportContext;
       expect(validateSupportContext(context, 'owner', 'record', channel)).toBe(context);
       expect(() => validateSupportContext(context, 'owner', 'foreign', channel)).toThrow();
       expect(() => validateSupportContext(context, 'owner', 'record', 'event')).toThrow();

@@ -23,7 +23,7 @@ describe('shared intake contracts', () => {
       default_frequency: 'monthly',
       recommended_frequency: 'monthly',
       recurring_frequencies: ['onetime', 'monthly'],
-      predefined_amounts: [{ amount: 35, description: 'Meals' }],
+      predefined_amounts: [{ amount: 35, description: 'Meals', frequency: 'monthly' }],
       minimum_donation_amount: 2,
       allow_custom_donation: true,
       payer_cover_fee: false,
@@ -44,14 +44,27 @@ describe('shared intake contracts', () => {
       },
     };
     patchIntakeForm(form, builder, settings, context);
-    expect(intakePayload(form, bank, context)).toEqual({ ...settings, use_organization_branding: false });
+    expect(intakePayload(form, bank, context)).toEqual({ ...settings, use_organization_branding: false, ...(context === 'campaign' ? { optimization: false } : {}) });
     form.controls.predefinedAmounts.push(createDonationAmount(builder, 70, 'Shelter'));
     form.controls.predefinedAmounts.removeAt(0);
     expect(intakePayload(form, bank, context)['predefined_amounts']).toEqual([
-      { amount: 70, description: 'Shelter' },
+      { amount: 70, description: 'Shelter', frequency: 'onetime' },
     ]);
     form.controls.allowTrackingCode.setValue(false);
     expect(intakePayload(form, bank, context)['tracking_code']).toBeUndefined();
+  });
+  it('keeps measurement campaign-only and requires an explicit true value', () => {
+    const campaign = createIntakeForm(builder, 'campaign');
+    const home = createIntakeForm(builder, 'home');
+    for (const value of [undefined, null, false, 'true', 1]) {
+      patchIntakeForm(campaign, builder, { optimization: value }, 'campaign');
+      expect(intakePayload(campaign, null, 'campaign')['optimization']).toBe(false);
+    }
+    patchIntakeForm(campaign, builder, { optimization: true }, 'campaign');
+    expect(intakePayload(campaign, null, 'campaign')['optimization']).toBe(true);
+    patchIntakeForm(home, builder, { optimization: true }, 'home');
+    home.controls.optimization.setValue(true);
+    expect(intakePayload(home, null, 'home')).not.toHaveProperty('optimization');
   });
   it('retains module defaults and legacy flag interpretation', () => {
     const campaign = createIntakeForm(builder, 'campaign');
@@ -79,5 +92,36 @@ describe('shared intake contracts', () => {
     form.controls.predefinedAmounts.clear();
     form.controls.allowCustomDonation.setValue(false);
     expect(hasInvalidIntakeOptions(form)).toBe(true);
+  });
+});
+
+describe('interval-specific donation amounts', () => {
+  const builder = new FormBuilder();
+  it.each(['campaign', 'home'] as const)('preserves separate presets and custom giving for %s', context => {
+    const amounts = [
+      ...[50, 100, 250, 500].map(amount => ({ amount, frequency: 'onetime', description: `One-time ${amount}` })),
+      ...[10, 25, 50, 100].map(amount => ({ amount, frequency: 'monthly', description: `Monthly ${amount}` })),
+    ];
+    const form = createIntakeForm(builder, context);
+    patchIntakeForm(form, builder, {
+      recurring_frequencies: ['onetime', 'monthly'],
+      predefined_amounts: amounts,
+      allow_custom_donation: true,
+    }, context);
+    const saved = intakePayload(form, null, context);
+    const reloaded = createIntakeForm(builder, context);
+    patchIntakeForm(reloaded, builder, saved, context);
+    expect(reloaded.controls.predefinedAmounts.getRawValue()).toEqual(amounts);
+    expect(reloaded.controls.allowCustomDonation.value).toBe(true);
+    expect(hasInvalidIntakeOptions(reloaded)).toBe(false);
+    reloaded.controls.predefinedAmounts.at(0).controls.frequency.setValue('monthly');
+    expect((intakePayload(reloaded, null, context)['predefined_amounts'] as typeof amounts)[0].frequency).toBe('monthly');
+  });
+  it('keeps legacy amounts one-time and normalizes padded intervals', () => {
+    const form = createIntakeForm(builder, 'campaign');
+    patchIntakeForm(form, builder, { predefined_amounts: [
+      { amount: 50 }, { amount: 25, frequency: ' monthly ' }, { amount: 100, frequency: null },
+    ] }, 'campaign');
+    expect(form.controls.predefinedAmounts.getRawValue().map(item => item.frequency)).toEqual(['onetime', 'monthly', 'onetime']);
   });
 });

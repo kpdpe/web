@@ -1,3 +1,4 @@
+import { appEnvironment } from '../config/app-environment';
 import { Router } from '@angular/router';
 import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -45,7 +46,7 @@ describe('authTokenInterceptor', () => {
   it('clears the current session after an authenticated API 401', () => {
     api.get('/organization/profile').subscribe({ error: () => {} });
     http
-      .expectOne('https://api.gogiveanywhere.com/dev/organization/profile')
+      .expectOne(appEnvironment.apiBaseUrl + '/organization/profile')
       .flush({}, { status: 401, statusText: 'Unauthorized' });
     const sessions = TestBed.inject(AuthSessionService);
     expect(sessions.session()).toBeNull();
@@ -56,7 +57,7 @@ describe('authTokenInterceptor', () => {
     it(`preserves the session for HTTP ${status}`, () => {
       api.get('/organization/profile').subscribe({ error: () => {} });
       http
-        .expectOne('https://api.gogiveanywhere.com/dev/organization/profile')
+        .expectOne(appEnvironment.apiBaseUrl + '/organization/profile')
         .flush({}, { status, statusText: 'Request failed' });
       expect(TestBed.inject(AuthSessionService).isAuthenticated()).toBe(true);
     });
@@ -65,9 +66,24 @@ describe('authTokenInterceptor', () => {
   it('does not treat invalid login credentials as session expiry', () => {
     api.post('/login', {}).subscribe({ error: () => {} });
     http
-      .expectOne('https://api.gogiveanywhere.com/dev/login')
+      .expectOne(appEnvironment.apiBaseUrl + '/login')
       .flush({}, { status: 401, statusText: 'Unauthorized' });
     expect(TestBed.inject(AuthSessionService).sessionTimedOut()).toBe(false);
+  });
+
+  it('preserves the session for an incorrect current password', () => {
+    api.put('/password', {}).subscribe({ error: () => {} });
+    http.expectOne(appEnvironment.apiBaseUrl + '/password')
+      .flush({ Message: 'Incorrect current password.' }, { status: 401, statusText: 'Unauthorized' });
+    expect(TestBed.inject(AuthSessionService).isAuthenticated()).toBe(true);
+    expect(TestBed.inject(AuthSessionService).sessionTimedOut()).toBe(false);
+  });
+
+  it('still expires a session for a genuine password endpoint authorization failure', () => {
+    api.put('/password', {}).subscribe({ error: () => {} });
+    http.expectOne(appEnvironment.apiBaseUrl + '/password')
+      .flush({ message: 'Unauthorized' }, { status: 401, statusText: 'Unauthorized' });
+    expect(TestBed.inject(AuthSessionService).sessionTimedOut()).toBe(true);
   });
 
   it('does not send the session token to external URLs or expire on their 401', () => {
@@ -83,7 +99,7 @@ describe('authTokenInterceptor', () => {
   it('ignores a delayed 401 after a new login', () => {
     const sessions = TestBed.inject(AuthSessionService);
     api.get('/organization/profile').subscribe({ error: () => {} });
-    const request = http.expectOne('https://api.gogiveanywhere.com/dev/organization/profile');
+    const request = http.expectOne(appEnvironment.apiBaseUrl + '/organization/profile');
     sessions.setSession({ ...sessions.session()!, token: 'replacement-token' });
     request.flush({}, { status: 401, statusText: 'Unauthorized' });
     expect(sessions.token).toBe('replacement-token');
@@ -92,7 +108,7 @@ describe('authTokenInterceptor', () => {
   it('adds the current session token to API requests', () => {
     api.post('/organization/profile', { organization_id: 'org-1' }).subscribe();
 
-    const request = http.expectOne('https://api.gogiveanywhere.com/dev/organization/profile');
+    const request = http.expectOne(appEnvironment.apiBaseUrl + '/organization/profile');
     expect(request.request.headers.get('Authorization')).toBe('Bearer id-token');
     expect(request.request.headers.get('X-Authorization-SP')).toBe('id-token');
     request.flush({});
@@ -101,7 +117,7 @@ describe('authTokenInterceptor', () => {
   it('does not overwrite an existing authorization header', () => {
     TestBed.inject(HttpClient)
       .post(
-        'https://api.gogiveanywhere.com/dev/organization/profile',
+        appEnvironment.apiBaseUrl + '/organization/profile',
         {},
         {
           headers: { Authorization: 'Bearer supplied-token' },
@@ -109,7 +125,7 @@ describe('authTokenInterceptor', () => {
       )
       .subscribe();
 
-    const request = http.expectOne('https://api.gogiveanywhere.com/dev/organization/profile');
+    const request = http.expectOne(appEnvironment.apiBaseUrl + '/organization/profile');
     expect(request.request.headers.get('Authorization')).toBe('Bearer supplied-token');
     request.flush({});
   });

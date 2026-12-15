@@ -1,0 +1,10 @@
+<div class="crm-send-email-actions">
+  <button ejs-button type="button" class="platform-action-back" iconCss="bi bi-arrow-left"
+    [disabled]="disabled || saving" (click)="previous.emit()">Back</button>
+  <button ejs-button type="button" class="platform-action-forward"
+    [iconCss]="saving ? 'onboarding-progress-spinner' : 'bi bi-save'"
+    [disabled]="disabled || saving || saveDisabled" (click)="saveDraft.emit()">{{ saving ? 'Saving…' : 'Save draft' }}</button>
+  <button ejs-button [type]="submitForm ? 'submit' : 'button'" class="platform-action-forward"
+    [iconCss]="nextIcon" [attr.aria-describedby]="describedBy"
+    [disabled]="disabled || saving || nextDisabled" (click)="continueWorkflow()">{{ nextLabel }}</button>
+</div>

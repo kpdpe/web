@@ -1,0 +1,60 @@
+<div class="line">
+      <h3>{{ title }}</h3>
+      <button
+        ejs-button
+        type="button"
+        iconCss="bi bi-file-earmark-excel"
+        class="platform-action-secondary"
+        [attr.aria-busy]="busy()" [disabled]="busy() || !filtered().length"
+        (click)="download()"
+      >
+        {{ busy() ? 'Preparing Excel…' : 'Excel Export' }}
+      </button>
+    </div>
+    @if (searchable) {
+      <div class="tools">
+        <input
+          type="search"
+          [attr.aria-label]="'Search ' + title"
+          placeholder="Search records…"
+          [value]="term()"
+          (input)="term.set($any($event.target).value); resetPage()"
+        />
+        @if (filter) {
+          <select
+            [attr.aria-label]="'Filter ' + title"
+            [value]="scope()"
+            (change)="scope.set($any($event.target).value); resetPage()"
+          >
+            <option value="">All {{ filterLabel }}</option>
+            @for (x of options; track x) {
+              <option>{{ x }}</option>
+            }
+          </select>
+        }
+      </div>
+    }
+    @if (error()) {
+      <p role="alert">Excel export failed. Try again.</p>
+    }
+    @if (filtered().length) {
+      <div class="platform-grid-scroll-frame">
+        <ejs-grid
+          #grid
+          [columns]="columns"
+          [dataSource]="filtered()"
+          [allowSorting]="true"
+          [allowPaging]="true"
+          [pageSettings]="{ pageSize: 10, pageCount: 3 }"
+          [allowExcelExport]="true"
+          [allowSelection]="false"
+        />
+      </div>
+      @if (searchable) {
+        <small
+          >{{ filtered().length }} matching records · Excel includes every matching page.</small
+        >
+      }
+    } @else {
+      <p role="status">No matching records.</p>
+    }

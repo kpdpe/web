@@ -1,3 +1,7 @@
+import { of, switchMap, map } from 'rxjs';
+import { postalCodeValidator } from '../../shared/address-fields/postal-code-validator';
+import { StaffMemberService, staffArray } from '../staff-member/staff-member.service';
+import { arrayFromApi } from '../../core/api/api-response';
 import { channelSupportNavigation } from '../../core/auth/channel-support-navigation';
 import { CAMPAIGN_EDITOR_CONTEXT } from '../../core/auth/campaign-editor-context';
 import { CampaignSupportBannerComponent } from '../../core/auth/campaign-support-banner.component';
@@ -71,7 +75,7 @@ import { ClassRecord, ClassService, objectFromApi } from './class.service';
 export class ClassEditPage implements OnInit {
   readonly supportContext = inject(CAMPAIGN_EDITOR_CONTEXT, { optional: true });
   readonly supportRoute = channelSupportNavigation();
-  readonly guidedExpert = signal(false);
+  readonly guidedExpert = signal(!!this.supportContext?.creationChannel);
   get campaignOrganizationId(): string {
     return String((this.supportContext?.value.organization.organization_id ?? organizationIdFor(this.sessions.session())) || '');
   }
@@ -81,6 +85,42 @@ export class ClassEditPage implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly sessions = inject(AuthSessionService);
   private readonly classService = inject(ClassService);
+  private readonly staffService = inject(StaffMemberService);
+  readonly transportationServices = signal<Record<string, unknown>[]>([]);
+  readonly transportationStaff = signal<{ id: string; name: string }[]>([]);
+  readonly transportationError = signal('');
+  private transportationLoaded = false;
+
+  loadTransportationOptions(): void {
+    if (this.transportationLoaded) return;
+    const organizationId = this.organizationId();
+    if (!organizationId) return;
+    this.transportationLoaded = true;
+    this.classService.getTransportationServices(organizationId).subscribe({
+      next: response => {
+        if (organizationId !== this.organizationId()) return;
+        this.transportationServices.set([...arrayFromApi<Record<string, unknown>>(response, 'transportation_services', 'serviceProviderList')]);
+      },
+      error: () => { this.transportationLoaded = false; this.transportationError.set('Unable to load transportation services. Turn the notification toggle off and on to retry.'); },
+    });
+    this.staffService.getOrganizationStaffMembers(organizationId).subscribe({
+      next: response => {
+        if (organizationId !== this.organizationId()) return;
+        this.transportationStaff.set(staffArray(response).map(staff => ({
+          id: String(staff.organization_staff_id ?? staff.staff_id ?? staff.id ?? ''),
+          name: [staff.first_name, staff.last_name].filter(Boolean).join(' ') || staff.email || '',
+        })));
+      },
+      error: () => { this.transportationLoaded = false; this.transportationError.set('Unable to load staff contacts. Turn the notification toggle off and on to retry.'); },
+    });
+  }
+
+  private transportationOffset(): number | null {
+    const value = this.classForm.getRawValue();
+    const start = calendarMinutes(value.start_date, value.class_start_time);
+    const notification = calendarMinutes(value.notification_date, value.notification_time);
+    return start === null || notification === null ? null : start - notification;
+  }
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
@@ -117,12 +157,12 @@ export class ClassEditPage implements OnInit {
   private deleteImage = false;
 
   readonly classForm = this.fb.nonNullable.group({
-    name: ['', Validators.required],
+    name: ['', [Validators.required, Validators.pattern(/\S/)]],
     campaign_id: ['', Validators.required],
-    start_date: [null as Date | null],
-    class_start_time: [null as Date | null],
+    start_date: [null as Date | null, Validators.required],
+    class_start_time: [null as Date | null, Validators.required],
     class_end_date: [null as Date | null],
-    class_end_time: [null as Date | null],
+    class_end_time: [null as Date | null, Validators.required],
     recurrence: ['onetime'],
     repeat_option: ['repeat_1'],
     recurring_end_datetime: [null as Date | null],
@@ -130,19 +170,24 @@ export class ClassEditPage implements OnInit {
     video_url: [''],
     instructor: [''],
     max_capacity: [1, [Validators.required, Validators.min(1)]],
-    price: [0.01, [Validators.required, Validators.min(0.01)]],
-    description: ['', Validators.required],
+    price: [null as number | null, [Validators.required, Validators.min(0.01)]],
+    description: ['', [Validators.required, Validators.pattern(/\S/)]],
     image_url: [''],
     open: [false],
     required_additional_info: [false],
     required_transportation_info: [false],
-    location_name: [''],
-    street_1: [''],
+    transportation_service: [''],
+    transportation_staff: [''],
+    notification_date: [null as Date | null],
+    notification_time: [null as Date | null],
+    transportation_disclaimer: [''],
+    location_name: ['', [Validators.required, Validators.pattern(/\S/)]],
+    street_1: ['', [Validators.required, Validators.pattern(/\S/)]],
     street_2: [''],
-    country_code: ['US'],
-    state: [''],
-    city: [''],
-    postal_code: [''],
+    country_code: ['US', Validators.required],
+    state: ['', [Validators.required, Validators.pattern(/\S/)]],
+    city: ['', [Validators.required, Validators.pattern(/\S/)]],
+    postal_code: ['', [Validators.required, postalCodeValidator]],
   });
 
   ngOnInit(): void {
@@ -185,8 +230,13 @@ export class ClassEditPage implements OnInit {
     );
   }
 
-  showFieldError(name: 'name' | 'description'): boolean {
+  showFieldError(name: keyof typeof this.classForm.controls): boolean {
     return showControlError(this.classForm.controls[name]);
+  }
+
+  showTransportationFieldError(name: 'transportation_service' | 'transportation_staff' | 'notification_date' | 'notification_time'): boolean {
+    const control = this.classForm.controls[name];
+    return control.touched && !control.value;
   }
 
   saveClass(): void {
@@ -200,6 +250,14 @@ export class ClassEditPage implements OnInit {
     const organizationId = this.organizationId();
     if (!organizationId) return;
     const form = this.classForm.getRawValue();
+    const transportationEnabled = form.required_additional_info && form.required_transportation_info;
+    const notificationOffset = this.transportationOffset();
+    if (transportationEnabled && (!form.transportation_service || !form.transportation_staff || notificationOffset === null || notificationOffset <= 0)) {
+      this.classForm.markAllAsTouched();
+      this.transportationError.set('Select a transportation service and staff contact, and set a notification date and time before the class start.');
+      return;
+    }
+    this.transportationError.set('');
     const payload = {
       ...(this.classId ? { class_id: this.classId } : {}),
       ...(this.sessions.session()?.accountType.toLowerCase() === 'staff'
@@ -227,31 +285,48 @@ export class ClassEditPage implements OnInit {
         price: Number(form.price || 0),
         start_date: toApiDate(form.start_date),
         class_start_time: toApiTime(form.class_start_time),
-        end_date: toApiDate(form.class_end_date || form.start_date),
+        end_date: toApiDate(form.class_end_date),
         class_end_time: toApiTime(form.class_end_time),
         schedule: this.recurrencePayload(form),
         open: form.open,
         require_additional_info: form.required_additional_info,
-        require_transportation_service: form.required_transportation_info,
-        transportation_service_ids: this.loadedClass.transportation_service_ids ?? [],
-        transportation_notification_offset:
-          this.loadedClass.transportation_notification_offset ?? 0,
-        staff_id: this.loadedClass.staff_id ?? '',
-        disclaimer: this.loadedClass.disclaimer ?? '',
+        require_transportation_service: transportationEnabled,
+        transportation_service_ids: transportationEnabled ? [form.transportation_service] : [],
+        transportation_notification_offset: transportationEnabled ? notificationOffset : 0,
+        staff_id: transportationEnabled ? form.transportation_staff : '',
+        disclaimer: transportationEnabled ? form.transportation_disclaimer : '',
       },
     };
     const request = this.classId
       ? this.classService.updateOrganizationClass(organizationId, this.classId, payload)
       : this.classService.saveOrganizationClass(organizationId, payload);
+    const wasEditing = Boolean(this.classId);
+    let classSaved = false;
+    const saveWithFields = request.pipe(switchMap(response => {
+      classSaved = true;
+      if (!requestSession || !sessionMatches(requestSession, this.sessions.session()) || organizationId !== this.organizationId()) {
+        throw new Error('The organization changed while saving.');
+      }
+      const saved = objectFromApi<ClassRecord>(response, 'class');
+      const createdId = typeof response === 'string' ? response : saved.class_id;
+      this.classId = this.classId || String(createdId ?? '');
+      if (!transportationEnabled) return of(response);
+      if (!this.classId) throw new Error('The saved class identifier was not returned.');
+      return this.classService.ensureTransportationFields(organizationId, this.classId).pipe(map(() => response));
+    }));
     saveChannelRequest({
       saving: this.saving,
-      request: () => request,
+      request: () => saveWithFields,
       next: () => {
-        this.setStatus(this.classId ? 'Class updated.' : 'Class created.', 'success');
-        void this.router.navigate(this.supportRoute(['/class']));
+        void this.router.navigate(this.supportRoute(['/class']), {
+          queryParams: this.supportContext?.creationChannel
+            ? { organization: this.supportContext.value.organization.organization_id }
+            : {},
+          state: { classSaveResult: wasEditing ? 'updated' : 'created' },
+        });
       },
       error: () => {
-        this.setStatus('Unable to save class.', 'error');
+        this.setStatus(classSaved ? 'Class saved, but transportation questions could not be saved. Please retry Save Class before accepting registrations.' : 'Unable to save class.', 'error');
       },
       current: () =>
         requestSession !== null && sessionMatches(requestSession, this.sessions.session()),
@@ -288,9 +363,9 @@ export class ClassEditPage implements OnInit {
           name: stringValue(row.name),
           campaign_id: stringValue(row.campaign_id),
           start_date: parseClassCalendarDate(row.start_date),
-          class_start_time: parseDate(row.class_start_time),
+          class_start_time: classTimeValue(row.class_start_time),
           class_end_date: parseClassCalendarDate(row.end_date ?? row.class_end_date),
-          class_end_time: parseDate(row.class_end_time),
+          class_end_time: classTimeValue(row.class_end_time),
           recurrence: row.schedule?.frequency || stringValue(row.recurrence) || 'onetime',
           interval: row.schedule?.interval ?? 1,
           repeat_option: monthlyRepeatOption(row.schedule ?? {}),
@@ -308,6 +383,9 @@ export class ClassEditPage implements OnInit {
           required_transportation_info: Boolean(
             row.require_transportation_service ?? row.required_transportation_info,
           ),
+          transportation_service: row.transportation_service_ids?.[0] ?? '',
+          transportation_staff: row.staff_id ?? '',
+          transportation_disclaimer: row.disclaimer ?? '',
           location_name: stringValue(row.location_name),
           street_1: stringValue(row.location?.street_1),
           street_2: stringValue(row.location?.street_2),
@@ -316,6 +394,13 @@ export class ClassEditPage implements OnInit {
           postal_code: stringValue(row.location?.postal_code),
           country_code: stringValue(row.location?.country_code) || 'US',
         });
+        const start = calendarMinutes(this.classForm.controls.start_date.value, this.classForm.controls.class_start_time.value);
+        if (start !== null && row.transportation_notification_offset != null) {
+          const notification = new Date((start - row.transportation_notification_offset) * 60000);
+          const calendar = new Date(notification.getUTCFullYear(), notification.getUTCMonth(), notification.getUTCDate(), notification.getUTCHours(), notification.getUTCMinutes());
+          this.classForm.patchValue({ notification_date: calendar, notification_time: calendar });
+        }
+        if (this.classForm.controls.required_transportation_info.value) this.loadTransportationOptions();
         this.previewUrl.set(stringValue(row.image_url ?? row.image_uri));
       },
       error: () => this.setStatus('Unable to load class details.', 'error'),
@@ -344,4 +429,17 @@ function toApiTime(value: Date | null): string | null {
   const date = value instanceof Date ? value : new Date(value);
   if (Number.isNaN(date.getTime())) return null;
   return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}:00.000Z`;
+}
+
+// Class APIs store calendar dates, wall-clock times and a relative lead time.
+// Use calendar arithmetic so the browser time zone cannot change that lead time.
+function calendarMinutes(date: Date | null, time: Date | null): number | null {
+  if (!date || !time || !Number.isFinite(date.getTime()) || !Number.isFinite(time.getTime())) return null;
+  return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), time.getHours(), time.getMinutes()) / 60000;
+}
+
+function classTimeValue(value: unknown): Date | null {
+  const match = String(value ?? '').match(/(?:T|^)(\d{2}):(\d{2})(?::(\d{2}))?/);
+  if (!match) return null;
+  return new Date(2000, 0, 1, Number(match[1]), Number(match[2]), Number(match[3] ?? 0));
 }

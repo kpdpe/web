@@ -1,82 +1,29 @@
 @if (loading()) {
-  <p role="status">Loading operational reports...</p>
+  <p role="status" class="platform-wait">Loading operational reports...</p>
 }
 @if (hasErrors()) {
   <p role="alert">Some operational reports could not be loaded. Apply the filters to retry.</p>
 }
 @if (cards().length) {
-  <div class="row w-100 m-0">
-    @for (card of cards(); track card) {
-      <article class="col-lg-6 col-12 mb-3">
-        <div class="section-tab-block reporting-metric">
+  <section class="section-tab-block reporting-chart">
+    <h2>{{ report === 'platformfees' ? 'Platform Fee Summary' : 'Promo Code Usage Summary' }}</h2>
+    <div class="reporting-summary-grid">
+      @for (card of cards(); track card.label) {
+        <article class="reporting-summary-card" [class.green]="card.tone === 'green'" [class.blue]="card.tone === 'blue'">
+          <i [class]="card.icon" aria-hidden="true"></i>
           <strong>{{ card.value }}</strong>
           <h3>{{ card.label }}</h3>
-        </div>
-      </article>
-    }
-  </div>
-}
-@for (chart of charts(); track chart) {
-  <section class="section-tab-block reporting-chart">
-    <h2>{{ chart.title }}</h2>
-    @if (chartSummary(chart.key).length) {
-      <dl class="reporting-totals">
-        @for (item of chartSummary(chart.key); track item) {
-          <div>
-            <dt>{{ item.label }}</dt>
-            <dd>{{ item.value }}</dd>
-          </div>
-        }
-      </dl>
-    }
-    @if (chartData(chart.key).length) {
-      @if (chart.kind === 'pie') {
-        <ejs-accumulationchart [tooltip]="tooltip" [legendSettings]="{ visible: false }">
-          <e-accumulation-series-collection
-            ><e-accumulation-series
-              [dataSource]="chartData(chart.key)"
-              [xName]="chart.x"
-              [yName]="chart.series[0].field"
-              [dataLabel]="{ visible: true, position: 'Outside', name: chart.x }"
-            ></e-accumulation-series
-          ></e-accumulation-series-collection>
-        </ejs-accumulationchart>
-      } @else {
-        <ejs-chart [primaryXAxis]="chart.date ? dateAxis : categoryAxis" [tooltip]="tooltip">
-          <e-series-collection>
-            @for (series of chart.series; track series) {
-              <e-series
-                [dataSource]="seriesData(chart.key, series.paymentType)"
-                [type]="series.type"
-                [xName]="chart.x"
-                [yName]="series.field"
-                [name]="series.label"
-                [fill]="series.color"
-              ></e-series>
-            }
-          </e-series-collection>
-        </ejs-chart>
+          @if (card.detail) { <p>{{ card.detail }}</p> }
+        </article>
       }
-    } @else {
-      <p role="status">
-        {{
-          state(
-            chart.key.startsWith('donations-')
-              ? 'donations'
-              : chart.key === 'monthlyActivity'
-                ? 'activity'
-                : chart.key
-          )
-        }}
-      </p>
-    }
+    </div>
   </section>
 }
 @if (report === 'promocodes') {
   <section class="section-tab-block reporting-chart">
-    <h2>Promo Code Revenue Trend</h2>
+    <h2>Promo Usage Trend</h2>
     @if (chartData('promoTrend').length) {
-      <ejs-chart [primaryXAxis]="dateAxis" [tooltip]="tooltip">
+      <ejs-chart [legendSettings]="chartLegend" [primaryXAxis]="dateAxis" [tooltip]="tooltip" height="450px" width="100%" theme="Material">
         <e-series-collection>
           @for (channel of promoChannels(); track channel) {
             <e-series
@@ -85,6 +32,7 @@
               xName="date"
               yName="promotransactions"
               [name]="channel"
+              [fill]="promoChannelColor(channel)"
             ></e-series>
           }
         </e-series-collection>
@@ -154,6 +102,71 @@
         ></e-columns>
       </ejs-grid>
     </div>
+  </section>
+}
+@for (chart of charts(); track chart) {
+  <section class="section-tab-block reporting-chart">
+    <h2>{{ chart.title }}</h2>
+    @if (chartSummaryGroups(chart.key).length) {
+      <div class="reporting-chart-summaries">
+        @for (group of chartSummaryGroups(chart.key); track group.title) {
+          <div class="report-inner-chart-text">
+            @if (group.items.length > 1 || chart.key === 'fees') {
+              <h3 class="chart-innerTitle">{{ group.title }}</h3>
+            }
+            <dl class="list-type-chart">
+              @for (item of group.items; track item.label) {
+                <div class="value-show-chart">
+                  <dt>{{ item.label }}</dt>
+                  <dd>{{ item.value }}</dd>
+                </div>
+              }
+            </dl>
+          </div>
+        }
+      </div>
+    }
+    @if (chartData(chart.key).length) {
+      @if (chart.kind === 'pie') {
+        <ejs-accumulationchart [tooltip]="tooltip" [legendSettings]="{ visible: false }" height="450px" width="100%" theme="Material">
+          <e-accumulation-series-collection
+            ><e-accumulation-series
+              [dataSource]="chartData(chart.key)"
+              [xName]="chart.x"
+              [yName]="chart.series[0].field"
+              [dataLabel]="{ visible: true, position: 'Outside', name: chart.x }"
+            ></e-accumulation-series
+          ></e-accumulation-series-collection>
+        </ejs-accumulationchart>
+      } @else {
+        <ejs-chart [legendSettings]="chartLegend" [primaryXAxis]="chart.date ? dateAxis : categoryAxis" [tooltip]="tooltip" height="450px" width="100%" theme="Material">
+          <e-series-collection>
+            @for (series of chart.series; track series) {
+              <e-series
+                [dataSource]="seriesData(chart.key, series.paymentType)"
+                [type]="series.type"
+                [xName]="chart.x"
+                [yName]="series.field"
+                [name]="series.label"
+                [fill]="series.color"
+              ></e-series>
+            }
+          </e-series-collection>
+        </ejs-chart>
+      }
+    } @else {
+      <p role="status">
+        {{
+          state(
+            chart.key.startsWith('donations-')
+              ? 'donations'
+              : chart.key === 'monthlyActivity'
+                ? 'activity'
+                : chart.key
+          )
+        }}
+      </p>
+    }
   </section>
 }
 @if (report === 'channelactivity') {

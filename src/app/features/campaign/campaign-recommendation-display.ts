@@ -1,3 +1,4 @@
+import { tierInterval } from './campaign-giving-policy';
 import { recordArray, recordValue } from '../../shared/forms/value-conversion';
 export type CampaignRecommendationValues = Record<string, unknown>;
 export const CAMPAIGN_DRAWING = '/assets/management-console/campaign.webp';
@@ -16,23 +17,17 @@ export function campaignTiers(
   campaign: CampaignRecommendationValues,
   frequency: string,
 ): readonly CampaignRecommendationValues[] {
-  return recordArray(campaign['donation_tiers']).filter((tier) => {
-    const value = String(tier['frequency'] ?? 'onetime')
-      .toLowerCase()
-      .replace(/[_-]/g, '');
-    return frequency === 'monthly' ? value === 'monthly' : value === 'onetime';
-  });
+  return recordArray(campaign['donation_tiers']).filter(tier => tierInterval(tier) === frequency);
+}
+export function campaignHasRecurring(campaign: CampaignRecommendationValues): boolean {
+  return recordArray(campaign['donation_tiers']).some(tier => tierInterval(tier) !== 'onetime');
 }
 export function campaignGivingLabel(campaign: CampaignRecommendationValues): string {
-  const monthly = campaignTiers(campaign, 'monthly').length > 0;
   const once = campaignTiers(campaign, 'onetime').length > 0;
-  return monthly && once
-    ? 'One-Time + Monthly Giving'
-    : monthly
-      ? 'Monthly Giving'
-      : once
-        ? 'One-Time Giving'
-        : 'Choose Giving Options';
+  if (!campaignHasRecurring(campaign)) return once ? 'One-Time Giving' : 'Choose Giving Options';
+  const monthlyOnly = recordArray(campaign['donation_tiers']).every(tier =>
+    ['monthly', 'onetime'].includes(tierInterval(tier)));
+  return (once ? 'One-Time + ' : '') + (monthlyOnly ? 'Monthly Giving' : 'Recurring Giving');
 }
 export function campaignReasons(campaign: CampaignRecommendationValues): string[] {
   const reasons = campaign['recommendation_reasons'] ?? campaign['strategy_reasons'];

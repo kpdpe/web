@@ -1,0 +1,504 @@
+@let a = s(); @let post = social();
+<section class="report-summary email-report channel-report">
+  @if (channel() && tab() === 'Overview') {
+    <div class="report-kpis">
+      @for (c of cards(); track c.label) {
+        <article class="report-panel report-kpi">
+          <i [class]="'bi bi-' + c.icon" aria-hidden="true"></i>
+          <div>
+            <h3>{{ c.label }}</h3>
+            <strong [class.metric-missing]="c.value === 'Unavailable'">{{ c.value }}</strong>
+            @if (c.delta; as d) {
+              <small [class.gain]="d.value > 0" [class.loss]="d.value < 0"
+                >{{ d.value > 0 ? '↑' : d.value < 0 ? '↓' : '' }} {{ d.label }} vs prior
+                {{ days() }}d</small
+              >
+            }
+          </div>
+        </article>
+      }
+    </div>
+    @if (hasMissing()) {
+      <p role="status">{{ post ? 'Publishing status and engagement depend on reports from each social platform. Incomplete metrics are unavailable.' : 'Click rate uses delivered messages with trackable links. Missing tracking or no eligible deliveries can prevent a rate.' }}</p>
+    }
+    <div class="mail-layout channel-panels" [class.network]="post">
+      <section class="report-panel">
+        <h3>
+          <i [class]="post ? 'bi bi-share' : 'bi bi-chat-dots'"></i
+          >{{ post ? 'Publishing' : 'Message' }} Summary
+        </h3>
+        <p>
+          {{
+            post
+              ? 'Publishing outcomes by destination.'
+              : 'Delivery outcomes for accepted text messages.'
+          }}
+        </p>
+        <div class="channel-summary">
+          <div class="channel-ring" [style.background]="ring()">
+            <div>
+              <strong>{{ rate(a.success) }}</strong
+              >{{ split()[0].name }}
+            </div>
+          </div>
+          <div>
+            @for (item of split(); track item.name) {
+              <div class="channel-line">
+                <i [style.background]="item.color"></i>{{ item.name }} <b>{{ count(item.n) }}</b
+                ><span>{{ rate(pct(item.n, a.sent)) }}</span>
+              </div>
+            }
+            <div class="channel-line">
+              <strong>{{ post ? 'Total Posts' : 'Total Sent' }}</strong
+              ><b>{{ count(a.sent) }}</b>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="report-panel mail-trend">
+        <div class="mail-line">
+          <h3>
+            <i class="bi bi-graph-up-arrow"></i
+            >{{ detail() ? 'Execution activity' : 'Engagement Trend' }}
+          </h3>
+          @if (post) {
+            <ejs-dropdownlist
+              aria-label="Social trend"
+              [dataSource]="modes"
+              [ngModel]="metric()"
+              (ngModelChange)="metric.set($event)"
+            />
+          }
+        </div>
+        <p>
+          {{
+            post
+              ? 'Lifetime activity grouped by post date.'
+              : 'Delivery and click rates by send date.'
+          }}
+        </p>
+        <div class="report-key">
+          @for (line of lines(); track line.key) {
+            <span><i [style.background]="line.color"></i>{{ line.name }}</span>
+          }
+        </div>
+        @if (
+          post
+            ? (metric() !== 'Link Clicks' && a.engagements !== null) ||
+              (metric() !== 'Engagements' && a.clicks !== null)
+            : a.success !== null
+        ) {
+          <ejs-chart
+            height="180px"
+            width="100%"
+            [primaryXAxis]="{
+              valueType: 'Category',
+              majorGridLines: { width: 0 },
+              labelIntersectAction: 'Hide',
+            }"
+            [primaryYAxis]="{
+              minimum: 0,
+              maximum: post ? undefined : 100,
+              labelFormat: post ? 'n0' : '{value}%',
+            }"
+            [legendSettings]="{ visible: false }"
+            [tooltip]="{ enable: true, shared: true }"
+            [chartArea]="{ border: { width: 0 } }"
+          >
+            <e-series-collection>
+              @for (line of lines(); track line.key) {
+                <e-series
+                  [dataSource]="points()"
+                  type="Line"
+                  xName="label"
+                  [yName]="line.key"
+                  [name]="line.name"
+                  [fill]="line.color"
+                  [width]="3"
+                  [emptyPointSettings]="{ mode: 'Gap' }"
+                  [marker]="{
+                    visible: true,
+                    width: 7,
+                    height: 7,
+                    fill: 'white',
+                    border: { width: 2, color: line.color },
+                  }"
+                />
+              }</e-series-collection
+          ></ejs-chart>
+          <div class="visually-hidden">
+            @for (t of points(); track t.label) {
+              <p>
+                {{ t.label }}
+                {{
+                  post
+                    ? 'Engagements ' + count(t.engagements) + ' clicks ' + count(t.clicks)
+                    : 'Delivery ' + rate(t.success) + ' clicks ' + rate(t.clickRate)
+                }}
+              </p>
+            }
+          </div>
+        } @else {
+          <p role="status">No comparable tracking for this selection.</p>
+        }
+      </section>
+      <section class="report-panel mail-health">
+        <h3><i class="bi bi-shield-check"></i>{{ post ? 'Publishing' : 'Delivery' }} Health</h3>
+        <p>
+          {{ post ? 'Publishing issues and account health.' : 'Delivery issues and list health.' }}
+        </p>
+        @for (h of health(); track h.name) {
+          <div class="mail-health-row">
+            <i [class]="'bi bi-' + h.icon"></i>
+            @if (h.n && !detail()) {
+              <a href="#channel-history" (click)="$event.preventDefault(); selectIssue($index)">{{
+                h.name
+              }}</a>
+            } @else {
+              <span>{{ h.name }}</span>
+            }
+            <b>{{ count(h.n) }}</b
+            ><span>{{ rate(pct(h.n, a.sent)) }}</span>
+          </div>
+        }
+      </section>
+    </div>
+  }
+  <div class="mail-layout channel-bottom" [class.pair]="post" [class.solo]="detail() || !channel()">
+    @if (post && !detail()) {
+      <section class="report-panel">
+        <h3><i class="bi bi-bar-chart"></i>Performance by Platform</h3>
+        <p>Published posts and tracked activity by network.</p>
+        @for (p of platforms(); track p.name) {
+          <div class="network-row">
+            <a href="#platform" (click)="$event.preventDefault(); filter.emit(p.name)"
+              ><i [class]="'bi bi-' + p.name.toLowerCase()"></i>{{ p.name }}</a
+            ><span>{{ count(p.done) }} / {{ count(p.sent) }} posts</span
+            ><progress
+              [value]="p.done ?? 0"
+              [max]="a.sent || 1"
+              [attr.aria-label]="p.name + ' published posts'"
+            ></progress
+            ><span>{{ count(p.engagements) }} engagements<br />{{ count(p.clicks) }} clicks</span>
+          </div>
+        }
+      </section>
+    }
+    @if (channel() || page() === 'revenue') {
+      <section class="report-panel mail-gifts">
+        <h3><i class="bi bi-database"></i>Attributed Donations</h3>
+        <p>
+          Fundraising impact from
+          {{
+            post ? 'social media' : channel() ? 'text messages' : 'communications with attribution'
+          }}.
+        </p>
+        <strong>{{ a.money.label }}</strong>
+        @if (delta(); as d) {
+          <span class="report-state" [class.positive]="d.value > 0"
+            >{{ d.label }} vs prior {{ days() }} days</span
+          >
+        }
+        <div class="mail-gift-stats">
+          <span
+            >Donations<b>{{ count(a.gifts) }}</b></span
+          ><span
+            >Average Gift<b>{{ a.average }}</b></span
+          ><span
+            >Conversion<b>{{ channel() ? rate(a.conversion) : '—' }}</b></span
+          >
+        </div>
+        @if (a.partial) {
+          <small>Only available attribution is included.</small>
+        }
+      </section>
+    }
+    @if (page() === 'engagement' || page() === 'revenue') {
+      <section class="report-panel mail-trend">
+        <h3>{{ page() === 'engagement' ? 'Tracked Clicks by Channel' : 'Revenue Trend' }}</h3>
+        <p>
+          Grouped by communication date.
+          {{
+            page() === 'revenue'
+              ? 'Amounts in ' + (a.money.code || 'separate currencies') + '.'
+              : 'Email counts clicked messages. SMS and social count link visits.'
+          }}
+        </p>
+        @if (page() === 'engagement' || a.money.code) {
+          <div class="report-key">
+            @for (line of unified(); track line.name) {
+              <span><i [style.background]="line.color"></i>{{ line.name }}</span>
+            }
+          </div>
+          <ejs-chart
+            height="206px"
+            [primaryXAxis]="{ valueType: 'Category', majorGridLines: { width: 0 } }"
+            [primaryYAxis]="{ minimum: 0 }"
+            [legendSettings]="{ visible: false }"
+            [tooltip]="{ enable: true, shared: true }"
+          >
+            <e-series-collection>
+              @for (line of unified(); track line.name) {
+                <e-series
+                  [dataSource]="line.data"
+                  type="Line"
+                  xName="label"
+                  yName="metric"
+                  [name]="line.name"
+                  [fill]="line.color"
+                  [width]="3"
+                  [marker]="{ visible: true }"
+                  [emptyPointSettings]="{ mode: 'Gap' }"
+                />
+              }</e-series-collection
+          ></ejs-chart>
+        } @else {
+          <p>A single currency is needed to compare revenue.</p>
+        }
+      </section>
+      <section class="report-panel">
+        <h3>{{ page() === 'revenue' ? 'Revenue by Channel' : 'Engagement by Channel' }}</h3>
+        @for (g of groups(); track g.name) {
+          <div class="channel-line">
+            <a href="#channel" (click)="$event.preventDefault(); filter.emit(g.name)">{{
+              g.name
+            }}</a
+            ><span>{{ g.n }} batches</span
+            ><b>{{
+              page() === 'revenue'
+                ? g.money.label
+                : count(g.clicks) + ' ' + (g.name === 'Email' ? 'clicked messages' : 'link visits')
+            }}</b>
+          </div>
+        }
+        @if (page() === 'engagement') {
+          <p>
+            Anonymous visits and email events cannot establish unique or returning contacts across
+            channels.
+          </p>
+        } @else {
+          <h3>Campaigns</h3>
+          @for (c of campaigns(); track c.name) {
+            <div class="channel-line">
+              <a
+                href="#campaign"
+                (click)="$event.preventDefault(); filter.emit('campaign/' + c.name)"
+                >{{ c.name }}</a
+              ><b>{{ c.label }}</b>
+            </div>
+          }
+        }
+      </section>
+    }
+    @if (!detail()) {
+      <section
+        id="channel-history"
+        class="report-panel mail-history"
+        [class.wide]="post || !channel()"
+      >
+        <div class="mail-history-head">
+          <div>
+            <h3>
+              <i class="bi bi-clock-history"></i
+              >{{
+                post
+                  ? 'Social Media Posting History'
+                  : channel()
+                    ? 'SMS Communication History'
+                    : 'Communication History'
+              }}
+            </h3>
+            <p>Choose a communication to review its execution.</p>
+          </div>
+          <ejs-textbox
+            placeholder="Search by name, schedule or batch ID"
+            aria-label="Search by name, schedule or batch ID"
+            [showClearButton]="true"
+            [ngModel]="query()"
+            (ngModelChange)="query.set($event || '')"
+            (input)="query.set($any($event).value ?? $any($event).target?.value ?? '')"
+          />
+          <ejs-dropdownlist
+            aria-label="Status"
+            placeholder="All Statuses"
+            [showClearButton]="true"
+            [dataSource]="statuses()"
+            [ngModel]="status()"
+            (ngModelChange)="status.set($event || '')"
+          />
+        </div>
+        @if (issue() >= 0) {
+          <button
+            ejs-button
+            iconCss="bi bi-x"
+            class="platform-action-secondary"
+            (click)="selectIssue(issue())"
+          >
+            Clear {{ health()[issue()].name }} filter
+          </button>
+        }
+        <span role="status">{{ copied() }}</span>
+        <div class="mail-table">
+          <ejs-grid
+            class="campaign-sync-grid"
+            [dataSource]="history()"
+            [allowPaging]="true"
+            [pageSettings]="{ pageSize: 10, pageSizes: [10, 25, 50] }"
+            [allowSorting]="true"
+            [sortSettings]="sort()"
+            [allowSelection]="false"
+            (recordClick)="record($event)"
+          >
+            <e-columns>
+              <e-column
+                field="name"
+                headerText="Communication"
+                textAlign="Left"
+                headerTextAlign="Left"
+                width="182"
+                ><ng-template #template let-r
+                  ><a
+                    href="#execution"
+                    [title]="r.name"
+                    (click)="$event.preventDefault(); $event.stopPropagation(); open.emit(r)"
+                    >{{ r.name }}</a
+                  ><small [title]="r.id">{{ r.id }}</small></ng-template
+                ></e-column
+              >
+              <e-column
+                field="displayId"
+                headerText="Schedule / Batch ID"
+                width="225"
+                textAlign="Left"
+                headerTextAlign="Left"
+                ><ng-template #template let-r
+                  >@if (r.displayId) {
+                    <span class="report-record-id">{{ r.schedule ? 'Schedule' : 'Batch' }} · {{ r.displayId }}</span>
+                    <button
+                      ejs-button
+                      iconCss="bi bi-files"
+                      class="platform-action-secondary"
+                      [attr.aria-label]="(r.schedule ? 'Copy Schedule ID ' : 'Copy Batch ID ') + r.displayId"
+                      (click)="copy($event, r.displayId)"
+                    ></button>
+                  } @else { ID unavailable }</ng-template
+              ></e-column>
+              @if (!channel()) {
+                <e-column
+                  field="channel"
+                  headerText="Channel"
+                  textAlign="Left"
+                  headerTextAlign="Left"
+                  width="100"
+                />
+              }
+              <e-column
+                field="platforms"
+                [headerText]="post ? 'Platform' : 'Type'"
+                width="130"
+                textAlign="Left"
+                headerTextAlign="Left"
+                ><ng-template #template let-r>
+                  @if (post) {
+                    @for (p of r.activity; track p.platform) {
+                      <i
+                        [class]="'network-icon bi bi-' + p.platform.toLowerCase()"
+                        [title]="p.platform"
+                        role="img"
+                        [attr.aria-label]="p.platform"
+                      ></i>
+                    }
+                  } @else {
+                    {{ r.type }}
+                  }
+                </ng-template></e-column
+              >
+              <e-column
+                field="time"
+                [headerText]="post ? 'Post Date' : 'Sent Date'"
+                width="122"
+                textAlign="Left"
+                headerTextAlign="Left"
+                ><ng-template #template let-r>{{ r.day }}</ng-template></e-column
+              >
+              @for (
+                key of post
+                  ? ['posts', 'impressions', 'engagements', 'clicks']
+                  : ['messages', 'delivered', 'clicks'];
+                track key
+              ) {
+                <e-column
+                  [field]="key"
+                  [headerText]="
+                    post
+                      ? ['Posts', 'Impressions', 'Engagements', 'Link Clicks'][$index]
+                      : ['Sent', 'Delivered', 'Clicks'][$index]
+                  "
+                  [width]="post ? 122 : 92"
+                  textAlign="Right"
+                  headerTextAlign="Right"
+                  ><ng-template #template let-r>{{
+                    key === 'posts' ? r.posts : count(r[key])
+                  }}</ng-template></e-column
+                >
+              }
+              <e-column
+                field="value"
+                headerText="Revenue"
+                width="105"
+                textAlign="Right"
+                headerTextAlign="Right"
+                ><ng-template #template let-r>{{ r.revenue }}</ng-template></e-column
+              >
+              <e-column
+                field="status"
+                headerText="Status"
+                width="122"
+                textAlign="Left"
+                headerTextAlign="Left"
+                ><ng-template #template let-r
+                  ><span
+                    class="report-state"
+                    [class.positive]="['Delivered', 'Completed'].includes(r.status)"
+                    [class.warning]="['Partial', 'Issues', 'Pending'].includes(r.status)"
+                    >{{ r.status }}</span
+                  ></ng-template
+                ></e-column
+              >
+              <e-column width="44" textAlign="Center" headerTextAlign="Center"
+                ><ng-template #template let-r
+                  ><a
+                    href="#details"
+                    [attr.aria-label]="'View ' + r.name"
+                    (click)="$event.preventDefault(); $event.stopPropagation(); open.emit(r)"
+                    ><i class="bi bi-chevron-right"></i></a></ng-template></e-column></e-columns
+          ></ejs-grid>
+        </div>
+      </section>
+    }
+  </div>
+  <small
+    >— means unavailable.
+    {{
+      post
+        ? 'Post totals count destinations. Platform-only filters exclude shared gifts.'
+        : channel()
+          ? 'Click and conversion rates use delivered messages with trackable links. Blocked messages are included in failures. Opt-outs lack execution attribution.'
+          : 'Email clicks count clicked messages. SMS and social clicks count tracked visits.'
+    }}</small
+  >
+  @if (!detail()) {
+    <div class="report-footnote">
+      <small>Last updated {{ updated() }} · {{ zone() }}</small
+      ><button
+        ejs-button
+        class="platform-action-secondary"
+        iconCss="bi bi-download"
+        [disabled]="pending()"
+        (click)="download.emit()"
+      >
+        Export CSV
+      </button>
+    </div>
+  }
+</section>

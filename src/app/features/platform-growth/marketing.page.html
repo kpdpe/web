@@ -24,6 +24,10 @@
             >
               <div class="button-video-icon-box d-flex flex-wrap flex-column align-items-center">
                 <i class="bi bi-megaphone-fill management-module-icon management-banner-symbol" aria-hidden="true"></i>
+                <button ejs-button type="button" class="web-guide-me platform-guide-trigger platform-action-secondary"
+                  aria-haspopup="dialog" (click)="guideVisible.set(true)">
+                  <i class="bi bi-camera-video-fill" aria-hidden="true"></i><span>Guide Me</span>
+                </button>
               </div>
             </div>
           </div>
@@ -37,11 +41,12 @@
             class="nav flex-lg-column flex-md-column flex-sm-row flex-row nav-pills me-0 w-auto sub-menu-list p-0 web-campaign-submenu operations-sidebar"
             aria-label="Marketing sections"
           >
-            <div class="web-menu-section-heading">Content</div>
-            <button
+            @if (operations.hasModuleAccess('MarketingEmails','ResourceCenter')) { <div class="web-menu-section-heading">Content</div> }
+            @if (operations.hasModuleAccess('MarketingEmails')) {
+<button
               ejs-button
               type="button"
-              class="web-campaign-menu-item"
+              class="web-campaign-menu-item platform-action-secondary"
               [class.active]="selectedSection() === 'marketing-emails'"
               [attr.aria-current]="selectedSection() === 'marketing-emails' ? 'page' : null"
               (click)="selectedSection.set('marketing-emails')"
@@ -49,10 +54,12 @@
               <img src="/assets/management-console/near-real.webp" alt="" aria-hidden="true" />
               <span>Marketing Emails</span>
             </button>
-            <button
+}
+            @if (operations.hasModuleAccess('ResourceCenter')) {
+<button
               ejs-button
               type="button"
-              class="web-campaign-menu-item"
+              class="web-campaign-menu-item platform-action-secondary"
               [class.active]="selectedSection() === 'resource-center'"
               [attr.aria-current]="selectedSection() === 'resource-center' ? 'page' : null"
               (click)="selectedSection.set('resource-center')"
@@ -64,18 +71,22 @@
               />
               <span>Resource Center</span>
             </button>
-            <div class="web-menu-section-heading">Promotion</div>
-            <button ejs-button type="button" class="web-campaign-menu-item"
+}
+            @if (operations.hasModuleAccess('Promotions')) { <div class="web-menu-section-heading">Promotion</div> }
+            @if (operations.hasModuleAccess('Promotions')) {
+<button ejs-button type="button" class="web-campaign-menu-item platform-action-secondary"
               [class.active]="selectedSection() === 'promo-codes'"
               [attr.aria-current]="selectedSection() === 'promo-codes' ? 'page' : null"
               (click)="selectedSection.set('promo-codes')">
               <img src="/assets/images/new-ui-image/coupon.png" alt="" aria-hidden="true" />
               <span>Promo Codes</span>
             </button>
-            <button
+}
+            @if (operations.hasModuleAccess('Promotions')) {
+<button
               ejs-button
               type="button"
-              class="web-campaign-menu-item"
+              class="web-campaign-menu-item platform-action-secondary"
               [class.active]="selectedSection() === 'promo-discounts'"
               [attr.aria-current]="selectedSection() === 'promo-discounts' ? 'page' : null"
               (click)="selectedSection.set('promo-discounts')"
@@ -84,11 +95,13 @@
                 >Promo Code Dashboard</span
               >
             </button>
-            <div class="web-menu-section-heading">Highlight</div>
-            <button
+}
+            @if (operations.hasModuleAccess('Spotlight')) { <div class="web-menu-section-heading">Highlight</div> }
+            @if (operations.hasModuleAccess('Spotlight')) {
+<button
               ejs-button
               type="button"
-              class="web-campaign-menu-item"
+              class="web-campaign-menu-item platform-action-secondary"
               [class.active]="selectedSection() === 'spotlight'"
               [attr.aria-current]="selectedSection() === 'spotlight' ? 'page' : null"
               (click)="selectedSection.set('spotlight')"
@@ -96,6 +109,7 @@
               <img [src]="spotlightIcon" alt="" aria-hidden="true" />
               <span>Spotlight</span>
             </button>
+}
           </aside>
           <section
             class="tab-content flex-auto w-100 profileSetting-list-Content operations-content"
@@ -129,7 +143,8 @@
     @if (guideVisible()) {
       <app-guide-dialog
         heading="Guide Me — Marketing"
-        [topics]="guideTopics"
+        [topics]="guideTopics()"
+        [initialTopic]="guideStart()"
         (closed)="guideVisible.set(false)"
       />
     }

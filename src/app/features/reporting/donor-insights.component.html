@@ -1,0 +1,369 @@
+<ng-template #plot let-chart let-cash="cash">
+  <div class="legend">
+    @for (label of chart.labels; track label; let i = $index) {
+      <span><i [style.background]="chart.colors[i]"></i>{{ label }}</span>
+    }
+  </div>
+  @let axis = scale(chart.bars);
+  <div class="chart-layout">
+    <div class="axis" aria-hidden="true">
+      <span>{{
+        cash ? (axis.high / 100 | currency: 'USD' : 'symbol' : '1.0-2') : (axis.high | number)
+      }}</span>
+      <span>{{
+        cash ? (axis.low / 100 | currency: 'USD' : 'symbol' : '1.0-2') : (axis.low | number)
+      }}</span>
+    </div>
+    <div
+      class="plot"
+      tabindex="0"
+      role="region"
+      aria-label="Scrollable trend. Focus each period for details."
+    >
+      @for (bar of chart.bars; track $index) {
+        <div
+          class="bar"
+          tabindex="0"
+          [attr.aria-label]="
+            bar.label + ' ' + (cash ? (sum(bar.values) / 100 | currency: 'USD') : sum(bar.values))
+          "
+        >
+          <div class="stack">
+            <div class="up" [style.height.%]="(100 * axis.high) / axis.span">
+              @for (v of bar.values; track $index; let i = $index) {
+                @if (v > 0) {
+                  <span
+                    [style.height.%]="(100 * v) / axis.high"
+                    [style.background]="chart.colors[i]"
+                  ></span>
+                }
+              }
+            </div>
+            @if (axis.low < 0) {
+              <div class="down" [style.height.%]="(-100 * axis.low) / axis.span">
+                @for (v of bar.values; track $index; let i = $index) {
+                  @if (v < 0) {
+                    <span
+                      [style.height.%]="(100 * v) / axis.low"
+                      [style.background]="chart.colors[i]"
+                    ></span>
+                  }
+                }
+              </div>
+            }
+          </div>
+          <small>{{ bar.label }}</small>
+          <div class="tip">
+            {{ bar.label }}
+            @for (v of bar.values; track $index; let i = $index) {
+              <div>{{ chart.labels[i] }} {{ cash ? (v / 100 | currency: 'USD') : v }}</div>
+            }
+            <b>Total {{ cash ? (sum(bar.values) / 100 | currency: 'USD') : sum(bar.values) }}</b>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+  <details>
+    <summary>View values</summary>
+    @for (bar of chart.bars; track $index) {
+      <p>
+        {{ bar.label }}
+        @for (v of bar.values; track $index; let i = $index) {
+          · {{ chart.labels[i] }} {{ cash ? (v / 100 | currency: 'USD') : v }}
+        }
+        · Total {{ cash ? (sum(bar.values) / 100 | currency: 'USD') : sum(bar.values) }}
+      </p>
+    }
+  </details>
+</ng-template>
+@if (busy) {
+  <p role="status" class="platform-wait">Loading donor participation…</p>
+} @else if (!failed) {
+  @let rate = segments()[0];
+  <section class="finance-kpis campaign-kpis" aria-label="Donor insights metrics">
+    <article>
+      <i class="bi bi-people" aria-hidden="true"></i>
+      <div>
+        <h3>Total Donors</h3>
+        <strong>{{ stats().donors | number }}</strong
+        ><small>Unique identified donors</small>
+      </div>
+    </article>
+    <article>
+      <i class="bi bi-gift" aria-hidden="true"></i>
+      <div>
+        <h3>Total Gifts</h3>
+        <strong>{{ rows().length | number }}</strong
+        ><small>Donation transactions</small>
+      </div>
+    </article>
+    <article>
+      <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
+      <div>
+        <h3>Recurring Donors</h3>
+        <strong>{{ stats().recurring | number }}</strong
+        ><small>Donors with recurring gifts</small>
+      </div>
+    </article>
+    <article>
+      <i class="bi bi-bar-chart" aria-hidden="true"></i>
+      <div>
+        <h3>Donor Retention</h3>
+        <strong>{{
+          historyBusy() ? '…' : rate ? (rate.rate | percent: '1.0-1') : 'Unavailable'
+        }}</strong
+        ><small>{{
+          rate ? rate.retained + ' of ' + rate.eligible + ' prior donors' : 'Prior period cohort'
+        }}</small>
+      </div>
+    </article>
+  </section>
+  @if (omitted()) {
+    <p role="status">
+      {{ omitted() }} duplicate or unmatched campaign records excluded. Counts include verified
+      successful transactions only.
+    </p>
+  }
+  @if (unavailableAmounts()) {
+    <p role="status">
+      Some amounts are missing or not in USD. Combined amounts and Excel export are unavailable.
+    </p>
+  }
+  @if (stats().missing) {
+    <p>
+      {{ stats().missing }} {{ stats().missing === 1 ? 'gift has' : 'gifts have' }} no identifiable
+      donor. Gift totals include these records.
+    </p>
+  }
+  @if (!rows().length) {
+    <p role="status">No donations found for the selected campaigns and dates.</p>
+  }
+}
+<div class="cards">
+  @if (!busy && !failed && rows().length) {
+    <section class="report-panel">
+      <h3>Campaign Participation</h3>
+      <p>Donation amounts by campaign. Select a campaign to filter the records below.</p>
+      <div class="rank">
+        @for (g of stats().groups; track g.id) {
+          <button
+            type="button"
+            class="platform-action-secondary"
+            [attr.aria-pressed]="campaign() === g.id"
+            (click)="selectCampaign(g.id)"
+          >
+            <span><i class="bi bi-funnel" aria-hidden="true"></i> {{ g.name }}</span
+            ><b>{{ g.cents === g.cents ? (g.cents / 100 | currency: 'USD') : 'Unavailable' }}</b>
+            <span class="track"
+              ><i
+                [style.width.%]="g.cents > 0 ? (100 * g.cents) / (stats().groups[0].cents || 1) : 0"
+              ></i
+            ></span>
+            <small
+              >{{ g.people.size | number }} identified donors · {{ g.gifts | number }} gifts</small
+            >
+          </button>
+        }
+      </div>
+      <small>Donors may participate in multiple campaigns.</small>
+    </section>
+    <section class="report-panel">
+      <h3>Donor Trend</h3>
+      <label
+        >Group both trends
+        <select [value]="mode()" (change)="mode.set($any($event.target).value)">
+          @for (m of modes; track m) {
+            <option>{{ m }}</option>
+          }
+        </select></label
+      >
+      @if (charts()[0]; as chart) {
+        <p>
+          {{ trend()?.unit }} ·
+          {{
+            chart.labels.length === 2
+              ? 'New at first recorded organization gift, returning in later intervals.'
+              : 'First-gift history unavailable. Showing distinct donors per interval.'
+          }}
+        </p>
+        <ng-container *ngTemplateOutlet="plot; context: { $implicit: chart, cash: false }" />
+      } @else {
+        <p>Trend dates unavailable.</p>
+      }
+    </section>
+    <section class="report-panel">
+      <h3>Donations by Transaction Type</h3>
+      <p>Received amounts by giving method · {{ trend()?.unit }}</p>
+      @if (charts()[1]?.bars?.length) {
+        <ng-container *ngTemplateOutlet="plot; context: { $implicit: charts()[1], cash: true }" />
+        @for (total of totals(); track $index; let i = $index) {
+          @if (i < 3 || trend()?.counts?.[i]) {
+            <div class="line">
+              {{ types[i] }} · {{ trend()?.counts?.[i] }} gifts
+              @if (trend()?.counts?.[i]; as count) {
+                · Avg {{ total / 100 / count | currency: 'USD' }}
+              }
+              <b>{{ total / 100 | currency: 'USD' }}</b>
+            </div>
+          }
+        }
+      } @else {
+        <p>Transaction amounts unavailable.</p>
+      }
+    </section>
+  }
+  <section class="report-panel">
+    <h3>Recurring &amp; Pledge Forecast</h3>
+    <label
+      >Expected payments
+      <select [value]="horizon()" (change)="loadForecast(+$any($event.target).value)">
+        @for (n of [3, 6, 12]; track n) {
+          <option [selected]="n === horizon()" [value]="n">Next {{ n }} months</option>
+        }
+      </select></label
+    >
+    @if (projecting()) {
+      <p role="status" class="platform-wait">Loading forecast…</p>
+    } @else if (forecast() === null) {
+      <p role="status">Forecast unavailable.</p>
+    } @else if (!forecast()?.length) {
+      <p>No scheduled payments found for this horizon.</p>
+    } @else {
+      <div class="figures">
+        @for (label of ['Recurring', 'Pledge', 'Total']; track label; let i = $index) {
+          <div>
+            {{ label
+            }}<b>{{ (i === 2 ? sum(projected()) : projected()[i]) / 100 | currency: 'USD' }}</b>
+            @if (positiveMonths(i); as months) {
+              <small
+                >{{ months }} positive months · Avg
+                {{
+                  (i === 2 ? sum(projected()) : projected()[i]) / 100 / months | currency: 'USD'
+                }}</small
+              >
+            }
+          </div>
+        }
+      </div>
+      <ng-container
+        *ngTemplateOutlet="plot; context: { $implicit: projectionChart(), cash: true }"
+      />
+    }
+    <small
+      >Includes the current month. Projected payments are estimates and are excluded from received
+      donations.</small
+    >
+  </section>
+  <section class="report-panel wide">
+    <h3>Donor Retention by Segment</h3>
+    <p>
+      Donors in each prior gift band who gave again in the selected campaigns. Bands can overlap.
+    </p>
+    <p>
+      {{ prior[0] | date: 'mediumDate' }} – {{ prior[1] | date: 'mediumDate' }} compared with
+      {{ criteria.startDate | date: 'mediumDate' }} – {{ criteria.endDate | date: 'mediumDate' }}.
+    </p>
+    @if (historyBusy()) {
+      <p role="status" class="platform-wait">Loading retention…</p>
+    } @else if (!segments()[0]) {
+      <p role="status">Retention unavailable. No verified prior donor cohort.</p>
+    } @else {
+      @for (label of bands; track label; let i = $index) {
+        @let r = segments()[i + 1];
+        <div class="line">
+          {{ label
+          }}<b>{{
+            r
+              ? (r.rate | percent: '1.0-1') + ' · ' + r.retained + ' of ' + r.eligible
+              : 'Not available'
+          }}</b>
+        </div>
+        @if (r) {
+          <div class="track"><i [style.width.%]="100 * r.rate"></i></div>
+        }
+      }
+    }
+  </section>
+</div>
+@if (!busy && !failed && rows().length) {
+  <section class="report-panel records">
+    <h3>Donor Campaign Participation</h3>
+    <p>Individual transactions. Excel includes all matching pages.</p>
+    @if (selected() && top().length) {
+      <details>
+        <summary>Top 5 identified donors for {{ selected()?.name }}</summary>
+        @for (d of top(); track $index) {
+          <div class="line">
+            {{ d.name }}<b>{{ d.cents / 100 | currency: 'USD' }}</b>
+          </div>
+        }
+      </details>
+    }
+    <div class="tools">
+      <input
+        type="search"
+        aria-label="Search donors"
+        placeholder="Search by name, email or campaign"
+        [value]="search()"
+        (input)="search.set($any($event.target).value); grid.goToPage(1)"
+      />
+      <select
+        aria-label="Donation type"
+        [value]="type()"
+        (change)="type.set($any($event.target).value); grid.goToPage(1)"
+      >
+        <option value="">All Types</option>
+        @for (t of types; track t) {
+          <option>{{ t }}</option>
+        }
+      </select>
+      <button
+        ejs-button
+        type="button"
+        class="platform-action-secondary"
+        iconCss="bi bi-file-earmark-excel"
+        (click)="download(grid)"
+        [attr.aria-busy]="exporting()" [disabled]="unavailableAmounts() || exporting() || !filtered().length"
+      >
+        {{ exporting() ? 'Preparing Excel…' : 'Excel Export' }}
+      </button>
+    </div>
+    <p role="status">
+      @if (selected(); as group) {
+        {{ group.name }} ·
+      }
+      {{ filtered().length }} of {{ rows().length }} transactions
+      @if (!filtered().length) {
+        No matching records.
+      }
+      @if (type() || campaign() || search()) {
+        <button
+          ejs-button
+          type="button"
+          iconCss="bi bi-arrow-counterclockwise"
+          class="platform-action-secondary"
+          (click)="clear(); grid.goToPage(1)"
+        >
+          Clear filters
+        </button>
+      }
+    </p>
+    @if (exportError()) {
+      <p role="alert">Unable to export. Try again.</p>
+    }
+    <div class="platform-grid-scroll-frame">
+      <ejs-grid
+        #grid
+        [dataSource]="filtered()"
+        [columns]="columns"
+        [allowExcelExport]="true"
+        [sortSettings]="{ columns: [{ field: 'transactionDateStr', direction: 'Descending' }] }"
+        [allowSorting]="true"
+        [allowPaging]="true"
+        [pageSettings]="{ pageSize: 20, pageCount: 4 }"
+        [allowSelection]="false"
+      />
+    </div>
+  </section>
+}

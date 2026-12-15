@@ -1,3 +1,4 @@
+import type { SaveNoticeService } from '../ui/save-notice.service';
 vi.mock(
   '@syncfusion/ej2-angular-buttons',
   () => new Proxy({}, { has: () => true, get: (_t, n) => (n === 'then' ? undefined : class {}) }),
@@ -46,6 +47,7 @@ import { EventSponsorshipPackage } from './sponsorship-package.model';
 describe('Event sponsorship HTTP persistence workflow', () => {
   let page: SponsorshipPackagesComponent;
   let http: HttpTestingController;
+  let saveNotice: SaveNoticeService;
   const pkg: EventSponsorshipPackage = {
     sponsorship_package_id: 'pkg-1',
     event_id: 'event-1',
@@ -93,48 +95,139 @@ describe('Event sponsorship HTTP persistence workflow', () => {
     });
     http = TestBed.inject(HttpTestingController);
     page = TestBed.runInInjectionContext(() => new PackagesComponent());
+    saveNotice = TestBed.inject((await import('../ui/save-notice.service')).SaveNoticeService);
     page.eventId = 'event-1';
     vi.spyOn(page, 'loadRaffleOptions').mockResolvedValue();
   });
   afterEach(() => http.verify());
-  it('loads eligible choices without requiring optional raffle benefits', async () => {
+  it('shows every empty required field on Save and does not send a request', async () => {
+    page.eventType = 'auction';
+    page.form.reset({display_order: 1, icon: pkg.icon});
+    await page.save();
+    for (const key of ['name', 'label', 'description', 'price', 'quantity_available']) {
+      expect(page.form.get(key)?.hasError('required'), key).toBe(true);
+      expect(page.isInvalid(key), key).toBe(true);
+    }
+    expect(page.isInvalid('icon')).toBe(false);
+    expect(page.isInvalid('display_order')).toBe(false);
+    http.expectNone(request => request.method === 'POST');
+  });
+  it('accepts explicitly entered zero price and quantity, but rejects clearing required defaults', async () => {
+    page.form.patchValue({...pkg, price: 0, quantity_available: 0});
+    expect(page.form.valid).toBe(true);
+    page.form.controls.icon.setValue('');
+    page.form.controls.display_order.reset();
+    page.form.controls.display_order.setValue(null as unknown as number);
+    await page.save();
+    expect(page.isInvalid('icon')).toBe(true);
+    expect(page.isInvalid('display_order')).toBe(true);
+    http.expectNone(request => request.method === 'POST');
+  });
+
+  it('loads event bundles and only available prizes, requiring an allocation', async () => {
     vi.mocked(page.loadRaffleOptions).mockRestore();
+    page.eventType = 'raffle';
     const loading = page.loadRaffleOptions();
-    req('GET', '/organization/org-1/tickets/event-1').flush({ event: { raffle_bundles: [
+    req('GET', '/organization/org-1/raffles/event-1').flush({ event: { raffle_bundles: [
       { bundle_id: 'bundle', name: 'Five entries', entries_per_bundle: 5, available: true },
     ] } });
     req('GET', '/organization/org-1/raffles/event-1/prizes').flush([
       { raffle_prize_id: 'prize', name: 'Weekend', available_quantity: 1, status_state: 'open' },
+      { raffle_prize_id: 'blank-status', name: 'New Prize', available_quantity: 1, status_state: ' ' },
       { raffle_prize_id: 'closed', name: 'Closed prize', available_quantity: 1, status_state: 'closed' },
+      { raffle_prize_id: 'unavailable', name: 'Unavailable prize', available_quantity: 0, status_state: 'open' },
     ]);
     await loading;
-    expect(page.rafflePrizes().map(prize => prize.raffle_prize_id)).toEqual(['prize']);
-    expect(page.raffleAllocations.length).toBe(0);
-    page.addRaffleBundle();
+    expect(page.rafflePrizes().map(prize => prize.raffle_prize_id)).toEqual(['prize', 'blank-status', 'closed']);
+    expect(page.raffleAllocations.length).toBe(1);
     page.raffleAllocations.at(0).setValue({ prize_id: 'prize', bundle_id: 'bundle', bundle_quantity: 3 });
     expect(page.raffleEntryCount(0)).toBe(15);
   });
-  it('allows event-level raffle allocations without prizes', async () => {
-    page.eventType = 'raffle';
-    vi.mocked(page.loadRaffleOptions).mockRestore();
-    const loading = page.loadRaffleOptions();
-    req('GET', '/organization/org-1/raffles/event-1').flush({ raffle: { drawing_level: 'event', raffle_bundles: [
-      { bundle_id: 'bundle', name: 'Five entries', entries_per_bundle: 5, available: true },
-    ] } });
-    req('GET', '/organization/org-1/raffles/event-1/prizes').flush([]);
-    await loading; expect(page.raffleNeedsPrize()).toBe(false); expect(page.raffleAllocations.length).toBe(0);
-    page.addRaffleBundle(); page.raffleAllocations.at(0).setValue({ prize_id: '', bundle_id: 'bundle', bundle_quantity: 2 });
-    expect(page.raffleAllocations.valid).toBe(true); expect(page.raffleEntryCount(0)).toBe(10);
-  });
   it('keeps allocations on catalog failure and blocks saving', async () => {
     vi.mocked(page.loadRaffleOptions).mockRestore();
+    page.eventType = 'raffle';
+    page.raffleBundles.set([{ bundle_id: 'bundle', name: 'Five entries', entries_per_bundle: 5, available: true }]);
     page.addRaffleBundle();
     const loading = page.loadRaffleOptions();
-    req('GET', '/organization/org-1/tickets/event-1').flush({}, { status: 500, statusText: 'failed' });
+    req('GET', '/organization/org-1/raffles/event-1').flush({}, { status: 500, statusText: 'failed' });
     req('GET', '/organization/org-1/raffles/event-1/prizes').flush([]);
     await loading;
     expect(page.raffleError()).toContain('Retry');
     expect(page.raffleAllocations.length).toBe(1);
+  });
+  it('allows adding a configured raffle bundle before a prize is available', async () => {
+    vi.mocked(page.loadRaffleOptions).mockRestore();
+    page.eventType = 'raffle';
+    const loading = page.loadRaffleOptions();
+    expect(page.canAddRaffleBundle()).toBe(false);
+    req('GET', '/organization/org-1/raffles/event-1').flush({ raffle: { raffle_bundles: [
+      { bundle_id: 'bundle', name: 'Five entries', entries_per_bundle: 5, available: true },
+    ] } });
+    req('GET', '/organization/org-1/raffles/event-1/prizes').flush([]);
+    await loading;
+    expect(page.canAddRaffleBundle()).toBe(true);
+    page.addRaffleBundle();
+    expect(page.raffleAllocations.length).toBe(1);
+    expect(page.raffleAllocations.invalid).toBe(true);
+  });
+  it('does not add rows without bundles or while busy or loading', () => {
+    page.addRaffleBundle();
+    expect(page.raffleAllocations.length).toBe(0);
+    page.raffleBundles.set([{ bundle_id: 'bundle', name: 'Five entries', entries_per_bundle: 5, available: true }]);
+    page.busy.set(true);
+    page.addRaffleBundle();
+    page.busy.set(false);
+    page.raffleLoading.set(true);
+    page.addRaffleBundle();
+    page.raffleLoading.set(false);
+    page.raffleError.set('Catalog unavailable');
+    page.addRaffleBundle();
+    expect(page.raffleAllocations.length).toBe(0);
+  });
+  it('does not offer raffle benefits for auction packages (GIVE-3067)', async () => {
+    page.eventType = 'auction';
+    expect(page.supportsRaffleBenefits).toBe(false);
+    expect(page.canAddRaffleBundle()).toBe(false);
+    vi.mocked(page.loadRaffleOptions).mockRestore();
+    await page.loadRaffleOptions();
+    http.expectNone(request => request.url.includes('/raffles/') || request.url.includes('/auctions/'));
+    expect(page.rafflePrizes()).toEqual([]);
+    expect(page.raffleBundles()).toEqual([]);
+    expect(page.raffleAllocations.length).toBe(0);
+  });
+  it('saves auction packages without raffle allocations (GIVE-3067)', async () => {
+    page.eventType = 'auction';
+    const init = page.startNew();
+    req('GET', '/utility/images/sponsorship-package').flush({ images: [] });
+    await init;
+    page.form.patchValue({ ...pkg, price: 100, quantity_available: 2 });
+    const saving = page.save();
+    const create = req('POST', '/organization/org-1/sponsorship/packages');
+    expect(create.request.body.sponsorship_package.included_raffle_bundles).toEqual([]);
+    create.flush(pkg);
+    await Promise.resolve();
+    req('GET', '/organization/org-1/sponsorship/packages').flush({ sponsorship_packages: [pkg] });
+    await saving;
+    expect(page.failed()).toBe(false);
+    expect(page.message()).toBe('Sponsorship package saved.');
+  });
+  it('keeps raffle bundles already stored on an auction package when it is saved (GIVE-3067)', async () => {
+    page.eventType = 'auction';
+    const stored = [{ prize_id: 'prize', bundle_id: 'bundle', bundle_quantity: 2 }];
+    const editing = page.edit({ ...pkg, included_raffle_bundles: stored });
+    req('GET', '/organization/org-1/sponsorship/packages/pkg-1').flush({ ...pkg, included_raffle_bundles: stored });
+    await Promise.resolve();
+    req('GET', '/utility/images/sponsorship-package').flush({ images: [] });
+    await editing;
+    expect(page.editing()).toBe(true);
+    const saving = page.save();
+    const update = req('PUT', '/organization/org-1/sponsorship/packages/pkg-1');
+    expect(update.request.body.sponsorship_package.included_raffle_bundles).toEqual(stored);
+    update.flush({});
+    await Promise.resolve();
+    req('GET', '/organization/org-1/sponsorship/packages').flush([{ ...pkg, included_raffle_bundles: stored }]);
+    await saving;
+    expect(page.failed()).toBe(false);
   });
   it('opens management without starting Add unless explicitly requested', async () => {
     const load = vi.spyOn(page, 'load').mockResolvedValue();
@@ -339,6 +432,7 @@ describe('Event sponsorship HTTP persistence workflow', () => {
     const silver = { ...pkg, sponsorship_package_id: 'pkg-2', name: 'Silver', display_order: 2 };
     page.packages.set([pkg, silver]);
     const saving = page.reorder(silver, 1);
+    expect(saveNotice.notice()?.type).toBe('info');
     const first = req('PUT', '/organization/org-1/sponsorship/packages/pkg-2');
     expect(first.request.body.sponsorship_package).toMatchObject({ ...silver, display_order: 1 });
     first.flush({});
@@ -353,6 +447,7 @@ describe('Event sponsorship HTTP persistence workflow', () => {
     ]);
     await saving;
     expect(page.packages()[0].name).toBe('Silver');
+    expect(saveNotice.notice()).toEqual({type:'success', message:'Sponsorship display order saved.'});
   });
   it('deletes a package and refreshes persisted rows', async () => {
     const remove = page.remove(pkg);

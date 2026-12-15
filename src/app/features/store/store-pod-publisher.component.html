@@ -1,85 +1,252 @@
-<section class="store-pod-publisher" aria-label="Create print-on-demand merchandise" [attr.aria-busy]="busy() || loading()">
-  <p>Choose a product, select its size and color, and add your artwork. GiveAnywhere handles the connection to fulfillment services. Create a separate item for each variant.</p>
+<section
+  class="store-pod-publisher"
+  aria-label="Create print-on-demand merchandise"
+  [attr.aria-busy]="busy() || loading()"
+>
+  <p>No inventory to manage. Products are made and shipped when supporters order.</p>
+
   @if (configured) {
-    <p>This item already has fulfillment configured. Create a new item to use different artwork or a different variant.</p>
+    <p>
+      This item already has fulfillment configured. Create a new item to use different artwork or a
+      different variant.
+    </p>
   } @else if (!locked()) {
-    <label for="pod-product">Product</label>
-    <ejs-dropdownlist id="pod-product" [dataSource]="products()" [fields]="productFields" [value]="templateId()"
-      [allowFiltering]="true" filterType="Contains" [enabled]="!busy() && !loading() && !contextChanged()" placeholder="Search supported products"
-      [htmlAttributes]="{'aria-label': 'Product'}" (select)="chooseProduct($event.itemData)" />
-    <p>{{ products().length }} products available for artwork uploads.</p>
-    @if (loading()) { <p role="status">Loading product information…</p> }
-    @if (!products().length && !loading()) {
-      <button ejs-button type="button" [disabled]="busy() || contextChanged()" (click)="loadCatalog()">Retry Catalog</button>
+    <app-store-merchandise-discovery [hidden]="!browsing()" [disabled]="busy() || contextChanged()"
+      (productSelected)="chooseProduct($event)" (inventoryRequested)="inventoryRequested.emit()" />
+    @if (!browsing()) {
+      <button ejs-button type="button" class="platform-action-back" iconCss="bi bi-arrow-left"
+        [disabled]="busy() || contextChanged()" (click)="browsing.set(true)">Back to Products</button>
     }
-    @if (product(); as selected) {
-      @if (selected.image_url.startsWith('https://')) {
-        <img class="store-pod-artwork-preview" [src]="selected.image_url" [alt]="selected.name" />
-      }
+    @if (!browsing() && product(); as selected) {
+      <div class="pod-customize">
+        <h3>4. Customize your product</h3>
+        <p>Choose the options to offer and the artwork to print.</p>
       @if (selected.availability === 'unsupported') {
-        <p role="status">{{ selected.unavailable_reason || 'This product cannot be published with the current artwork workflow.' }}</p>
+        <p role="status">{{ selected.unavailable_reason || 'Choose another product to continue.' }}</p>
       } @else {
-        <label for="pod-product-variant">Size and color</label>
-        <ejs-dropdownlist id="pod-product-variant" [dataSource]="selected.variants" [fields]="variantFields"
-          [value]="variantId()" [allowFiltering]="true" filterType="Contains" placeholder="Choose a variant"
-          [enabled]="!busy() && !contextChanged()" [htmlAttributes]="{'aria-label': 'Size and color'}"
-          (select)="chooseVariant($event.itemData)" />
-        @if (variantId()) {
-          <section class="store-pod-pricing" aria-label="Merchandise pricing estimate" aria-live="polite">
-            <h4>Pricing estimate per item</h4>
-            @if (pricing(); as estimate) {
-              <dl>
-                <dt>Estimated production cost</dt><dd>{{ money(estimate.cost) }}</dd>
-                <dt>Your selling price</dt><dd>{{ estimate.price !== null ? money(estimate.price) : 'Enter a selling price above' }}</dd>
-                <dt>Estimated proceeds before other costs</dt><dd>{{ estimate.proceeds !== null ? money(estimate.proceeds) : '—' }}</dd>
-                <dt>Gross margin before other costs</dt><dd>{{ estimate.margin !== null ? estimate.margin.toFixed(1) + '%' : '—' }}</dd>
-              </dl>
-              <p>Includes the product and selected print placement. Excludes shipping, taxes, payment processing and platform fees. These costs are not yet calculated; this is not net profit. Final production charges may vary by fulfillment location and account discounts.</p>
-              @if (estimate.proceeds !== null && estimate.proceeds <= 0) {
-                <p class="e-error" role="status">{{ estimate.proceeds < 0 ? 'Your selling price is below the estimated production cost.' : 'Your selling price only covers the estimated production cost.' }} Increase the Price above to leave room for other costs and fundraising proceeds.</p>
+        <div class="pod-panels">
+          <section class="pod-panel" aria-labelledby="pod-options">
+            <h4 id="pod-options">1. Product options</h4>
+            <div class="pod-identity">
+              @if (selected.image_url.startsWith('https://')) {
+                <img [src]="selected.image_url" [alt]="selected.name" />
               }
-            } @else {
-              <p role="status">Production cost is unavailable in USD. Select the product again to retry before publishing. Missing costs are not treated as zero.</p>
+              <strong>{{ selected.name }}</strong>
+            </div>
+            @if (selected.variants.length > 12) {
+              <ejs-textbox placeholder="Search sizes or colors" [value]="variantQuery()" [showClearButton]="true"
+                [htmlAttributes]="{ 'aria-label': 'Search sizes or colors' }" (input)="variantQuery.set($event.value || '')" />
+              <div class="pod-filters">
+                @if (colors().length > 1) {
+                  <ejs-dropdownlist [dataSource]="colors()" placeholder="All colors" [showClearButton]="true"
+                    [htmlAttributes]="{ 'aria-label': 'Filter by color' }" [value]="color() || null"
+                    (change)="color.set($event.value?.toString() || '')" />
+                }
+                @if (sizes().length > 1) {
+                  <ejs-dropdownlist [dataSource]="sizes()" placeholder="All sizes" [showClearButton]="true"
+                    [htmlAttributes]="{ 'aria-label': 'Filter by size' }" [value]="size() || null"
+                    (change)="size.set($event.value?.toString() || '')" />
+                }
+              </div>
             }
+            <div class="pod-options" role="group" aria-label="Available product options">
+              @for (variant of visibleVariants(); track variant.variant_id) {
+                @let checked = selectedVariantIds().includes(variant.variant_id);
+                <label class="pod-choice" [class.chosen]="checked">
+                  <input type="checkbox" [checked]="checked" [value]="variant.variant_id"
+                    [disabled]="busy() || contextChanged() || !available(variant) || (!checked && selectedVariantIds().length >= maxOptions)"
+                    (change)="chooseVariant(variant)" />
+                  <span>{{ labels().get(variant.variant_id) }}</span>
+                  @if (!available(variant)) { <small>Unavailable</small> }
+                  @else if (checked) { <small>Selected</small> }
+                </label>
+              } @empty {
+                <p role="status">{{ filtering() ? 'No options match these filters.' : 'No options available. Choose another product.' }}</p>
+              }
+            </div>
+            <div class="pod-tools">
+              <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-check2-all"
+                [disabled]="busy() || matchingIds().length > maxOptions || matchingIds().length === selectedVariantIds().length"
+                (click)="applyOptions(matchingIds())">{{ filtering() ? 'Select all matching' : 'Select all' }}</button>
+              <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-x-lg"
+                [disabled]="busy() || !selectedVariantIds().length" (click)="applyOptions([])">Clear</button>
+            </div>
+            <p role="status">{{ selectedVariantIds().length }} of {{ maxOptions }} options selected</p>
+            @if (selectedVariantIds().length >= maxOptions || matchingIds().length > maxOptions) {
+              <p>You can offer up to 20 product options.</p>
+            }
+            @if (unavailableNotice()) { <p role="alert" class="e-error">{{ unavailableNotice() }}</p> }
+            <ng-container *ngTemplateOutlet="feedback; context: { $implicit: 'variants' }" />
           </section>
+          <section class="pod-panel" aria-labelledby="pod-print">
+            <h4 id="pod-print">2. Print artwork</h4>
+            @if (!canUseOrganizationLogo || logoAction() !== 'upload') {
+            <div class="pod-sources" role="radiogroup" aria-label="Artwork source">
+              @if (canUseOrganizationLogo) {
+                <label class="pod-choice" [class.chosen]="source() === 'logo'">
+                  <input type="radio" name="podArtwork" value="logo" [checked]="source() === 'logo'"
+                    [disabled]="busy() || logoAction() !== 'use'" (change)="chooseSource('logo')" />
+                  <span>Use organization logo</span>
+                </label>
+              }
+              <label class="pod-choice" [class.chosen]="source() === 'custom'">
+                <input type="radio" name="podArtwork" value="custom" [checked]="source() === 'custom'"
+                  [disabled]="busy()" (click)="chooseSource('custom')" (change)="chooseSource('custom')" />
+                <span>Upload custom artwork</span>
+              </label>
+            </div>
+            }
+            @if (canUseOrganizationLogo && logoAction() !== 'use') {
+              @if (logoAction() === 'working' || logoAction() === 'checking') {
+                <p role="status"><span class="platform-image-progress-spinner" aria-hidden="true"></span>
+                  {{ logoAction() === 'working' ? 'Preparing your logo…' : 'Checking your logo…' }}</p>
+              } @else {
+                <p role="status">{{ logoNote() }}</p>
+                <input hidden #logoUpload type="file" accept="image/png,image/jpeg,image/webp"
+                  (change)="logoUpload.files?.length && generateLogo(logoUpload.files?.item(0) ?? undefined); logoUpload.value = ''" />
+                <button ejs-button type="button" class="platform-action-secondary" [disabled]="busy()" iconCss="bi bi-image"
+                  (click)="logoAction() === 'upload' ? logoUpload.click() : logoAction() === 'generate' ? generateLogo() : checkLogo()">
+                  {{ logoAction() === 'upload' ? 'Add organization logo' : logoAction() === 'generate' ? 'Create high-resolution logo' : 'Check logo again' }}
+                </button>
+                @if (logoAction() === 'upload') {
+                  <p>Save your logo to your organization profile. We’ll prepare a high-resolution copy for future merchandise.</p>
+                  <div class="pod-artwork-or">or</div>
+                  <strong>Upload custom artwork</strong>
+                  <p>Use this artwork only for this product.</p>
+                }
+              }
+            }
+            @if (source() === 'custom') {
+              <app-image-field label="" wrapperClass="pod-drop" (click)="chooseSource('custom')" (dragenter)="chooseSource('custom')" [disabled]="busy() || contextChanged()"
+                accept=".jpg,.jpeg,.png,.webp" imageAlt="Custom print artwork" [allowDrop]="true"
+                uploadText="Drop artwork here or browse files" helperText="PNG, JPG or WebP · Up to 3 MiB"
+                [previewUrl]="artworkPreview()" (selected)="selectArtwork($event)" (removed)="removeArtwork($event)" />
+              @if (custom(); as file) {
+                <p>{{ file.name }} · {{ file.width }} × {{ file.height }} pixels</p>
+                <app-file-picker #replaceFile hidden accept=".jpg,.jpeg,.png,.webp" (selected)="selectArtwork($event)" />
+                <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-arrow-repeat"
+                  [disabled]="busy()" (click)="replaceFile.click()">Replace artwork</button>
+              }
+              @if (customIssue()) { <p class="e-error" role="alert">{{ customIssue() }}</p> }
+            } @else if (logo()) {
+              <img class="pod-logo" [src]="artworkPreview()" alt="Organization logo for printing" />
+            }
+            @if (validating()) { <p role="status">Checking artwork…</p> }
+            @else if (activeArtwork()) {
+              <p role="status" class="pod-ready"><i class="bi bi-check-circle" aria-hidden="true"></i> Meets artwork requirements</p>
+            }
+            <ng-container *ngTemplateOutlet="feedback; context: { $implicit: 'artwork' }" />
+            <details>
+              <summary>Artwork requirements</summary>
+              <p>Standard artwork: {{ masterSize }} × {{ masterSize }} pixels or larger. Square designs are centered with transparent margins on rectangular products.</p>
+              <p>Full print area: at least {{ selected.minimum_width }} × {{ selected.minimum_height }} pixels. Placement: {{ selected.placement || 'Unavailable' }}.</p>
+              <p>PNG, JPG or WebP up to 3 MiB. JPG and WebP are converted to PNG. The converted file must also fit within 3 MiB.</p>
+            </details>
+          </section>
+        </div>
+        <div class="pod-summary">
+          <div aria-live="polite">
+            <strong>{{ selectedVariantIds().length }} product {{ selectedVariantIds().length === 1 ? 'option' : 'options' }} selected</strong>
+            @if (previewBlocker(); as reason) {
+              @if (!validating() && !busy() && !previewPending()) { <p>{{ reason }}</p> }
+            } @else {
+              <p>{{ source() === 'logo' ? 'Organization logo' : 'Custom artwork' }} ready</p>
+            }
+          </div>
+          <button ejs-button type="button" class="platform-action-forward" iconCss="bi bi-image"
+            [disabled]="!canGeneratePreview()" (click)="generatePreview()">Generate product preview</button>
+        </div>
+        @if (outdated()) { <p role="status">Your options or artwork changed. Generate updated product previews.</p> }
+        @if (previewPending() || (busy() && feedbackAt() === 'preview')) {
+          <div class="platform-image-progress" role="status"><span class="platform-image-progress-spinner" aria-hidden="true"></span>
+            Generating product previews…</div>
         }
-        @if (!selected.variants.length) { <p>No available variants. Choose another product.</p> }
-        <p>Print placement: {{ selected.placement }}. Minimum artwork: {{ selected.minimum_width }} × {{ selected.minimum_height }} pixels. PNG only, up to 3 MiB.</p>
-        <p>The item photo above is for your storefront. Upload the separate print-ready artwork below.</p>
-        <app-image-field [disabled]="busy() || locked() || contextChanged()" label="Print artwork" imageAlt="Selected print artwork" [allowDrop]="true"
-          [previewUrl]="artworkPreview()" (selected)="selectArtwork($event)" (removed)="removeArtwork($event)" />
-        @if (artworkDimensions()) { <p>{{ artworkDimensions() }}</p> }
-        @if (canUseOrganizationLogo && artworkPreview()) {
-          <button ejs-button type="button" class="btn custom-btn" [disabled]="!canPublish()"
-            (click)="savePrintLogo()">Save as Organization Print Logo</button>
-          <p>Optional: keep this artwork for future merchandise. Your website logo stays unchanged.</p>
+        <ng-container *ngTemplateOutlet="feedback; context: { $implicit: 'preview' }" />
+        @if (preview(); as generated) {
+          @if (generated.status === 'processing' || generated.status === 'pending') {
+
+            <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-arrow-clockwise"
+              [disabled]="busy() || contextChanged()" (click)="pollPreview()">Check Preview Status</button>
+          }
+          @if (generated.status === 'generated') {
+            <h4>Choose your storefront image</h4>
+            <p>Preview set for {{ previewOptions() }}</p>
+            <div class="store-catalog-grid" role="group" aria-label="Generated product images">
+              @for (url of generated.images; track url; let index = $index) {
+                <button ejs-button type="button" class="store-catalog-card platform-action-secondary"
+                  [iconCss]="previewImageIndex() === index ? 'bi bi-check2' : ''" [attr.aria-pressed]="previewImageIndex() === index"
+                  [class.selected]="previewImageIndex() === index" (click)="choosePreviewImage(index)">
+                  <img [src]="url" [alt]="'Product preview ' + (index + 1)" loading="lazy" />
+                  <span>Use Image {{ index + 1 }}</span>
+                </button>
+              }
+            </div>
+            <p>Preview placement is approximate. Check your print-ready artwork before publishing.</p>
+          }
         }
       }
+      </div>
     }
   } @else if (artworkPreview()) {
-    <img class="store-pod-artwork-preview" [src]="artworkPreview()" alt="Artwork for this publication" />
+    <img
+      class="store-pod-artwork-preview"
+      [src]="artworkPreview()"
+      alt="Artwork for this publication"
+    />
     <p>Product, variant, artwork, name and price are fixed for this publication.</p>
   }
-  <div aria-live="polite">
-    @if (message()) { <p role="status">{{ message() }}</p> }
-    @if (error()) { <p class="e-error" role="alert">{{ error() }}</p> }
-    @if (busy()) { <p role="status">Working… Please keep this page open.</p> }
-  </div>
+  <ng-template #feedback let-location>
+    @if (feedbackAt() === location) {
+      @if (message()) { <p role="status">{{ message() }}</p> }
+      @if (error()) { <p role="alert" class="e-error">{{ error() }}</p> }
+      @if (busy() && location !== 'preview') {
+        <p role="status">{{ location === 'preview' ? 'Preparing your preview…' : 'Working… Please keep this page open.' }}</p>
+      }
+    }
+  </ng-template>
+  <ng-container *ngTemplateOutlet="feedback; context: { $implicit: 'general' }" />
+  @if (showPublishAction) {
+    <ng-container *ngTemplateOutlet="feedback; context: { $implicit: 'publish' }" />
+    <ng-container *ngTemplateOutlet="feedback; context: { $implicit: 'estimate' }" />
+  }
   <div class="store-pod-publisher-actions">
     @if (!configured && !locked()) {
-      @if (showPublishAction) { <button ejs-button type="button" class="btn custom-btn store-pod-publish" [disabled]="!canPublish()" (click)="publish()">Publish Merchandise</button> }
-      @if (canUseOrganizationLogo && product() && product()?.availability !== 'unsupported') {
-        <button ejs-button type="button" class="btn custom-btn store-pod-use-logo"
-          [disabled]="busy() || loading() || contextChanged() || !product()?.variants?.length"
-          aria-describedby="pod-logo-guidance" (click)="useOrganizationLogo()">Use Organization Logo</button>
-        <p id="pod-logo-guidance" class="store-pod-logo-guidance">Use your saved organization logo or upload artwork below. The logo must meet this product’s minimum dimensions.</p>
+      @if (showPublishAction) {
+        <button
+          ejs-button
+          type="button"
+          class="btn custom-btn store-pod-publish platform-action-forward"
+          [disabled]="!canPublish()"
+          (click)="publish()"
+          iconCss="bi bi-rocket-takeoff"
+        >
+          Publish Merchandise
+        </button>
       }
     }
     @if (locked() && status() !== 'published') {
-      <button ejs-button type="button" class="btn custom-btn" [disabled]="busy() || contextChanged()" (click)="retry()">Continue Publishing</button>
+      <button
+        ejs-button
+        type="button"
+        class="btn custom-btn platform-action-forward"
+        [disabled]="busy() || contextChanged()"
+        (click)="retry()"
+        iconCss="bi bi-arrow-right"
+      >
+        Continue Publishing
+      </button>
     }
     @if (itemId || locked()) {
-      <button ejs-button type="button" [disabled]="busy() || contextChanged()" (click)="checkStatus()">Check Publication Status</button>
+      <button
+        ejs-button
+        type="button"
+        [disabled]="busy() || contextChanged()"
+        (click)="checkStatus()"
+        iconCss="bi bi-arrow-clockwise"
+        class="platform-action-secondary"
+      >
+        Check Publication Status
+      </button>
     }
   </div>
 </section>

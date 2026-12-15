@@ -1,7 +1,8 @@
 import { acceptsNewPledges } from './pledge-eligibility';
 import { Subscription, Observable, from, of, mergeMap, map, catchError, toArray, firstValueFrom } from 'rxjs';
-import { calendarDate } from '../../shared/forms/value-conversion';
+import { calendarDate, recordValue } from '../../shared/forms/value-conversion';
 import { SocialAttributionService } from '../../core/query-params/social-attribution.service';
+import { validationErrorMessage } from '../../core/api/api-error';
 import { Directive, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -13,6 +14,54 @@ import {
 import { IndividualOrganizationRow, IndividualService } from './individual.service';
 import { assertApiSuccess } from '../../core/api/api-response';
 import { arrayFromApi } from '../reporting/reporting.service';
+import { normalizeIntakeSettings } from '../../shared/intake-editor/intake-form';
+import { intervalLabels } from '../../shared/intake-editor/donation-intervals';
+
+interface FrequencyOption {
+  readonly name: string;
+  readonly value: string;
+}
+
+const recurringFrequencyOrder = [
+  'weekly',
+  'bi-weekly',
+  '1st and 16th',
+  'monthly',
+  'quarterly',
+  'annually',
+  'daily',
+] as const;
+const recurringFrequencyOptions: readonly FrequencyOption[] = recurringFrequencyOrder.map(
+  (value) => ({ name: intervalLabels[value], value }),
+);
+
+function frequencyValue(value: unknown): string {
+  const rawValue =
+    typeof value === 'string'
+      ? value
+      : typeof value === 'object' && value !== null
+        ? String(
+            (value as Record<string, unknown>)['value'] ??
+              (value as Record<string, unknown>)['frequency'] ??
+              (value as Record<string, unknown>)['name'] ??
+              '',
+          )
+        : '';
+  const normalized = rawValue.trim().toLowerCase().replace(/_/g, '-');
+  return normalized === 'biweekly' ? 'bi-weekly' : normalized;
+}
+
+function configuredFrequencyValues(settings: Record<string, unknown>): unknown[] {
+  const frequencies = settings['recurring_frequencies'];
+  if (Array.isArray(frequencies) && frequencies.length) return frequencies;
+
+  const configurations = settings['interval_configurations'];
+  if (!Array.isArray(configurations)) return [];
+  return configurations.flatMap((configuration: unknown) => {
+    const interval = recordValue(configuration)?.['interval'];
+    return typeof interval === 'string' ? [interval] : [];
+  });
+}
 
 @Directive()
 export class GivingSetupForm implements OnInit, OnDestroy {
@@ -51,22 +100,18 @@ export class GivingSetupForm implements OnInit, OnDestroy {
   readonly organizationSearch = new FormBuilder().nonNullable.control('');
   readonly editing = Boolean(this.route.snapshot.paramMap.get('schedulePaymentId'));
   readonly detailsReady = signal(!this.editing);
+  readonly frequencySettingsLoaded = signal(true);
+  readonly frequencySettingsFailed = signal(false);
   private organizationSelection = 0;
   private campaignSelection = 0;
+  private frequencyRequest = 0;
   readonly paymentSources = signal<{ id: string; name: string; type: string }[]>([]);
-  readonly frequencies = [
-    'Weekly',
-    'Bi-Weekly',
-    '1st and 16th',
-    'Monthly',
-    'Quarterly',
-    'Annually',
-  ].map((name) => ({ name, value: name.toLowerCase() }));
+  readonly frequencies = signal<readonly FrequencyOption[]>(recurringFrequencyOptions);
   readonly form = new FormBuilder().group({
     campaign: ['', Validators.required],
     amount: [25, [Validators.required, Validators.min(1)]],
     date: [null as Date | null, Validators.required],
-    frequency: ['monthly', Validators.required],
+    frequency: ['', Validators.required],
     type: ['pledge'],
     paymentSource: ['', Validators.required],
     endDate: [null as Date | null],
@@ -85,6 +130,9 @@ export class GivingSetupForm implements OnInit, OnDestroy {
   private syncPaymentSourceValidation(): void {
     this.form.controls.paymentSource.setValidators(this.needsPaymentSource() ? [Validators.required] : []);
     this.form.controls.paymentSource.updateValueAndValidity({ emitEvent: false });
+    const recurring = this.form.controls.type.value === 'recurring';
+    this.form.controls.frequency.setValidators(recurring ? [Validators.required] : []);
+    this.form.controls.frequency.updateValueAndValidity({ emitEvent: false });
   }
 
   ngOnInit(): void {
@@ -95,6 +143,11 @@ export class GivingSetupForm implements OnInit, OnDestroy {
     }
     const recurring = this.route.snapshot.routeConfig?.path?.includes('recuringsetup') ?? false;
     this.form.controls.type.setValue(recurring ? 'recurring' : 'pledge');
+    if (recurring && !this.editing) {
+      this.frequencySettingsLoaded.set(false);
+      this.frequencySettingsFailed.set(false);
+      this.frequencies.set([]);
+    }
     this.paymentModeSubscription?.unsubscribe();
     this.paymentModeSubscription = this.form.controls.emailLink.valueChanges.subscribe(() => this.syncPaymentSourceValidation());
     this.syncPaymentSourceValidation();
@@ -111,6 +164,7 @@ export class GivingSetupForm implements OnInit, OnDestroy {
             { id: campaignId, name: String(campaign['campaign'] || campaign['name'] || '') },
           ]);
           this.form.controls.campaign.setValue(campaignId);
+          this.loadRecurringFrequencies(campaignId);
         },
         error: () => this.error.set('Unable to load the campaign. Please try again.'),
       });
@@ -291,7 +345,14 @@ export class GivingSetupForm implements OnInit, OnDestroy {
     this.campaignDetails.set(null);
     this.feeDetails.set(null);
     this.detailsReady.set(false);
-    if (!campaignId) return;
+    if (!campaignId) {
+      this.frequencyRequest++;
+      this.frequencies.set([]);
+      this.frequencySettingsLoaded.set(true);
+      this.frequencySettingsFailed.set(false);
+      this.form.controls.frequency.setValue('');
+      return;
+    }
     this.error.set('');
     this.individual.getGivingCampaign(campaignId).subscribe({
       next: (campaign) => {
@@ -302,6 +363,7 @@ export class GivingSetupForm implements OnInit, OnDestroy {
           return;
         }
         this.showCampaign(campaign);
+        this.loadRecurringFrequencies(campaignId, selection);
         this.detailsReady.set(true);
       },
       error: () => {
@@ -330,6 +392,61 @@ export class GivingSetupForm implements OnInit, OnDestroy {
   private isCampaignAvailable(campaign: Record<string, unknown>): boolean {
     if (this.editing || this.form.controls.type.value !== 'pledge') return true;
     return acceptsNewPledges(campaign);
+  }
+
+  private loadRecurringFrequencies(campaignId: string, selection?: number): void {
+    if (this.form.controls.type.value !== 'recurring' || this.editing) return;
+    const request = ++this.frequencyRequest;
+    this.frequencySettingsLoaded.set(false);
+    this.frequencySettingsFailed.set(false);
+    this.frequencies.set([]);
+    this.individual.getCampaignIntakeSettings(campaignId).subscribe({
+      next: (response) => {
+        if (
+          this.cancelled ||
+          request !== this.frequencyRequest ||
+          (selection !== undefined && selection !== this.campaignSelection)
+        ) {
+          return;
+        }
+        const settings = normalizeIntakeSettings(response);
+        const enabledValues = new Set(configuredFrequencyValues(settings).map(frequencyValue));
+        const options = recurringFrequencyOptions.filter((option) =>
+          enabledValues.has(option.value.toLowerCase()),
+        );
+        this.frequencies.set(options);
+        const currentValue = frequencyValue(this.form.controls.frequency.value);
+        const selectedValue = options.some((option) => option.value === currentValue)
+          ? currentValue
+          : options[0]?.value || '';
+        this.form.controls.frequency.setValue(selectedValue);
+        this.frequencySettingsLoaded.set(true);
+        this.frequencySettingsFailed.set(false);
+        if (!options.length) {
+          this.error.set(
+            'Recurring donations are not enabled for this campaign. Choose one-time giving or contact the organization.',
+          );
+        }
+      },
+      error: (error: unknown) => {
+        if (
+          this.cancelled ||
+          request !== this.frequencyRequest ||
+          (selection !== undefined && selection !== this.campaignSelection)
+        ) {
+          return;
+        }
+        this.frequencySettingsLoaded.set(true);
+        this.frequencySettingsFailed.set(true);
+        this.form.controls.frequency.setValue('');
+        this.error.set(
+          validationErrorMessage(
+            error,
+            'Unable to load the campaign donation settings. Please try again.',
+          ),
+        );
+      },
+    });
   }
 
   private showCampaign(campaign: Record<string, unknown>): void {
@@ -483,6 +600,21 @@ export class GivingSetupForm implements OnInit, OnDestroy {
       return;
     }
     const values = this.form.getRawValue();
+    if (values.type === 'recurring' && !this.editing) {
+      if (!this.frequencySettingsLoaded()) {
+        this.error.set('Please wait for the campaign donation settings to load.');
+        return;
+      }
+      if (this.frequencySettingsFailed()) return;
+      if (!this.frequencies().some((option) => option.value === values.frequency)) {
+        this.error.set(
+          this.frequencies().length
+            ? 'Select a recurring frequency enabled for this campaign.'
+            : 'Recurring donations are not enabled for this campaign. Choose one-time giving or contact the organization.',
+        );
+        return;
+      }
+    }
     // Web displays an existing recurring start date as read-only.
     if (this.editing && values.type === 'recurring') {
       values.date = this.calendarDate(this.record['start_date']);
@@ -613,10 +745,12 @@ export class GivingSetupForm implements OnInit, OnDestroy {
           next: (response) => {
             this.busy.set(false);
             let failed = false;
+            let failureMessage = '';
             try {
               assertApiSuccess(response);
-            } catch {
+            } catch (error: unknown) {
               failed = true;
+              failureMessage = validationErrorMessage(error, '');
             }
             if (
               failed ||
@@ -627,7 +761,8 @@ export class GivingSetupForm implements OnInit, OnDestroy {
               response['errorType']
             ) {
               this.error.set(
-                'Unable to save your donation. Your changes have been kept. Please try again.',
+                failureMessage ||
+                  'Unable to save your donation. Your changes have been kept. Please try again.',
               );
               return;
             }
@@ -645,10 +780,13 @@ export class GivingSetupForm implements OnInit, OnDestroy {
               );
             }
           },
-          error: () => {
+          error: (error: unknown) => {
             this.busy.set(false);
             this.error.set(
-              'Unable to save your donation. Your changes have been kept. Please try again.',
+              validationErrorMessage(
+                error,
+                'Unable to save your donation. Your changes have been kept. Please try again.',
+              ),
             );
           },
         });

@@ -1,3 +1,4 @@
+import { OperationsAccessService } from '../../core/auth/operations-access.service';
 vi.mock('@syncfusion/ej2-angular-richtexteditor', () => new Proxy({}, { has: () => true, get: (_target, name) => name === 'then' ? undefined : class {} }));
 vi.mock('@syncfusion/ej2-angular-charts', () => new Proxy({}, { has: () => true, get: (_target, name) => name === 'then' ? undefined : class {} }));
 vi.mock('@syncfusion/ej2-angular-popups', () => new Proxy({}, { has: () => true, get: (_t, n) => n === 'then' ? undefined : class {} }));
@@ -22,13 +23,15 @@ describe('Operations tab requests', () => {
     const first = new Subject<SqlOperationsResponse>();
     const second = new Subject<SqlOperationsResponse>();
     const runSql = vi.fn().mockReturnValueOnce(first).mockReturnValueOnce(second);
-    TestBed.configureTestingModule({ providers: [FormBuilder,
+    TestBed.configureTestingModule({ providers: [FormBuilder, { provide: OperationsAccessService, useValue: { hasModuleAccess: () => true } },
       { provide: ActivatedRoute, useValue: { snapshot: { data: {} } } },
       { provide: AuthSessionService, useValue: { session: () => ({ accountType: 'organization', accountId: 'test', organizationId: 'test' }) } },
       { provide: OperationsService, useValue: { runSql } },
     ] });
     const page = TestBed.runInInjectionContext(() => new OperationsPage());
     expect(page.parentTabs.map(tab => tab.id)).toEqual(['organization', 'individual']);
+    page.additionalInsights.set(true);
+    page.reportOrganization.set('test');
     page.ngOnInit();
     expect(page.parentTab()).toBe('organization');
     expect(page.parentTabIndex()).toBe(0);

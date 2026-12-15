@@ -1,15 +1,15 @@
 <app-individual-feature-shell title="Edit" titleLight="Pledge Donation" active="pledgedonation"
   heroImage="/assets/individual-dashboard/pledge-donate-sm.png">
-  <div class="platform-page-actions"><button ejs-button type="button" class="ga-back-button btn custom-btn lightBtn py-2" (click)="cancel()">Go Back</button></div>
+  <div class="platform-page-actions"><button ejs-button type="button" class="ga-back-button btn custom-btn lightBtn py-2 platform-action-back" (click)="cancel()" iconCss="bi bi-arrow-left">Go Back</button></div>
   <form class="pledge-edit-page" [formGroup]="form" (ngSubmit)="save()">
     <div class="individual-actions">
 
-      <a ejs-button class="btn custom-btn greenBtn py-2" routerLink="/individualdashboard/settings"
-        [queryParams]="paymentSourceQuery">New Payment Source</a>
-      <button ejs-button type="submit" class="btn custom-btn addstoreBtn py-2"
-        [disabled]="busy() || !detailsReady()">Save Pledge Donation</button>
+      <a ejs-button class="btn custom-btn greenBtn py-2 platform-action-secondary" routerLink="/individualdashboard/settings"
+        [queryParams]="paymentSourceQuery" iconCss="bi bi-plus-lg">New Payment Source</a>
+      <button ejs-button type="submit" class="btn custom-btn addstoreBtn py-2 platform-action-forward"
+        [disabled]="busy() || !detailsReady()" iconCss="bi bi-save">Save Pledge Donation</button>
     </div>
-    @if (busy()) { <p role="status">Loading pledge…</p> }
+    @if (busy()) { <p role="status" class="platform-wait">Loading pledge…</p> }
     @if (error()) { <p role="alert">{{ error() }}</p> }
     <div class="pledge-edit-layout">
       <aside class="platform-panel pledge-edit-summary">

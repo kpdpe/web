@@ -1,3 +1,5 @@
+import { inject as injectVisibility } from '@angular/core';
+import { OperationsAccessService as VisibilityService } from '../../core/auth/operations-access.service';
 import { OperationsSummaryComponent } from './operations-summary.component';
 import { PlatformRecordsState } from './platform-records-state';
 import { OperationsFilterBarComponent } from './operations-filter-bar.component';
@@ -71,6 +73,7 @@ import { organizationDate, matchesCreatedRange } from '../../shared/ui/organizat
   styleUrl: './platform-channel.page.css',
 })
 export class PlatformChannelPage {
+  readonly moduleVisibility = injectVisibility(VisibilityService);
   private readonly route = inject(ActivatedRoute, { optional: true });
   private readonly operations = inject(OperationsService);
   readonly channel: Channel = this.route?.snapshot.data['channel'] ?? 'campaign';

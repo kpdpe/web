@@ -1,0 +1,404 @@
+@if (error()) {
+  <p role="alert">
+    {{ error() }}
+    <button
+      ejs-button
+      class="platform-action-secondary"
+      iconCss="bi bi-arrow-repeat"
+      (click)="retry.set(retry() + 1)"
+    >
+      Retry
+    </button>
+  </p>
+} @else if (ledger() === null) {
+  <p role="status" class="platform-wait">Reconciling donation transactions…</p>
+} @else {
+  @let s = all();
+  @if (currencyNotice()) { <p class="small" role="status">{{ currencyNotice() }}</p> }
+  @if (currencies().length > 1) {
+    <label
+      >Reporting currency
+      <ejs-dropdownlist
+        aria-label="Reporting currency"
+        [dataSource]="currencies()"
+        [ngModel]="currency()"
+        (ngModelChange)="currency.set($event)"
+        width="140px"
+    /></label>
+  }
+  @if (!complete() && !sample()) {
+    <p class="small" role="status">
+      Attribution is incomplete. Only verified links to loaded executions are included. Unmatched
+      gifts may include older communications.
+    </p>
+  }
+  @if (!gifts().length) {
+    <p role="status">No donations were received during the selected reporting period.</p>
+  } @else if (!s.count) {
+    <p role="status">
+      {{
+        verified()
+          ? 'No donations with recorded communication attribution were found for the selected period.'
+          : 'Communication attribution is unavailable for this selection.'
+      }}
+    </p>
+  }
+  <div [hidden]="!!detail()">
+    <section class="report-summary email-report revenue-report">
+      @if (gifts().length) {
+        <div class="report-kpis">
+          @for (c of cards(); track c.label) {
+            <article class="report-panel report-kpi">
+              <i [class]="'bi bi-' + c.icon"></i>
+              <div>
+                <h3>{{ c.label }}</h3>
+                <strong>{{ c.value }}</strong>
+                @if (c.delta; as d) {
+                  <small [class.gain]="d.value > 0" [class.loss]="d.value < 0"
+                    >{{ d.value > 0 ? '↑' : d.value < 0 ? '↓' : '' }} {{ d.label }}</small
+                  >
+                } @else if ($last) {
+                  <small>vs prior {{ days() }} days</small>
+                }
+              </div>
+            </article>
+          }
+        </div>
+        <div class="mail-layout revenue-charts">
+          <section class="report-panel mail-trend">
+            <div class="mail-line">
+              <h3><i class="bi bi-bar-chart"></i>Fundraising Revenue Trend</h3>
+              <ejs-dropdownlist
+                width="100%"
+                aria-label="Trend measure"
+                [dataSource]="modes"
+                [ngModel]="mode()"
+                (ngModelChange)="mode.set($event)"
+              />
+            </div>
+            <p>
+              By donation date ·
+              {{
+                mode() === 'Contribution %'
+                  ? (channel() || 'CRM') + ' share of fundraising'
+                  : currency()
+              }}
+              {{
+                channel() && mode() === 'Total Revenue' ? '· All channels shown for context' : ''
+              }}
+            </p>
+            @if (mode() === 'Total Revenue' || verified()) {
+              <ejs-chart
+                height="196px"
+                [primaryXAxis]="{
+                  valueType: 'Category',
+                  majorGridLines: { width: 0 },
+                  labelIntersectAction: 'Hide',
+                }"
+                [primaryYAxis]="{
+                  minimum: 0,
+                  labelFormat: mode() === 'Contribution %' ? '{value}%' : 'n0',
+                }"
+                [chartArea]="{ border: { width: 0 } }"
+                [tooltip]="{ enable: true, shared: true }"
+                [legendSettings]="{ visible: false }"
+              >
+                <e-series-collection>
+                  @for (l of series(); track l.key) {
+                    <e-series
+                      [dataSource]="chart()"
+                      [type]="l.key === 'share' ? 'Line' : 'StackingColumn'"
+                      xName="label"
+                      [yName]="l.key"
+                      [name]="l.label"
+                      [fill]="l.color"
+                      [width]="3"
+                      [marker]="{ visible: l.key === 'share' }"
+                      [emptyPointSettings]="{ mode: 'Gap' }"
+                    />
+                  }</e-series-collection
+              ></ejs-chart>
+              <div class="report-key">
+                @for (l of series(); track l.key) {
+                  <span><i [style.background]="l.color"></i>{{ l.label }}</span>
+                }
+              </div>
+              <div class="visually-hidden">
+                @for (t of chart(); track t.label) {
+                  <p>
+                    {{ t.label }} Total {{ t.Total }} · attributed {{ t.Amount }} · contribution
+                    {{ rate(t.share) }}
+                  </p>
+                }
+              </div>
+            } @else {
+              <p>Attribution unavailable.</p>
+            }
+          </section>
+          <section class="report-panel">
+            <h3><i class="bi bi-pie-chart"></i>Attributed Revenue by Channel</h3>
+            <p>Communication-attributed donations.</p>
+            <div class="channel-summary">
+              <div class="channel-ring" [style.background]="ring()">
+                <div>
+                  <strong>{{ verified() ? money(s.amount) : '—' }}</strong
+                  >Attributed
+                </div>
+              </div>
+              <div>
+                @for (g of byChannel(); track g.name) {
+                  <div class="fund-key">
+                    <i [style.background]="g.color"></i
+                    ><span>{{ g.name === 'Social' ? 'Social Media' : g.name }}</span
+                    ><b
+                      >{{ g.count || complete() ? money(g.amount) : '—' }} ·
+                      {{ g.count || complete() ? rate(percent(g.amount, s.amount)) : '—' }}</b
+                    >
+                  </div>
+                }
+              </div>
+            </div>
+          </section>
+          <section class="report-panel">
+            <h3>
+              <i class="bi bi-piggy-bank"></i>{{ channel() || 'CRM' }} Fundraising Contribution
+            </h3>
+            <p>Share of total donations attributed to {{ channel() || 'communications' }}.</p>
+            <div class="channel-summary">
+              <div
+                class="channel-ring"
+                [style.background]="
+                  'conic-gradient(#7643bb ' + (s.share ?? 0) + '%,#e4e2ee ' + (s.share ?? 0) + '%)'
+                "
+              >
+                <div>
+                  <strong>{{ verified() ? rate(s.share) : '—' }}</strong
+                  >Contribution
+                </div>
+              </div>
+              <div>
+                <div class="fund-key">
+                  <i style="background: #7643bb"></i>Attributed<b>{{
+                    verified() ? money(s.amount) : '—'
+                  }}</b>
+                </div>
+                <div class="fund-key">
+                  <i style="background: #d6d1e7"></i
+                  >{{ channel() ? 'Other donations' : 'No recorded link'
+                  }}<b>{{ verified() ? money(s.other) : '—' }}</b>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+        <div class="mail-layout revenue-tables">
+          <section class="report-panel">
+            <h3><i class="bi bi-layers"></i>Revenue Performance by Channel</h3>
+            <div class="mail-table">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Channel</th>
+                    <th>Donations</th>
+                    <th>Revenue</th>
+                    <th>Avg. Gift</th>
+                    <th>Conversion</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (g of byChannel(); track g.name) {
+                    <tr>
+                      <td>
+                        <a
+                          href="#channel"
+                          (click)="$event.preventDefault(); filter.emit(channel() ? '' : g.name)"
+                          ><i [class]="'bi bi-' + g.icon" [style.color]="g.color"></i
+                          >{{ g.name === 'Social' ? 'Social Media' : g.name }}</a
+                        >
+                      </td>
+                      <td>{{ g.count || complete() ? count(g.count) : '—' }}</td>
+                      <td>{{ g.count || complete() ? money(g.amount) : '—' }}</td>
+                      <td>{{ money(g.average) }}</td>
+                      <td title="No verified donor conversion denominator">—</td>
+                    </tr>
+                  }
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <td>Total</td>
+                    <td>{{ verified() ? count(s.count) : '—' }}</td>
+                    <td>{{ verified() ? money(s.amount) : '—' }}</td>
+                    <td>{{ money(s.average) }}</td>
+                    <td>—</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+            <small>Conversion requires eligible recipient data for these transactions.</small>
+          </section>
+          <section class="report-panel">
+            <div class="mail-line">
+              <h3><i class="bi bi-trophy"></i>Top Performing Communications</h3>
+              <a [routerLink]="[]" [queryParams]="historyParams()" queryParamsHandling="merge"
+                >View all communications →</a
+              >
+            </div>
+            <div class="mail-table">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Communication</th>
+                    <th>Schedule / Batch ID</th>
+                    <th>Channel</th>
+                    <th>Donations</th>
+                    <th>Revenue</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (g of ranked().slice(0, 5); track g.batch.key) {
+                    <tr>
+                      <td>
+                        <a
+                          href="#execution"
+                          (click)="$event.preventDefault(); open.emit(g.batch)"
+                          [title]="g.batch.id"
+                          >{{ g.batch.name }}</a
+                        >
+                      </td>
+                      <td>
+                        <a
+                          href="#execution"
+                          (click)="$event.preventDefault(); open.emit(g.batch)"
+                          >{{ g.batch.schedule || g.batch.id }}</a
+                        >
+                      </td>
+                      <td>{{ g.batch.channel }}</td>
+                      <td>{{ g.count }}</td>
+                      <td>{{ money(g.amount) }} ›</td>
+                    </tr>
+                  } @empty {
+                    <tr>
+                      <td colspan="5">No verified communication links.</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+        <small
+          >Successful donations in {{ currency() }} · Changes compare the previous
+          {{ days() }} days. Attribution uses explicit transaction links. Totals include donations
+          without a recorded link.</small
+        >
+      }
+    </section>
+  </div>
+  @if (detail(); as b) {
+    @let d = detailStats();
+    <section class="report-summary revenue-report">
+      <p>
+        {{ start() }} – {{ transactionsEnd() }} · Donation dates in {{ zone() }} · {{ currency() }}
+      </p>
+      <div class="report-kpis">
+        @for (
+          c of [
+            ['Attributed Donations', d.count || complete() ? money(d.amount) : '—'],
+            ['Attributed Gifts', d.count || complete() ? count(d.count) : '—'],
+            ['Average Attributed Gift', money(d.average)],
+            ['Unique Donors', '—'],
+          ];
+          track c[0]
+        ) {
+          <article class="report-panel report-kpi">
+            <div>
+              <h3>{{ c[0] }}</h3>
+              <strong>{{ c[1] }}</strong>
+            </div>
+          </article>
+        }
+      </div>
+      @if (d.count) {
+        <section class="report-panel">
+          <h3>Attributed Donation Trend</h3>
+          <ejs-chart
+            height="170px"
+            [primaryXAxis]="{ valueType: 'Category' }"
+            [tooltip]="{ enable: true }"
+            ><e-series-collection
+              ><e-series
+                [dataSource]="detailChart()"
+                type="StackingColumn"
+                xName="label"
+                yName="Amount"
+                fill="#7643bb"
+                name="Donations" /></e-series-collection
+          ></ejs-chart>
+        </section>
+        <section class="report-panel">
+          <h3>Attributed Donation Transactions</h3>
+          <div class="mail-table">
+            <ejs-grid
+              class="campaign-sync-grid"
+              [dataSource]="transactions()"
+              [allowPaging]="true"
+              [allowSorting]="true"
+              [pageSettings]="{ pageSize: 10 }"
+              [allowSelection]="false"
+              ><e-columns>
+                <e-column
+                  field="day"
+                  headerText="Donation Date"
+                  width="150"
+                  textAlign="Left"
+                  headerTextAlign="Left"
+                />
+                <e-column
+                  field="reference"
+                  headerText="Reference"
+                  width="164"
+                  textAlign="Left"
+                  headerTextAlign="Left"
+                />
+                <e-column
+                  field="name"
+                  headerText="Campaign"
+                  width="190"
+                  textAlign="Left"
+                  headerTextAlign="Left"
+                />
+                <e-column
+                  field="amount"
+                  headerText="Amount"
+                  width="120"
+                  textAlign="Right"
+                  headerTextAlign="Right"
+                  ><ng-template #template let-r>{{ money(r.amount) }}</ng-template></e-column
+                >
+                <e-column
+                  field="method"
+                  headerText="Attribution"
+                  width="156"
+                  textAlign="Left"
+                  headerTextAlign="Left"
+                />
+                <e-column
+                  field="status"
+                  headerText="Status"
+                  width="132"
+                  textAlign="Left"
+                  headerTextAlign="Left"
+                /> </e-columns
+            ></ejs-grid>
+          </div>
+        </section>
+      } @else {
+        <p>No verified gift links in this selection.</p>
+      }
+      <small
+        >References are shortened reporting keys. Donor identity and conversion are
+        unavailable.</small
+      >
+    </section>
+  }
+}

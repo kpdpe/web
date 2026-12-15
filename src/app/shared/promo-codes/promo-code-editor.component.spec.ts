@@ -13,7 +13,7 @@ describe('shared promo code editor', () => {
         providers: [provideRouter([])],
       }).compileComponents();
       const fixture = TestBed.createComponent(PromoCodeEditorComponent);
-      const form = createPromoCodeForm(new FormBuilder(), category === 'store');
+      const form = createPromoCodeForm(new FormBuilder(), category === 'store' || category === 'raffle');
       for (const [key, value] of Object.entries({
         form,
         items: [{ id: 'item-1', name: 'Example' }],
@@ -42,6 +42,10 @@ describe('shared promo code editor', () => {
       fixture.detectChanges();
       await fixture.whenStable();
       expect(fixture.nativeElement.textContent).toContain('Description is required');
+      if (category === 'store' || category === 'raffle') {
+        expect(fixture.nativeElement.textContent).toContain(category + ' is required');
+        expect(fixture.nativeElement.textContent).toContain('Start Date is required');
+      }
       expect(fixture.componentInstance.form).toBe(form);
       fixture.destroy();
     },

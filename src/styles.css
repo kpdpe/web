@@ -1,5 +1,4 @@
 /* Load Syncfusion themes through the same stylesheet entry as application styles. */
-@import "../public/assets/bootstrap-icons/bootstrap-icons.css";
 @import "./vendor/syncfusion/material.css";
 @import "@syncfusion/ej2-buttons/styles/button/material.css";
 @import "@syncfusion/ej2-buttons/styles/check-box/material.css";
@@ -26,8 +25,12 @@
 @import "@syncfusion/ej2-navigations/styles/tab/material.css";
 @import "@syncfusion/ej2-navigations/styles/menu/material.css";
 @import "@syncfusion/ej2-navigations/styles/pager/material.css";
+@import "@syncfusion/ej2-navigations/styles/treeview/material.css";
 @import "@syncfusion/ej2-popups/styles/material.css";
-@import "@syncfusion/ej2-richtexteditor/styles/rich-text-editor/material.css";
+@import "@syncfusion/ej2-splitbuttons/styles/drop-down-button/material.css";
+@import "@syncfusion/ej2-splitbuttons/styles/split-button/material.css";
+@import "@syncfusion/ej2-inputs/styles/slider/material.css";
+/* RichTextThemeDirective loads the editor theme only when an editor is rendered. */
 
 :root {
   color-scheme: light;
@@ -1132,6 +1135,13 @@ h3 {
   font-size: var(--font-size-xs);
   grid-column: 1 / -1;
   margin: 0;
+}
+
+.field-error {
+  color: #a11932;
+  font-size: var(--font-size-xs, 0.78rem);
+  font-weight: 600;
+  margin: 0.25rem 0 0;
 }
 
 .pricing-page {
@@ -2686,8 +2696,8 @@ h3 {
   flex: 0 0 auto;
   float: none;
   gap: 0.35rem;
-  margin: 0;
-  order: 1;
+  margin: 0 auto;
+  order: 2;
 }
 
 .home-config-admin-panel .e-grid .e-gridpager.e-pager > .e-mfirst,
@@ -2733,8 +2743,8 @@ h3 {
   display: none;
 }
 
-.home-config-admin-panel .e-grid .e-gridpager.e-pager .e-numericcontainer:has(.e-numericitem[style*="display: none"]) {
-  display: none;
+.home-config-admin-panel .e-grid .e-gridpager.e-pager .e-numericcontainer .e-numericitem[style*="display: none"] {
+  display: none !important;
 }
 
 .home-config-admin-panel .e-grid .e-gridpager.e-pager .e-parentmsgbar {
@@ -2754,7 +2764,7 @@ h3 {
   flex: 0 0 auto;
   gap: 0.75rem;
   margin: 0;
-  order: 2;
+  order: 1;
 }
 
 .home-config-admin-panel .e-grid .e-gridpager.e-pager .e-pagerdropdown {
@@ -5371,7 +5381,8 @@ ejs-grid.e-grid .e-emptyrow td {
 
 .web-search-box {
   margin-bottom: 1rem;
-  max-width: 185px;
+  width: 100%;
+  max-width: 480px;
 }
 
 .web-campaign-page .campaign-sync-grid.e-grid {
@@ -5415,8 +5426,8 @@ ejs-grid.e-grid .e-emptyrow td {
   flex: 0 0 auto;
   float: none;
   gap: 0.35rem;
-  margin: 0;
-  order: 1;
+  margin: 0 auto;
+  order: 2;
 }
 
 .campaign-admin .e-grid .e-gridpager.e-pager > .e-mfirst,
@@ -5463,8 +5474,8 @@ ejs-grid.e-grid .e-emptyrow td {
   display: none;
 }
 
-.campaign-admin .e-grid .e-gridpager.e-pager .e-numericcontainer:has(.e-numericitem[style*="display: none"]) {
-  display: none;
+.campaign-admin .e-grid .e-gridpager.e-pager .e-numericcontainer .e-numericitem[style*="display: none"] {
+  display: none !important;
 }
 
 .campaign-admin .e-grid .e-gridpager.e-pager .e-parentmsgbar {
@@ -5484,7 +5495,7 @@ ejs-grid.e-grid .e-emptyrow td {
   flex: 0 0 auto;
   gap: 0.75rem;
   margin: 0;
-  order: 2;
+  order: 1;
 }
 
 .campaign-admin .e-grid .e-gridpager.e-pager .e-pagerdropdown {
@@ -7734,7 +7745,6 @@ ejs-grid.e-grid .e-emptyrow td {
   margin-top: 1.85rem;
 }
 
-.class-admin-page .class-attendee-panel,
 .class-admin-page .class-detail-summary {
   background: #fff;
   border-radius: 4px;
@@ -8069,15 +8079,16 @@ ejs-grid.e-grid .e-emptyrow td {
 
 .reporting-admin-page .campaign-search.web-search-box {
   margin-bottom: 14px;
-  width: 270px;
+  width: 100%;
+  max-width: 480px;
 }
 
 .reporting-admin-page .campaign-search.web-search-box .searchtext {
-  border: 1px solid #babec7;
-  border-radius: 4px;
-  font-size: 12px;
-  height: 38px;
-  padding-left: 22px;
+  border: 1px solid #d9dfe9;
+  border-radius: 6px;
+  font-size: 14px;
+  height: 44px;
+  padding-left: 38px;
 }
 
 .reporting-admin-page .table-shield-box {
@@ -8898,15 +8909,16 @@ ejs-grid.e-grid .e-emptyrow td {
 
 .crm-admin-page .campaign-search.web-search-box {
   margin-bottom: 14px;
-  width: 270px;
+  width: 100%;
+  max-width: 480px;
 }
 
 .crm-admin-page .campaign-search.web-search-box .searchtext {
-  border: 1px solid #babec7;
-  border-radius: 4px;
-  font-size: 12px;
-  height: 38px;
-  padding-left: 22px;
+  border: 1px solid #d9dfe9;
+  border-radius: 6px;
+  font-size: 14px;
+  height: 44px;
+  padding-left: 38px;
 }
 
 .crm-admin-page .campaign-sync-grid.e-grid {
@@ -9908,15 +9920,16 @@ ejs-grid.e-grid .e-emptyrow td {
 
 .community-admin-page .campaign-search.web-search-box {
   margin-bottom: 14px;
-  width: 270px;
+  width: 100%;
+  max-width: 480px;
 }
 
 .community-admin-page .campaign-search.web-search-box .searchtext {
-  border: 1px solid #babec7;
-  border-radius: 4px;
-  font-size: 12px;
-  height: 38px;
-  padding-left: 22px;
+  border: 1px solid #d9dfe9;
+  border-radius: 6px;
+  font-size: 14px;
+  height: 44px;
+  padding-left: 38px;
 }
 
 .community-admin-page .campaign-sync-grid.e-grid {
@@ -10905,7 +10918,7 @@ ejs-grid.e-grid .e-emptyrow td {
 .my-account-page .account-form-grid {
   display: grid;
   grid-template-columns: minmax(220px, 340px) minmax(0, 1fr) minmax(0, 1fr);
-  gap: 16px 22px;
+  gap: 16px 15px;
   align-items: start;
 }
 
@@ -10976,8 +10989,8 @@ ejs-grid.e-grid .e-emptyrow td {
 
 .my-account-page select.e-ddl-hidden,
 .my-account-page select.e-hidden,
-.my-account-page input.e-datepicker.e-lib,
-.my-account-page input.e-dropdownlist.e-lib {
+.my-account-page ejs-datepicker input.e-datepicker.e-lib,
+.my-account-page ejs-dropdownlist input.e-dropdownlist.e-lib {
   display: none !important;
 }
 
@@ -12923,52 +12936,6 @@ ejs-grid.e-grid .e-emptyrow td {
   font-weight: 400;
 }
 
-.individual-feature-hero {
-  min-height: 174px;
-  padding: 26px 0;
-}
-
-.individual-feature-hero .container-new {
-  margin: 0 auto;
-  max-width: 910px;
-  padding: 0 0;
-}
-
-.individual-feature-hero .banner-title {
-  font-size: 36px;
-  line-height: 1.1;
-  margin: 0 0 20px;
-}
-
-.individual-feature-hero .breadcrumb-header {
-  color: #fff;
-  display: flex;
-  gap: 9px;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.individual-feature-hero .breadcrumb-item,
-.individual-feature-hero .breadcrumb-item a {
-  color: #fff;
-  font-size: 14px;
-  font-weight: 800;
-  text-decoration: none;
-}
-
-.individual-feature-hero .breadcrumb-item + .breadcrumb-item::before {
-  color: #fff;
-  content: ">";
-  padding-right: 9px;
-}
-
-.individual-feature-hero .fetaures-side-hero-image img {
-  height: 82px;
-  object-fit: contain;
-  width: 82px !important;
-}
-
 .individual-feature-section {
   background: #fff;
   padding: 44px 0 72px;
@@ -13174,7 +13141,8 @@ ejs-grid.e-grid .e-emptyrow td {
   min-height: 52px;
 }
 
-.individual-status-pill {
+.individual-status-pill,
+.donation-wallet-table .e-btn.individual-status-pill {
   align-items: center;
   background: #03bf62;
   border-radius: 5px;
@@ -13903,13 +13871,15 @@ ejs-dropdownlist {
 .account-compose-dialog.e-dialog .e-dlg-content{padding:24px;background:white}
 .account-compose-dialog .compose-dialog{display:flex;flex-direction:column;gap:20px}
 .account-compose-dialog .compose-dialog label{display:flex;flex-direction:column;gap:8px;color:#142369;font-size:14px;font-weight:600}
+.account-compose-dialog .compose-from{display:flex;gap:5px;color:#142369;font-size:14px;font-weight:600}
+.account-compose-dialog .compose-from span:last-child{font-weight:400}
 .account-compose-dialog .account-form-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:12px;padding-top:18px;border-top:1px solid #e9e3ef}
-.account-compose-dialog .e-btn{min-height:42px;padding:10px 18px;border-radius:7px;text-transform:none;font-weight:600;box-shadow:none}
-.account-compose-dialog .e-btn.compose-send{background:#00885b;border-color:#00885b;color:white}
-.account-compose-dialog .e-btn.compose-send:hover{background:#006c48}
-.account-compose-dialog .e-btn.compose-cancel{background:white;border:1px solid #542488;color:#542488}
-.account-compose-dialog .e-btn.compose-cancel:hover{background:#f4effa}
-.account-compose-dialog .e-btn:focus-visible{outline:2px solid #542488;outline-offset:3px}
+.account-compose-dialog .compose-dialog .e-btn{min-height:42px;padding:10px 18px;border-radius:7px;text-transform:none;font-weight:600;box-shadow:none}
+.account-compose-dialog .compose-dialog .e-btn.compose-send{background:#00885b;border-color:#00885b;color:white}
+.account-compose-dialog .compose-dialog .e-btn.compose-send:hover{background:#006c48}
+.account-compose-dialog .compose-dialog .e-btn.compose-cancel{background:white;border:1px solid #542488;color:#542488}
+.account-compose-dialog .compose-dialog .e-btn.compose-cancel:hover{background:#f4effa}
+.account-compose-dialog .compose-dialog .e-btn:focus-visible{outline:2px solid #542488;outline-offset:3px}
 .account-compose-dialog .e-input-group.e-input-focus:not(.e-error){border-color:#00885b}
 
 /* Shared Go Back treatment across all account and management pages. */
@@ -15058,3 +15028,4 @@ app-root.public-site .partner-why-hero .custom-btn { white-space: normal; }
   height: 20px;
   filter: brightness(0) invert(1);
 }
+

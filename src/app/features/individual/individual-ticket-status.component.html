@@ -25,26 +25,32 @@
         </div>
       </dl>
 
-      @if (stringValue(ticketInfo()?.['ticket_status']) === 'used') {
+      @if (!ticketInfo()?.['ticket_status']) {
+        <div role="status">Ticket status unavailable.</div>
+      } @else if (stringValue(ticketInfo()?.['ticket_status']) === 'used') {
         <div class="individual-note-panel danger">Ticket is already used.</div>
       } @else {
-        <div class="individual-note-panel success">Ticket is ready.</div>
+        @if (admissionFailed()) {
+          <div class="individual-note-panel danger" role="alert">Could not confirm admission. Check the ticket status before trying again.</div>
+        } @else {
+          <div class="individual-note-panel success">Ticket is ready.</div>
+        }
         @if (session()) {
           <button
             ejs-button
             type="button"
-            class="btn custom-btn addstoreBtn py-2 individual-status-action"
-            (click)="admit()"
-          >
-            Admit
+            class="btn custom-btn addstoreBtn py-2 individual-status-action platform-action-secondary"
+            [disabled]="admitting()" (click)="admit()"
+           iconCss="bi bi-shield-check">
+            {{ admitting() ? "Admitting…" : "Admit" }}
           </button>
         } @else {
           <button
             ejs-button
             type="button"
-            class="btn custom-btn lightBtn py-2 individual-status-action"
+            class="btn custom-btn lightBtn py-2 individual-status-action platform-action-secondary"
             (click)="directions()"
-          >
+           iconCss="bi bi-geo-alt">
             Get Direction
           </button>
         }

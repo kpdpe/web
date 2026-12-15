@@ -6,20 +6,16 @@
   <div>
     <h2>Download QR Code/Scan &amp; Give</h2>
     <div class="home-config-download-list">
-      @if (generalFund) {
-        <app-poster-editor channel="general-fund" [channelId]="generalFundId" [downloadCard]="true" />
-      } @else {
       <app-download-card
         image="/assets/home-page-configuration/download-poster-ftr.png"
         title="Poster Download"
-        description="Download a ready-to-print Scan To Donate poster."
+        [description]="generalFund ? 'Download the latest General Fund poster.' : 'Download the latest campaign poster.'"
         buttonLabel="Download Poster"
         [busy]="busy"
         (downloadRequested)="
           downloadRequested.emit({ eventType: 'campaign_poster', resultType: 'poster' })
         "
       />
-      }
       <app-download-card
         image="/assets/home-page-configuration/download-qr-code.png"
         title="QR Code Download"
@@ -48,6 +44,17 @@
           title="HTML General Fund Block"
           description="Place on your page to iframe White Label General Fund Page."
           buttonLabel="Download General Fund Iframe"
+          [busy]="busy"
+          (downloadRequested)="
+            downloadRequested.emit({ eventType: 'donate_block', resultType: 'iframe' })
+          "
+        />
+      } @else {
+        <app-download-card
+          image="/assets/home-page-configuration/campaign-block.png"
+          title="HTML Campaign Block"
+          description="Embed the campaign page on your website."
+          buttonLabel="Download Campaign Iframe"
           [busy]="busy"
           (downloadRequested)="
             downloadRequested.emit({ eventType: 'donate_block', resultType: 'iframe' })

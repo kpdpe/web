@@ -1,3 +1,4 @@
+import { apiDate } from '../../shared/forms/api-date';
 import { compareGridDates } from '../../shared/ui/grid-date-sort';
 import { CurrencyPipe } from '@angular/common';
 import { TextBoxModule } from '@syncfusion/ej2-angular-inputs';
@@ -139,7 +140,7 @@ export class DonationTrackingComponent implements OnInit {
     try {
       const year = this.selectedYear;
       const filteredData = this.allRows().filter((item) => {
-        const itemYear = new Date(item.transactiondate).getFullYear();
+        const itemYear = apiDate(item.transactionDate ?? item.transactiondate).getFullYear();
         return itemYear === year;
       });
 
@@ -176,7 +177,7 @@ export class DonationTrackingComponent implements OnInit {
 
       // Group by organization name
       filteredData.forEach((item) => {
-        const date = new Date(item.transactiondate);
+        const date = apiDate(item.transactionDate ?? item.transactiondate);
         const formattedDate = `${(date.getMonth() + 1).toString().padStart(2, '0')}/${date.getDate().toString().padStart(2, '0')}/${date.getFullYear()}`;
         const amount = parseFloat(item.giveamount);
         totalAmount += amount;

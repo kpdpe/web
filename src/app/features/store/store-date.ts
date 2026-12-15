@@ -1,6 +1,7 @@
+import { parseDate } from '../../shared/forms/value-conversion';
 /** DatePicker values represent calendar days in the organization's zone. */
 export function storeDateToUtc(date: Date | null, zone: string): string | null {
-  if (!date || !Number.isFinite(date.getTime())) return null;
+  if (!date || !parseDate(date)) return null;
   const target = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
   let instant = target;
   const formatter = new Intl.DateTimeFormat('en-CA', {
@@ -30,10 +31,9 @@ export function storeDateToUtc(date: Date | null, zone: string): string | null {
   }
   throw new Error('This date has no midnight in the organization time zone. Choose another date.');
 }
-export function storeDateFromUtc(value: string | undefined, zone: string): Date | null {
-  if (!value) return null;
-  const date = new Date(value);
-  if (!Number.isFinite(date.getTime())) return null;
+export function storeDateFromUtc(value: string | null | undefined, zone: string): Date | null {
+  const date = parseDate(value);
+  if (!date) return null;
   const parts = Object.fromEntries(
     new Intl.DateTimeFormat('en-CA', {
       timeZone: zone,

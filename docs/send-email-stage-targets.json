@@ -1,0 +1,102 @@
+[
+  {
+    "function": "scanpay_send_group_emails",
+    "alias": "gany_dev",
+    "project": "E:\\GiveAnywhere\\Platform\\PlatformCRMAPI\\CRMAPISendGroupEmails\\SendGroupEmails.csproj"
+  },
+  {
+    "function": "scanpay_process_group_emails",
+    "alias": "gany_dev",
+    "project": "E:\\GiveAnywhere\\Platform\\PlatformCRMAPI\\CRMAPIProcessGroupEmails\\ProcessGroupEmails.csproj"
+  },
+  {
+    "function": "scanpay_create_email_template",
+    "alias": "gany_dev",
+    "project": "E:\\GiveAnywhere\\Platform\\PlatformCRMAPI\\CRMAPICreateEmailTemplate\\CreateEmailTemplate.csproj"
+  },
+  {
+    "function": "scanpay_update_email_template",
+    "alias": "gany_dev",
+    "project": "E:\\GiveAnywhere\\Platform\\PlatformCRMAPI\\CRMAPIUpdateEmailTemplate\\UpdateEmailTemplate.csproj"
+  },
+  {
+    "function": "scanpay_get_email_template",
+    "alias": "gany_dev",
+    "project": "E:\\GiveAnywhere\\Platform\\PlatformCRMAPI\\CRMAPIGetEmailTemplate\\GetEmailTemplate.csproj"
+  },
+  {
+    "function": "scanpay_get_email_templates",
+    "alias": "gany_dev",
+    "project": "E:\\GiveAnywhere\\Platform\\PlatformCRMAPI\\CRMAPIGetEmailTemplates\\GetEmailTemplates.csproj"
+  },
+  {
+    "function": "scanpay_remove_email_template",
+    "alias": "gany_dev",
+    "project": "E:\\GiveAnywhere\\Platform\\PlatformCRMAPI\\CRMAPIRemoveEmailTemplate\\RemoveEmailTemplate.csproj"
+  },
+  {
+    "function": "scanpay_create_schedule_notification",
+    "alias": "gany_dev",
+    "project": "E:\\GiveAnywhere\\Platform\\PlatformCRMAPI\\CRMAPICreateScheduleNotification\\CreateSchedule.csproj"
+  },
+  {
+    "function": "scanpay_update_schedule_notification",
+    "alias": "gany_dev",
+    "project": "E:\\GiveAnywhere\\Platform\\PlatformCRMAPI\\CRMAPIUpdateScheduleNotification\\UpdateSchedule.csproj"
+  },
+  {
+    "function": "scanpay_get_schedule_notification",
+    "alias": "gany_dev",
+    "project": "E:\\GiveAnywhere\\Platform\\PlatformCRMAPI\\CRMAPIGetScheduleNotification\\GetSchedule.csproj"
+  },
+  {
+    "function": "scanpay_get_schedule_notifications",
+    "alias": "gany_dev",
+    "project": "E:\\GiveAnywhere\\Platform\\PlatformCRMAPI\\CRMAPIGetScheduleNotifications\\GetSchedules.csproj"
+  },
+  {
+    "function": "scanpay_process_scheduled_emails",
+    "alias": "gany_dev",
+    "project": "E:\\GiveAnywhere\\Platform\\PlatformCRMAPI\\CRMAPIProcessScheduledEmails\\ProcessScheduledEmails.csproj"
+  },
+  {
+    "function": "scanpay_set_email_triggers",
+    "alias": "gany_dev",
+    "project": "E:\\GiveAnywhere\\Platform\\PlatformCRMAPI\\CRMAPISetEmailTriggers\\SetEmailTriggers.csproj"
+  },
+  {
+    "function": "scanpay_get_email_triggers",
+    "alias": "gany_dev",
+    "project": "E:\\GiveAnywhere\\Platform\\PlatformCRMAPI\\CRMAPIGetEmailTriggers\\GetEmailTriggers.csproj"
+  },
+  {
+    "function": "scanpay_process_birthday",
+    "alias": "gany_dev",
+    "project": "E:\\GiveAnywhere\\Platform\\PlatformCRMAPI\\CRMAPIProcessBirthday\\ProcessBirthday.csproj"
+  },
+  {
+    "function": "scanpay_process_anniversary",
+    "alias": "gany_dev",
+    "project": "E:\\GiveAnywhere\\Platform\\PlatformCRMAPI\\CRMAPIProcessAnniversary\\ProcessAnniversary.csproj"
+  },
+  {
+    "function": "scanpay_process_donation_lapsed",
+    "alias": "gany_dev",
+    "project": "E:\\GiveAnywhere\\Platform\\PlatformCRMAPI\\CRMAPIProcessDonationLapsed\\ProcessDonationLapsed.csproj"
+  },
+  {
+    "function": "scanpay_get_platform_campaigns",
+    "alias": "gany_dev",
+    "project": "E:/GiveAnywhere/Platform/PlatformOrganizationAPI/OrganizationAPIGetPlatformCampaigns/GetPlatformCampaigns.csproj"
+  },
+  {
+    "function": "scanpay_get_trackable_actions",
+    "alias": "gany_dev",
+    "project": "E:/GiveAnywhere/Platform/PlatformCRMAPI/CRMAPIGetTrackableActions/GetTrackableActions.csproj"
+  },
+  {
+    "function": "scanpay_get_trackable_action",
+    "alias": "gany_dev",
+    "project": "E:/GiveAnywhere/Platform/PlatformCRMAPI/CRMAPIGetTrackableAction/GetTrackableAction.csproj"
+  }
+]

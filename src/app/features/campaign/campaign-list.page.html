@@ -11,18 +11,16 @@
             <a
               ejs-button
               routerLink="/dashboard"
-              class="ga-back-button btn custom-btn lightBtn py-2 me-lg-3 me-md-3 me-sm-3 me-0 mb-3"
-              >Go Back</a
-            >
+              class="ga-back-button btn custom-btn lightBtn py-2 me-lg-3 me-md-3 me-sm-3 me-0 mb-3 platform-action-back"
+               iconCss="bi bi-arrow-left">GO BACK</a>
             @if (showCampaignPageLink()) {
               <a
                 ejs-button
                 [href]="organizationCampaignUrl()"
                 target="_blank"
                 rel="noopener"
-                class="btn custom-btn addstoreBtn py-2 mb-3"
-                >Go To Campaign Page</a
-              >
+                class="btn custom-btn addstoreBtn py-2 mb-3 platform-action-primary"
+                 iconCss="bi bi-flag">GO TO CAMPAIGN PAGE</a>
             }
           </div>
         </div>
@@ -40,7 +38,7 @@
             <button
               ejs-button
               type="button"
-              class="web-campaign-menu-item"
+              class="web-campaign-menu-item platform-action-secondary"
               [class.active]="item.id === 'campaignlist'"
             >
               <img src="/assets/images/new-ui-image/campaign.png" alt="" aria-hidden="true" />
@@ -68,14 +66,19 @@
                     </label>
                     <a
                       ejs-button
-                      class="btn custom-btn addstoreBtn py-2 ms-lg-3 ms-md-3 ms-sm-3 ms-0 mb-3"
+                      class="btn custom-btn addstoreBtn py-2 ms-lg-3 ms-md-3 ms-sm-3 ms-0 mb-3 platform-action-forward"
                       (click)="addCampaign()"
-                      >Add Campaign</a
-                    >
+                       iconCss="bi bi-plus-lg">ADD CAMPAIGN</a>
                   </div>
 
                   @if (statusMessage()) {
-                    <p class="home-config-status" [class.error]="statusType() === 'error'">
+                    <p
+                      class="home-config-status"
+                      [class.success]="statusType() === 'success'"
+                      [class.error]="statusType() === 'error'"
+                      role="status"
+                      aria-live="polite"
+                    >
                       {{ statusMessage() }}
                     </p>
                   }
@@ -153,7 +156,7 @@
                                 title="Edit Campaign"
                                 aria-label="Edit Campaign"
                                 (click)="editCampaign(data.qrcodeId)"
-                              >
+                               class="platform-grid-icon-action platform-action-secondary">
                                 <i class="bi bi-pencil-square" aria-hidden="true"></i>
                               </button>
                               <button
@@ -163,7 +166,7 @@
                                 aria-label="Delete Campaign"
                                 [disabled]="deletingCampaign()"
                                 (click)="deleteCampaign(data.qrcodeId)"
-                              >
+                               class="platform-grid-icon-action platform-action-stop">
                                 <i class="bi bi-trash2" aria-hidden="true"></i>
                               </button>
                             </div>

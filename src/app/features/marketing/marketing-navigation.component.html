@@ -6,10 +6,12 @@
     ariaCurrentWhenActive="page"
     >Marketing overview</a
   >
-  @if (access.allowed()) {
+  @if (access.hasModuleAccess('ResourceCenter')) {
     <a routerLink="/operations/resources" routerLinkActive="active" ariaCurrentWhenActive="page"
       >Content Library</a
     >
+  }
+  @if (access.hasModuleAccess('MarketingEmails')) {
     <a routerLink="/operations/marketing" routerLinkActive="active" ariaCurrentWhenActive="page"
       >Email Campaigns</a
     >

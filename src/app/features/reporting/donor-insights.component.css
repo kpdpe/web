@@ -1,0 +1,235 @@
+:host {
+  display: block;
+  min-width: 0;
+  container-type: inline-size;
+  color: #201832;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 16px 0;
+}
+section.report-panel {
+  padding: 20px;
+  border: 1px solid #ded6ec;
+  background: #fff;
+  border-radius: 14px;
+  min-width: 0;
+}
+h3 {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0 0 6px;
+}
+p,
+small {
+  color: #635a71;
+  font-size: 14px;
+}
+small {
+  display: block;
+}
+.wide {
+  grid-column: 1/-1;
+}
+.rank {
+  max-height: 310px;
+  overflow: auto;
+}
+.rank button.platform-action-secondary {
+  width: 100%;
+  display: grid !important;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+  text-align: left;
+  padding: 10px 6px !important;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  border: 0 !important;
+  box-shadow: none !important;
+  text-transform: none !important;
+  background: white !important;
+}
+.rank button:is(:hover, [aria-pressed='true']) {
+  background: #f6f1ff !important;
+}
+.rank small {
+  text-align: left;
+}
+.track {
+  display: block;
+  grid-column: 1/-1;
+  height: 9px;
+  background: #eee8f7;
+  border-radius: 8px;
+}
+.track i {
+  display: block;
+  height: 100%;
+  background: #7843b2;
+  border-radius: inherit;
+}
+.line,
+.tools,
+.legend,
+.figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin: 12px 0;
+}
+.line {
+  justify-content: space-between;
+}
+select,
+input {
+  background: white;
+  border: 1px solid #cec6df;
+  border-radius: 7px;
+  padding: 7px 10px;
+  min-height: 36px;
+  max-width: 100%;
+  font: inherit;
+}
+input {
+  flex: 1 1 240px;
+}
+.figures {
+  align-items: stretch;
+}
+.figures div {
+  flex: 1;
+  background: #f2ecfc;
+  padding: 10px;
+  border-radius: 9px;
+}
+.figures b {
+  display: block;
+  font-size: 18px;
+}
+.legend {
+  font-size: 13px;
+}
+.legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  margin-right: 5px;
+}
+.plot {
+  display: flex;
+  overflow: auto;
+  gap: 3px;
+  padding: 6px 0;
+  background: repeating-linear-gradient(#f2eff8 0 1px, transparent 1px 40px);
+}
+.bar {
+  position: relative;
+  flex: 1 0 39px;
+  text-align: center;
+}
+.stack {
+  height: 160px;
+  display: flex;
+  flex-direction: column;
+  margin: auto;
+  width: 82%;
+  max-width: 70px;
+}
+.bar small {
+  font-size: 12px;
+  white-space: nowrap;
+  padding-top: 5px;
+}
+.tip {
+  display: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  background: #221937;
+  color: white;
+  border-radius: 8px;
+  padding: 10px;
+  text-align: left;
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.bar:nth-last-child(-n + 3) .tip {
+  left: auto;
+  right: 0;
+}
+.bar:is(:hover, :focus) .tip {
+  display: block;
+}
+details {
+  margin: 8px 0;
+  color: #542488;
+}
+details[open] {
+  max-height: 180px;
+  overflow: auto;
+}
+:focus-visible {
+  outline: 2px solid #542488;
+  outline-offset: -2px;
+}
+.platform-grid-scroll-frame {
+  overflow: auto;
+}
+@container (max-width:850px) {
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .campaign-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+@container (max-width:440px) {
+  .campaign-kpis {
+    grid-template-columns: 1fr !important;
+  }
+  section.report-panel {
+    padding: 12px;
+  }
+}
+
+.chart-layout {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px;
+}
+.axis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 172px;
+  font-size: 11px;
+  color: #625875;
+}
+.up,
+.down {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.down {
+  flex-direction: column;
+  border-top: 1px solid #635875;
+}
+.campaign-kpis article {
+  background: #f1eafa !important;
+  border: 1px solid #e6dbf4;
+}
+.campaign-kpis strong {
+  font-size: clamp(22px, 2.4cqi, 32px);
+}
+.campaign-kpis small {
+  margin-top: 10px;
+}
+.bar small {
+  font-size: 11px;
+}

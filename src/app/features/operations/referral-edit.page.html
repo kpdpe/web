@@ -45,15 +45,14 @@
           <div class="table-top-btns d-flex justify-content-end flex-wrap">
             <a
               ejs-button
-              class="btn lightBtnText boldtext py-2 mb-3 px-0 me-auto align-self-center"
-              >{{ programId() ? 'Edit Referral' : 'Add Referral' }}</a
-            >
+              class="btn lightBtnText boldtext py-2 mb-3 px-0 me-auto align-self-center platform-action-forward"
+               iconCss="bi bi-pencil-square">{{ programId() ? 'Edit Referral' : 'Add Referral' }}</a>
             <button
               ejs-button
               type="button"
-              class="ga-back-button btn custom-btn lightBtn py-2 me-lg-3 me-md-3 me-sm-3 me-0 mb-3 align-self-center"
+              class="ga-back-button btn custom-btn lightBtn py-2 me-lg-3 me-md-3 me-sm-3 me-0 mb-3 align-self-center platform-action-back"
               (click)="goBack()"
-            >
+             iconCss="bi bi-arrow-left">
               Go Back
             </button>
           </div>
@@ -178,17 +177,17 @@
             <button
               ejs-button
               type="submit"
-              class="btn custom-btn greenBtn py-2 me-lg-3 me-md-0 me-sm-0 me-0 mb-3"
+              class="btn custom-btn greenBtn py-2 me-lg-3 me-md-0 me-sm-0 me-0 mb-3 platform-action-forward"
               [disabled]="loading()"
-            >
+             iconCss="bi bi-save">
               Save Referral
             </button>
             <button
               ejs-button
               type="button"
-              class="btn custom-btn pinkBtn py-2 mb-3"
+              class="btn custom-btn pinkBtn py-2 mb-3 platform-action-stop"
               (click)="goBack()"
-            >
+             iconCss="bi bi-x-lg">
               Cancel
             </button>
           </div>

@@ -1,0 +1,1 @@
+{"extends":"./tsconfig.spec.json","include":["src/**/*.d.ts","src/app/features/crm/crm-template-editor.spec.ts","src/app/shared/email-builder/email-builder.component.spec.ts"]}

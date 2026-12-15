@@ -1,3 +1,4 @@
+import { apiTimestamp } from '../../shared/forms/api-date';
 export interface PromoTransaction {
   id: string;
   record_kind?: string;
@@ -54,7 +55,7 @@ export function validatePromoPage(page: PromoSnapshot): PromoSnapshot {
     !Array.isArray(page.benefits) ||
     typeof page.next_cursor !== 'string' ||
     (page.lookback_days !== 365 && page.lookback_days !== 0) ||
-    !Number.isFinite(Date.parse(page.as_of))
+    !Number.isFinite(apiTimestamp(page.as_of))
   )
     throw new Error('Invalid promo dashboard response.');
   for (const row of page.transactions) {
@@ -63,7 +64,7 @@ export function validatePromoPage(page: PromoSnapshot): PromoSnapshot {
       !row.organization_id ||
       typeof row.status !== 'string' ||
       typeof row.currency !== 'string' ||
-      !Number.isFinite(Date.parse(row.date))
+      !Number.isFinite(apiTimestamp(row.date))
     )
       throw new Error('Incomplete transaction record.');
     for (const value of [row.original_fee, row.discount_amount, row.final_fee])
@@ -75,8 +76,8 @@ export function validatePromoPage(page: PromoSnapshot): PromoSnapshot {
       !benefit.OrganizationID ||
       !benefit.PromoCodeID ||
       !benefit.Code ||
-      !Number.isFinite(Date.parse(benefit.StartDateUtc)) ||
-      !Number.isFinite(Date.parse(benefit.EndDateUtc))
+      !Number.isFinite(apiTimestamp(benefit.StartDateUtc)) ||
+      !Number.isFinite(apiTimestamp(benefit.EndDateUtc))
     )
       throw new Error('Incomplete benefit record.');
   }

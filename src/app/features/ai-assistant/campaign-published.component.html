@@ -53,7 +53,7 @@
                 <button
                   ejs-button
                   type="button"
-                  class="campaign-live-text-button"
+                  class="campaign-live-text-button platform-action-secondary"
                   [attr.aria-expanded]="descriptionExpanded()"
                   (click)="descriptionExpanded.set(!descriptionExpanded())"
                 >
@@ -85,7 +85,7 @@
             <button
               ejs-button
               type="button"
-              class="campaign-live-primary"
+              class="campaign-live-primary platform-action-secondary"
               [disabled]="busy"
               (click)="viewCampaign()"
             >
@@ -93,7 +93,7 @@
             </button>
           }
           @if (campaignId && (!['campaign', 'event', 'workshop'].includes(resourceType) || savedDraft)) {
-            <button ejs-button type="button" [disabled]="busy" (click)="openCampaignManagement()">
+            <button ejs-button type="button" [disabled]="busy" (click)="openCampaignManagement()" class="platform-action-secondary">
               <i class="bi bi-pencil" aria-hidden="true"></i>Edit {{ resourceLabel }}
             </button>
           }
@@ -125,7 +125,7 @@
                 <button
                   ejs-button
                   type="button"
-                  class="campaign-live-primary"
+                  class="campaign-live-primary platform-action-secondary"
                   [disabled]="busy"
                   (click)="copyLink()"
                 >
@@ -158,7 +158,7 @@
                   width="132"
                   height="132"
                 />
-                <button ejs-button type="button" [disabled]="busy" (click)="downloadQr()">
+                <button ejs-button type="button" [disabled]="busy" (click)="downloadQr()" class="platform-action-secondary">
                   <i class="bi bi-download" aria-hidden="true"></i>Download QR Code
                 </button>
               } @else {
@@ -170,7 +170,7 @@
                   }}
                 </p>
                 @if (qrFailed()) {
-                  <button ejs-button type="button" (click)="qrFailed.set(false)">
+                  <button ejs-button type="button" (click)="qrFailed.set(false)" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">
                     Retry QR Preview
                   </button>
                 }
@@ -203,7 +203,7 @@
         <button
           ejs-button
           type="button"
-          class="campaign-live-next-card"
+          class="campaign-live-next-card platform-action-forward"
           [disabled]="busy"
           (click)="runAction(item)"
         >
@@ -224,7 +224,7 @@
         <button
           ejs-button
           type="button"
-          class="campaign-live-next-card"
+          class="campaign-live-next-card platform-action-secondary"
           [disabled]="busy"
           (click)="openCampaignManagement()"
         >
@@ -241,10 +241,10 @@
         <button
           ejs-button
           type="button"
-          class="campaign-live-text-button"
+          class="campaign-live-text-button platform-action-secondary"
           [attr.aria-expanded]="suggestionsExpanded()"
           (click)="suggestionsExpanded.set(!suggestionsExpanded())"
-        >
+         iconCss="bi bi-list-ul">
           More ways to build momentum
         </button>
         @if (suggestionsExpanded()) {
@@ -263,7 +263,7 @@
     }
     <footer class="campaign-live-finish">
       @if (finishAction; as item) {
-        <button ejs-button type="button" [disabled]="busy" (click)="runAction(item)">
+        <button ejs-button type="button" [disabled]="busy" (click)="runAction(item)" class="platform-action-secondary">
           <i class="bi bi-check-circle" aria-hidden="true"></i>I'm Done for Now
         </button>
       }
@@ -271,10 +271,10 @@
       <button
         ejs-button
         type="button"
-        class="campaign-live-text-button"
+        class="campaign-live-text-button platform-action-back"
         [disabled]="busy"
         (click)="backToCampaigns()"
-      >
+       iconCss="bi bi-arrow-left">
         Back to {{ resourceLabel }} Management
       </button>
     </footer>

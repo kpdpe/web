@@ -21,7 +21,7 @@
     <p role="alert">{{ error() }}</p>
   }
   @if (busy()) {
-    <p role="status">Please wait…</p>
+    <p role="status" class="platform-wait">Please wait…</p>
   }
   @if (bank(); as account) {
     <label>Bank Name<ejs-textbox [value]="account.bank_name" [readonly]="true" /></label>
@@ -56,12 +56,12 @@
     <button
       ejs-button
       type="submit"
-      class="btn custom-btn addstoreBtn py-2"
+      class="btn custom-btn addstoreBtn py-2 platform-action-secondary"
       [disabled]="busy() || disabled()"
-    >
+     iconCss="bi bi-shield-check">
       Verify Bank
     </button>
-    <button ejs-button type="button" class="btn custom-btn lightBtn py-2" (click)="cancel()">
+    <button ejs-button type="button" class="btn custom-btn lightBtn py-2 platform-action-stop" (click)="cancel()" iconCss="bi bi-x-lg">
       Cancel
     </button>
   </div>

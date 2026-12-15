@@ -8,10 +8,10 @@
   <div class="container-new p-3 m-auto">
     <div class="inner-boxes-thankyou">
       @if (isLoading()) {
-        <p role="status">Checking onboarding status…</p>
+        <p role="status" class="platform-wait">Checking onboarding status…</p>
       }
       @if (isSubmitting()) {
-        <p role="status">Please wait…</p>
+        <p role="status" class="platform-wait">Please wait…</p>
       }
       @if (errorMessage()) {
         <p role="alert" class="e-error">{{ errorMessage() }}</p>
@@ -20,12 +20,12 @@
           type="button"
           (click)="retry()"
           [disabled]="isLoading() || isSubmitting()"
-        >
+         iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">
           Retry
         </button>
       }
       @if (isOnboardingComplete() === false) {
-        <p class="para mb-3">Sign Up is a simple 2 steps process</p>
+        <p class="para mb-3">Sign up in two simple steps</p>
         <ol class="flowsteps-process d-flex flex-wrap align-items-center">
           <li class="iconcircleone text-center">
             <i class="bi bi-shield" aria-hidden="true"></i
@@ -48,10 +48,10 @@
         <button
           ejs-button
           type="button"
-          class="btn custom-btn mx-auto mt-2 mb-2 px-3 py-2"
+          class="btn custom-btn mx-auto mt-2 mb-2 px-3 py-2 platform-action-secondary"
           (click)="continue()"
           [disabled]="isLoading() || isSubmitting()"
-        >
+         iconCss="bi bi-check2-circle">
           {{ isOnboardingComplete() ? 'Go to Dashboard' : 'Complete Onboarding' }}
         </button>
       }

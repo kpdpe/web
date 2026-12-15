@@ -8,7 +8,7 @@
     <p role="alert">{{ error() }}</p>
   }
   @if (busy() || loadingCampaigns()) {
-    <p role="status">Loading…</p>
+    <p role="status" class="platform-wait">Loading…</p>
   }
   @if (searched() && !organizationRows().length) {
     <p role="status">No nonprofits found.</p>
@@ -46,10 +46,10 @@
             <button
               ejs-button
               type="button"
-              class="btn custom-btn addstoreBtn py-2"
+              class="btn custom-btn addstoreBtn py-2 platform-action-secondary"
               (click)="searchOrganizations()"
               [disabled]="busy()"
-            >
+             iconCss="bi bi-search">
               Search
             </button>
           </div>
@@ -118,10 +118,10 @@
             <button
               ejs-button
               type="button"
-              class="btn custom-btn addstoreBtn py-2"
+              class="btn custom-btn addstoreBtn py-2 platform-action-secondary"
               (click)="sponsor(campaign)"
               [disabled]="busy() || loadingCampaigns()"
-            >
+             iconCss="bi bi-people">
               Sponsor
             </button>
           </article>

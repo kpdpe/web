@@ -87,6 +87,23 @@ export class OperationsService {
       value.items.forEach(validateOpportunity);return value;
     }));
   }
+  getOpportunityOwners(): Observable<{ account_id: string; display_name: string }[]> {
+    return this.api
+      .get<{ items: { account_id: string; display_name: string }[] }>(
+        '/operations/business-development?operation=owners',
+      )
+      .pipe(
+        timeout(15_000),
+        map(assertApiSuccess),
+        map(({ items }) => {
+          if (!Array.isArray(items) || items.some((item) =>
+            typeof item?.account_id !== 'string' || !item.account_id.trim() ||
+            typeof item.display_name !== 'string' || !item.display_name.trim()
+          )) throw new Error('Invalid opportunity owner directory.');
+          return items;
+        }),
+      );
+  }
   getBusinessOpportunity(id: string): Observable<Opportunity> {
     return this.api
       .get<Opportunity>('/operations/business-development?record_id=' + encodeURIComponent(id))
@@ -113,6 +130,8 @@ export class OperationsService {
         map(assertApiSuccess),
         map(validateOpportunity),
         map((row) => {
+          if (body.assignment === 'staff' && row.owner_id !== body.assigned_owner_id)
+            throw new Error('The owner change was not confirmed. Refresh the opportunity before retrying.');
           if (row.record_id !== body.record_id || row.version !== body.version + 1)
             throw new Error(
               'Save response did not match this opportunity. Refresh before retrying.',
@@ -297,8 +316,7 @@ export class OperationsService {
       const read = (cursor = '') =>
         this.api
           .get<PlatformCommissionPage>(
-            '/operations/referral-commissions' +
-              (cursor ? '?cursor=' + encodeURIComponent(cursor) : ''),
+            '/operations/referral-commissions?cursor=' + encodeURIComponent(cursor),
           )
           .pipe(timeout(30_000), map(assertApiSuccess));
       return read().pipe(
@@ -362,7 +380,7 @@ export class OperationsService {
   }
 
   getSpotlights(): Observable<SpotlightResponse> {
-    return this.api.get<SpotlightResponse>('/give/spotlight');
+    return this.api.get<SpotlightResponse>('/operations/spotlight');
   }
 
   createSpotlight(item: SpotlightItem): Observable<Record<string, unknown>> {

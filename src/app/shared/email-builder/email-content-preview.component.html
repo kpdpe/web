@@ -1,0 +1,27 @@
+<ejs-dialog cssClass="platform-dialog-accent-header"
+    header="Preview Email"
+    [visible]="true"
+    [isModal]="true"
+    [showCloseIcon]="true"
+    width="850px"
+    (close)="closed.emit()"
+  >
+    <ng-template #content>
+      <p>Action links are disabled in Preview Mode. No email is sent.</p>
+      @if (loading) {
+        <p role="status" class="platform-wait">Loading email preview…</p>
+      }
+      @if (error) {
+        <p role="alert">{{ error }}</p>
+      }
+      @if (html) {
+        <iframe
+          class="crm-email-preview"
+          title="Email content preview"
+          sandbox=""
+          referrerpolicy="no-referrer"
+          [srcdoc]="html | emailPreview:imported"
+        ></iframe>
+      }
+    </ng-template>
+  </ejs-dialog>

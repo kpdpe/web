@@ -1,0 +1,191 @@
+@if (busy || loading()) {
+  <p role="status" class="platform-wait">Loading report…</p>
+} @else if (error() || failed) {
+  <p role="alert">Unable to load complete results. Apply the filters again to retry.</p>
+} @else {
+  @let v = view();
+  @if (report !== 'segmentation' && channels().length) {
+    <div class="filters">
+      <label
+        >Channel
+        <select [value]="selected()" (change)="selected.set($any($event.target).value)">
+          <option value="">All Channels</option>
+          @for (ch of channels(); track ch) {
+            <option>{{ ch }}</option>
+          }
+        </select></label
+      >
+      @if (report === 'promocodes') {
+        <label
+          >Promo Code
+          <select [value]="code()" (change)="code.set($any($event.target).value)">
+            <option value="">All Promo Codes</option>
+            @for (x of codes(); track x) {
+              <option>{{ x }}</option>
+            }
+          </select></label
+        >
+      }
+      <small>Filters all panels immediately.</small>
+    </div>
+  }
+  @if (ledger().omitted) {
+    <p role="status">{{ ledger().omitted }} records without a verified receipt excluded.</p>
+  }
+  @if (!v.count) {
+    <p role="status">No qualifying records found for this selection.</p>
+  } @else {
+    <section class="kpis">
+      @for (card of v.cards; track card[0]) {
+        <article>
+          <i [class]="'bi bi-' + card[2]" aria-hidden="true"></i>
+          <div>
+            <h3>{{ card[0] }}</h3>
+            <strong>{{ card[1] }}</strong
+            ><small>{{ card[3] }}</small>
+          </div>
+        </article>
+      }
+    </section>
+    @if (v.feeNotice) {
+      <p role="status">{{ v.feeNotice }}</p>
+    } @else if (v.missing || v.partial) {
+      <p role="status">Some values are unavailable. Incomplete totals are withheld.</p>
+    }
+    <div class="panels">
+      @if (v.distribution) {
+        <section [class.second]="report === 'platformfees'">
+          <h3>{{ v.distribution }}</h3>
+          <div class="split">
+            @if (v.ring) {
+              <div class="ring" [style.background]="v.ring">
+                <b>{{ v.center }}</b>
+              </div>
+            }
+            <div class="key">
+              @for (s of v.slices; track $index; let i = $index) {
+                <div class="item">
+                  <span><i [style.background]="colors[i % colors.length]"></i>{{ s.name }}</span
+                  ><b>{{ report === 'segmentation' ? s.value : money(s.value) }}</b
+                  ><span>{{ pct(percent(s.value, v.base)) }}</span>
+                </div>
+              }
+            </div>
+          </div>
+          @if (!v.ring) {
+            <small>Share chart unavailable for missing, negative or zero totals.</small>
+          }
+        </section>
+      }
+      @if (v.trend) {
+        <section>
+          <h3>{{ v.trend }}</h3>
+          @if (v.points.length && v.rows.length) {
+            <div class="plot" tabindex="0" role="region" [attr.aria-label]="v.trend">
+              <div [style.min-width.px]="v.points.length * 43">
+                <ejs-chart
+                  height="265px"
+                  width="100%"
+                  [primaryXAxis]="axis"
+                  [primaryYAxis]="{ labelFormat: report === 'promocodes' ? 'n0' : 'c0' }"
+                  [tooltip]="{ enable: true, shared: true }"
+                  [legendSettings]="{ visible: true, position: 'Bottom' }"
+                >
+                  <e-series-collection>
+                    @for (name of v.series; track name; let i = $index) {
+                      <e-series
+                        [dataSource]="v.points"
+                        [type]="$any(v.chartType)"
+                        [name]="name"
+                        xName="month"
+                        [yName]="'s' + i"
+                        [fill]="colors[i % colors.length]"
+                        [width]="2"
+                        [marker]="{ visible: report === 'channelactivity', width: 6, height: 6 }"
+                      />
+                    }
+                  </e-series-collection>
+                </ejs-chart>
+              </div>
+            </div>
+            <details>
+              <summary>Monthly values</summary>
+              @for (p of v.points; track $index) {
+                <p>
+                  {{ p['month'] }}
+                  @for (s of v.series; track s; let i = $index) {
+                    · {{ s }}
+                    {{
+                      report === 'promocodes'
+                        ? $any(p)['s' + i]
+                        : ($any(p)['s' + i] | currency: 'USD')
+                    }}
+                  }
+                </p>
+              }
+            </details>
+          } @else {
+            <p>No complete trend available.</p>
+          }
+        </section>
+      }
+      @if (v.rankTitle) {
+        <section>
+          <h3>{{ v.rankTitle }}</h3>
+          <p>
+            {{
+              report === 'segmentation'
+                ? 'Identified donors per gift band'
+                : 'Ranked by applications'
+            }}
+          </p>
+          <div class="ranks">
+            @for (r of v.ranks; track $index) {
+              <div class="rank">
+                <span>{{ r.name }}</span>
+                <div><i [style.width.%]="(100 * (r.value || 0)) / v.max"></i></div>
+                <b>{{ r.value | number }}</b>
+              </div>
+            } @empty {
+              <p>No applications found.</p>
+            }
+          </div>
+        </section>
+      }
+    </div>
+    <p class="note"><i class="bi bi-info-circle" aria-hidden="true"></i> {{ v.note }}</p>
+    <div class="tables" [class.paired]="report === 'promocodes' || report === 'platformfees'">
+      <section>
+        <app-analytics-table
+          [title]="v.summaryTitle"
+          [fields]="v.fields"
+          [rows]="v.summary"
+          [searchable]="report === 'promocodes'"
+        />
+        @if (v.footer) {
+          <b class="totals">{{ v.footer }}</b>
+        }
+      </section>
+      <section>
+        <app-analytics-table
+          [title]="titles[report]"
+          [fields]="details[report]"
+          [rows]="v.rows"
+          [filter]="v.filter"
+          [filterLabel]="v.filterLabel"
+        />
+      </section>
+    </div>
+    @if (v.additional.length) {
+      <details class="extra">
+        <summary>{{ v.additionalTitle }}</summary>
+        <app-analytics-table
+          [title]="v.additionalTitle"
+          [fields]="v.additionalFields"
+          [rows]="v.additional"
+          [searchable]="false"
+        />
+      </details>
+    }
+  }
+}

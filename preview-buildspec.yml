@@ -36,6 +36,8 @@ phases:
 
   post_build:
     commands:
+      - test "$CODEBUILD_BUILD_SUCCEEDING" = "1"
+      - node scripts/write-stage-build-info.cjs
       - echo "Retaining existing hashed assets for active browser sessions..."
 
       - echo "Uploading build to S3..."

@@ -29,7 +29,7 @@
         <button
           ejs-button
           type="button"
-          class="ai-event-edit-main"
+          class="ai-event-edit-main platform-action-secondary"
           [attr.aria-label]="'Edit campaign details'"
           [title]="'Edit Campaign'"
           (click)="editDetails.emit()"
@@ -88,7 +88,7 @@
           <button
             ejs-button
             type="button"
-            class="ai-event-edit-main"
+            class="ai-event-edit-main platform-action-secondary"
             aria-label="Edit campaign story"
             [disabled]="busy"
             (click)="editDetails.emit()"
@@ -106,29 +106,22 @@
     </p>
   }
   <div class="ai-event-columns">
-    @for (frequency of ['onetime', 'monthly']; track frequency) {
+    @for (frequency of campaignIntervals; track frequency) {
       @if (campaignTiers(campaign, frequency).length || frequency === 'onetime') {
         <section class="ai-event-panel">
           <header>
             <span aria-hidden="true"
-              ><i [class]="frequency === 'monthly' ? 'bi bi-arrow-repeat' : 'bi bi-heart'"></i
+              ><i [class]="frequency !== 'onetime' ? 'bi bi-arrow-repeat' : 'bi bi-heart'"></i
             ></span>
             <div>
-              <h4>
-                {{
-                  frequency === 'monthly'
-                    ? 'Monthly Giving'
-                    : 'One-Time
-                                      Giving'
-                }}
-              </h4>
+              <h4>{{ frequency === 'onetime' ? 'One-Time' : intervalLabels[frequency] }} Giving</h4>
               <p>Suggested donation amounts and descriptions for your campaign.</p>
             </div>
             <button ejs-button
               type="button"
-              class="ai-event-edit-main ai-card-add"
-              [attr.aria-label]="frequency === 'monthly' ? 'Add monthly giving amount' : 'Add one-time giving amount'"
-              [attr.title]="frequency === 'monthly' ? 'Add monthly giving amount' : 'Add one-time giving amount'"
+              class="ai-event-edit-main ai-card-add platform-icon-action platform-action-secondary"
+              [attr.aria-label]="'Add ' + intervalLabels[frequency].toLowerCase() + ' giving amount'"
+              [attr.title]="'Add ' + intervalLabels[frequency].toLowerCase() + ' giving amount'"
               [disabled]="busy"
               (click)="addTier.emit(frequency)"><i
               class="bi bi-plus-lg" aria-hidden="true"></i>
@@ -164,16 +157,15 @@
                   aria-label="Edit donation tier"
                   (click)="editTier.emit(tier)"
                   [disabled]="busy"
-                >
-                  <i class="bi bi-pencil-square" aria-hidden="true"></i></button
-                ><button
+                 class="platform-icon-action platform-action-secondary">
+                  <i class="bi bi-pencil-square" aria-hidden="true"></i></button><button
                   ejs-button
                   type="button"
                   title="Delete donation tier"
                   aria-label="Delete donation tier"
                   (click)="deleteTier.emit(tier)"
                   [disabled]="busy"
-                >
+                 class="platform-icon-action platform-action-stop">
                   <i class="bi bi-trash2" aria-hidden="true"></i>
                 </button>
               </div>
@@ -216,7 +208,7 @@
         <button
           ejs-button
           type="button"
-          class="ai-event-edit-main ai-card-add" aria-label="Add monthly giving" title="Add monthly giving"
+          class="ai-event-edit-main ai-card-add platform-action-forward" aria-label="Add monthly giving" title="Add monthly giving"
           (click)="addTier.emit('monthly')"
           [disabled]="busy"
         >

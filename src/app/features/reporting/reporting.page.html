@@ -1,44 +1,39 @@
-<app-account-workspace-header />
-<main class="inside-body-content campaign-admin web-campaign-page reporting-admin-page">
-  <section class="features-hero-section purple-block-background reporting-hero">
-    <article class="container-new topheader-feature-relative w-100">
-      <div class="reporting-hero-content">
-        <div>
-          <h1 class="banner-title mb-4 text-white">Reporting</h1>
-          <ol class="breadcrumb breadcrumb-header">
-            <li class="breadcrumb-item">
-              <a routerLink="/dashboard">Management Console</a>
-            </li>
-            <li class="breadcrumb-item">
-              <a routerLink="/reports">Reporting</a>
-            </li>
-            <li class="breadcrumb-item active">{{ activeLabel() }}</li>
-          </ol>
+@if (!embedded()) { <app-account-workspace-header /> }
+<main class="inside-body-content campaign-admin web-campaign-page reporting-admin-page" [class.reporting-embedded]="embedded()">
+  @if (!embedded()) {
+  <section class="features-hero-section purple-block-background">
+    <article class="container-new topheader-feature-relative">
+      <div class="row">
+        <div class="col-sm-8 col-12 align-self-center">
+          <div class="features-content position-relative">
+            <h1 class="banner-title mb-4 text-white">Reporting <span class="light-text">&amp; Analytics</span></h1>
+            <nav aria-label="Breadcrumb">
+              <ol class="breadcrumb breadcrumb-header">
+                <li class="breadcrumb-item"><a routerLink="/dashboard">Management Console</a></li>
+                @if (activeTab() === 'overview') {
+                  <li class="breadcrumb-item active" aria-current="page">Reporting &amp; Analytics</li>
+                } @else {
+                  <li class="breadcrumb-item"><a routerLink="/reports">Reporting &amp; Analytics</a></li>
+                  <li class="breadcrumb-item active" aria-current="page">{{ activeLabel() }}</li>
+                }
+              </ol>
+            </nav>
+          </div>
         </div>
-        <div class="button-video-icon-box reporting-guide">
-          <img
-            src="/assets/management-console/near-real.webp"
-            alt="Reporting guide"
-            class="img-fluid topFeatures-icon-images"
-          />
-          <button
-            ejs-button
-            type="button"
-            class="reporting-guide-button platform-guide-trigger"
-            aria-label="Guide Me"
-            (click)="guideVisible.set(true)"
-          >
-            <img
-              src="/assets/images/new-ui-image/learn-button.png"
-              alt=""
-              class="img-fluid learnmoreBtn"
-            />
-          </button>
+        <div class="col-sm-4 col-12 align-self-center">
+          <div class="fetaures-side-hero-image text-end position-relative d-flex justify-content-end">
+            <div class="button-video-icon-box d-flex flex-wrap flex-column align-items-center">
+              <img src="/assets/banner-icons/reporting.webp" alt="" aria-hidden="true" class="img-fluid topFeatures-icon-images w-100 campaign-guide-image reporting-guide-image" />
+              <button ejs-button type="button" class="web-guide-me platform-guide-trigger platform-action-secondary" (click)="guideVisible.set(true)">
+                <i class="bi bi-camera-video-fill" aria-hidden="true"></i><span>Guide Me</span>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </article>
   </section>
-
+  }
   <section class="terms-sections-list web-campaign-list-section reporting-main">
     <article class="container-new reporting-workspace">
       @if (statusMessage()) {
@@ -47,26 +42,16 @@
         </p>
       }
 
-      <div class="reporting-page-tools">
-        @if (activeTab() === 'overview') {
-          <div class="reporting-data-source">
-            <ejs-radiobutton
-              label="Live Data"
-              name="reportDataSource"
-              [checked]="!sampleData()"
-              (change)="setSampleData(false)"
-            ></ejs-radiobutton>
-            <ejs-radiobutton
-              label="View Sample data for dashboards"
-              name="reportDataSource"
-              [checked]="sampleData()"
-              (change)="setSampleData(true)"
-            ></ejs-radiobutton>
-          </div>
+      <div class="analytics-mode">
+        <span>Data Mode</span>
+        <div class="analytics-switch" role="group" aria-label="Report data source">
+          <label [class.chosen]="!sampleData()"><input type="radio" name="reportDataSource" [checked]="!sampleData()" (change)="setSampleData(false)" /> Live Data</label>
+          <label [class.chosen]="sampleData()"><input type="radio" name="reportDataSource" [checked]="sampleData()" (change)="setSampleData(true)" /> Sample Data</label>
+        </div>
+        @if(sampleData()){<span role="status"><i class="bi bi-info-circle" aria-hidden="true"></i> Sample Data — You are viewing illustrative reporting information.</span>}
+        @if (!embedded()) {
+          <a ejs-button routerLink="/dashboard" class="platform-action-back ms-auto" iconCss="bi bi-arrow-left">Back</a>
         }
-        <a ejs-button routerLink="/dashboard" class="ga-back-button btn custom-btn lightBtn py-2"
-          >Go Back</a
-        >
       </div>
 
       <div
@@ -76,45 +61,47 @@
           class="nav flex-lg-column flex-md-column flex-sm-row flex-row nav-pills me-0 w-auto sub-menu-list p-0 web-campaign-submenu reporting-sidebar"
           aria-label="Reporting sections"
         >
-          <h2 class="web-menu-section-heading">Reports</h2>
           @if (activeTab() !== 'overview' || dashboardMode() === 0) {
+            <h3 class="analytics-group">Financial Analytics</h3>
             @for (item of reportMenu; track item) {
               <button
                 ejs-button
                 type="button"
-                class="web-campaign-menu-item"
+                class="web-campaign-menu-item platform-action-secondary report-link"
+                [attr.aria-current]="activeTab()===item.id?'page':null" [attr.title]="item.label"
                 [ngClass]="{ active: activeTab() === item.id }"
                 (click)="goToTab(item)"
               >
-                <img [src]="item.icon" alt="" aria-hidden="true" />
+                <img class="report-nav-icon" [src]="item.icon" alt="" aria-hidden="true" />
                 <span>{{ item.label }}</span>
               </button>
             }
           }
           @if (activeTab() === 'overview' && dashboardMode() === 1) {
+            <h3 class="analytics-group">Operational Analytics</h3>
             @for (item of operationalMenu; track item) {
               <button
                 ejs-button
                 type="button"
-                class="web-campaign-menu-item"
+                class="web-campaign-menu-item platform-action-secondary report-link"
+                [attr.aria-current]="operationalReport()===item.id?'page':null"
                 [ngClass]="{ active: operationalReport() === item.id }"
                 (click)="selectOperationalReport(item.id)"
               >
-                <img [src]="item.icon" alt="" aria-hidden="true" />
+                <img class="report-nav-icon" [src]="item.image" alt="" aria-hidden="true" />
                 <span>{{ item.label }}</span>
               </button>
             }
           }
           @if (activeTab() === 'overview' && dashboardMode() === 2) {
-            @for (item of crmMenu; track item) {
-              <button
-                ejs-button
-                type="button"
-                class="web-campaign-menu-item"
-                [ngClass]="{ active: crmReport() === item.id }"
-                (click)="selectCrmReport(item.id)"
-              >
-                <img [src]="item.icon" alt="" aria-hidden="true" /><span>{{ item.label }}</span>
+            @for (item of crmMenu; track item[0]) {
+              @if (item[3]) { <h3 class="analytics-group">{{item[3]}}</h3> }
+              <button ejs-button type="button" class="web-campaign-menu-item platform-action-secondary report-link"
+                [attr.aria-current]="communicationPage()===item[0]?'page':null" [attr.title]="item[1]"
+                [ngClass]="{ active: communicationPage() === item[0] }"
+                (click)="showCommunication(item[0])">
+                <img class="report-nav-icon" [src]="crmImages[item[0]]" alt="" aria-hidden="true" />
+                <span>{{ item[1] }}</span>
               </button>
             }
           }
@@ -122,9 +109,7 @@
 
         <section class="tab-content flex-auto profileSetting-list-Content">
           <div class="profile-settings reporting-content">
-            <h2 class="platform-section-title-bar">{{ activeLabel() }}</h2>
             <div class="platform-section-body">
-            @if (activeTab() === 'overview') {
               <ejs-tab
                 cssClass="reporting-overview-tabs"
                 [selectedItem]="dashboardMode()"
@@ -133,24 +118,41 @@
                 <e-tabitems>
                   <e-tabitem
                     ><ng-template #headerText
-                      ><i class="bi bi-bar-chart" aria-hidden="true"></i>Financial
-                      Overview</ng-template
+                      ><img class="report-nav-icon" [src]="icons.revenueOverview" alt="" aria-hidden="true" />Financial Analytics</ng-template
                     ></e-tabitem
                   >
                   <e-tabitem
                     ><ng-template #headerText
-                      ><i class="bi bi-speedometer2" aria-hidden="true"></i>Operational
-                      Insights</ng-template
+                      ><img class="report-nav-icon" [src]="icons.channelActivity" alt="" aria-hidden="true" />Operational Analytics</ng-template
                     ></e-tabitem
                   >
                   <e-tabitem
                     ><ng-template #headerText
-                      ><i class="bi bi-people" aria-hidden="true"></i>CRM Overview</ng-template
+                      ><img class="report-nav-icon" [src]="icons.engagementActivity" alt="" aria-hidden="true" />CRM Analytics</ng-template
                     ></e-tabitem
                   >
                 </e-tabitems>
               </ejs-tab>
+            @if (activeTab() === 'overview') {
               @if (dashboardMode() === 0) {
+<div class="finance-tabs" role="group" aria-label="Financial Analytics reports">
+@for (item of ['Financial Summary','Additional Donation Information']; track item) {
+<button type="button" ejs-button [attr.aria-pressed]="additionalTab()===($index===1)" [class]="additionalTab()===($index===1)?'platform-action-primary':'platform-action-secondary'" (click)="chooseFinancial($index===1)"><img class="report-nav-icon" [src]="$index === 0 ? icons.revenueOverview : icons.contactDocuments" alt="" aria-hidden="true" />{{item}}</button>
+}
+</div>
+@if (additionalVisited()) {
+<div [hidden]="!additionalTab()">
+@if(sampleData()){<p>Switch off sample data to review authorized donation responses.</p>}
+@else if(campaignsPending()){<p role="status" class="platform-wait">Loading campaign options…</p>}
+@else if(campaignsFailed()){<p role="alert">Campaign options are unavailable. Please refresh the report.</p>}
+@else {<app-campaign-additional-information [organizationId]="organizationId()" [timeZone]="timeZone()" campaignId="" [campaigns]="campaigns()"/>}
+</div>
+}
+<div [hidden]="additionalTab()" class="financial-summary">
+<header class="finance-heading"><i class="bi bi-coin" aria-hidden="true"></i><div><h2>Financial Summary</h2><p>Monitor fundraising performance and donation activity.</p></div>
+@if(!sampleData()){<button ejs-button type="button" class="platform-action-secondary" (click)="openDonorSummary()" iconCss="bi bi-person-lines-fill">Donor Activity →</button>}
+</header>
+
                 @if (!sampleData()) {
                   <form
                     class="main-filter-tab section-tab-block reporting-filter reporting-dashboard-filter"
@@ -188,84 +190,42 @@
                         <button
                           ejs-button
                           type="submit"
-                          class="btn custom-btn addstoreBtn py-2 reporting-apply-btn"
+                          class="btn custom-btn addstoreBtn py-2 reporting-apply-btn platform-action-forward"
                           [disabled]="loading()"
-                        >
+                         iconCss="bi bi-check2-circle">
                           Apply
                         </button>
                       </div>
                     </div>
                   </form>
                 }
-                <section class="reporting-dashboard-section">
-                  <h2>Donation Summary</h2>
-                    @if (!sampleData() && filterForm.controls.campaign.value) {
-                      <app-campaign-additional-information [campaignId]="filterForm.controls.campaign.value || ''" />
-                    }
-                  <div class="reporting-donation-grid">
-                    @for (card of donationCards(); track card) {
-                      <article class="reporting-donation-card" [ngClass]="card.tone">
-                        <span class="reporting-card-icon" aria-hidden="true"
-                          ><i [class]="card.icon" aria-hidden="true"></i
-                        ></span>
-                        <strong>{{ card.value | currency: 'USD' }}</strong>
-                        <h3>{{ card.label }}</h3>
-                        <p>
-                          <b>{{ card.count }} gifts</b>{{ card.note }}
-                        </p>
-                      </article>
-                    }
-                  </div>
-                </section>
-                <div class="reporting-dashboard-grid">
-                  <section class="reporting-dashboard-section">
-                    <h2>Total Per Month</h2>
-                    @if (loading()) {
-                      <p role="status">Loading monthly donations…</p>
-                    }
-                    @if (monthlyTrend().length) {
-                      <ejs-chart
-                        [primaryXAxis]="newDonorAxis"
-                        [tooltip]="revenueTooltip"
-                        height="300px"
-                      >
-                        <e-series-collection>
-                          <e-series
-                            [dataSource]="monthlyTrend()"
-                            type="Column"
-                            xName="label"
-                            yName="total"
-                            fill="#01b0f1"
-                            name="Donations"
-                          ></e-series>
-                          <e-series
-                            [dataSource]="monthlyTrend()"
-                            type="Spline"
-                            xName="label"
-                            yName="total"
-                            fill="#d31e1e"
-                            name="Trend"
-                          ></e-series>
-                        </e-series-collection>
-                      </ejs-chart>
-                    } @else {
-                      <div class="reporting-empty">No monthly donation data is available.</div>
-                    }
-                  </section>
+                @if(loading()){<p role="status" class="platform-wait">Loading donations…</p>}
+@else if(!rows().length){<p role="status">{{statusMessage()||'No donations found for the selected period.'}}</p>}
+@else{
+<div class="finance-kpis">
+@for(card of financeCards();track card.label){
+<article><i [class]="'bi bi-'+card.icon"></i><div><h3>{{card.label}}</h3>
+<strong>{{card.money?(card.value|currency:'USD'):(card.value|number:'1.0-0')}}</strong>
+@if(card.delta;as delta){<small [class.gain]="delta.value>0" [class.loss]="delta.value<0">{{delta.label}} vs prior {{comparisonDays()}} days</small>}
+</div></article>}
+</div>
+<div class="finance-charts">
+<section class="report-panel"><h3><i class="bi bi-bar-chart-fill"></i> Donation Summary</h3><p>Donations by payment type for the selected period.</p>
+<div class="channel-summary">
+@if(split().ring){<div class="channel-ring" [style.background]="split().ring"><div><strong>{{donationCards()[0].value|currency:'USD':'symbol':'1.0-2'}}</strong>Total Donations</div></div>}
+<div>@for(c of split().parts;track c.label){<div class="fund-key"><i [style.background]="c.color"></i><span>{{c.label}} · {{c.count}} gifts</span><b>{{c.value|currency:'USD'}} @if(split().ring){({{c.value/donationCards()[0].value|percent:'1.0-1'}})}</b></div>}</div>
+</div></section>
+<section class="report-panel"><h3><i class="bi bi-graph-up-arrow"></i> Fundraising Trend</h3><p>Total donation amount by {{trendUnit()}}.</p>
+<ejs-chart [primaryXAxis]="newDonorAxis" [primaryYAxis]="{labelFormat:'c0'}" [tooltip]="revenueTooltip" height="278px" width="100%" theme="Material">
+<e-series-collection><e-series [dataSource]="financialTrend()" type="Column" xName="label" yName="total" fill="#8852c4" name="Donations"></e-series></e-series-collection></ejs-chart>
+<details><summary>View totals</summary>@for(month of financialTrend();track month.label){<div>{{month.label}} · {{month.total|currency:'USD'}}</div>}</details>
+</section></div>}
+<div class="reporting-dashboard-grid">
+
                   <section class="reporting-dashboard-section">
                     <h2>Average Donation Amount</h2>
-                    @if (!sampleData()) {
-                      <button
-                        ejs-button
-                        type="button"
-                        class="btn custom-btn"
-                        (click)="openDonorSummary()"
-                      >
-                        Donor Summary
-                      </button>
-                    }
                     @if (performanceLoading()) {
-                      <p role="status">Loading campaign averages…</p>
+                      <p role="status" class="platform-wait">Loading campaign averages…</p>
                     }
                     @if (performanceError()) {
                       <p role="alert">
@@ -273,7 +233,7 @@
                       </p>
                     }
                     @if (campaignPerformance().length) {
-                      <ejs-accumulationchart [tooltip]="revenueTooltip" height="300px">
+                      <ejs-accumulationchart [tooltip]="revenueTooltip" height="450px" width="100%" theme="Material">
                         <e-accumulation-series-collection>
                           <e-accumulation-series
                             [dataSource]="campaignPerformance()"
@@ -299,15 +259,16 @@
                     <button
                       ejs-button
                       type="button"
-                      class="btn custom-btn crm-purple-btn"
+                      class="btn custom-btn pinkBtn excel-btn platform-action-secondary"
                       (click)="exportDashboardGrid()"
                       [disabled]="!campaignPerformance().length"
                     >
-                      Export Excel
+                      <i class="bi bi-file-earmark-excel-fill" aria-hidden="true"></i>
+                      Excel Export
                     </button>
                   </div>
                   @if (performanceLoading()) {
-                    <p role="status">Loading campaign performance…</p>
+                    <p role="status" class="platform-wait">Loading campaign performance…</p>
                   }
                   @if (performanceError()) {
                     <p role="alert">
@@ -356,6 +317,7 @@
                       <e-column
                         field="amount"
                         headerText="Donation Received"
+                        type="number"
                         format="C2"
                         width="170"
                         textAlign="Right"
@@ -364,6 +326,7 @@
                       <e-column
                         field="fees"
                         headerText="Fees"
+                        type="number"
                         format="C2"
                         width="130"
                         textAlign="Right"
@@ -372,6 +335,7 @@
                       <e-column
                         field="net"
                         headerText="Net Amount"
+                        type="number"
                         format="C2"
                         width="150"
                         textAlign="Right"
@@ -380,85 +344,92 @@
                     </e-columns>
                   </ejs-grid>
                 </section>
+              </div>
               } @else {
                 @if (dashboardMode() === 2 && canViewCrm()) {
-                  <form
-                    class="main-filter-tab section-tab-block reporting-filter"
-                    [formGroup]="filterForm"
-                    (ngSubmit)="applyFilters()"
-                  >
-                    <div class="row w-100 m-0">
-                      <div class="col-12">
-                        <h2>
-                          {{
-                            crmReport() === 'summary'
-                              ? 'Email Overview'
-                              : crmReport() === 'inner'
-                                ? 'Engagement Activity'
-                                : 'Revenue Impact'
-                          }}
-                        </h2>
-                        <h4 class="sub-title mb-3">Filter</h4>
-                      </div>
-                      @if (crmReport() !== 'summary' && !sampleData()) {
-                        <div class="col-md-6 col-12">
-                          <label class="form-lable-update" for="crm-campaigns">Campaign</label>
-                          <ejs-multiselect
-                            id="crm-campaigns"
-                            [dataSource]="campaigns()"
-                            [fields]="campaignFields"
-                            mode="CheckBox"
-                            [showSelectAll]="true"
-                            [showDropDownIcon]="true"
-                            [allowFiltering]="true"
-                            formControlName="campaigns"
-                            placeholder="Select Campaign"
-                          ></ejs-multiselect>
+                  @if (!historical()) {
+                    @if (organizationId()) {
+                      <app-communication [campaignNames]="campaigns()" [org]="organizationId()" [zone]="timeZone()" [sample]="sampleData()"
+                        [delegated]="operationsContext()" [page]="communicationPage()" [batch]="communicationBatch()"
+                        (legacy)="historicalEmail($event)" />
+                    }
+                  } @else {
+                  <button ejs-button type="button" class="platform-action-back" iconCss="bi bi-arrow-left"
+                    (click)="showCommunication(communicationPage())">Back to reports</button>
+                  @if (crmReport() !== 'inner') {
+                  <h2>
+                    {{
+                      crmReport() === 'summary'
+                        ? 'Email Overview'
+                        : crmReport() === 'inner'
+                          ? 'Engagement Activity'
+                          : 'Revenue Impact'
+                    }}
+                  </h2>
+                  }
+                  @if (!sampleData() && crmReport() !== 'inner') {
+                    <form
+                      class="main-filter-tab section-tab-block reporting-filter"
+                      [formGroup]="filterForm"
+                      (ngSubmit)="applyFilters()"
+                    >
+                      <div class="row w-100 m-0">
+                        <div class="col-12">
+                          <h4 class="sub-title mb-3">Filter</h4>
                         </div>
-                      }
-                      <div class="col-md-6 col-12">
-                        <label class="form-lable-update" for="mail-date-range">Date Range</label>
-                        <ejs-daterangepicker
-                          id="mail-date-range"
-                          formControlName="dateRange"
-                          [strictMode]="true"
-                          format="MM/dd/yyyy"
-                        ></ejs-daterangepicker>
+                        @if (crmReport() !== 'summary' && !sampleData()) {
+                          <div class="col-md-6 col-12">
+                            <label class="form-lable-update" for="crm-campaigns">Campaign</label>
+                            <ejs-multiselect
+                              id="crm-campaigns"
+                              [dataSource]="campaigns()"
+                              [fields]="campaignFields"
+                              mode="CheckBox"
+                              [showSelectAll]="true"
+                              [showDropDownIcon]="true"
+                              [allowFiltering]="true"
+                              formControlName="campaigns"
+                              placeholder="Select Campaign"
+                            ></ejs-multiselect>
+                          </div>
+                        }
+                        <div class="col-md-6 col-12">
+                          <label class="form-lable-update" for="mail-date-range">Date Range</label>
+                          <ejs-daterangepicker
+                            id="mail-date-range"
+                            formControlName="dateRange"
+                            [strictMode]="true"
+                            format="MM/dd/yyyy"
+                          ></ejs-daterangepicker>
+                        </div>
+                        <div class="col-md-6 col-12">
+                          <button
+                            ejs-button
+                            type="submit"
+                            class="btn custom-btn platform-action-forward"
+                            [disabled]="loading()"
+                           iconCss="bi bi-check2-circle">
+                            Apply
+                          </button>
+                        </div>
                       </div>
-                      <div class="col-md-6 col-12">
-                        <button
-                          ejs-button
-                          type="submit"
-                          class="btn custom-btn"
-                          [disabled]="loading()"
-                        >
-                          Apply
-                        </button>
-                      </div>
-                    </div>
-                  </form>
+                    </form>
+                  }
                   @if (crmReport() === 'summary') {
                     <section class="section-tab-block reporting-dashboard-section">
                       <h2>Mail Summary</h2>
-                      @if (sampleData()) {
-                        <p role="status">Sample data</p>
-                      }
                       @if (mailSummary().length) {
-                        <ejs-accumulationchart
-                          [tooltip]="mailChartTooltip"
-                          [legendSettings]="{ visible: false }"
-                        >
-                          <e-accumulation-series-collection>
-                            <e-accumulation-series
-                              [dataSource]="mailSummary()"
-                              xName="mailType"
-                              yName="mailCount"
-                              [dataLabel]="mailChartLabels"
-                            ></e-accumulation-series>
-                          </e-accumulation-series-collection>
-                        </ejs-accumulationchart>
+                        <p>Historical totals overlap. Read and unread counts use the original tracking definitions.</p>
+                        <dl class="report-kpis">
+                          @for (metric of mailSummary(); track metric.mailType) {
+                            <div class="report-panel">
+                              <dt>{{ metric.mailType }}</dt>
+                              <dd>{{ metric.mailCount }}</dd>
+                            </div>
+                          }
+                        </dl>
                       } @else {
-                        <p role="status">
+                        <p role="status" [class.platform-wait]="loading()">
                           {{
                             loading()
                               ? 'Loading data...'
@@ -472,39 +443,66 @@
                   } @else {
                     @if (crmReport() === 'inner') {
                       @if (loading()) {
-                        <p role="status">Loading engagement reports...</p>
+                        <p role="status" class="platform-wait">Loading engagement reports...</p>
                       }
-                      @if (sampleData()) {
-                        <p role="status">Sample data</p>
-                      }
-                      @for (group of engagementGroups; track group) {
-                        <section class="section-tab-block reporting-dashboard-section">
-                          <h2>{{ group.title }}</h2>
-                          <div class="row w-100 m-0">
-                            @for (card of group.cards; track card) {
-                              <div class="col-lg-3 col-sm-6 col-12 mb-2">
-                                <div
-                                  class="report-card-donation dataViewCard"
-                                  [ngClass]="group.tone"
-                                >
-                                  <div class="card-donation-box align-content-center">
+                      <section class="reporting-engagement-panel">
+                        <h2>Filter</h2>
+                        @if (!sampleData()) {
+                          <form class="reporting-engagement-date-filter" [formGroup]="filterForm" (ngSubmit)="applyFilters()">
+                            <div>
+                              <label class="form-lable-update" for="engagement-date-range">Date Range</label>
+                              <ejs-daterangepicker id="engagement-date-range" formControlName="dateRange" [strictMode]="true" format="MM/dd/yyyy"></ejs-daterangepicker>
+                            </div>
+                            <button ejs-button type="submit" class="btn custom-btn platform-action-forward" [disabled]="loading()" iconCss="bi bi-check2-circle">Apply</button>
+                          </form>
+                        }
+                        <div class="reporting-engagement-groups">
+                          @for (group of engagementGroups.slice(0, 2); track group.title) {
+                            <section class="reporting-engagement-group">
+                              <h3>{{ group.title }}</h3>
+                              <div class="reporting-engagement-pair">
+                                @for (card of group.cards; track card.field) {
+                                  <div class="reporting-engagement-metric" [ngClass]="group.tone">
                                     <i [class]="group.icon" aria-hidden="true"></i>
-                                    <p class="money-tlt-rc mb-2">
-                                      {{ engagementValue(card.report, card.field, card.currency) }}
-                                    </p>
-                                    <h3 class="titlecard-donation">
-                                      {{ card.label }}
-                                    </h3>
+                                    <p>{{ engagementValue(card.report, card.field, card.currency) }}</p>
+                                    <h3>{{ card.label }}</h3>
                                     @if (engagementResults()[card.report]?.failed) {
                                       <p role="alert">Unable to load.</p>
                                     }
                                   </div>
-                                </div>
+                                }
+                              </div>
+                            </section>
+                          }
+                        </div>
+                        <section class="reporting-engagement-conversion">
+                          <h2>Conversion Rate</h2>
+                          @if (!sampleData()) {
+                            <div class="reporting-engagement-campaign" [formGroup]="filterForm">
+                              <label class="form-lable-update" for="engagement-campaigns">Filter Campaign</label>
+                              <ejs-multiselect id="engagement-campaigns" [dataSource]="campaigns()" [fields]="campaignFields"
+                                mode="CheckBox" [showSelectAll]="true" [showDropDownIcon]="true" [allowFiltering]="true"
+                                formControlName="campaigns" placeholder="Select Campaign" (close)="applyFilters()"></ejs-multiselect>
+                            </div>
+                          }
+                          <div class="reporting-engagement-groups">
+                            @for (offset of [0, 2]; track offset) {
+                              <div class="reporting-engagement-group reporting-engagement-pair">
+                                @for (card of engagementGroups[2].cards.slice(offset, offset + 2); track card.field) {
+                                  <div class="reporting-engagement-metric" [ngClass]="card.report === 'fund' ? 'blueOne' : card.report === 'average' ? 'voiletOne' : 'lightOne'">
+                                    <i [class]="card.report === 'fund' ? 'bi bi-currency-dollar' : card.report === 'average' ? 'bi bi-pie-chart-fill' : 'bi bi-repeat'" aria-hidden="true"></i>
+                                    <p>{{ engagementValue(card.report, card.field, card.currency) }}</p>
+                                    <h3>{{ card.label }}</h3>
+                                    @if (engagementResults()[card.report]?.failed) {
+                                      <p role="alert">Unable to load.</p>
+                                    }
+                                  </div>
+                                }
                               </div>
                             }
                           </div>
                         </section>
-                      }
+                      </section>
                       <section class="section-tab-block reporting-dashboard-section">
                         <h2>Trend Analysis</h2>
                         @if (!sampleData()) {
@@ -525,8 +523,7 @@
                               [primaryXAxis]="revenueDateAxis"
                               [primaryYAxis]="revenueAmountAxis"
                               [tooltip]="percentageTooltip"
-                              [title]="chart.title"
-                            >
+                             height="450px" width="100%" theme="Material">
                               <e-series-collection>
                                 <e-series
                                   [dataSource]="engagementTrend(chart.report)"
@@ -538,7 +535,7 @@
                               </e-series-collection>
                             </ejs-chart>
                           } @else {
-                            <p role="status">
+                            <p role="status" [class.platform-wait]="loading()">
                               {{
                                 loading()
                                   ? 'Loading data...'
@@ -556,7 +553,7 @@
                           <ejs-accumulationchart
                             [tooltip]="revenueTooltip"
                             [legendSettings]="{ visible: false }"
-                          >
+                           height="450px" width="100%" theme="Material">
                             <e-accumulation-series-collection>
                               <e-accumulation-series
                                 [dataSource]="engagementActionFunds()"
@@ -571,7 +568,7 @@
                             </e-accumulation-series-collection>
                           </ejs-accumulationchart>
                         } @else {
-                          <p role="status">
+                          <p role="status" [class.platform-wait]="loading()">
                             {{
                               loading()
                                 ? 'Loading data...'
@@ -585,16 +582,13 @@
                     } @else {
                       <section class="section-tab-block reporting-dashboard-section">
                         <h2>Revenue Impact</h2>
-                        @if (sampleData()) {
-                          <p role="status">Sample data</p>
-                        }
                         @if (rows().length) {
                           <ejs-chart
                             [primaryXAxis]="revenueDateAxis"
                             [primaryYAxis]="revenueAmountAxis"
                             [tooltip]="revenueTooltip"
                             title="Normal Donation and Email Fund By Date"
-                          >
+                           height="450px" width="100%" theme="Material">
                             <e-series-collection>
                               <e-series
                                 [dataSource]="normalDonationTrend()"
@@ -619,7 +613,7 @@
                             </e-series-collection>
                           </ejs-chart>
                         } @else {
-                          <p role="status">
+                          <p role="status" [class.platform-wait]="loading()">
                             {{
                               loading()
                                 ? 'Loading data...'
@@ -632,178 +626,80 @@
                       </section>
                     }
                   }
+                  }
                 } @else {
                   @if (dashboardMode() === 1 && canViewOperational()) {
-                    <form
-                      class="main-filter-tab section-tab-block reporting-filter"
-                      [formGroup]="filterForm"
-                      (ngSubmit)="applyFilters()"
-                    >
-                      <div class="row w-100 m-0">
-                        <div class="col-12">
-                          <h4 class="sub-title mb-3">Filter</h4>
-                        </div>
-                        @if (
-                          operationalReport() === 'donoractivity' ||
-                          operationalReport() === 'segmentation'
-                        ) {
-                          <div class="col-lg-6 col-12">
-                            <label class="form-lable-update" for="operational-campaigns"
-                              >Campaign</label
-                            >
-                            <ejs-multiselect
-                              id="operational-campaigns"
-                              [dataSource]="campaigns()"
-                              [fields]="campaignFields"
-                              mode="CheckBox"
-                              [showDropDownIcon]="true"
-                              [showSelectAll]="true"
-                              [allowFiltering]="true"
-                              formControlName="campaigns"
-                              placeholder="Select Campaign"
-                            ></ejs-multiselect>
-                          </div>
-                        }
-                        @if (operationalReport() === 'promocodes') {
-                          <div class="col-lg-6 col-12">
-                            <label class="form-lable-update" for="report-channels">Channel</label>
-                            <ejs-multiselect
-                              id="report-channels"
-                              [dataSource]="reportChannels"
-                              [fields]="trendFields"
-                              mode="CheckBox"
-                              [showSelectAll]="true"
-                              [showDropDownIcon]="true"
-                              formControlName="channels"
-                            ></ejs-multiselect>
-                          </div>
-                        }
-                        <div class="col-lg-4 col-12">
-                          <label class="form-lable-update" for="operational-date-range"
-                            >Date Range</label
-                          >
-                          <ejs-daterangepicker
-                            id="operational-date-range"
-                            formControlName="dateRange"
-                            [strictMode]="true"
-                            format="MM/dd/yyyy"
-                          ></ejs-daterangepicker>
-                        </div>
-                        <div class="col-lg-2 col-12">
-                          <button
-                            ejs-button
-                            type="submit"
-                            class="btn custom-btn"
-                            [disabled]="loading()"
-                          >
-                            Apply
-                          </button>
-                        </div>
-                      </div>
-                    </form>
-                    @if (
-                      operationalReport() === 'donoractivity' ||
-                      operationalReport() === 'channelactivity'
-                    ) {
-                      <section class="reporting-dashboard-section">
-                        <h2>
-                          {{
-                            operationalReport() === 'donoractivity'
-                              ? 'Donor
-                                      Campaign Participation'
-                              : 'Intake Revenue By Channel'
-                          }}
-                        </h2>
-                        @if (sampleData()) {
-                          <p role="status">Sample data</p>
-                        }
-                        @if (operationalReport() === 'donoractivity') {
-                          <app-search
-                            [grid]="operationalGrid"
-                            [isFromReport]="true"
-                            [isForPayType]="true"
-                            [hideExportButon]="true"
-                            (selectPayType)="selectPayType($event)"
-                          ></app-search>
-                        }
-                        @if (operationalReport() === 'channelactivity') {
-                          <app-search
-                            [grid]="operationalGrid"
-                            [isFromReport]="true"
-                            [isForChannelFilter]="true"
-                            exportFileName="Intake Revenue By Channel.xlsx"
-                            (selectChannel)="selectChannel($event)"
-                          ></app-search>
-                        }
-                        @if (loading()) {
-                          <p role="status">Loading report data...</p>
-                        }
-                        @if (selectedParticipationGroup() !== null) {
-                          <button
-                            ejs-button
-                            type="button"
-                            class="btn custom-btn lightBtn"
-                            (click)="selectedParticipationGroup.set(null)"
-                          >
-                            {{ operationalReport() === 'channelactivity' ? 'Back to all channels' : 'Back to all campaigns' }}
-                          </button>
-                        }
-                        @if (participationChart().length) {
-                          <ejs-accumulationchart
-                            [tooltip]="revenueTooltip"
-                            [title]="participationChartTitle()"
-                            [legendSettings]="{ visible: false }"
-                            (pointClick)="selectParticipationPoint($event)"
-                          >
-                            <e-accumulation-series-collection
-                              ><e-accumulation-series
-                                [dataSource]="participationChart()"
-                                xName="label"
-                                yName="amount"
-                                [dataLabel]="{ visible: true, position: 'Outside', name: 'label' }"
-                              ></e-accumulation-series
-                            ></e-accumulation-series-collection>
-                          </ejs-accumulationchart>
-                        }
-                        @if (selectedParticipationGroup() === null) {
-                          <div
-                            class="reporting-drilldown-buttons"
-                            aria-label="View donors by group"
-                          >
-                            @for (group of participationOverviewGroups(); track group.key) {
-                              <button
-                                ejs-button
-                                type="button"
-                                class="btn custom-btn lightBtn"
-                                (click)="selectedParticipationGroup.set(group.key)"
+                    <header class="finance-heading">
+                      <i [class]="currentOperational().icon" aria-hidden="true"></i>
+                      <div><h2>{{currentOperational().label}}</h2><p>{{currentOperational().description}}</p></div>
+                    </header>
+                    @if (!sampleData()) {
+                      <form
+                        class="main-filter-tab section-tab-block reporting-filter operational-filter"
+                        [formGroup]="filterForm"
+                        (ngSubmit)="applyFilters()"
+                      >
+                        <div class="row w-100 m-0">
+                          @if (operationalReport() !== 'promocodes') {
+                            <div class="col-lg-6 col-12">
+                              <label class="form-lable-update" for="operational-campaigns"
+                                >Campaign</label
                               >
-                                View donors: {{ group.label }}
-                              </button>
-                            }
+                              <ejs-multiselect
+                                id="operational-campaigns"
+                                [dataSource]="campaigns()"
+                                [fields]="campaignFields"
+                                mode="CheckBox"
+                                [showDropDownIcon]="true"
+                                [showSelectAll]="true"
+                                [allowFiltering]="true"
+                                formControlName="campaigns"
+                                placeholder="Select Campaign"
+                              ></ejs-multiselect>
+                            </div>
+                          } @else {
+                            <div class="col-lg-6 col-12">
+                              <label class="form-lable-update" for="report-channels">Channel</label>
+                              <ejs-multiselect id="report-channels" [dataSource]="reportChannels"
+                                [fields]="trendFields" mode="CheckBox" [showSelectAll]="true"
+                                [showDropDownIcon]="true" formControlName="channels"></ejs-multiselect>
+                            </div>
+                          }
+                          <div class="col-lg-4 col-12">
+                            <label class="form-lable-update" for="operational-date-range"
+                              >Date Range</label
+                            >
+                            <ejs-daterangepicker
+                              id="operational-date-range"
+                              formControlName="dateRange"
+                              [strictMode]="true"
+                              format="MM/dd/yyyy"
+                            ></ejs-daterangepicker>
                           </div>
-                        }
-                        <div class="table-responsive table-shield-box">
-                          <ejs-grid
-                            #operationalGrid
-                            [dataSource]="participationRows()"
-                            [columns]="operationalGridColumns()"
-                            class="campaign-sync-grid table table-striped table-bordered"
-                            [allowSorting]="true"
-                            [allowPaging]="true"
-                            [pageSettings]="pageSettings"
-                            [allowSelection]="false"
-                            [enableHover]="false"
-                            [allowExcelExport]="true"
-                          >
-                          </ejs-grid>
+                          <div class="col-lg-2 col-12">
+                            <button
+                              ejs-button
+                              type="submit"
+                              class="btn custom-btn platform-action-forward"
+                              [disabled]="loading()"
+                             iconCss="bi bi-check2-circle">
+                              Apply
+                            </button>
+                          </div>
                         </div>
-                      </section>
+                      </form>
                     }
-                    <app-operational-reports
-                      [report]="operationalReport()"
-                      [criteria]="operationalCriteria()"
-                      [sampleData]="sampleData()"
-                    ></app-operational-reports>
+                    @if(operationalReport()==='donoractivity'){
+                      @if(operationalCriteria();as criteria){
+                        <app-donor-insights class="campaign-report" [criteria]="criteria" [zone]="timeZone()" [sample]="sampleData()" [busy]="loading()" [failed]="!!statusMessage()" [records]="rows()"/>
+                      }
+                    } @else {
+                      @if(operationalCriteria();as criteria){
+                        <app-operational-analytics class="campaign-report"
+                          [report]="operationalReport()" [criteria]="criteria" [zone]="timeZone()"
+                          [sample]="sampleData()" [channelRows]="rows()" [busy]="loading()" [failed]="!!statusMessage()"/>
+                      }
+                    }
                   } @else {
                     <section class="reporting-premium-panel">
                       <img
@@ -818,7 +714,7 @@
                       <h2>
                         {{
                           dashboardMode() === 1
-                            ? 'Operational Insights'
+                            ? 'Operational Analytics'
                             : 'CRM
                                     Overview'
                         }}
@@ -836,9 +732,9 @@
                         <button
                           ejs-button
                           type="button"
-                          class="btn custom-btn crm-purple-btn"
+                          class="btn custom-btn crm-purple-btn platform-action-secondary"
                           (click)="setSampleData(true)"
-                        >
+                         iconCss="bi bi-bar-chart-line">
                           View Sample Report
                         </button>
                       }
@@ -847,130 +743,230 @@
                 }
               }
             } @else {
-              <div class="reporting-detail-header">
+              <div class="reporting-detail-content" [class.campaign-report]="giftReport()" [class.donor-report]="activeTab()!=='campaignsummary'">
+@if(activeTab()==='donorsummary'){
+<header class="finance-heading"><i class="bi bi-people" aria-hidden="true"></i><div><h2>Donor Activity</h2><p>Understand who is giving, how they give and their donation activity.</p></div></header>
+}
+@if(activeTab()==='campaignsummary'){
+<header class="finance-heading"><i class="bi bi-bar-chart" aria-hidden="true"></i><div><h2>Campaign Performance</h2>
+<p>Track fundraising results, donation trends and transactions across your campaigns.</p></div></header>
+}
+                @if(activeTab()==='newdonorlist'){
+<header class="finance-heading"><i class="bi bi-person-plus" aria-hidden="true"></i><div><h2>Donor Acquisition</h2><p>Track first-time donors, acquisition trends and the campaigns attracting new supporters.</p></div></header>}
+@if (giftReport()) {
+                  @if (!sampleData()) {
+                    <form
+                      class="main-filter-tab section-tab-block reporting-filter"
+                      [formGroup]="filterForm"
+                      (ngSubmit)="applyFilters()"
+                    >
+                      <div class="row w-100 m-0">
+                        <div class="col-12">
+                          <h4 class="sub-title mb-3">Filter</h4>
+                        </div>
+                        @if (activeTab() === 'campaignsummary') {
+                          <div class="col-lg-6 col-md-6 col-12">
+                            <label class="form-lable-update"><b>Campaign</b></label>
+                            <ejs-dropdownlist
+                              [dataSource]="campaigns()"
+                              [fields]="campaignFields"
+                              [allowFiltering]="true" aria-label="Campaign" formControlName="campaign"
+                              placeholder="Select Campaign"
+                            ></ejs-dropdownlist>
+                          </div>
+                        }
+                        @if (activeTab() !== 'campaignsummary') {
+                          <div class="col-lg-6 col-md-6 col-12">
+                            <label class="form-lable-update"><b>Campaign</b></label>
+                            <ejs-multiselect
+                              [dataSource]="campaigns()"
+                              [fields]="campaignFields"
+                              mode="CheckBox"
+                              [showDropDownIcon]="true"
+                              [showSelectAll]="true"
+                              [allowFiltering]="true"
+                              formControlName="campaigns"
+                              placeholder="Search Campaign"
+                            ></ejs-multiselect>
+                          </div>
+                        }
+                        <div class="col-lg-4 col-md-4 col-12">
+                          <label class="form-lable-update"><b>Date Range</b></label>
+                          <ejs-daterangepicker
+                            formControlName="dateRange"
+                            [firstDayOfWeek]="1"
+                            format="MM/dd/yyyy"
+                            strictMode="true"
+                            placeholder="Select a range"
+                          ></ejs-daterangepicker>
+                        </div>
+                        <div class="col-lg-2 col-md-2 col-12 align-self-end">
+                          <button
+                            ejs-button
+                            type="submit"
+                            class="btn custom-btn addstoreBtn py-2 reporting-apply-btn platform-action-forward"
+                            [disabled]="loading()"
+                           iconCss="bi bi-check2-circle">
+                            Apply
+                          </button>
+                        </div>
+                      </div>
+                    </form>
+                  }
+                }
 
-                <button
-                  ejs-button
-                  type="button"
-                  class="btn custom-btn crm-purple-btn py-2"
-                  (click)="exportExcel()"
-                  [disabled]="!rows().length"
-                >
-                  Export Excel
-                </button>
-              </div>
-              <div class="crm-data-imp-box bg-light p-3 border-solid">
-                @if (activeTab() !== 'newdonorlist') {
-                  <form
-                    class="main-filter-tab section-tab-block reporting-filter"
-                    [formGroup]="filterForm"
-                    (ngSubmit)="applyFilters()"
-                  >
-                    <div class="row w-100 m-0">
-                      <div class="col-12">
-                        <h4 class="sub-title mb-3">Filter</h4>
-                      </div>
-                      @if (activeTab() === 'campaignsummary') {
-                        <div class="col-lg-6 col-md-6 col-12">
-                          <label class="form-lable-update"><b>Campaign</b></label>
-                          <ejs-dropdownlist
-                            [dataSource]="campaigns()"
-                            [fields]="campaignFields"
-                            formControlName="campaign"
-                            placeholder="Select Campaign"
-                          ></ejs-dropdownlist>
-                        </div>
-                      }
-                      @if (activeTab() === 'donorsummary') {
-                        <div class="col-lg-6 col-md-6 col-12">
-                          <label class="form-lable-update"><b>Campaign</b></label>
-                          <ejs-multiselect
-                            [dataSource]="campaigns()"
-                            [fields]="campaignFields"
-                            mode="CheckBox"
-                            [showDropDownIcon]="true"
-                            [showSelectAll]="true"
-                            [allowFiltering]="true"
-                            formControlName="campaigns"
-                            placeholder="Search Campaign"
-                          ></ejs-multiselect>
-                        </div>
-                      }
-                      <div class="col-lg-4 col-md-4 col-12">
-                        <label class="form-lable-update"><b>Date Range</b></label>
-                        <ejs-daterangepicker
-                          formControlName="dateRange"
-                          [firstDayOfWeek]="1"
-                          format="MM/dd/yyyy"
-                          strictMode="true"
-                          placeholder="Select a range"
-                        ></ejs-daterangepicker>
-                      </div>
-                      <div class="col-lg-2 col-md-2 col-12 align-self-end">
-                        <button
-                          ejs-button
-                          type="submit"
-                          class="btn custom-btn addstoreBtn py-2 reporting-apply-btn"
-                          [disabled]="loading()"
-                        >
-                          Apply
-                        </button>
-                      </div>
-                    </div>
-                  </form>
-                }
-                @if (activeTab() === 'campaignsummary') {
-                  <section class="reporting-dashboard-section">
-                    <h2>Donation Summary</h2>
-                    <div class="reporting-donation-grid">
-                      @for (card of donationCards(); track card) {
-                        <article class="reporting-donation-card" [ngClass]="card.tone">
-                          <span class="reporting-card-icon" aria-hidden="true"
-                            ><i [class]="card.icon" aria-hidden="true"></i></span
-                          ><strong>{{ card.value | currency: 'USD' }}</strong>
-                          <h3>{{ card.label }}</h3>
-                          <p>
-                            <b>{{ card.count }} gifts</b>
-                          </p>
-                        </article>
-                      }
-                    </div>
-                  </section>
-                }
-                <div class="tabel-data table-preview-box bg-transparent mt-3 px-2">
+@if(activeTab()==='newdonorlist'&&!loading()){
+@if(rows().length){
+@let stats=cohort();
+<section class="finance-kpis campaign-kpis donor-kpis" aria-label="Acquisition metrics">
+<article><i aria-hidden="true" class="bi bi-people"></i><div><h3>New Donors</h3><strong>{{stats.count|number}}</strong></div></article>
+<article><i aria-hidden="true" class="bi bi-gift"></i><div><h3>Donation Amount</h3><strong>{{stats.amount|currency:'USD'}}</strong></div></article>
+<article><i aria-hidden="true" class="bi bi-receipt"></i><div><h3>Total Gifts</h3><strong>{{rows().length|number}}</strong></div></article>
+<article><i aria-hidden="true" class="bi bi-calendar-heart"></i><div><h3>Avg. Gift Amount</h3><strong>{{stats.average|currency:'USD'}}</strong></div></article>
+</section>
+<p>Based on the first successful gift recorded for this organization. Earlier gifts may be missing from available history.</p>
+<div class="finance-charts campaign-charts">
+<section class="report-panel campaign-trend">
+<div class="campaign-line"><h3><i class="bi bi-graph-up-arrow" aria-hidden="true"></i> New Donor Acquisition Trend</h3>
+<div role="group" aria-label="Trend grouping">
+@for(mode of campaignIntervals;track mode){
+<button type="button" ejs-button [class]="campaignMode()===mode?'platform-action-primary':'platform-action-secondary'" [attr.aria-pressed]="campaignMode()===mode" [iconCss]="mode==='Auto'?'bi bi-magic':'bi bi-calendar3'" (click)="campaignMode.set(mode)">{{mode}}</button>}
+</div></div>
+@if(acquisitionTrend();as trend){
+<p>{{trend.unit}} first-time donors. @if(trend.unit==='Weekly'){Weeks start on the first selected date.}</p>
+<div class="campaign-plot" tabindex="0" role="region" aria-label="New donors over time">
+<div [style.min-width.px]="trend.bars.length*55">
+<ejs-chart [primaryXAxis]="newDonorAxis" [primaryYAxis]="{minimum:0,interval:cohort().count<6?1:undefined}" [tooltip]="{enable:true,format:'${point.x} · ${point.y}'}" [legendSettings]="{visible:false}" height="258px" width="100%">
+<e-series-collection><e-series [dataSource]="trend.bars" type="Column" xName="label" yName="total" fill="#9160ce" name="New donors" [cornerRadius]="{topLeft:5,topRight:5}"/></e-series-collection>
+</ejs-chart></div></div>
+<details><summary>View donor counts</summary>@for(bar of trend.bars;track bar.label){<div>{{bar.label}} · {{bar.total|number}}</div>}</details>
+}@else{<p role="status">Some transaction dates are unavailable or outside the selected period. The trend cannot be reconciled.</p>}
+
+</section>
+<section class="report-panel acquisition-groups">
+<h3><i class="bi bi-bar-chart" aria-hidden="true"></i> New Donors by Campaign</h3>
+<p>Each donor counts once, under their first campaign, even if it falls outside the selection.</p>
+<div tabindex="0" role="region" aria-label="First campaigns">
+@for(group of stats.groups;track $index){
+<div><b>{{group.name}}</b><span>{{group.count|number}} · {{group.count/stats.count|percent:'1.0-1'}}</span>
+<progress [value]="group.count" [max]="stats.count" [attr.aria-label]="group.name"></progress></div>}
+</div></section></div>
+}@else if(!statusMessage()&&!campaignsPending()){<p role="status">No new donors found for the selected campaigns and dates.</p>}
+}
+@if(activeTab()==='donorsummary'&&!loading()){
+@if(rows().length){
+@let metrics=donorStats();
+<section class="finance-kpis campaign-kpis donor-kpis" aria-label="Donor summary metrics">
+<article><i aria-hidden="true" class="bi bi-people"></i><div><h3>Total Donors</h3>
+<strong>{{(metrics.donors|number)??'—'}}</strong><small>Unique identified donors</small></div></article>
+<article><i aria-hidden="true" class="bi bi-gift"></i><div><h3>Total Donations</h3>
+<strong>{{(metrics.amount|currency:'USD')??'—'}}</strong>
+@if(metrics.gifts!==null){<small>{{metrics.gifts|number}} successful {{metrics.gifts===1?'gift':'gifts'}}</small>}</div></article>
+<article><i aria-hidden="true" class="bi bi-arrow-repeat"></i><div><h3>Recurring Donors</h3>
+<strong>{{(metrics.recurring|number)??'—'}}</strong><small>Donors with recurring gifts</small></div></article>
+<article><i aria-hidden="true" class="bi bi-star"></i><div><h3>New Donors</h3>
+<strong [class.platform-wait-inline]="acquisitionLoading()">{{acquisitionLoading()?'…':(newDonors()|number)??'—'}}</strong><small>First gift to this organization</small></div></article>
+</section>
+@if(metrics.unresolved){<p role="status">{{metrics.unresolved|number}} successful {{metrics.unresolved===1?'gift is':'gifts are'}} included in Total Donations only because donor identity is unavailable.</p>}
+@if(!acquisitionLoading()&&newDonors()===null){<p role="status">First-time donor history is unavailable for this selection.</p>}
+}@else if(!statusMessage()&&!campaignsPending()){<p role="status">No donation records found for these campaigns and dates.</p>}
+}
+
+@if(activeTab()==='campaignsummary'&&!loading()){
+@if(rows().length){
+@let summary=campaignMetrics();
+<section aria-label="Donation Summary" class="finance-kpis campaign-kpis">
+@for(card of summary.cards;track card.label){
+<article><i aria-hidden="true" [class]="'bi bi-'+card.icon" [style.color]="card.color"></i>
+<div><h3>{{card.label}}</h3><strong>{{card.value|currency:'USD'}}</strong>
+<small>{{card.count|number}} {{card.count===1?'gift':'gifts'}} @if(card.share!==null){ · {{card.share|percent:'1.1-1'}}}</small></div></article>}
+</section>
+<div class="finance-charts campaign-charts">
+<section class="report-panel">
+<h3><i aria-hidden="true" class="bi bi-pie-chart"></i> Donation Breakdown</h3>
+<p>Distribution of donations by donation type.</p>
+<div class="channel-summary">
+@if(summary.ring){<div class="channel-ring" [style.background]="summary.ring"><div><strong>{{summary.all.value|currency:'USD'}}</strong>{{summary.all.count|number}} {{summary.all.count===1?'gift':'gifts'}}</div></div>}
+@else{<p>Shares are unavailable for zero or negative totals.</p>}
+<div class="campaign-legend">
+@for(part of summary.segments;track part.label){
+<button ejs-button type="button" class="platform-action-secondary" [attr.aria-pressed]="giftType()===part.label" (click)="filterGifts(giftType()===part.label?'':part.label)" [attr.aria-label]="'Filter transactions by '+part.label" >
+<i class="bi bi-circle-fill" [style.color]="part.color"></i>
+<span>{{part.label}} Donations<strong>{{part.value|currency:'USD'}}</strong>
+<small>{{part.count|number}} {{part.count===1?'gift':'gifts'}} @if(part.share!==null){ · {{part.share|percent:'1.1-1'}}}</small></span></button>}
+</div></div>
+<div class="campaign-average">Average Donation <strong>{{summary.average|currency:'USD'}}</strong></div>
+</section>
+<section class="report-panel campaign-trend">
+<div class="campaign-line"><h3><i class="bi bi-graph-up-arrow" aria-hidden="true"></i> Fundraising Trend</h3>
+<div role="group" aria-label="Trend grouping">
+@for(mode of campaignIntervals;track mode){
+<button type="button" ejs-button [class]="campaignMode()===mode?'platform-action-primary':'platform-action-secondary'" [attr.aria-pressed]="campaignMode()===mode" [iconCss]="mode==='Auto'?'bi bi-magic':'bi bi-calendar3'" (click)="campaignMode.set(mode)">{{mode}}</button>}
+</div></div>
+@if(giftTrend();as trend){
+<p>{{trend.unit}} donation amounts in USD. @if(trend.unit==='Weekly'){Weeks start on the first selected date.}</p>
+<div class="campaign-plot" tabindex="0" role="region" aria-label="Donation amounts over time">
+<div [style.min-width.px]="trend.bars.length*55">
+<ejs-chart [primaryXAxis]="newDonorAxis" [primaryYAxis]="{labelFormat:'c0'}" [tooltip]="{enable:true,format:'${point.x} · ${point.y}'}" [legendSettings]="{visible:false}" height="258px" width="100%">
+<e-series-collection><e-series [dataSource]="trend.bars" type="Column" xName="label" yName="total" fill="#9160ce" name="Donations" [cornerRadius]="{topLeft:5,topRight:5}"/></e-series-collection>
+</ejs-chart></div></div>
+<details><summary>View trend amounts</summary>@for(bar of trend.bars;track bar.label){<div>{{bar.label}} · {{bar.total|currency:'USD'}}</div>}</details>
+}@else{<p role="status">Some transaction dates are unavailable or outside the selected period. The trend cannot be reconciled.</p>}
+</section></div>
+}@else if(!statusMessage()&&!campaignsPending()){<p role="status">No donations found for this campaign and date range.</p>}
+}
+
+                <div class="tabel-data table-preview-box bg-transparent mt-3 px-2" [class.report-panel]="giftReport()">
+@if(activeTab()==='donorsummary'){
+<h3><i class="bi bi-person-lines-fill" aria-hidden="true"></i> Donor Donation Records</h3>
+<p>Individual transactions across payment statuses. The cards count successful gifts. Excel includes every matching page.</p>
+}
+@if(activeTab()==='campaignsummary'){
+<h3><i class="bi bi-table" aria-hidden="true"></i> Donation Transactions</h3>
+<p>Individual donations for the applied campaign and dates. Excel includes all matching pages.</p>
+}
                   @if (activeTab() === 'newdonorlist') {
-                    <h3 class="reporting-grid-title">Transactions from New Donors</h3>
+                    <h3 class="reporting-grid-title">Transactions from New Donors</h3><p>All successful gifts from these donors within the selected campaigns and dates. Excel includes every matching page.</p>
                   }
                   <div
                     class="table-top-btns d-flex justify-content-start flex-wrap event-list-toolbar"
                   >
-                    @if (activeTab() === 'donorsummary') {
-                      <app-search
-                        [grid]="grid"
-                        [isFromReport]="true"
-                        [isForPayType]="true"
-                        [hideExportButon]="true"
-                        (selectPayType)="selectPayType($event)"
-                      ></app-search>
+                    @if(giftReport()){
+<label class="input-search-box"><span class="sr-only">Search donation records</span><i class="bi bi-search platform-search-icon" aria-hidden="true"></i>
+<ejs-textbox class="searchtext" [htmlAttributes]="{'aria-label':'Search donation records'}" [placeholder]="activeTab()!=='campaignsummary'?'Search donors by name or email…':'Search records…'" [value]="giftSearch()" (input)="filterGifts(giftType(),$event.value||'')" [showClearButton]="true"/></label>
+<div class="gift-filter"><ejs-dropdownlist aria-label="Donation type" [dataSource]="giftOptions" [value]="giftType()||giftOptions[0]" (change)="filterGifts($any($event.value))"/></div>
                     } @else {
-                      <label class="campaign-search web-search-box">
+                      <label class="input-search-box">
                         <span class="sr-only">Search {{ activeLabel() }}</span>
+                        <i class="bi bi-search platform-search-icon" aria-hidden="true"></i>
                         <ejs-textbox
                           class="searchtext"
                           type="text"
-                          [placeholder]="'Search ' + activeLabel() + '…'"
+                          placeholder="Search records…"
                           (input)="search($any($event.event))"
                           [showClearButton]="true"
                         ></ejs-textbox>
-                        <span aria-hidden="true"></span>
                       </label>
                     }
+                      <button
+                        ejs-button
+                        type="button"
+                        class="btn custom-btn pinkBtn excel-btn platform-action-secondary"
+                        (click)="exportExcel()" [attr.aria-busy]="exportingGifts()"
+                        [disabled]="giftReport()?exportingGifts()||!filteredRows().length:!rows().length"
+                      >
+                        <i class="bi bi-file-earmark-excel-fill" aria-hidden="true"></i>
+                        {{exportingGifts()?'Preparing Excel…':'Excel Export'}}
+                      </button>
                   </div>
+@if(giftReport()&&rows().length){
+<p role="status">{{filteredRows().length|number}} of {{rows().length|number}} transactions @if(!filteredRows().length){ · No matching records.}
+@if(giftType()||giftSearch()){<button type="button" ejs-button class="platform-action-secondary" iconCss="bi bi-arrow-counterclockwise" (click)="filterGifts('','')">Clear filters</button>}</p>}
                   @if (loading()) {
-                    <div class="reporting-loading">Loading report data...</div>
+                    <div class="platform-wait" role="status">Loading report data...</div>
                   }
                   @if (!loading()) {
-                    <div class="table-responsive table-shield-box">
+                    <div class="table-responsive table-shield-box" [class.platform-grid-scroll-frame]="giftReport()">
                       <ejs-grid
                         #grid
                         id="Grid"
@@ -982,7 +978,7 @@
                         [allowSelection]="false"
                         [enableHover]="false"
                         [allowExcelExport]="true"
-                        [columns]="reportGridColumns()"
+                        [columns]="reportGridColumns()" (queryCellInfo)="markGift($event)"
                         [sortSettings]="reportDefaultSort()"
                         [aggregates]="reportGridAggregates()"
                       >
@@ -990,40 +986,6 @@
                     </div>
                   }
                 </div>
-                @if (activeTab() === 'newdonorlist') {
-                  <section class="reporting-dashboard-section">
-                    <h2>New Donors Monthly Trend</h2>
-                    @if (newDonorTrend().length) {
-                      <ejs-chart
-                        [primaryXAxis]="newDonorAxis"
-                        [primaryYAxis]="revenueAmountAxis"
-                        [tooltip]="mailChartTooltip"
-                      >
-                        <e-series-collection
-                          ><e-series
-                            [dataSource]="newDonorTrend()"
-                            type="Spline"
-                            xName="label"
-                            yName="total"
-                            name="New Donors"
-                            [width]="2"
-                            [marker]="{ visible: true, width: 10, height: 10 }"
-                          ></e-series
-                        ></e-series-collection>
-                      </ejs-chart>
-                    } @else {
-                      <p role="status">
-                        {{
-                          newDonorTrendLoading()
-                            ? 'Loading data...'
-                            : newDonorTrendError()
-                              ? 'Unable to load new donor trend.'
-                              : 'No Data Found'
-                        }}
-                      </p>
-                    }
-                  </section>
-                }
               </div>
             }
           </div>

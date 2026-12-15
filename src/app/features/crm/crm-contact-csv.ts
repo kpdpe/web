@@ -50,11 +50,14 @@ export function validateContactCsv(content: string): void {
     throw new Error("The selected CSV file has an unclosed quoted field.");
   row.push(value.trim());
   rows.push(row);
-  const headers = rows.shift() ?? [];
+  // Match the API's case-insensitive header lookup without changing the upload.
+  const headers = (rows.shift() ?? []).map((header) => header.toLowerCase());
+  if (headers.includes("") || new Set(headers).size !== headers.length)
+    throw new Error("CSV headers must be nonempty and unique.");
   const records = rows.filter((record) => record.some((field) => field.length));
   if (!records.length)
     throw new Error("The selected CSV file has no records to import.");
-  const emailIndex = headers.indexOf("Email");
+  const emailIndex = headers.indexOf("email");
   if (emailIndex < 0)
     throw new Error("Email field is required in the CSV file.");
   if (records.some((record) => !record[emailIndex]))

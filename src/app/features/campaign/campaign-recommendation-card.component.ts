@@ -1,3 +1,5 @@
+import { campaignIntervals } from './campaign-giving-policy';
+import { intervalLabels } from '../../shared/intake-editor/donation-intervals';
 import { RecommendationImageComponent } from '../../shared/image-field/recommendation-image.component';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
@@ -43,6 +45,8 @@ export class CampaignRecommendationCardComponent {
     // Preserve asynchronously generated artwork for publication and the completion card.
     Object.assign(this.campaign, image);
   }
+  readonly campaignIntervals = campaignIntervals;
+  readonly intervalLabels = intervalLabels;
   readonly campaignDrawing = campaignDrawing;
   readonly campaignTiers = campaignTiers;
   readonly campaignGivingLabel = campaignGivingLabel;

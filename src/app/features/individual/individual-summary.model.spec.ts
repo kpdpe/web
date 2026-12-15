@@ -59,3 +59,15 @@ describe('individual monetary totals', () => {
     expect(recordAmountTotal([{ pledge_amount: '500' }, { pledge_amount: 25 }, {}, { pledge_amount: 'invalid' }], 'pledge_amount')).toBe(525);
   });
 });
+
+
+it('includes recent UTC donations without offsets and excludes actual future donations', () => {
+  const entries = givingEntries([
+    { transactiondate: '2026-11-11T20:18:04', giveamount: 5 },
+    { transactiondate: '2026-11-11T23:00:00', giveamount: 100 },
+  ]);
+  const summary = givingSummary(entries, 3, new Date('2026-11-11T22:00:00Z'));
+  expect(summary.total).toBe(5);
+  expect(summary.recent[0].date?.toISOString()).toBe('2026-11-11T20:18:04.000Z');
+});
+

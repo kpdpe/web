@@ -1,3 +1,5 @@
+import { inject as injectVisibility } from '@angular/core';
+import { OperationsAccessService as VisibilityService } from '../../core/auth/operations-access.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { firstValueFrom, map } from 'rxjs';
 import { GivingOverview } from './giving-dashboard.model';
@@ -62,6 +64,7 @@ import { GivingRecord, givingAttention, givingStatus } from './platform-giving.m
   styleUrl: './platform-giving.page.css',
 })
 export class PlatformGivingPage {
+  readonly moduleVisibility = injectVisibility(VisibilityService);
   private readonly operations = inject(OperationsService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);

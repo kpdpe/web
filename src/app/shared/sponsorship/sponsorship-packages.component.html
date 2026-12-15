@@ -5,7 +5,7 @@
   <p role="status" [class.e-error]="failed()">{{ message() }}</p>
 }
 @if (busy()) {
-  <p role="status">Loading or saving packages…</p>
+  <p role="status" class="platform-wait">Loading or saving packages…</p>
 }
 @if (editing()) {
   <ng-container [ngTemplateOutlet]="eventSelector" />
@@ -21,9 +21,9 @@
               ejs-button
               [disabled]="busy()"
               type="button"
-              class="btn custom-btn py-2 px-3"
+              class="btn custom-btn py-2 px-3 platform-action-forward"
               (click)="save()"
-            >
+             iconCss="bi bi-save">
               {{ packageId ? 'Update Sponsorship Package' : 'Save Sponsorship Package' }}
             </button>
           </div>
@@ -122,7 +122,7 @@
                               ejs-button
                               [disabled]="busy()"
                               type="button"
-                              class="btn custom-btn w-auto py-2 px-3"
+                              class="btn custom-btn w-auto py-2 px-3 platform-action-secondary"
                               (click)="showIcons.set(!showIcons())"
                             >
                               <i class="bi bi-image me-1"></i> Change Icon
@@ -138,7 +138,7 @@
                                   ejs-button
                                   [disabled]="busy()"
                                   type="button"
-                                  class="btn btn-light me-1 mb-1"
+                                  class="btn btn-light me-1 mb-1 platform-action-secondary"
                                   [class.active]="formValue().icon === icon.Url"
                                   [attr.aria-label]="icon.ImageTypeID"
                                   [attr.aria-pressed]="formValue().icon === icon.Url"
@@ -440,36 +440,34 @@
               <div class="col-12 mb-3">
                 <div class="card border rounded-3">
                   <div class="card-body">
-                    <h5 class="sub-title ps-maintitle mt-20">Included raffle tickets</h5>
-                    <p>Optionally include raffle bundles with each sponsorship package. Event-level entries enter the whole raffle; prize-level entries require a prize. Entries are issued after payment.</p>
-                    @if (raffleLoading()) { <p role="status">Loading prizes and bundles…</p> }
-                    @if (raffleError()) {
-                      <p role="alert">{{ raffleError() }}</p>
-                      <button ejs-button type="button" (click)="loadRaffleOptions()">Retry</button>
-                    } @else if (!raffleLoading()) {
-                      @if (raffleNeedsPrize() && !rafflePrizes().length) { <p>No available raffle prizes for this event.</p> }
-                      @if (!raffleBundles().length) { <p>No available raffle bundles. You can save this sponsorship without raffle benefits.</p> }
-                      @if (eventType === 'raffle') {
-                        <a [routerLink]="supportRoute(['/raffle/edit', eventId])" fragment="raffle-bundles" (click)="manageBundles.emit()">Manage raffle bundles in Information</a>
-                        @if (raffleNeedsPrize()) { <a [routerLink]="supportRoute(['/raffle', eventId, 'prizes'])">Manage raffle prizes</a> }
+                    @if (supportsRaffleBenefits) {
+                      <h5 class="sub-title ps-maintitle mt-20">Included raffle tickets</h5>
+                      <p>Choose the prize and ticket bundle included with each sponsorship package. Entries are issued after payment.</p>
+                      @if (raffleLoading()) { <p role="status" class="platform-wait">Loading prizes and bundles…</p> }
+                      @if (raffleError()) {
+                        <p role="alert">{{ raffleError() }}</p>
+                        <button ejs-button type="button" (click)="loadRaffleOptions()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">Retry</button>
+                      } @else if (!raffleLoading()) {
+                        @if (!rafflePrizes().length) { <p>No available raffle prizes for this event. You can add a configured bundle, but an open prize with available quantity is required before saving an allocation.</p> }
+                        @if (!raffleBundles().length) { <p role="alert">This event needs an available raffle ticket bundle before a sponsorship package can be saved. Configure bundles in the event's raffle settings.</p> }
+                        @for (allocation of raffleAllocations.controls; track allocation; let i = $index) {
+                          <div class="row g-3 mb-3" [formGroup]="allocation">
+                            <div class="col-md-4"><label [for]="'raffle-prize-' + i">Prize</label>
+                              <ejs-dropdownlist [id]="'raffle-prize-' + i" formControlName="prize_id" [dataSource]="rafflePrizes()" [fields]="prizeFields" placeholder="Select prize" [allowFiltering]="true" />
+                            </div>
+                            <div class="col-md-4"><label [for]="'raffle-bundle-' + i">Ticket bundle</label>
+                              <ejs-dropdownlist [id]="'raffle-bundle-' + i" formControlName="bundle_id" [dataSource]="raffleBundles()" [fields]="bundleFields" placeholder="Select bundle" />
+                            </div>
+                            <div class="col-md-4"><label [for]="'raffle-quantity-' + i">Bundles per package</label>
+                              <ejs-numerictextbox [id]="'raffle-quantity-' + i" formControlName="bundle_quantity" [min]="1" [decimals]="0" format="n0" />
+                            </div>
+                            <div class="col-12">{{ raffleEntryCount(i) }} raffle entries per package
+                              <button ejs-button type="button" cssClass="e-danger platform-action-secondary" [disabled]="busy()" (click)="raffleAllocations.removeAt(i)" [attr.aria-label]="'Remove raffle allocation ' + (i + 1)"><i class="bi bi-trash2" aria-hidden="true"></i></button>
+                            </div>
+                          </div>
+                        }
+                        <button ejs-button type="button" class="btn custom-btn platform-action-forward" [disabled]="!canAddRaffleBundle()" (click)="addRaffleBundle()" iconCss="bi bi-plus-lg">Add raffle bundle</button>
                       }
-                      @for (allocation of raffleAllocations.controls; track allocation; let i = $index) {
-                        <div class="row g-3 mb-3" [formGroup]="allocation">
-                          @if (raffleNeedsPrize()) { <div class="col-md-4"><label [for]="'raffle-prize-' + i">Prize</label>
-                            <ejs-dropdownlist [id]="'raffle-prize-' + i" formControlName="prize_id" [dataSource]="rafflePrizes()" [fields]="prizeFields" placeholder="Select prize" [allowFiltering]="true" />
-                          </div> }
-                          <div class="col-md-4"><label [for]="'raffle-bundle-' + i">Ticket bundle</label>
-                            <ejs-dropdownlist [id]="'raffle-bundle-' + i" formControlName="bundle_id" [dataSource]="raffleBundles()" [fields]="bundleFields" placeholder="Select bundle" />
-                          </div>
-                          <div class="col-md-4"><label [for]="'raffle-quantity-' + i">Bundles per package</label>
-                            <ejs-numerictextbox [id]="'raffle-quantity-' + i" formControlName="bundle_quantity" [min]="1" [decimals]="0" format="n0" />
-                          </div>
-                          <div class="col-12">{{ raffleEntryCount(i) }} raffle entries per package
-                            <button ejs-button type="button" cssClass="e-danger" [disabled]="busy()" (click)="raffleAllocations.removeAt(i)" [attr.aria-label]="'Remove raffle allocation ' + (i + 1)"><i class="bi bi-trash2" aria-hidden="true"></i></button>
-                          </div>
-                        </div>
-                      }
-                      <button ejs-button type="button" class="btn custom-btn" [disabled]="busy() || (raffleNeedsPrize() && !rafflePrizes().length) || !raffleBundles().length" (click)="addRaffleBundle()">Add raffle bundle</button>
                     }
                     <h5 class="sub-title ps-maintitle mt-20">Package Benefits</h5>
 
@@ -493,7 +491,7 @@
                                 <button
                                   ejs-button
                                   type="button"
-                                  class="benefit-move"
+                                  class="benefit-move platform-action-secondary"
                                   [disabled]="busy() || i === 0"
                                   [attr.aria-label]="'Move benefit ' + (i + 1) + ' up'"
                                   (click)="moveBenefit(i, -1)"
@@ -503,7 +501,7 @@
                                 <button
                                   ejs-button
                                   type="button"
-                                  class="benefit-move"
+                                  class="benefit-move platform-action-secondary"
                                   [disabled]="busy() || i === form.controls.benefits.length - 1"
                                   [attr.aria-label]="'Move benefit ' + (i + 1) + ' down'"
                                   (click)="moveBenefit(i, 1)"
@@ -524,7 +522,7 @@
                                 ejs-button
                                 [disabled]="busy() || form.controls.benefits.length <= 1"
                                 type="button"
-                                class="btn custom-btn pinkBtn p-2"
+                                class="btn custom-btn pinkBtn p-2 platform-action-secondary"
                                 [attr.aria-label]="'Remove benefit ' + (i + 1)"
                                 [attr.title]="'Remove benefit ' + (i + 1)"
                                 (click)="removeBenefit(i)"
@@ -539,7 +537,7 @@
                           ejs-button
                           [disabled]="busy()"
                           type="button"
-                          class="btn custom-btn py-2 mt-2"
+                          class="btn custom-btn py-2 mt-2 platform-action-forward"
                           (click)="addBenefit()"
                         >
                           <i class="bi bi-plus-lg me-1"></i>
@@ -675,7 +673,7 @@
               <button
                 ejs-button
                 type="button"
-                class="btn btn-search-icon"
+                class="btn btn-search-icon platform-action-secondary"
                 aria-label="Search sponsorship packages"
                 (click)="packageGrid.search(searchTerm())"
               >
@@ -687,10 +685,10 @@
         <button
           ejs-button
           type="button"
-          class="btn custom-btn addstoreBtn py-2 mb-3"
+          class="btn custom-btn addstoreBtn py-2 mb-3 platform-action-forward"
           [disabled]="busy() || !eventId"
           (click)="startNew()"
-        >
+         iconCss="bi bi-plus-lg">
           Add Sponsorship Package
         </button>
       </div>
@@ -784,7 +782,7 @@
                     <button
                       ejs-button
                       type="button"
-                      class="btn-apply editbtn"
+                      class="platform-grid-icon-action btn-apply editbtn platform-action-secondary"
                       title="Edit Sponsorship Package"
                       aria-label="Edit Sponsorship Package"
                       [disabled]="busy()"
@@ -795,7 +793,7 @@
                     <button
                       ejs-button
                       type="button"
-                      class="btn btn-apply deleteBtnList btn-trash-action p-0"
+                      class="platform-grid-icon-action btn btn-apply deleteBtnList btn-trash-action p-0 platform-action-stop"
                       title="Delete Sponsorship Package"
                       aria-label="Delete Sponsorship Package"
                       [disabled]="busy()"

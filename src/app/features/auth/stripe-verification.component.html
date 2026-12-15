@@ -1,11 +1,19 @@
 <link rel="stylesheet" href="/assets/web-source/css/public-pages.css" />
 @if (isLoading()) {
-  <p class="container-new" role="status">Verifying onboarding…</p>
+  <section class="onboarding-verification-state" role="status" aria-live="polite">
+    <div class="platform-panel onboarding-verification-message">
+      <span class="onboarding-verification-spinner" aria-hidden="true"></span>
+      <h1>Verifying onboarding…</h1>
+      <p>Please wait while we confirm your account setup.</p>
+    </div>
+  </section>
 }
 @if (errorMessage()) {
-  <div class="container-new">
-    <p role="alert" class="e-error">{{ errorMessage() }}</p>
-    <button ejs-button type="button" (click)="retry()" [disabled]="isLoading()">Retry</button>
+  <div class="onboarding-verification-state">
+    <div class="platform-panel onboarding-verification-message">
+      <p role="alert" class="e-error">{{ errorMessage() }}</p>
+      <button ejs-button type="button" (click)="retry()" [disabled]="isLoading()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">Retry</button>
+    </div>
   </div>
 }
 @if (isReady()) {
@@ -44,12 +52,12 @@
           <button
             ejs-button
             type="button"
-            class="onboarding-action onboarding-action-primary"
+            class="onboarding-action onboarding-action-primary platform-action-secondary"
             (click)="goToManagementConsole()"
           >
             <i class="bi bi-columns-gap" aria-hidden="true"></i>Management Console
           </button>
-          <button ejs-button type="button" class="onboarding-action" (click)="goToHomePage()">
+          <button ejs-button type="button" class="onboarding-action platform-action-secondary" (click)="goToHomePage()">
             <i class="bi bi-house" aria-hidden="true"></i>Home Page
           </button>
         </div>
@@ -61,7 +69,7 @@
           <button
             ejs-button
             type="button"
-            class="onboarding-action"
+            class="onboarding-action platform-action-secondary"
             (click)="downloadPoster()"
             [disabled]="!posterUrl() || downloading()"
             aria-describedby="onboarding-download-status"
@@ -71,7 +79,7 @@
           <button
             ejs-button
             type="button"
-            class="onboarding-action"
+            class="onboarding-action platform-action-secondary"
             (click)="downloadQrCode()"
             [disabled]="!qrCodeUrl() || downloading()"
             aria-describedby="onboarding-download-status"
@@ -81,7 +89,7 @@
         </div>
         <div id="onboarding-download-status" role="status">
           @if (downloading()) {
-            <p>Preparing your download�</p>
+            <p>Preparing your download&hellip;</p>
           }
           @if (!posterUrl()) {
             <p>The poster is not available yet.</p>

@@ -1,3 +1,6 @@
+import { postalCodeValidator, postalCodeError, updatePostalCode } from '../../shared/address-fields/postal-code-validator';
+import { normalizeState, usStates } from '../../shared/address-fields/address-options';
+import { ComboBoxModule } from '@syncfusion/ej2-angular-dropdowns';
 import { channelSupportNavigation } from '../../core/auth/channel-support-navigation';
 import { CAMPAIGN_EDITOR_CONTEXT } from '../../core/auth/campaign-editor-context';
 import { CampaignSupportBannerComponent } from '../../core/auth/campaign-support-banner.component';
@@ -22,7 +25,7 @@ import { objectFromApi, StoreOrder, StoreService } from './store.service';
 
 @Component({
   selector: 'app-store-order-edit-page',
-  imports: [CampaignSupportBannerComponent,
+  imports: [CampaignSupportBannerComponent, ComboBoxModule,
     GridModule,
     CurrencyPipe,
     StoreGuideComponent,
@@ -64,11 +67,18 @@ export class StoreOrderEditPage implements OnInit {
     email: ['', [Validators.required, Validators.email]],
     shippingAddress: ['', [Validators.required, Validators.pattern(/\S/)]],
     state: ['', Validators.required],
-    postal_code: ['', [Validators.required, Validators.pattern(/(^\d{5}$)|(^\d{5}-\d{4}$)/)]],
+    postal_code: ['', [Validators.required, postalCodeValidator]],
     phoneNumber: ['', [Validators.required, Validators.minLength(10)]],
     tracking_number: [''],
     notes: [''],
   });
+
+  readonly states = usStates;
+  readonly stateFields = { text: 'name', value: 'code' };
+  get postalError(): string { return postalCodeError(this.orderForm.controls.postal_code); }
+  onPostalInput(event: { value?: string | null }): void {
+    updatePostalCode(this.orderForm.controls.postal_code, event.value);
+  }
 
   ngOnInit(): void {
     this.orderId = stringValue(this.route.snapshot.paramMap.get('orderid'));
@@ -134,10 +144,10 @@ export class StoreOrderEditPage implements OnInit {
         this.loading.set(false);
         this.orderForm.patchValue({
           storefront_order_id: stringValue(order.storefront_order_id ?? order.order_id ?? order.id),
-          status_state: stringValue(order.status_state ?? order.status),
+          status_state: normalizeState(order.status_state ?? order.status),
           payer_name: stringValue(order.name_address?.name ?? order.payer_name ?? order.name),
           shippingAddress: stringValue(order.name_address?.address?.street_1),
-          state: stringValue(order.name_address?.address?.state),
+          state: normalizeState(order.name_address?.address?.state),
           postal_code: stringValue(order.name_address?.address?.postal_code),
           phoneNumber: stringValue(order.name_address?.phone),
           tracking_number: stringValue(order.tracking_number),

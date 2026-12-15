@@ -4,10 +4,10 @@
     <ng-content />
     <div class="platform-campaign-filter"><label for="campaign-overview-period">Reporting period</label><ejs-dropdownlist id="campaign-overview-period" width="100%" [dataSource]="periods" [fields]="fields" [value]="months()" (change)="selectPeriod($event.value)" /></div>
     <div class="platform-campaign-filter"><label for="campaign-overview-currency">Amount currency</label><ejs-dropdownlist id="campaign-overview-currency" width="100%" placeholder="No recorded currencies" [dataSource]="currencies()" [value]="currency()" [enabled]="!loading() && currencies().length > 0" (change)="selectCurrency($event.value)" /></div>
-    <button ejs-button cssClass="e-primary" type="button" [disabled]="loading()" (click)="retry()">{{ loading() ? 'Refreshing…' : 'Refresh' }}</button>
+    <button ejs-button cssClass="e-primary platform-action-secondary" type="button" [disabled]="loading()" (click)="retry()" iconCss="bi bi-arrow-clockwise">{{ loading() ? 'Refreshing…' : 'Refresh' }}</button>
   </div>
-  @if (loading()) { <p role="status">Loading campaign reporting…</p> }
-  @if (error()) { <div class="platform-campaign-report-error" role="alert"><strong>Campaign reporting is unavailable</strong><p>{{ error() }}</p><button ejs-button type="button" (click)="retry()">Retry reporting</button></div> }
+  @if (loading()) { <p role="status" class="platform-wait">Loading campaign reporting…</p> }
+  @if (error()) { <div class="platform-campaign-report-error" role="alert"><strong>Campaign reporting is unavailable</strong><p>{{ error() }}</p><button ejs-button type="button" (click)="retry()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">Retry reporting</button></div> }
   @if (snapshot(); as data) {
     <app-operations-summary [cards]="cards()" />
     <p class="platform-reporting-scope">Period totals include Campaigns and General Funds. Currency applies to amounts; donation counts and current inventory include all currencies.</p>
@@ -49,8 +49,8 @@
     </div>
     <details class="platform-reporting-details"><summary>Operational health</summary><app-operations-health [organizationId]="organizationId()" channel="campaign" /></details>
     <nav class="platform-channel-grid-actions" aria-label="Investigate campaign records">
-      <a ejs-button routerLink="/operations/campaigns/all" queryParamsHandling="preserve">Browse Campaigns &amp; General Funds</a>
-      <a ejs-button routerLink="/operations/campaigns/support" queryParamsHandling="preserve">Open Admin Support</a>
+      <a ejs-button routerLink="/operations/campaigns/all" queryParamsHandling="preserve" iconCss="bi bi-flag" class="platform-action-primary">Browse Campaigns &amp; General Funds</a>
+      <a ejs-button routerLink="/operations/campaigns/support" queryParamsHandling="preserve" iconCss="bi bi-chat-dots" class="platform-action-primary">Open Admin Support</a>
     </nav>
     <details class="platform-reporting-details">
       <summary>Reporting Details ⓘ</summary>

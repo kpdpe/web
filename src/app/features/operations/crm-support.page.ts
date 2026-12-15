@@ -1,3 +1,7 @@
+import { inject as injectVisibility } from '@angular/core';
+import { OperationsAccessService as VisibilityService } from '../../core/auth/operations-access.service';
+import { permits, routeAllowed } from '../../core/auth/operations-modules';
+import { EmailHealthComponent } from '../../shared/email-deliverability/email-health.component';
 import { CrmWorkspaceNavigationComponent } from './crm-workspace-navigation.component';
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
@@ -21,7 +25,7 @@ import { CrmCurrencyTotal, CrmInventory, CrmOverview, PlatformCrmContact } from 
 
 @Component({
   selector: 'app-crm-support-page',
-  imports: [CrmWorkspaceNavigationComponent, RouterLink, FormsModule, DatePipe, DecimalPipe, ButtonModule, TextBoxModule, GridModule,
+  imports: [EmailHealthComponent, CrmWorkspaceNavigationComponent, RouterLink, FormsModule, DatePipe, DecimalPipe, ButtonModule, TextBoxModule, GridModule,
     TabModule, DatePickerModule, DropDownListModule, AccumulationChartModule, AccountWorkspaceHeaderComponent,
     ManagementBannerComponent],
   providers: [PieSeriesService, AccumulationTooltipService, AccumulationLegendService],
@@ -29,6 +33,7 @@ import { CrmCurrencyTotal, CrmInventory, CrmOverview, PlatformCrmContact } from 
   styleUrl: './crm-support.page.css',
 })
 export class CrmSupportPage {
+  readonly moduleVisibility = injectVisibility(VisibilityService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly service = inject(CrmSupportService);
@@ -36,15 +41,16 @@ export class CrmSupportPage {
   private readonly access = inject(OperationsAccessService);
   readonly allowed = computed(() => {
     const access = this.access.access();
-    return access.allowed && (access.is_platform_operator || access.can_delegate);
+    return permits(access, 'CRM');
   });
+  readonly canManageEmail = computed(() => this.access.access().is_platform_operator);
   readonly tabs = [
     { text: 'Overview', iconCss: 'bi bi-bar-chart' },
     { text: 'All Contacts', iconCss: 'bi bi-people' },
     { text: 'Admin Support', iconCss: 'bi bi-life-preserver' },
   ];
   readonly detailTabs = ['Overview', 'Donations', 'Communications', 'Tasks', 'Notes'].map(text => ({ text }));
-  readonly view = signal(0);
+  readonly view = signal(6);
   readonly organization = signal('');
   readonly overview = signal<CrmOverview | null>(null);
   readonly inventory = signal<CrmInventory | null>(null);
@@ -75,8 +81,11 @@ export class CrmSupportPage {
 
   constructor() {
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe(params => {
-      this.view.set(Math.max(0, ['overview', 'contacts', 'support', 'groups', 'communications', 'activity'].indexOf(params.get('view') ?? 'overview')));
+      this.view.set(Math.max(0, ['overview', 'contacts', 'support', 'groups', 'communications', 'activity', 'outreach', 'social'].indexOf(params.get('view') ?? 'overview')));
       this.organization.set(params.get('organization') ?? '');
+      if ((this.activeWorkspace === 'outreach' || this.activeWorkspace === 'social') && this.organization()) {
+        void this.router.navigate(['/operations/crm', this.organization(), this.activeWorkspace === 'social' ? 'socialplatforms' : 'email-marketing'], { replaceUrl: true });
+      }
     });
     effect(onCleanup => {
       const allowed = this.allowed();
@@ -138,10 +147,10 @@ export class CrmSupportPage {
   selectView(index: number): void {
     void this.router.navigate([], { relativeTo: this.route, queryParams: { view: ['overview', 'contacts', 'support'][index] }, queryParamsHandling: 'merge' });
   }
-  get activeWorkspace(): string { return ['overview', 'contacts', 'activity', 'groups', 'communications', 'activity'][this.view()] ?? 'contacts'; }
+  get activeWorkspace(): string { return ['overview', 'contacts', 'activity', 'groups', 'communications', 'activity', 'outreach', 'social'][this.view()] ?? 'contacts'; }
   chooseOrganization(id: string): void {
-    if (id && this.view() >= 2 && this.pendingPath === null) {
-      const path = this.activeWorkspace === 'groups' ? 'contact-groups' : this.activeWorkspace === 'communications' ? 'email-marketing' : 'activity';
+    if (id && this.view() >= 1 && this.pendingPath === null) {
+      const path = this.activeWorkspace === 'social' ? 'socialplatforms' : this.activeWorkspace === 'contacts' ? 'contacts' : this.activeWorkspace === 'groups' ? 'contact-groups' : (this.activeWorkspace === 'communications' || this.activeWorkspace === 'outreach') ? 'email-marketing' : 'activity';
       void this.router.navigate(['/operations/crm', id, path]);
       return;
     }

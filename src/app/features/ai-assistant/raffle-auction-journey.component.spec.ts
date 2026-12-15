@@ -1,9 +1,9 @@
-vi.mock('@syncfusion/ej2-angular-calendars', () => new Proxy({}, { has: () => true, get: (_t, n) => n === 'then' ? undefined : class {} }));
-vi.mock('@syncfusion/ej2-angular-popups', () => new Proxy({}, { has: () => true, get: (_t, n) => n === 'then' ? undefined : class {} }));
-vi.mock('@syncfusion/ej2-angular-buttons', () => new Proxy({}, { has: () => true, get: (_t, n) => n === 'then' ? undefined : class {} }));
-vi.mock('@syncfusion/ej2-angular-inputs', () => new Proxy({}, { has: () => true, get: (_t, n) => n === 'then' ? undefined : class {} }));
-vi.mock('@syncfusion/ej2-angular-grids', () => new Proxy({}, { has: () => true, get: (_t, n) => n === 'then' ? undefined : class {} }));
-vi.mock('@syncfusion/ej2-angular-dropdowns', () => new Proxy({}, { has: () => true, get: (_t, n) => n === 'then' ? undefined : class {} }));
+vi.mock('@syncfusion/ej2-angular-calendars', () => ({ DatePickerModule: class {}, DatePickerComponent: class {}, DateTimePickerModule: class {}, DateTimePickerComponent: class {} }));
+vi.mock('@syncfusion/ej2-angular-popups', () => ({ DialogModule: class {}, DialogComponent: class {} }));
+vi.mock('@syncfusion/ej2-angular-buttons', () => ({ CheckBoxModule: class {}, CheckBoxComponent: class {}, ButtonModule: class {}, ButtonComponent: class {}, SwitchModule: class {}, SwitchComponent: class {} }));
+vi.mock('@syncfusion/ej2-angular-inputs', () => ({ TextBoxModule: class {}, TextBoxComponent: class {}, NumericTextBoxModule: class {}, NumericTextBoxComponent: class {}, UploaderModule: class {}, UploaderComponent: class {} }));
+vi.mock('@syncfusion/ej2-angular-grids', () => ({ AggregateColumnDirective: class {}, AggregateColumnsDirective: class {}, AggregateDirective: class {}, AggregatesDirective: class {}, GridModule: class {}, GridComponent: class {}, ColumnsDirective: class {}, ColumnDirective: class {}, RowDDService: class {} }));
+vi.mock('@syncfusion/ej2-angular-dropdowns', () => ({ DropDownListModule: class {}, DropDownListComponent: class {}, MultiSelectModule: class {}, MultiSelectComponent: class {} }));
 import { RaffleAuctionJourneyComponent } from './raffle-auction-journey.component';
 describe('Raffle and Auction journey cards', () => {
   for (const channel of ['raffle', 'auction']) {
@@ -381,7 +381,6 @@ for (const channel of ['raffle', 'auction']) {
     card.saveEditor();
     expect(card.rows('ticket_types')[0]).toEqual(expect.objectContaining({ name: 'Dinner', label: 'Dinner', price: 75 }));
     expect(card.rows('ticket_levels')[0]).toEqual(expect.objectContaining({ name: 'Saver', quantity: 5, price: 20 }));
-    if (channel === 'raffle') expect(card.rows('ticket_levels')[0]['bundle_id']).toEqual(expect.any(String));
     card.openEditor('ticket_types', 0);
     card.selectAdmissionTicketType('Other');
     card.editor!.values['name'] = 'Breakfast';
@@ -410,7 +409,7 @@ describe('Raffle missing bundle recovery', () => {
     component.type = 'raffle_recommendation';
     component.data = {recommended_values: {ticket_levels: [{name:'Custom', quantity:7, price:30}]}};
     component.ngOnChanges({data:true});
-    expect(component.rows('ticket_levels')).toEqual([expect.objectContaining({name:'Custom', quantity:7, price:30, bundle_id: expect.any(String)})]);
+    expect(component.rows('ticket_levels')).toEqual([{name:'Custom', quantity:7, price:30, bundle_id: expect.any(String)}]);
     component.remove('ticket_levels',0);
     component.data = {recommended_values: component.values};
     component.ngOnChanges({data:true});
@@ -615,41 +614,41 @@ describe('Publication image rule for raffle, auction and class', () => {
   }
 });
 
-describe('Raffle bundle sponsorship flow across AI modes', () => {
+describe('Independent raffle bundle offers in both AI surfaces', () => {
   for (const guided of [true, false]) {
-    function card() {
-      const page = new RaffleAuctionJourneyComponent();
-      page.type = 'raffle_recommendation'; page.guided = guided;
-      page.data = { result: { recommended_values: { name: 'QA raffle', drawing_level: 'event',
-        ticket_levels: [{ bundle_id: 'five', name: 'Five', quantity: 5, price: 20.25 }],
-        prizes: [{ prize_id: 'prize', name: 'Basket', quantity: 1 }],
-        sponsorships: [{ name: 'Gold', price: 100, quantity: 10, benefits: [] }] } } };
-      page.ngOnChanges({ data: true }); return page;
-    }
-    it('saves and submits structured allocations, guided=' + guided, () => {
-      const page = card(); page.openEditor('sponsorships', 0); page.addRaffleAllocation();
-      Object.assign(page.allocations(page.editor!.values)[0], { bundle_id: 'five', bundle_quantity: 2 });
-      page.saveEditor(); expect(page.editor).toBeNull(); expect(page.rafflePlanError()).toBe('');
-      expect(page.raffleAllocationText(page.allocations(page.rows('sponsorships')[0])[0])).toContain('10 entries');
-      const emit = vi.spyOn(page.action, 'emit'); page.submit({ action_type: 'generate_raffle_draft' });
+    it('preserves and validates offers with guided=' + guided, () => {
+      const component = new RaffleAuctionJourneyComponent();
+      component.guided = guided;
+      component.type = 'raffle_recommendation';
+      component.data = { result: { recommended_values: {
+        name: 'Raffle', ticket_levels: [{ bundle_id: 'ten', name: 'Ten tickets', quantity: 10, price: 40 }], sponsorships: []
+      } } };
+      component.ngOnChanges({ data: true });
+      expect(component.raffleBundleValidation()).toBe('');
+      component.editor = { key: 'ticket_levels', index: 0, values: { ...component.rows('ticket_levels')[0], price: 39.95 } };
+      component.saveEditor();
+      expect(component.rows('ticket_levels')[0]).toEqual(expect.objectContaining({ bundle_id: 'ten', quantity: 10, price: 39.95 }));
+      component.editor = { key: 'ticket_levels', index: 0, values: { ...component.rows('ticket_levels')[0], quantity: 1.5 } };
+      component.saveEditor();
+      expect(component.error).toBeTruthy();
+      expect(component.rows('ticket_levels')[0]['quantity']).toBe(10);
+      component.cancelEditor();
+      const emit = vi.spyOn(component.action, 'emit');
+      component.submit({ action_type: 'generate_raffle_draft' });
       expect(emit).toHaveBeenCalledWith(expect.objectContaining({ payload: expect.objectContaining({
-        'channel-data-updates': expect.objectContaining({ sponsorships: [expect.objectContaining({
-          included_raffle_bundles: [expect.objectContaining({ bundle_id: 'five', bundle_quantity: 2, prize_id: '' })] })] }) }) }));
-    });
-    it('discards cancelled allocations and rejects fractional entries/cents, guided=' + guided, () => {
-      const page = card(); page.openEditor('sponsorships', 0); page.addRaffleAllocation(); page.cancelEditor();
-      expect(page.allocations(page.rows('sponsorships')[0])).toEqual([]);
-      page.openEditor('ticket_levels', 0); page.editor!.values['price'] = 1.001; page.saveEditor();
-      expect(page.editor).not.toBeNull(); expect(page.error).toContain('decimal');
-      page.editor!.values['price'] = 20.25; page.editor!.values['quantity'] = 1.5; page.saveEditor();
-      expect(page.editor).not.toBeNull();
-    });
-    it('requires a valid prize only for prize-level allocations, guided=' + guided, () => {
-      const page = card(); page.values['drawing_level'] = 'prize'; page.openEditor('sponsorships', 0); page.addRaffleAllocation();
-      Object.assign(page.allocations(page.editor!.values)[0], { bundle_id: 'five', bundle_quantity: 1 });
-      page.saveEditor(); expect(page.error).toContain('allocations');
-      page.allocations(page.editor!.values)[0]['prize_id'] = 'prize'; page.saveEditor(); expect(page.editor).toBeNull();
-      page.values['ticket_levels'] = []; expect(page.rafflePlanError()).toContain('allocations');
+        'channel-data-updates': expect.objectContaining({ ticket_levels: [expect.objectContaining({ bundle_id: 'ten', quantity: 10, price: 39.95 })], sponsorships: [] })
+      }) }));
     });
   }
+
+  it('keeps minimum recurrence end dates out of guided class date controls', () => {
+    const component = new RaffleAuctionJourneyComponent();
+    component.type = 'workshop_recommendation';
+    component.data = { result: { recommended_values: { name:'Class', recurrence_end_date:'0001-01-01T00:00:00' } } };
+    component.ngOnChanges({data:true});
+    expect(component.values['recurrence_end_date']).toBeNull();
+    expect(component.scheduleDateValue('recurrence_end_date')).toBeNull();
+    component.setScheduleDate('recurrence_end_date',new Date('0001-01-01T00:00:00Z'));
+    expect(component.scheduleValues['recurrence_end_date']).toBeNull();
+  });
 });

@@ -6,6 +6,7 @@ export function channelSupportNavigation() {
   const support = inject(CAMPAIGN_EDITOR_CONTEXT, { optional: true });
   return (commands: string | readonly unknown[]): any[] => {
     const original = typeof commands === 'string' ? [commands] : [...commands];
+    if (support?.creationChannel) return [supportManagementPath(support.creationChannel), 'all'];
     const type = support?.value.record?.record_type;
     if (!support || !type || !['raffle', 'auction', 'store', 'class'].includes(type)) return original;
     const parts = original.flatMap(value => String(value).split('/')).filter(Boolean);

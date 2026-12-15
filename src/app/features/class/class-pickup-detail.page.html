@@ -23,9 +23,8 @@
         <a
           ejs-button
           [routerLink]="supportRoute('/class/scheduled-pickups')"
-          class="ga-back-button btn custom-btn lightBtn py-2 mb-3"
-          >Go Back</a
-        >
+          class="ga-back-button btn custom-btn lightBtn py-2 mb-3 platform-action-back"
+           iconCss="bi bi-arrow-left">Go Back</a>
       </div>
       @if (statusMessage()) {
         <p class="home-config-status" [ngClass]="statusType()">
@@ -100,10 +99,10 @@
                   <button
                     ejs-button
                     type="button"
-                    class="btn custom-btn greenBtn py-2"
+                    class="btn custom-btn greenBtn py-2 platform-action-forward"
                     [disabled]="saving()"
                     (click)="save()"
-                  >
+                   iconCss="bi bi-pencil-square">
                     Update
                   </button>
                 </div>

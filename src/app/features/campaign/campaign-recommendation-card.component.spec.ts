@@ -38,6 +38,23 @@ describe('Shared Campaign recommendation card', () => {
       fixture.nativeElement.querySelector('[aria-label="Edit campaign details"]').disabled,
     ).toBe(true);
   });
+  it('renders each non-monthly suggestion under its own interval', () => {
+    TestBed.overrideComponent(CampaignRecommendationCardComponent, { set: { imports: [CurrencyPipe] } });
+    const fixture = TestBed.createComponent(CampaignRecommendationCardComponent);
+    const frequencies = ['weekly', 'bi-weekly', '1st and 16th', 'annually'];
+    const draft = { ...campaign, donation_tiers: frequencies.map(frequency => ({
+      frequency, amount: 20, description: frequency + ' box',
+    })) };
+    fixture.componentRef.setInput('campaign', draft);
+    fixture.detectChanges();
+    expect(campaignGivingLabel(draft)).toBe('Recurring Giving');
+    for (const frequency of frequencies) {
+      expect(campaignTiers(draft, frequency)).toHaveLength(1);
+      expect(fixture.nativeElement.textContent).toContain(frequency + ' box');
+    }
+    expect(campaignTiers(draft, 'onetime')).toHaveLength(0);
+  });
+
   it('uses the same frequency normalization and label in both workflows', () => {
     expect(campaignGivingLabel(campaign)).toBe('One-Time + Monthly Giving');
     expect(campaignTiers(campaign, 'onetime')).toHaveLength(1);

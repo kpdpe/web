@@ -1,3 +1,5 @@
+import { permits, routeAllowed } from '../../core/auth/operations-modules';
+import { ActivatedRoute as ModuleRoute } from '@angular/router';
 import { DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
 import { Observable, firstValueFrom } from 'rxjs';
 import { AuthSessionService } from '../../core/auth/auth-session.service';
@@ -10,13 +12,14 @@ export interface OperationsRecordIdentity {
 
 /** Shared account/channel request lifecycle. Domain services still own their API contracts. */
 export class PlatformRecordsState<T extends OperationsRecordIdentity> {
+  private readonly moduleRoute = inject(ModuleRoute, { optional: true });
   private readonly sessions = inject(AuthSessionService);
   private readonly access = inject(OperationsAccessService);
   private generation = 0;
   private detailGeneration = 0;
   readonly allowed = computed(() => {
     const access = this.access.access();
-    return access.allowed && (access.can_delegate || access.is_platform_operator);
+    return routeAllowed(access, this.moduleRoute?.snapshot?.data?.['operationsModules']);
   });
   readonly loading = signal(false);
   readonly ready = signal(false);

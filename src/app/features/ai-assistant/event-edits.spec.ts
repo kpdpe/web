@@ -518,7 +518,7 @@ describe('Shared recommendation additions', () => {
       expect(card.eventEditVisible()).toBe(false);
     });
   }
-  for (const frequency of ['onetime', 'monthly']) {
+  for (const frequency of ['onetime', 'weekly', 'bi-weekly', '1st and 16th', 'monthly', 'annually']) {
     it(`adds a ${frequency} campaign tier without changing existing tiers`, () => {
       TestBed.configureTestingModule({ providers: [provideHttpClient(), provideRouter([])] });
       const page = TestBed.runInInjectionContext(() => new AiAssistantPage());
@@ -532,6 +532,10 @@ describe('Shared recommendation additions', () => {
       page.campaignTierForm.patchValue({ name: 'New', amount: 25, description: 'New giving option' });
       page.saveCampaignTier();
       expect(campaign.donation_tiers).toEqual([existing, expect.objectContaining({ frequency, amount: 25 })]);
+      expect(campaign).toMatchObject({
+        giving_model: frequency === 'onetime' ? 'one_time' : 'both',
+        supports_recurring: frequency !== 'onetime',
+      });
     });
   }
 });
@@ -688,5 +692,197 @@ describe('Campaign saved journey snapshots', () => {
     page.cancelCampaignDetails();
     expect(submit).not.toHaveBeenCalled();
     expect(page.campaignValues(recommendation)['goal_amount']).toBe(3200);
+  });
+});
+
+
+describe('Shared journey email editor persistence', () => {
+  async function setup() {
+    const { OutreachAssetsComponent } = await import('./outreach-assets.component');
+    TestBed.configureTestingModule({ providers: [provideHttpClient()] });
+    const card = TestBed.runInInjectionContext(() => new OutreachAssetsComponent());
+    vi.spyOn(card, 'editorEnabled', 'get').mockReturnValue(true);
+    const { newEmailBlock } = await import('../../shared/email-builder/email-document');
+    const document = { schemaVersion: 1, previewText: '', blocks: [{ ...newEmailBlock('text'), text: 'Editable draft' }] };
+    card.data = { result: { emails: [{ asset_id: 'email-a', subject: 'Appeal', body: 'Original body', editor_json: JSON.stringify(document), editor_revision: 4, week_number: 1 }], tasks: [{ asset_id: 'email-a', day_number: 1 }], actions: [{ action_type: 'edit_outreach_assets', payload: { journey_instance_id: 'journey-a' } }] } };
+    card.ngOnChanges();
+    return card;
+  }
+  it('emits a versioned edit and keeps unacknowledged changes recoverable without advancing the revision', async () => {
+    const card = await setup();
+    const item = card.items('emails')[0]; card.edit(item, 'emails');
+    card.editDocument!.blocks[0].text = 'Manual revision';
+    const emit = vi.spyOn(card.schedule, 'emit'); card.saveEdit();
+    expect(emit).toHaveBeenCalledWith(expect.objectContaining({ action_type: 'edit_outreach_assets', payload: expect.objectContaining({ email_editor_save: true, editor_revision: 4, journey_instance_id: 'journey-a' }) }));
+    expect(item.editor_revision).toBe(4); expect(item.editor_pending).toBe(true);
+    expect(JSON.parse(item.editor_json).blocks[0].text).toBe('Manual revision');
+    expect(item.body).toBe('Original body'); card.toggle(item, true); expect(card.validation).toContain('finish saving');
+  });
+  it('allows a saved visual email to be selected for scheduling', async () => {
+    const card = await setup();
+    card.toggle(card.items('emails')[0], true);
+    expect(card.validation).toBe('');
+  });
+  it('discards visual edits on Cancel and reopens the saved document without changing the asset', async () => {
+    const card = await setup();
+    const item = card.items('emails')[0];
+    item.body = '<p>Saved email</p>';
+    const saved = JSON.stringify(card.working);
+    const emit = vi.spyOn(card.schedule, 'emit');
+    const persist = vi.spyOn(card, 'persist');
+    card.edit(item, 'emails');
+    card.editDocument!.blocks[0].text = 'Discard this change';
+    card.editValue.subject = 'Discard this subject';
+    card.cancelEdit();
+    expect(JSON.stringify(card.working)).toBe(saved);
+    expect(card.editDocument).toBeNull();
+    expect(card.editing).toBeNull();
+    expect(emit).not.toHaveBeenCalled();
+    expect(persist).not.toHaveBeenCalled();
+    expect(card.isHtmlEmail(item)).toBe(true);
+    card.edit(item, 'emails');
+    expect(card.editDocument!.blocks[0].text).toBe('Editable draft');
+    expect(card.editValue.subject).toBe('Appeal');
+  });
+  it('does not fall back to destructive HTML editing for an unsupported document', async () => {
+    const card = await setup(); const item = card.items('emails')[0];
+    item.editor_json = '{"schemaVersion":99,"blocks":[]}'; card.edit(item, 'emails');
+    const emit = vi.spyOn(card.schedule, 'emit'); card.editValue.content = 'Overwrite'; card.saveEdit();
+    expect(card.editError).toContain('Original content is preserved'); expect(item.body).toBe('Original body'); expect(emit).not.toHaveBeenCalled();
+  });
+  it('does not submit structured drafts when the organization feature is disabled', async () => {
+    const card = await setup(); vi.spyOn(card, 'editorEnabled', 'get').mockReturnValue(false);
+    card.edit(card.items('emails')[0], 'emails'); const emit = vi.spyOn(card.schedule, 'emit'); card.saveEdit();
+    expect(emit).not.toHaveBeenCalled(); expect(card.items('emails')[0].editor_pending).toBeUndefined();
+  });
+});
+
+
+describe('SMS outreach Journey review', () => {
+  async function setupSms() {
+    localStorage.clear();
+    const { OutreachAssetsComponent } = await import('./outreach-assets.component');
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideRouter([])] });
+    const card = TestBed.runInInjectionContext(() => new OutreachAssetsComponent());
+    card.data = { result: { sms_messages: [{ asset_id: 'sms-a', body: 'Original SMS', week_number: 1, day_number: 2, donor_groups: ['group-a'] }],
+      tasks: [{ asset_id: 'sms-a', task_type: 'send_sms', day_number: 2, title: 'Send SMS' }],
+      actions: [{ action_type: 'schedule_outreach_tasks', payload: { journey_instance_id: 'journey-a' } }] } };
+    card.ngOnChanges();
+    return card;
+  }
+  it('edits and submits an SMS-only plan with the persisted audience and day', async () => {
+    const card = await setupSms();
+    const item = card.items('sms_messages')[0];
+    card.edit(item, 'sms_messages');
+    card.editValue.content = 'Updated SMS';
+    card.editValue.day_number = 4;
+    card.saveEdit();
+    expect(item.body).toBe('Updated SMS');
+    expect(card.validation).toBe('');
+    const emit = vi.spyOn(card.schedule, 'emit');
+    card.submit();
+    expect(emit).toHaveBeenCalledWith(expect.objectContaining({ payload: expect.objectContaining({
+      crm_outreach_assets: [], sms_messages: [expect.objectContaining({ body: 'Updated SMS', day_number: 4, task_type: 'send_sms', asset_type: 'sms', donor_groups: ['group-a'] })]
+    }) }));
+  });
+  it('discards canceled SMS edits and blocks an empty selection', async () => {
+    const card = await setupSms();
+    const item = card.items('sms_messages')[0];
+    card.edit(item, 'sms_messages'); card.editValue.content = 'Discard me'; card.editing = null;
+    expect(item.body).toBe('Original SMS');
+    card.toggleItem(item, { checked: false });
+    expect(card.validation).toContain('Select at least one');
+  });
+  it('blocks oversized SMS bodies', async () => {
+    const card = await setupSms(); card.items('sms_messages')[0].body = 'x'.repeat(1601);
+    expect(card.validation).not.toBe('');
+  });
+});
+describe('Social outreach Journey scheduling', () => {
+  async function setupSocial(platform = 'facebook') {
+    localStorage.clear();
+    const { OutreachAssetsComponent } = await import('./outreach-assets.component');
+    const { CrmOutreachService } = await import('../crm/crm-outreach.service');
+    const { AuthSessionService } = await import('../../core/auth/auth-session.service');
+    let session: any = { organizationId: 'org', accountId: 'staff', accountType: 'staff' };
+    const api = {
+      getSocialConnections: vi.fn(() => of({ social_connections: [
+        { social_connection_id: 'connection', platform, status: 'connected', display_name: 'Nonprofit account' },
+        { social_connection_id: 'disconnected', platform, status: 'disconnected' },
+        { social_connection_id: 'wrong-platform', platform: 'unknown', status: 'connected' },
+      ] })),
+      getSocialConnection: vi.fn(() => of({ facebook_pages: [{ ID: 'page', Name: 'Nonprofit Page' }], linkedin_pages: [{ ID: 'page', Name: 'Nonprofit Page' }] })),
+    };
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideRouter([]),
+      { provide: CrmOutreachService, useValue: api }, { provide: AuthSessionService, useValue: { session: () => session } }] });
+    const card = TestBed.runInInjectionContext(() => new OutreachAssetsComponent());
+    card.data = { result: { social_posts: [{ asset_id: 'social-a', platform, content: 'Support our neighbors', week_number: 1, day_number: 2 }],
+      tasks: [{ asset_id: 'social-a', task_type: 'social_post', day_number: 2 }],
+      actions: [{ action_type: 'schedule_outreach_tasks', payload: { journey_instance_id: 'journey-a' } }] } };
+    card.ngOnChanges();
+    return { card, api, switchOrganization: () => { session = { ...session, organizationId: 'other' }; } };
+  }
+  it('loads the nonprofit accounts and Pages and submits a social-only schedule', async () => {
+    const { card, api } = await setupSocial();
+    card.edit(card.items('social_posts')[0], 'social_posts');
+    await vi.waitFor(() => expect(card.socialLoading).toBe(false));
+    expect(api.getSocialConnections).toHaveBeenCalledWith('org');
+    expect(api.getSocialConnection).toHaveBeenCalledWith('org', 'connection');
+    expect(card.socialConnections.map(item => item.id)).toEqual(['connection']);
+    card.editValue.content = 'Approved post'; card.editValue.day_number = 4; card.saveEdit();
+    expect(card.editError).toBe('');
+    expect(card.validation).toBe('');
+    const emit = vi.spyOn(card.schedule, 'emit'); card.submit();
+    expect(emit).toHaveBeenCalledWith(expect.objectContaining({ payload: expect.objectContaining({
+      crm_outreach_assets: [], sms_messages: [], social_posts: [expect.objectContaining({ content: 'Approved post',
+        connection_id: 'connection', page_id: 'page', day_number: 4, platform: 'facebook', approved: true })]
+    }) }));
+  });
+  it('requires an account, a Page for Facebook, and an image for Instagram', async () => {
+    const { card } = await setupSocial();
+    const post = card.items('social_posts')[0];
+    expect(card.validation).toContain('connected nonprofit account');
+    post.connection_id = 'connection'; expect(card.validation).toContain('Page');
+    post.page_id = 'page'; expect(card.validation).toBe('');
+    post.platform = 'instagram'; expect(card.validation).not.toBe('');
+    post.image_url = 'https://example.org/image.jpg'; expect(card.validation).toBe('');
+    post.platform = 'tiktok'; expect(card.validation).toContain('privacy consent');
+  });
+  it('blocks saving when account lookup fails', async () => {
+    const { card, api } = await setupSocial();
+    api.getSocialConnections.mockReturnValue(throwError(() => new Error('unavailable')));
+    card.edit(card.items('social_posts')[0], 'social_posts');
+    await vi.waitFor(() => expect(card.socialError).toContain('could not be loaded'));
+    card.saveEdit(); expect(card.editing).not.toBeNull();
+    expect(card.items('social_posts')[0].connection_id).toBeUndefined();
+  });
+  it('discards a late connection response after the organization changes', async () => {
+    const { Subject } = await import('rxjs');
+    const { card, api, switchOrganization } = await setupSocial();
+    const response = new Subject<any>(); api.getSocialConnections.mockReturnValue(response);
+    card.edit(card.items('social_posts')[0], 'social_posts'); switchOrganization();
+    response.next({ social_connections: [{ social_connection_id: 'old-account', platform: 'facebook', status: 'connected' }] });
+    await vi.waitFor(() => expect(card.socialLoading).toBe(false));
+    expect(card.socialConnections).toEqual([]);
+  });
+  it('discards a late Page response when the selected account is cleared', async () => {
+    const { Subject } = await import('rxjs');
+    const { card, api } = await setupSocial();
+    const response = new Subject<any>(); api.getSocialConnection.mockReturnValue(response);
+    card.edit(card.items('social_posts')[0], 'social_posts');
+    await vi.waitFor(() => expect(api.getSocialConnection).toHaveBeenCalled());
+    card.editValue.connection_id = ''; await card.loadSocialPages();
+    response.next({ facebook_pages: [{ ID: 'stale-page', Name: 'Old Page' }] });
+    await Promise.resolve();
+    expect(card.socialPages).toEqual([]); expect(card.editValue.page_id).toBe('');
+    card.saveEdit(); expect(card.editing).not.toBeNull();
+  });
+  it('ignores a late response after closing the editor', async () => {
+    const { Subject } = await import('rxjs');
+    const { card, api } = await setupSocial();
+    const response = new Subject<any>(); api.getSocialConnections.mockReturnValue(response);
+    card.edit(card.items('social_posts')[0], 'social_posts'); card.editing = null;
+    response.next({ social_connections: [{ social_connection_id: 'late', platform: 'facebook', status: 'connected' }] });
+    await Promise.resolve(); expect(card.socialConnections).toEqual([]);
   });
 });

@@ -171,20 +171,20 @@ const moduleConfigs: Record<ModuleKey, ModuleConfig> = {
     addLabel: 'Run Report',
     emptyMessage: 'No report rows to display.',
     tabs: [
-      { id: 'summary', label: 'Summary', icon: `${iconRoot}near-real.webp` },
+      { id: 'summary', label: 'Reporting Overview', icon: `${iconRoot}near-real.webp` },
       {
         id: 'campaigns',
-        label: 'Campaign Summary',
+        label: 'Campaign Performance',
         icon: PLATFORM_ICONS.campaignSummary,
       },
       {
         id: 'donors',
-        label: 'Donor Summary',
+        label: 'Donor Activity',
         icon: PLATFORM_ICONS.donorSummary,
       },
       {
         id: 'newdonors',
-        label: 'New Donor List',
+        label: 'Donor Acquisition',
         icon: PLATFORM_ICONS.newDonorList,
       },
     ],

@@ -103,47 +103,20 @@
           </div>
           <div class="signup-field">
             <label for="signup-password">Password</label>
-            <div class="password-field">
-              <ejs-textbox
-                id="signup-password"
-                [type]="showPassword ? 'text' : 'password'"
-                formControlName="password"
-                placeholder="At least 8 characters"
-                autocomplete="new-password"
-                [htmlAttributes]="{
-                  'aria-label': 'Password',
-                  'aria-describedby': 'password-rules',
-                }"
-              />
-              <button
-                ejs-button
-                type="button"
-                cssClass="e-flat"
-                class="password-toggle"
-                (click)="showPassword = !showPassword"
-                [attr.aria-pressed]="showPassword"
-                [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
-              >
-                <i
-                  [class]="showPassword ? 'bi bi-eye-fill' : 'bi bi-eye-slash-fill'"
-                  aria-hidden="true"
-                ></i>
-              </button>
-            </div>
-            @if (signupForm.controls.password.touched || signupForm.controls.password.value) {
-              <ul id="password-rules" class="password-rules">
-                @for (rule of passwordRules; track rule.label) {
-                  <li [class.rule-met]="rule.valid">
-                    <i
-                      [class]="rule.valid ? 'bi bi-check-square-fill' : 'bi bi-x-square'"
-                      aria-hidden="true"
-                    ></i>
-                    <span class="visually-hidden">{{ rule.valid ? 'Met:' : 'Required:' }}</span>
-                    {{ rule.label }}
-                  </li>
-                }
-              </ul>
-            }
+              <app-password-field label="password">
+                <ejs-textbox
+                  id="signup-password"
+                  type="password"
+                  formControlName="password"
+                  placeholder="At least 8 characters"
+                  autocomplete="new-password"
+                  [htmlAttributes]="{
+                    'aria-label': 'Password',
+                    'aria-describedby': 'password-rules',
+                  }"
+                />
+              </app-password-field>
+            <app-password-requirements requirementsId="password-rules" [password]="signupForm.controls.password.value"></app-password-requirements>
           </div>
         </div>
       </fieldset>
@@ -192,7 +165,7 @@
       @if (successMessage) {
         <p class="form-success" role="status">{{ successMessage }}</p>
       }
-      <button ejs-button class="signup-submit" type="submit" [disabled]="isSubmitting">
+      <button ejs-button class="signup-submit platform-action-forward" type="submit" [disabled]="isSubmitting" iconCss="bi bi-plus-lg">
         {{ isSubmitting ? 'Creating account...' : 'Create Account' }}
       </button>
 
@@ -206,7 +179,7 @@
               <button
                 ejs-button
                 type="button"
-                cssClass="e-flat"
+                cssClass="e-flat platform-action-stop"
                 aria-label="Remove promo code"
                 (click)="signupForm.controls.promoCode.setValue('')"
               >
@@ -216,9 +189,9 @@
               <button
                 ejs-button
                 type="button"
-                cssClass="e-flat"
+                cssClass="e-flat platform-action-secondary"
                 (click)="openCodeDialog('promoCode')"
-              >
+               iconCss="bi bi-tag">
                 Use Promo Code
               </button>
             }
@@ -231,7 +204,7 @@
               <button
                 ejs-button
                 type="button"
-                cssClass="e-flat"
+                cssClass="e-flat platform-action-stop"
                 aria-label="Remove referral code"
                 (click)="signupForm.controls.referralCode.setValue('')"
               >
@@ -241,9 +214,9 @@
               <button
                 ejs-button
                 type="button"
-                cssClass="e-flat"
+                cssClass="e-flat platform-action-secondary"
                 (click)="openCodeDialog('referralCode')"
-              >
+               iconCss="bi bi-tag">
                 Use Referral Code
               </button>
             }
@@ -259,7 +232,7 @@
             <button
               ejs-button
               type="button"
-              cssClass="e-flat"
+              cssClass="e-flat platform-action-stop"
               aria-label="Remove referral program code"
               (click)="signupForm.controls.referralProgramCode.setValue('')"
             >
@@ -269,9 +242,9 @@
             <button
               ejs-button
               type="button"
-              cssClass="e-flat"
+              cssClass="e-flat platform-action-secondary"
               (click)="openCodeDialog('referralProgramCode')"
-            >
+             iconCss="bi bi-tag">
               Use Referral Program Code
             </button>
           }
@@ -287,6 +260,7 @@
 
 @if (codeDialog) {
   <ejs-dialog
+    cssClass="signup-code-popup"
     [header]="codeDialogTitle"
     [visible]="true"
     [isModal]="true"
@@ -295,24 +269,32 @@
     (close)="closeCodeDialog()"
   >
     <ng-template #content>
-      <form [formGroup]="codeForm" (ngSubmit)="applyCode()" class="signup-code-dialog">
+      <div class="signup-code-dialog" [formGroup]="codeForm">
+        <p id="signup-code-help" class="signup-code-help">Add your code to include it with your signup. You can remove it before creating your account.</p>
         <label for="signup-code">{{ codeDialogTitle }}</label>
         <ejs-textbox
           id="signup-code"
           formControlName="code"
           [placeholder]="'Enter ' + codeDialogTitle"
-          [htmlAttributes]="{ 'aria-label': codeDialogTitle }"
+          [htmlAttributes]="{ 'aria-label': codeDialogTitle, 'aria-describedby': 'signup-code-help', autocomplete: 'off' }"
+          (keydown.enter)="applyCodeFromKeyboard($event)"
         />
-        @if (codeForm.controls.code.touched && codeForm.controls.code.invalid) {
+        @if (codeApplyAttempted && codeForm.controls.code.invalid) {
           <p class="form-error" role="alert">Enter a code up to 24 characters.</p>
         }
         <div class="code-dialog-actions">
-          <button ejs-button type="submit" [isPrimary]="true" cssClass="platform-popup-apply">
+          <button
+            ejs-button
+            type="button"
+            [isPrimary]="true"
+            cssClass="platform-popup-apply platform-action-forward"
+            (click)="applyCode()"
+           iconCss="bi bi-check2-circle">
             Apply
           </button>
-          <button ejs-button type="button" (click)="closeCodeDialog()">Cancel</button>
+          <button ejs-button type="button" (click)="cancelCodeDialog()" class="platform-action-stop" iconCss="bi bi-x-lg">Cancel</button>
         </div>
-      </form>
+      </div>
     </ng-template>
   </ejs-dialog>
 }

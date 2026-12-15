@@ -19,6 +19,20 @@ describe('Home and Campaign source API contracts', () => {
   });
   afterEach(() => http.verify());
   for (const serviceType of [HomePageConfigurationService, CampaignService]) {
+
+    it(serviceType.name + ' sends delete IDs and treats an HTTP 500 as failure', () => {
+      const service = TestBed.inject<HomePageConfigurationService | CampaignService>(serviceType);
+      const next = vi.fn();
+      const error = vi.fn();
+      service.deleteCampaignUpdate('campaign-id', 'update-id').subscribe({ next, error });
+      const request = http.expectOne(r => r.url.endsWith('/campaign/campaign-id/updates/update-id'));
+      expect(request.request.method).toBe('DELETE');
+      expect(request.request.body).toEqual({ source_id: 'campaign-id', update_id: 'update-id' });
+      expect(request.request.headers.get('Authorization')).toBe('Bearer test-token');
+      request.flush({ message: 'Internal server error' }, { status: 500, statusText: 'Internal Server Error' });
+      expect(next).not.toHaveBeenCalled();
+      expect(error).toHaveBeenCalledOnce();
+    });
     it(serviceType.name + ' retains contribution auth and propagates Unauthorized', () => {
       const service = TestBed.inject<HomePageConfigurationService | CampaignService>(serviceType);
       const error = vi.fn();

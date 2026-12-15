@@ -1,0 +1,1 @@
+{"extends":"./tsconfig.spec.json","include":["src/**/*.d.ts","src/app/shared/intake-editor/donation-intervals.spec.ts","src/app/shared/intake-editor/intake-form.spec.ts","src/app/shared/intake-editor/intake-editor.intervals.spec.ts"]}

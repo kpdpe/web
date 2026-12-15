@@ -1,3 +1,6 @@
+import { OperationsAccessService } from '../../core/auth/operations-access.service';
+import { ModuleId } from '../../core/auth/operations-modules';
+import { OrganizationReportingComponent } from './organization-reporting.component';
 import { SpotlightListComponent } from './spotlight-list.component';
 import { CommissionDashboardComponent } from './commission-dashboard.component';
 import { ReferralProgramComponent } from './referral-program.component';
@@ -68,6 +71,7 @@ interface SummaryCard {
   selector: 'app-operations',
   providers: [PageService, SortService],
   imports: [
+    OrganizationReportingComponent,
     AccountWorkspaceHeaderComponent,
     TextBoxModule,
     TabModule,
@@ -90,14 +94,28 @@ interface SummaryCard {
 })
 export class OperationsPage implements OnInit, OnDestroy {
   @ViewChild(MarketingEmailsPage) private marketingEditor?: MarketingEmailsPage;
-  canLeave(): Promise<boolean> | boolean { return this.marketingEditor?.canLeave() ?? true; }
+  canLeave(): Promise<boolean> | boolean { return this.parentTab() === 'platform' && !this.moduleAccess.hasModuleAccess(this.platformModules[this.platformTab()])
+    ? true : this.marketingEditor?.canLeave() ?? true; }
   readonly compareGridDates = compareGridDates;
+  private readonly moduleAccess = inject(OperationsAccessService);
+  private readonly platformModules: Record<PlatformTab, ModuleId> = {
+    'marketing-emails': 'MarketingEmails', 'resource-center': 'ResourceCenter', commissions: 'ReferralCommissions',
+    support: 'Support', 'referral-program': 'Referrals', spotlight: 'Spotlight'
+  };
   private readonly route = inject(ActivatedRoute);
   private readonly operations = inject(OperationsService);
   private readonly session = inject(AuthSessionService);
   private readonly fb = inject(FormBuilder);
   private insightRequest?: Subscription;
 
+  readonly additionalInsights = signal(false);
+  readonly reportOrganization = signal('');
+  setReportOrganization(id: string): void {
+    this.insightRequest?.unsubscribe();
+    this.insightRows.set([]);
+    this.reportOrganization.set(id);
+    if (this.additionalInsights()) this.loadInsightData();
+  }
   readonly pageSettings = { pageSize: 20, pageSizes: [20, 50, 100, 200] };
   readonly parentTabs: readonly MenuItem<ParentTab>[] = [
     {
@@ -283,7 +301,7 @@ export class OperationsPage implements OnInit, OnDestroy {
     dateRange: [[new Date(new Date().getFullYear(), 0, 1), tomorrow()] as Date[]],
   });
   readonly sideMenu = computed<readonly MenuItem<string>[]>(() => {
-    if (this.parentTab() === 'platform') return this.platformMenus;
+    if (this.parentTab() === 'platform') return this.platformMenus.filter(item => this.moduleAccess.hasModuleAccess(this.platformModules[item.id]));
     if (this.parentTab() === 'individual') return this.individualMenus;
     return this.organizationMenus[this.organizationGroup()];
   });
@@ -426,6 +444,7 @@ export class OperationsPage implements OnInit, OnDestroy {
   async selectSide(id: string): Promise<void> {
     if (this.marketingEditor && id !== 'marketing-emails' && !await this.marketingEditor.canLeave()) return;
     if (this.parentTab() === 'platform') {
+      if (!this.sideMenu().some(item => item.id === id)) return;
       this.platformTab.set(id as PlatformTab);
       this.loadPlatformData();
       return;
@@ -448,10 +467,10 @@ export class OperationsPage implements OnInit, OnDestroy {
   }
 
   loadInsightData(): void {
-    if (this.parentTab() === 'platform') return;
+    if (this.parentTab() === 'platform' || (this.parentTab() === 'organization' && !this.additionalInsights())) return;
     this.insightRequest?.unsubscribe();
     this.insightRows.set([]);
-    if (this.parentTab() === 'organization' && !organizationIdFor(this.session.session())) {
+    if (this.parentTab() === 'organization' && !this.reportOrganization()) {
       this.loading.set(false);
       this.errorMessage.set('No organization context is available.');
       return;
@@ -479,7 +498,7 @@ export class OperationsPage implements OnInit, OnDestroy {
   }
 
   private queryFor(tab: InnerTab): string {
-    const organizationId = sql(organizationIdFor(this.session.session()));
+    const organizationId = sql(this.reportOrganization());
     const [start, end] = this.filterForm.controls.dateRange.value ?? [];
     const dateClause = `transactiondate >= '${sql(dateOnly(start))}' and transactiondate < '${sql(dateOnly(end))}'`;
     if (tab.includes('individual')) {

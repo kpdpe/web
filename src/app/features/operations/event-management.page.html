@@ -2,7 +2,7 @@
 <main class="inside-body-content platform-page platform-dashboard campaign-admin web-campaign-page">
   <app-management-banner [heading]="config.singular" [image]="bannerImage" [showGuide]="false" />
   <section class="terms-sections-list"><article class="container-new">
-    <div class="platform-page-actions"><a routerLink="/dashboard" class="ga-back-button btn custom-btn lightBtn">Go Back</a></div>
+    <div class="platform-page-actions"><a routerLink="/dashboard" class="ga-back-button btn custom-btn lightBtn platform-action-back"><i class="bi bi-arrow-left" aria-hidden="true"></i> Go Back</a></div>
     <ejs-tab [selectedItem]="selectedIndex()" (selected)="selectView($event.selectedIndex)"><e-tabitems>
       @for(tab of tabs; track tab.path) { <e-tabitem [header]="tab" /> }
     </e-tabitems></ejs-tab>
@@ -22,7 +22,7 @@
           @if(context(); as verified) { <app-campaign-support-history [context]="verified" /> }
           @if(state.selected(); as row) {
             <aside class="platform-support-context" aria-label="Event support context"><strong>Supporting: {{ row.organization_name }} · {{ row.name }}</strong>
-              <div class="platform-channel-grid-actions"><a ejs-button class="btn custom-btn greenBtn" [routerLink]="[managementPath,row.organization_id,row.record_id,'edit']">Edit / Update {{ config.singular }}</a>
+              <div class="platform-channel-grid-actions"><a ejs-button class="btn custom-btn greenBtn platform-action-secondary" [routerLink]="[managementPath,row.organization_id,row.record_id,'edit']" iconCss="bi bi-pencil-square">Edit / Update {{ config.singular }}</a>
               @if(url(row); as publicUrl) { <a [href]="publicUrl" target="_blank" rel="noopener noreferrer">View public page</a> }</div>
             </aside>
           }

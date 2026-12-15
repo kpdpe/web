@@ -11,10 +11,12 @@ import { searchGrid } from '../../shared/search/grid-search';
 import { stringValue } from '../../shared/forms/value-conversion';
 import { PromoCodeGridComponent } from '../../shared/promo-code-grid/promo-code-grid.component';
 import { errorMessage } from '../../core/api/api-error';
-import { finalize } from 'rxjs';
+import { catchError, finalize, forkJoin, of } from 'rxjs';
 import { ModuleGuideComponent } from '../../shared/ui/module-guide.component';
 import { SponsorshipOrdersComponent } from '../../shared/sponsorship/sponsorship-orders.component';
 import { filterPackageEvents } from '../../shared/sponsorship/package-event-filter';
+import { HomePageConfigurationService } from '../home-page-configuration/home-page-configuration.service';
+import { formatEventTime, organizationTimeZone } from '../event/event-time-zone';
 import { compareGridDates } from '../../shared/ui/grid-date-sort';
 import { SponsorshipPackagesComponent } from '../../shared/sponsorship/sponsorship-packages.component';
 import { DropDownListModule } from '@syncfusion/ej2-angular-dropdowns';
@@ -97,10 +99,13 @@ export class RaffleManagementPage implements OnInit {
 
   private readonly sessions = inject(AuthSessionService);
   private readonly raffleService = inject(RaffleService);
+  private readonly profiles = inject(HomePageConfigurationService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
+  readonly timeZone = signal<string | null>(null);
   readonly activeTab = signal<RaffleTab>('raffles');
+  readonly successMessage = signal(this.navigationSuccessMessage());
   readonly statusMessage = signal('');
   readonly statusType = signal<'info' | 'error' | 'success'>('info');
   readonly raffles = signal<readonly RaffleRecord[]>([]);
@@ -268,18 +273,29 @@ export class RaffleManagementPage implements OnInit {
         ? drawingTime + 'Z'
         : drawingTime;
     const date = new Date(utcDrawingTime).getTime();
-    if (
-      !raffle ||
-      !Number.isFinite(date) ||
-      date > Date.now() ||
-      !prize ||
-      Number(prize.available_quantity) <= 0
-    ) {
-      this.setStatus('error', 'Choose an available prize after the raffle drawing time.');
+    if (!raffle) {
+      this.setStatus('error', 'Raffle details are unavailable. Reload the page and try again.');
+      return;
+    }
+    if (!this.prizes().some((item) => Number(item.available_quantity) > 0)) {
+      this.setStatus('error', 'No prizes are available for drawing. Add an available raffle prize first.');
+      return;
+    }
+    if (!prize || !(Number(prize.available_quantity) > 0)) {
+      this.setStatus('error', 'Select an available raffle prize before starting the wheel.');
+      return;
+    }
+    if (!Number.isFinite(date)) {
+      this.setStatus('error', 'Set a valid Draw Date Time in Raffle Information before starting the wheel.');
+      return;
+    }
+    if (date > Date.now()) {
+      this.setStatus('error', 'The raffle drawing time has not been reached. Start the wheel at or after the Draw Date Time.');
       return;
     }
     this.lastWinner.set(null);
     this.wheelSpinning.set(true);
+    this.setStatus('info', 'Wheel started. Select Stop Wheel to draw the winning ticket.');
   }
 
   drawPrize(): void {
@@ -339,10 +355,14 @@ export class RaffleManagementPage implements OnInit {
     await deleteRecord({
       message: 'Delete this raffle?',
       request: () => this.raffleService.deleteOrganizationRaffle(organizationId, raffleId),
-      status: (type, message) => this.setStatus(type, message),
+      status: (type, message) => {
+        if (type === 'success') this.successMessage.set(message);
+        this.setStatus(type, message);
+      },
       reload: () => this.loadRaffles(),
       success: 'Raffle deleted successfully.',
       failure: 'Unable to delete raffle.',
+      useValidationErrorMessage: true,
       current: () => session === this.sessions.session(),
     });
   }
@@ -361,6 +381,7 @@ export class RaffleManagementPage implements OnInit {
       reload: () => this.loadPrizes(raffleId),
       success: 'Raffle prize deleted successfully.',
       failure: 'Unable to delete raffle prize.',
+      useValidationErrorMessage: true,
       current: () => session === this.sessions.session(),
     });
   }
@@ -377,6 +398,7 @@ export class RaffleManagementPage implements OnInit {
       reload: () => this.loadPromoCodes(),
       success: 'Promo code deleted successfully.',
       failure: 'Unable to delete promo code.',
+      useValidationErrorMessage: true,
       current: () => session === this.sessions.session(),
     });
   }
@@ -406,16 +428,39 @@ export class RaffleManagementPage implements OnInit {
     }
     this.setStatus('info', 'Loading raffles...');
     loadRecords({
-      request: () => this.raffleService.getOrganizationRaffles(organizationId),
+      request: () =>
+        forkJoin({
+          raffles: this.raffleService.getOrganizationRaffles(organizationId),
+          profile: this.profiles.getProfile(organizationId).pipe(catchError(() => of(null))),
+        }),
       rows: this.raffles,
-      map: (response) =>
-        arrayFromApi<RaffleRecord>(response, 'raffleList', 'raffles', 'events').map((raffle) => ({
-          ...raffle,
-          event_id: this.raffleId(raffle),
-        })),
+      map: (response) => {
+        const result = response as {
+          raffles: unknown;
+          profile: Record<string, unknown> | null;
+        };
+        const timeZone = result.profile ? organizationTimeZone(result.profile) : null;
+        this.timeZone.set(timeZone);
+        return arrayFromApi<RaffleRecord>(result.raffles, 'raffleList', 'raffles', 'events').map(
+          (raffle) => ({
+            ...raffle,
+            event_id: this.raffleId(raffle),
+            event_datetime_str: timeZone
+              ? formatEventTime(raffle.event_datetime, timeZone)
+              : 'Time zone required',
+            drawing_datetime_str: timeZone
+              ? formatEventTime(raffle.drawing_datetime, timeZone)
+              : 'Time zone required',
+          }),
+        );
+      },
       status: (type, message) => this.setStatus(type, message),
       message: () =>
-        this.raffles().length || this.activeTab() !== 'raffles' ? '' : 'No records to display',
+        !this.timeZone()
+          ? 'Organization time zone is unavailable. Configure it to display raffle start and end times.'
+          : this.raffles().length || this.activeTab() !== 'raffles'
+            ? ''
+            : 'No records to display',
       failure: 'Unable to load raffles.',
       current: () => organizationId === this.organizationId(),
     });
@@ -497,6 +542,15 @@ export class RaffleManagementPage implements OnInit {
   private organizationId(): string {
     const session = this.sessions.session();
     return stringValue((this.supportContext?.value.organization.organization_id ?? organizationIdFor(session)));
+  }
+
+  private navigationSuccessMessage(): string {
+    const state = this.router.currentNavigation()?.extras.state ?? history.state;
+    if (state?.raffleSaveResult === 'created') return 'Raffle saved successfully.';
+    if (state?.raffleSaveResult === 'updated') return 'Raffle updated successfully.';
+    if (state?.rafflePrizeSaveResult === 'created') return 'Raffle prize saved successfully.';
+    if (state?.rafflePrizeSaveResult === 'updated') return 'Raffle prize updated successfully.';
+    return '';
   }
 
   private setStatus(type: 'info' | 'error' | 'success', message: string): void {

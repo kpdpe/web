@@ -6,6 +6,7 @@
           <label class="form-lable-update">{{ itemsLabel }}</label>
           <ejs-multiselect
             formControlName="applicableItems"
+            [ngClass]="{ 'is-invalid': showFieldError('applicableItems') }"
             [dataSource]="items"
             [fields]="itemFields"
             [placeholder]="selectPlaceholder"
@@ -17,6 +18,9 @@
             popupHeight="300px"
             [zIndex]="1100"
           ></ejs-multiselect>
+          @if (showFieldError('applicableItems')) {
+            <small class="e-error">{{ itemsLabel }} is required</small>
+          }
         </div>
         <div class="form-group mb-2 col-sm-12">
           <label class="form-lable-update">Description</label>
@@ -35,9 +39,13 @@
             <label class="form-lable-update">Start Date</label>
             <ejs-datepicker
               formControlName="start_date"
+              [ngClass]="{ 'is-invalid': showFieldError('start_date') }"
               [strictMode]="true"
               placeholder="Select Start Date"
             ></ejs-datepicker>
+            @if (showFieldError('start_date')) {
+              <small class="e-error">Start Date is required</small>
+            }
           </div>
           <div class="col-lg-6 col-md-6 col-sm-6 col-12 pe-0 ps-lg-2 ps-md-2 ps-sm-2 ps-0">
             <label class="form-lable-update">End Date</label>
@@ -89,9 +97,11 @@
           <label class="form-lable-update">Range</label>
           <ejs-numerictextbox
             formControlName="type_value"
+            format="n2"
+            [decimals]="2"
             placeholder="Enter Range"
             [min]="0"
-            [max]="form.controls.type.value === '% Discount' ? 100 : null"
+            [max]="form.controls.type.value === '% Discount' ? 100 : maximumAmount"
             [ngClass]="{ 'is-invalid': showFieldError('type_value') }"
           ></ejs-numerictextbox>
           @if (showFieldError('type_value')) {
@@ -105,17 +115,17 @@
       <button
         ejs-button
         type="submit"
-        class="btn custom-btn greenBtn py-2 me-2"
+        class="btn custom-btn greenBtn py-2 me-2 platform-action-forward"
         [disabled]="saving || !ready"
-      >
+       iconCss="bi bi-save">
         Save Promo Code
       </button>
       <button
         ejs-button
         type="button"
-        class="btn custom-btn pinkBtn py-2"
+        class="btn custom-btn pinkBtn py-2 platform-action-stop"
         [routerLink]="cancelLink"
-      >
+       iconCss="bi bi-x-lg">
         Cancel
       </button>
     </div>

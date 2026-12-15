@@ -32,37 +32,76 @@
   </div>
 
   <form
-    #inquiryForm="ngForm"
+    [formGroup]="form"
     class="inquiry-form"
     aria-label="GiveAnywhere inquiry form"
-    (ngSubmit)="submit(inquiryForm)"
+    (ngSubmit)="submit()"
   >
-    <label>Name<input name="name" autocomplete="name" ngModel /></label>
     <label
-      >Email<input name="email" type="email" autocomplete="email" ngModel required email
-    /></label>
-    <label
-      >Phone<input
-        name="phone"
+      >Name<ejs-textbox
+        formControlName="name"
+        placeholder="Enter your full name"
+        autocomplete="name"
+      ></ejs-textbox
+    ></label>
+    <label>
+      Email
+      <ejs-textbox
+        formControlName="email"
+        placeholder="name@example.com"
+        type="email"
+        autocomplete="email"
+      ></ejs-textbox>
+      @if (form.controls.email.touched && form.controls.email.errors?.['required']) {
+        <p class="field-error" role="alert">Email is required.</p>
+      }
+      @if (form.controls.email.touched && form.controls.email.errors?.['pattern']) {
+        <p class="field-error" role="alert">Please enter a valid email address.</p>
+      }
+    </label>
+    <label>
+      Phone
+      <ejs-textbox
+        formControlName="phone"
+        placeholder="10-digit phone number"
         type="tel"
         autocomplete="tel"
-        ngModel
-        required
-        pattern="[0-9]{10}"
-      /><small>Enter a 10-digit phone number.</small></label
-    >
-    <label>Organization<input name="organization" autocomplete="organization" ngModel /></label>
-    <label>Subject<input name="subject" ngModel required /></label>
-    <label class="full"
-      >Message<textarea
-        name="message"
-        rows="6"
-        placeholder="Tell us what you are trying to accomplish."
-        ngModel
-        required
-      ></textarea>
+      ></ejs-textbox>
+      <small>Enter a 10-digit phone number.</small>
+      @if (form.controls.phone.touched && form.controls.phone.errors?.['required']) {
+        <p class="field-error" role="alert">Phone number is required.</p>
+      }
+      @if (form.controls.phone.touched && form.controls.phone.errors?.['pattern']) {
+        <p class="field-error" role="alert">Please enter a valid 10-digit phone number.</p>
+      }
     </label>
-    <button class="button" type="submit" [disabled]="submitting()">
+    <label
+      >Organization<ejs-textbox
+        formControlName="organization"
+        placeholder="Enter your organization name"
+        autocomplete="organization"
+      ></ejs-textbox
+    ></label>
+    <label>
+      Subject
+      <ejs-textbox formControlName="subject" placeholder="How can we help?"></ejs-textbox>
+      @if (form.controls.subject.touched && form.controls.subject.errors?.['required']) {
+        <p class="field-error" role="alert">Subject is required.</p>
+      }
+    </label>
+    <label class="full">
+      Message
+      <ejs-textbox
+        [multiline]="true"
+        formControlName="message"
+        [htmlAttributes]="{ rows: '6' }"
+        placeholder="Tell us what you are trying to accomplish."
+      ></ejs-textbox>
+      @if (form.controls.message.touched && form.controls.message.errors?.['required']) {
+        <p class="field-error" role="alert">Message is required.</p>
+      }
+    </label>
+    <button ejs-button class="button platform-action-forward" type="submit" [disabled]="submitting()" iconCss="bi bi-send">
       {{ submitting() ? 'Sending...' : 'Submit Inquiry' }}
     </button>
     @if (statusMessage()) {

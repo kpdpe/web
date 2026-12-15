@@ -77,7 +77,8 @@ describe('CRM support organization boundary', () => {
       { provide: CrmSupportService, useValue: service },
       { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ organizationId: 'organization-a' })), snapshot: { data: { supportComponent: async () => class Editor {} } } } },
     ] });
-    TestBed.overrideComponent(CrmSupportEditorPage, { set: { template: '', imports: [] } });
+    TestBed.overrideComponent(CrmSupportEditorPage, { set: { template: '', templateUrl: undefined, styleUrl: undefined, styles: [], imports: [] } });
+    await TestBed.compileComponents();
     const fixture = TestBed.createComponent(CrmSupportEditorPage);
     fixture.detectChanges();
     await fixture.whenStable();
@@ -90,5 +91,25 @@ describe('CRM support organization boundary', () => {
     permissions.set({ allowed: false, is_platform_operator: false, can_delegate: false });
     fixture.detectChanges();
     expect(fixture.componentInstance.editor()).toBeNull();
+  });
+});
+
+describe('Operator Send Email capability', () => {
+  const scope = (capabilities: { edit: boolean; sensitive: boolean; send_email?: boolean; shared_templates?: boolean }) => new CrmSupportContext({
+    operator_id: 'operator', organization: { organization_id: 'org', name: 'Org', time_zone: 'UTC', currency: 'USD' }, capabilities,
+  });
+  it('allows an operator to send without elevated access and revokes on context close', () => {
+    const context = scope({ edit: true, sensitive: false, send_email: true });
+    expect(context.canSendEmail).toBe(true);
+    expect(context.value.capabilities.sensitive).toBe(false);
+    context.close();
+    expect(context.canSendEmail).toBe(false);
+  });
+  it('preserves explicit denial, read-only access, shared-template scope, and legacy elevated access', () => {
+    expect(scope({ edit: true, sensitive: true }).canSendEmail).toBe(true);
+    expect(scope({ edit: true, sensitive: true, send_email: false }).canSendEmail).toBe(false);
+    expect(scope({ edit: false, sensitive: false, send_email: true }).canSendEmail).toBe(false);
+    expect(scope({ edit: true, sensitive: false, send_email: true, shared_templates: true }).canSendEmail).toBe(false);
+    expect(scope({ edit: true, sensitive: false }).canSendEmail).toBe(false);
   });
 });

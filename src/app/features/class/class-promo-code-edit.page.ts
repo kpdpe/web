@@ -1,3 +1,4 @@
+import { categoryPromoRequest } from '../../shared/promo-codes/category-promo-request';
 import { channelSupportNavigation } from '../../core/auth/channel-support-navigation';
 import { CAMPAIGN_EDITOR_CONTEXT } from '../../core/auth/campaign-editor-context';
 import { CampaignSupportBannerComponent } from '../../core/auth/campaign-support-banner.component';
@@ -48,7 +49,7 @@ export class ClassPromoCodeEditPage implements OnInit {
   readonly saving = signal(false);
   readonly classFields = { text: 'name', value: 'class_id' };
   promoCodeId = '';
-  readonly form = createPromoCodeForm(this.fb);
+  readonly form = createPromoCodeForm(this.fb, false, false);
 
   ngOnInit(): void {
     this.promoCodeId = stringValue(this.route.snapshot.paramMap.get('promo_code_id'));
@@ -58,6 +59,9 @@ export class ClassPromoCodeEditPage implements OnInit {
 
   private readonly promoWorkflow: PromoCodeWorkflow = {
     category: 'class',
+    buildRequest: () => categoryPromoRequest(this.form.getRawValue(),
+      this.sessions.session()?.accountId ?? '', this.organizationId(), this.promoCodeId,
+      'class', this.classes().map(item => ({id: item.class_id ?? '', name: item.name ?? ''}))),
     form: this.form,
     saving: this.saving,
     ready: () => true,

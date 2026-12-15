@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.spec.json",
+  "include": [
+    "src/**/*.d.ts",
+    "src/app/features/operations/campaign-support-editor.spec.ts",
+    "src/app/features/operations/channel-lifecycle.spec.ts",
+    "src/app/features/operations/channel-management.spec.ts"
+  ]
+}

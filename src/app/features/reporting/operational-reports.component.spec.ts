@@ -40,6 +40,43 @@ function setup(report: OperationalReport) {
 }
 
 describe('Operational reporting behavior', () => {
+  it('formats four fee cards and keeps transaction counts with their source metrics', () => {
+    const { component } = setup('platformfees');
+    component.results.set({
+      donorFees: { failed: false, rows: [{ feepaidbydonor: 75 }] },
+      organizationFees: { failed: false, rows: [{ feepaidbyorg: 25 }] },
+      participation: { failed: false, rows: [{ actualpctpaidbyorg: 1.5, coveringdonorstranspct: 75, coveringorgtranspct: 25, countdonorcovertrans: 3, countdonornotcovertrans: 1, totaltransactions: 4 }] },
+      fees: { failed: false, rows: [{ transyear: 2026, transmonth: 1, noorgcoveringtrans: 1, nodonorcoveringtrans: 3, nooftransinmonth: 4 }] },
+    });
+    expect(component.cards().map(card => card.value)).toEqual(['$75.00', '$25.00', '1.50%', '75.00%']);
+    expect(component.cards()[3].detail).toContain('3 of 4 Transactions');
+    expect(component.chartSummaryGroups('fees').map(group => group.items[0])).toEqual([
+      { label: '# 1', value: '25.00%' }, { label: '# 3', value: '75.00%' }, { label: '# 4', value: '' },
+    ]);
+  });
+
+  it('formats promo percentages and does not turn a failed summary into zeros', () => {
+    const { component } = setup('promocodes');
+    component.results.set({ promoSummary: { failed: false, rows: [{ promotransactions: 3, promodiscount: 15, pctpromorevenue: 12.5, promoredeempct: 50 }] } });
+    expect(component.cards().map(card => card.value)).toEqual(['3', '$15.00', '12.50%', '50.00%']);
+    component.results.set({ promoSummary: { failed: true, rows: [] } });
+    expect(component.cards().every(card => card.value === '—')).toBe(true);
+  });
+
+  it('groups payment summaries into Web cards without mixing counts and averages', () => {
+    const { component } = setup('donoractivity');
+    component.results.set({ donations: { failed: false, rows: [
+      { donationtype: 'onetime', totaldonation: 120, donationcount: 3, year: 2026, month: 1 },
+      { donationtype: 'onetime', totaldonation: 80, donationcount: 1, year: 2026, month: 2 },
+      { donationtype: 'recurring', totaldonation: 30, donationcount: 2, year: 2026, month: 1 },
+    ] } });
+    expect(component.chartSummaryGroups('donations')).toEqual([
+      { title: 'One Time', items: [{ label: '# 4', value: '$200.00' }, { label: 'Avg', value: '$50.00' }] },
+      { title: 'Recurring', items: [{ label: '# 2', value: '$30.00' }, { label: 'Avg', value: '$15.00' }] },
+      { title: 'Pledge', items: [{ label: '# 0', value: '$0.00' }, { label: 'Avg', value: '$0.00' }] },
+    ]);
+  });
+
   it('keeps calendar-month channel activity in its intended month', () => {
     const { component } = setup('channelactivity');
     component.results.set({

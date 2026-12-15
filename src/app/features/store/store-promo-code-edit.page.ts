@@ -69,7 +69,7 @@ export class StorePromoCodeEditPage implements OnInit {
   readonly storeItemFields = { text: 'name', value: 'storefront_item_id' };
   promoCodeId = '';
 
-  readonly promoCodeForm = createPromoCodeForm(this.fb, true);
+  readonly promoCodeForm = createPromoCodeForm(this.fb, true, false, '', null);
 
   ngOnInit(): void {
     this.promoCodeId = stringValue(this.route.snapshot.paramMap.get('promo_code_id'));
@@ -90,7 +90,7 @@ export class StorePromoCodeEditPage implements OnInit {
       this.setStatus('error', 'End date must be on or after start date.');
       return null;
     }
-    if (value.type_value <= 0 || (value.type === '% Discount' && value.type_value > 100)) {
+    if (value.type_value == null || value.type_value <= 0 || (value.type === '% Discount' && value.type_value > 100)) {
       this.setStatus('error', 'Enter a positive discount, up to 100 for a percentage.');
       return null;
     }

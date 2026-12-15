@@ -1,7 +1,7 @@
 <section class="container payment-confirmation" aria-live="polite">
   @if (busy()) {
     <h1>Confirming your payment</h1>
-    <p role="status">Please wait…</p>
+    <p role="status" class="platform-wait">Please wait…</p>
   } @else if (success()) {
     <div class="payment success">
       <div class="payment_header success">

@@ -1,0 +1,1 @@
+{"extends":"../tsconfig.spec.json","include":["../src/**/*.d.ts","../src/app/features/store/store-item-list.spec.ts","../src/app/features/store/store-item-edit.page.spec.ts","../src/app/features/store/store-logo-actions.spec.ts","../src/app/features/store/store-pod-logo.spec.ts","../src/app/features/store/store-pod-publishing.spec.ts"]}

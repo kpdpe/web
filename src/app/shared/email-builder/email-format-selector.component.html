@@ -1,0 +1,30 @@
+<div class="email-builder-toolbar" role="group" aria-label="Email content actions">
+  @if (canImport && (designed || imported)) {
+    <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-upload"
+      [disabled]="busy || saving" (click)="importHtml.emit()">Import HTML</button>
+  }
+  <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-eye"
+    [disabled]="busy" (click)="previewEmail.emit()">Preview email</button>
+  @if (canChangeTemplate) {
+    <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-arrow-repeat"
+      [disabled]="busy || saving" (click)="changeTemplate.emit()">Change template</button>
+  }
+</div>
+<p>Your changes belong to this email draft. The reusable template stays unchanged.</p>
+<div class="email-format-options" role="radiogroup" aria-label="Email format">
+  @for (format of formats; track format) {
+    <label class="email-format-option" [class.is-selected]="current === format">
+      <ejs-radiobutton name="send-email-format" [label]="format === 'classic' ? 'Classic' : 'Designed'"
+        [value]="format" [checked]="current === format" [disabled]="!available(format)"
+        (change)="select(format)" />
+      <span>{{ format === 'classic' ? 'Simple, personal email with rich-text formatting.' : imported ? 'Imported email design with HTML source editing.' : 'Visual email with images, buttons and drag-and-drop layouts.' }}</span>
+    </label>
+  }
+</div>
+@if (showNote) {
+  <p class="crm-email-audience-note">
+    @if (imported) { Your original email design has been preserved. You can edit the HTML and preview your changes before sending. }
+    @else if (designed) { This design stays in the Designed editor to preserve its layout. Switching a populated design to Classic is not supported. }
+    @else if (designedEnabled) { Switching to Designed may simplify formatting. Your original Classic draft is backed up before conversion. }
+  </p>
+}

@@ -1,16 +1,23 @@
+import { PasswordRequirementsComponent } from '../../shared/forms/password-requirements.component';
+import { PasswordFieldComponent } from '../../shared/forms/password-field.component';
+import { validationErrorMessage } from '../../core/api/api-error';
 import { ChangeDetectorRef, Component, inject } from '@angular/core';
-import { TextBoxComponent, TextBoxModule } from '@syncfusion/ej2-angular-inputs';
+import { TextBoxModule } from '@syncfusion/ej2-angular-inputs';
 import { ButtonModule } from '@syncfusion/ej2-angular-buttons';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthService, LoginChallengeError } from '../../core/auth/auth.service';
-import { AuthSession, AuthSessionService } from '../../core/auth/auth-session.service';
+import {
+  AuthSession,
+  AuthSessionService,
+  requiresOrganizationOnboarding,
+} from '../../core/auth/auth-session.service';
 import { QueryParamPreservationService } from '../../core/query-params/query-param-preservation.service';
 
 @Component({
   selector: 'app-login-page',
-  imports: [ReactiveFormsModule, RouterLink, TextBoxModule, ButtonModule],
+  imports: [PasswordRequirementsComponent, PasswordFieldComponent, ReactiveFormsModule, RouterLink, TextBoxModule, ButtonModule],
   templateUrl: './login.page.html',
   styleUrl: './login.page.css',
 })
@@ -31,13 +38,7 @@ export class LoginPage {
 
   submitted = false;
   isSubmitting = false;
-  showPassword = false;
 
-  togglePasswordVisibility(input: TextBoxComponent): void {
-    this.showPassword = !this.showPassword;
-    input.type = this.showPassword ? 'text' : 'password';
-    input.dataBind();
-  }
   errorMessage = '';
   successMessage = '';
   challengeMode: 'password' | 'mfa' | 'new-password' = 'password';
@@ -87,8 +88,10 @@ export class LoginPage {
             this.loginForm.controls.otpCode.reset();
             if (error instanceof LoginChallengeError) this.handleLoginError(error);
             else
-              this.errorMessage =
-                'We could not verify that code. Try the latest code, or go back to login to start a new verification session.';
+              this.errorMessage = validationErrorMessage(
+                error,
+                'We could not verify that code. Try the latest code, or go back to login to start a new verification session.',
+              );
           },
         });
       return;
@@ -172,6 +175,10 @@ export class LoginPage {
 
   private completeLogin(session: AuthSession): void {
     this.successMessage = 'You are signed in.';
+    if (requiresOrganizationOnboarding(session)) {
+      void this.router.navigateByUrl('/signup/account-onboarding');
+      return;
+    }
     const accountType = session.accountType.toLowerCase();
     const destination =
       this.returnUrl === '/dashboard' && (accountType === 'user' || accountType === 'individual')
@@ -192,7 +199,10 @@ export class LoginPage {
       return;
     }
 
-    this.errorMessage = 'We could not sign you in. Please check your username and password.';
+    this.errorMessage = validationErrorMessage(
+      error,
+      'We could not sign you in. Please check your username and password.',
+    );
   }
 
   private isCurrentStepValid(): boolean {

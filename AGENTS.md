@@ -1,5 +1,7 @@
 # Web2.0 UI rules
 
+- Use the shared light purple background (#F0E9FB) for content section headers, including sidebar group headings. Keep active navigation states distinct.
+
 ## Approved shared UI batch — 27 September 2026
 
 - Shared rendering lives in `src/platform-ui.css`, loaded after legacy styles. Do not create page-local variants for tabs, toolbars or grids.
@@ -97,6 +99,8 @@
 - Use the global unframed panel treatment and purple section title bars matching Record Offline Donations. Avoid nested decorative white outer cards; preserve white controls, grid surfaces, preview content, and meaningful form grouping. Reuse tab-section-heading or platform-section-title-bar instead of page-specific title styles.
 
 ## UI and code logic reuse — mandatory
+
+- Always check the nonprofit version and existing shared implementations for every feature or fix. Reuse and share UI and logic wherever possible, even when the request does not explicitly mention reuse. Preserve permissions and account boundaries.
 
 - Every request to "refactor for reuse" applies to both UI and implementation logic. Moving duplicated markup into a shared component alone does not complete a reuse refactor.
 - When duplicates are identified, extract repeated UI into shared components and repeated logic into the existing shared library structure: shared functions, utilities, form helpers, or services as appropriate. Update every affected caller to use the shared implementation and remove the superseded copies.
@@ -207,3 +211,44 @@
 
 - Use green for forward movement (Next, Continue, and equivalent progression) and red for stopping (Cancel, Stop, and Close/discard actions).
 - Reuse the global platform-action-forward and platform-action-stop classes for workflow buttons, including dialog footers. Preserve disabled states, keyboard focus, validation, and action handlers.
+
+## Back, Cancel, and Generate Email actions — platform-wide
+
+- Across every page, shared component, wizard, and dialog, Back/Go Back uses GiveAnywhere purple (#542488), white text, and the bi-arrow-left icon. Use platform-action-back; retain ga-back-button where page-level placement needs it.
+- Cancel uses red (#c62828), white text, and the bi-x-lg icon. Use platform-action-stop, including links and programmatically created dialog Cancel buttons.
+- Generate Email and Generate Emails use GiveAnywhere green (the shared --color-green token) with white text and the bi-stars icon. Use platform-action-forward.
+- Reuse global src/platform-ui.css styles and Syncfusion iconCss (or an aria-hidden decorative icon for ordinary links). Keep visible labels and avoid duplicate icons. Dynamic buttons use these styles only while performing the corresponding action.
+- Preserve navigation, handlers, disabled states, keyboard focus, confirmations, and page-versus-wizard Back placement. Run node tools/check-workflow-actions.cjs alongside the shared UI checks.
+
+## All application action buttons
+
+- Give each action button an appropriate installed Bootstrap icon using Syncfusion iconCss or an aria-hidden decorative icon. Preserve existing meaningful symbols; avoid duplicate icons. Content previews, alphabet filters, image controls, and invisible backdrops may use documented exemptions.
+- Use shared platform-action-forward (GiveAnywhere green) for save, generate, submit, and forward actions; platform-action-stop (red) for cancel, close, and destructive actions; platform-action-back / platform-action-primary (purple) for back and primary navigation; platform-action-secondary (neutral) for secondary tools and toggles. Dynamic controls must reflect their current action.
+- Maintain styles in src/platform-ui.css and preserve selection, disabled/loading states, focus, accessible names, handlers, and permissions. Apply this to all pages and programmatic dialogs. Run tools/check-button-presentation.cjs with the shared UI checks.
+# Deployment rules
+
+- User rule: before any production deployment, commit and push all intended release changes to the actual stage source branch (currently `stage`) and verify they are present remotely. Production-only commits or direct artifact uploads do not satisfy this rule. Preserve work unique to both stage and production when resolving differences; never overwrite either branch merely to synchronize them.
+
+- Always update the actual deployment source branch with the intended changes before deploying to any environment, including stage/DEV and production. A direct artifact upload alone is not a completed deployment.
+- Verify which repository and branch the environment's deployment pipeline uses. Preserve unrelated changes when integrating the release, and push the release commits to that branch before deploying.
+- Prefer deploying through the configured pipeline. Verify the deployed release corresponds to the updated branch so a subsequent pipeline run cannot overwrite the work with older source.
+
+
+
+## Organization reporting reuse
+
+- Organization Reporting and Operations Management's organization Financial Overview, Operational Insights, and CRM Metrics must use the same reporting components and global styles. Apply reporting fixes to the shared implementation so both entry points receive them.
+- Operations must use the explicitly selected, authorized organization. Never substitute the operator account when no organization is selected. Destroy the prior report and cancel pending requests when the organization changes or access is revoked.
+
+## Icon-only action buttons — standing user rule
+
+- All icon-only action buttons use a plain action-colored icon on a transparent background, with no surrounding colored box, resting border, or shadow. Trash/delete icons are red; preserve the established semantic colors for other actions.
+- This rule applies across pages, shared components, grids, editors, and dialogs. It supersedes earlier filled-background button rules for icon-only actions. Buttons with visible text retain their existing action styles.
+- Keep an accessible clickable area, descriptive accessible name or tooltip, visible keyboard focus, disabled states, permissions, confirmation behavior, and existing action handlers.
+- Implement the pattern once in shared global styling and reuse it. Do not add page-specific boxed variants.
+
+## Release authorization and stage integration — standing user rule
+
+- Deploy to stage/DEV or production only when the user explicitly instructs deployment to that environment. Starting the local test server does not authorize a hosted deployment.
+- Commit completed changes and merge them into the stage branch, preserving unrelated work. If a push to stage triggers deployment, keep the merge local until deployment is explicitly authorized; report this distinction.
+- Before an authorized deployment, update and push the actual pipeline source branch and verify the deployed revision as required above.

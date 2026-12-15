@@ -1,3 +1,5 @@
+import { categoryPromoRequest } from '../../shared/promo-codes/category-promo-request';
+import { SaveNoticeService } from '../../shared/ui/save-notice.service';
 import { EventSupportNavigationComponent } from './event-support-navigation.component';
 import { CampaignSupportBannerComponent } from '../../core/auth/campaign-support-banner.component';
 import { CAMPAIGN_EDITOR_CONTEXT } from '../../core/auth/campaign-editor-context';
@@ -47,6 +49,7 @@ export class EventPromoCodeEditPage implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
+  private readonly saveNotice = inject(SaveNoticeService);
   readonly statusMessage = signal('');
   readonly statusType = signal<'info' | 'error' | 'success'>('info');
   readonly saving = signal(false);
@@ -54,7 +57,7 @@ export class EventPromoCodeEditPage implements OnInit {
   readonly eventFields = { text: 'name', value: 'event_id' };
   promoCodeId = '';
 
-  readonly promoCodeForm = createPromoCodeForm(this.fb);
+  readonly promoCodeForm = createPromoCodeForm(this.fb, true);
 
   ngOnInit(): void {
     this.promoCodeId = stringValue(this.route.snapshot.paramMap.get('promo_code_id'));
@@ -72,12 +75,24 @@ export class EventPromoCodeEditPage implements OnInit {
     organizationId: () => this.organizationId(),
     promoCodeId: () => this.promoCodeId,
     service: this.eventService,
+    buildRequest: () => categoryPromoRequest(
+      this.promoCodeForm.getRawValue(), this.sessions.session()?.accountId ?? '',
+      this.organizationId(), this.promoCodeId, 'event',
+      this.events().map(event => ({id: event.event_id ?? '', name: event.name ?? ''})),
+    ),
     status: (type, message) => this.setStatus(type, message),
     navigate: () => {
       void this.router.navigate(this.eventRoute(['/event/promocodes']));
     },
   };
   savePromoCode(): void {
+    if (this.saving()) return;
+    if (this.promoCodeForm.invalid) {
+      this.promoCodeForm.markAllAsTouched();
+      this.setStatus('error', 'Complete the required promo code fields before saving.');
+      return;
+    }
+    if (this.organizationId()) this.saveNotice.begin('Saving promo code…');
     savePromoCode(this.promoWorkflow);
   }
 
@@ -106,5 +121,6 @@ export class EventPromoCodeEditPage implements OnInit {
   private setStatus(type: 'info' | 'error' | 'success', message: string): void {
     this.statusType.set(type);
     this.statusMessage.set(message);
+    this.saveNotice.show(type, message);
   }
 }

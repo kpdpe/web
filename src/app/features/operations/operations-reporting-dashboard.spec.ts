@@ -107,6 +107,7 @@ describe('Operations reporting dashboard behavior', () => {
       const { fixture, request, requests } = setup('lookup');
       const lookup = fixture.componentInstance as unknown as CampaignOrganizationLookupComponent;
       fixture.componentRef.setInput('compact', true);
+      fixture.componentRef.setInput('singleOrganization', true);
       const selected = vi.fn(); lookup.selected.subscribe(selected);
       lookup.chooseOrganization({ value: null, isInteracted: false } as any);
       expect(selected).not.toHaveBeenCalled();
@@ -145,3 +146,24 @@ describe('Operations reporting dashboard behavior', () => {
   });
 });
 
+
+import { vi } from 'vitest';
+
+
+
+
+vi.mock('@syncfusion/ej2-angular-buttons',async()=>{const {NgModule}=await import('@angular/core');const Stub=class {};NgModule({})(Stub);return new Proxy({}, {has:()=>true,get:(_target,name)=>name==='then'?undefined:Stub});});
+
+vi.mock('@syncfusion/ej2-angular-inputs',async()=>{const {NgModule}=await import('@angular/core');const Stub=class {};NgModule({})(Stub);return new Proxy({}, {has:()=>true,get:(_target,name)=>name==='then'?undefined:Stub});});
+
+vi.mock('@syncfusion/ej2-angular-dropdowns',async()=>{const {NgModule}=await import('@angular/core');const Stub=class {};NgModule({})(Stub);return new Proxy({}, {has:()=>true,get:(_target,name)=>name==='then'?undefined:Stub});});
+
+vi.mock('@syncfusion/ej2-angular-charts',async()=>{const {NgModule}=await import('@angular/core');const Stub=class {};NgModule({})(Stub);return new Proxy({}, {has:()=>true,get:(_target,name)=>name==='then'?undefined:Stub});});
+
+vi.mock('@syncfusion/ej2-angular-calendars',async()=>{const {NgModule}=await import('@angular/core');const Stub=class {};NgModule({})(Stub);return new Proxy({}, {has:()=>true,get:(_target,name)=>name==='then'?undefined:Stub});});
+
+vi.mock('@syncfusion/ej2-angular-grids',async()=>{const {NgModule}=await import('@angular/core');const Stub=class {};NgModule({})(Stub);return new Proxy({}, {has:()=>true,get:(_target,name)=>name==='then'?undefined:Stub});});
+
+vi.mock('@syncfusion/ej2-angular-navigations',async()=>{const {NgModule}=await import('@angular/core');const Stub=class {};NgModule({})(Stub);return new Proxy({}, {has:()=>true,get:(_target,name)=>name==='then'?undefined:Stub});});
+
+vi.mock('@syncfusion/ej2-angular-popups',async()=>{const {NgModule}=await import('@angular/core');const Stub=class {};NgModule({})(Stub);return new Proxy({}, {has:()=>true,get:(_target,name)=>name==='then'?undefined:Stub});});

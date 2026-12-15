@@ -18,25 +18,25 @@
         </div>
       }
       @if (canCheckRequest()) {
-        <button ejs-button type="button" class="ai-create-draft" (click)="checkRequestStatus()">Check request status</button>
+        <button ejs-button type="button" class="ai-create-draft platform-action-secondary" (click)="checkRequestStatus()" iconCss="bi bi-arrow-clockwise">Check request status</button>
       }
 
       }
       <div class="ai-workspace" [class.sidebar-collapsed]="!sidebarOpen()">
         <aside class="ai-sidebar">
           <div class="ai-sidebar-actions">
-            <button ejs-button type="button" class="ai-menu-link" (click)="openSearchDialog()">
+            <button ejs-button type="button" class="ai-menu-link platform-action-secondary" (click)="openSearchDialog()">
               <img src="/assets/ai-assistant/search-chat.svg" alt="" aria-hidden="true" />
               <strong>Search Chat</strong>
             </button>
-            <button ejs-button type="button" class="ai-menu-link" (click)="newChat()">
+            <button ejs-button type="button" class="ai-menu-link platform-action-secondary" (click)="newChat()">
               <img src="/assets/ai-assistant/new-chat.svg" alt="" aria-hidden="true" />
               <strong>New Chat</strong>
             </button>
             <button
               ejs-button
               type="button"
-              class="ai-menu-link"
+              class="ai-menu-link platform-action-secondary"
               [ngClass]="{ active: activeView() === 'journey' }"
               (click)="showJourney()"
             >
@@ -51,7 +51,7 @@
               type="button"
               [class.active]="sidebarTab() === 'journeys'"
               (click)="sidebarTab.set('journeys')"
-            >
+             class="platform-action-secondary">
               <i class="bi bi-signpost" aria-hidden="true"></i> Journeys
             </button>
             <button
@@ -59,7 +59,7 @@
               type="button"
               [class.active]="sidebarTab() === 'history'"
               (click)="sidebarTab.set('history')"
-            >
+             iconCss="bi bi-clock-history" class="platform-action-secondary">
               History
             </button>
           </div>
@@ -71,7 +71,7 @@
                 <button
                   ejs-button
                   type="button"
-                  class="ai-history-item"
+                  class="ai-history-item platform-action-secondary"
                   (click)="selectConversation(chat)"
                 >
                   <i aria-hidden="true"
@@ -88,7 +88,7 @@
                 <button
                   ejs-button
                   type="button"
-                  class="ai-history-item"
+                  class="ai-history-item platform-action-secondary"
                   (click)="selectConversation(chat)"
                 >
                   <i aria-hidden="true">OK</i>
@@ -103,7 +103,7 @@
                 <button
                   ejs-button
                   type="button"
-                  class="ai-history-item"
+                  class="ai-history-item platform-action-secondary"
                   (click)="openPerformance(item)"
                 >
                   <i aria-hidden="true">M</i>
@@ -121,7 +121,7 @@
                 <button
                   ejs-button
                   type="button"
-                  class="ai-history-item"
+                  class="ai-history-item platform-action-secondary"
                   (click)="openPerformance(item)"
                 >
                   <i aria-hidden="true">P</i>
@@ -139,7 +139,7 @@
                 <button
                   ejs-button
                   type="button"
-                  class="ai-history-item"
+                  class="ai-history-item platform-action-secondary"
                   [ngClass]="{ active: chat.conversation_id === currentConversationId() }"
                   (click)="selectConversation(chat)"
                 >
@@ -171,7 +171,7 @@
                 <button
                   ejs-button
                   type="button"
-                  class="ai-sidebar-collapse"
+                  class="ai-sidebar-collapse platform-action-secondary"
                   [attr.aria-label]="sidebarOpen() ? 'Collapse sidebar' : 'Expand sidebar'"
                   [attr.aria-expanded]="sidebarOpen()"
                   (click)="sidebarOpen.update((open) => !open)"
@@ -484,7 +484,7 @@
                                         type="button"
                                         class="btn custom-btn addstoreBtn py-2"
                                         (click)="actionEvent(action)"
-                                      >
+                                       [iconCss]="isCreateDraftAction(action) ? 'bi bi-stars' : isSecondaryJourneyAction(action) ? 'bi bi-pencil-square' : 'bi bi-arrow-right-circle'" [class.platform-action-forward]="isForwardJourneyAction(action)" [class.platform-action-secondary]="!isForwardJourneyAction(action)">
                                         {{ draftActionLabel(action, action['label'] || eventActionLabel(action)) }}
                                       </button>
                                     }
@@ -623,7 +623,7 @@
                 @if (!isLoading() && (statusMessage() || canCheckRequest())) {
                   <div class="ai-request-feedback" [class.ai-request-error]="statusType() === 'error'" [attr.role]="statusType() === 'error' ? 'alert' : 'status'" aria-live="polite">
                     <strong>{{ statusMessage() }}</strong>
-                    @if (canCheckRequest()) { <button ejs-button type="button" class="ai-create-draft" (click)="checkRequestStatus()">Check request status</button> }
+                    @if (canCheckRequest()) { <button ejs-button type="button" class="ai-create-draft platform-action-secondary" (click)="checkRequestStatus()" iconCss="bi bi-arrow-clockwise">Check request status</button> }
                   </div>
                 }
                 <form [formGroup]="chatForm" class="ai-input-row" (ngSubmit)="sendMessage()">
@@ -635,7 +635,7 @@
                   <button
                     ejs-button
                     type="submit"
-                    class="ai-send-button"
+                    class="ai-send-button platform-action-forward"
                     [disabled]="isLoading() || chatForm.controls.message.invalid"
                     title="Send message"
                     aria-label="Send message"
@@ -756,9 +756,9 @@
                       <button
                         ejs-button
                         type="button"
-                        class="btn custom-btn lightBtn py-2"
+                        class="btn custom-btn lightBtn py-2 platform-action-back"
                         (click)="previousStep()"
-                      >
+                       iconCss="bi bi-arrow-left">
                         Back
                       </button>
                     }
@@ -766,11 +766,11 @@
                       <button
                         ejs-button
                         type="button"
-                        class="btn custom-btn ai-primary-button ai-journey-start py-2"
+                        class="btn custom-btn ai-primary-button ai-journey-start py-2 platform-action-forward"
                         (click)="nextStep()"
                         [disabled]="isLoading()"
                         [attr.aria-busy]="isLoading()"
-                      >
+                       iconCss="bi bi-stars">
                         {{
                           isLoading()
                             ? 'Please wait...'
@@ -786,7 +786,7 @@
             }
             @case ('performance') {
               <section class="ai-performance-panel outreach-performance" [attr.aria-busy]="performanceLoading() || performanceTasksLoading()">
-                <button ejs-button type="button" class="ga-back-button" (click)="openOutreachMonitoring()"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to Outreach Dashboard</button>
+                <button ejs-button type="button" class="ga-back-button platform-action-back" (click)="openOutreachMonitoring()" iconCss="bi bi-arrow-left"> Back to Outreach Dashboard</button>
                 <header class="outreach-performance-header">
                   <div>
                     <p class="eyebrow-title">Outreach</p>
@@ -823,7 +823,7 @@
                     <h3>Completed Task</h3><p>Select a completed task to see details and performance.</p>
                     <form [formGroup]="performanceForm" (ngSubmit)="loadPerformance()">
                       <label>Completed task<ejs-dropdownlist formControlName="assetId" [dataSource]="completedAssets()" [fields]="assetFields" placeholder="Select completed task" popupHeight="300px" [allowFiltering]="true" [enabled]="!performanceTasksLoading()" (change)="selectPerformanceTask($event.value)" /></label>
-                      @if (performanceError() && performanceTaskId()) { <button ejs-button type="submit" class="btn custom-btn ai-journey-start" [disabled]="performanceLoading()">Retry performance</button> }
+                      @if (performanceError() && performanceTaskId()) { <button ejs-button type="submit" class="btn custom-btn ai-journey-start platform-action-secondary" [disabled]="performanceLoading()" iconCss="bi bi-arrow-clockwise">Retry performance</button> }
                     </form>
                     @if (performanceLoading() || performanceTasksLoading()) {
                       <div class="outreach-performance-empty" role="status"><i class="bi bi-hourglass-split" aria-hidden="true"></i><h4>Loading {{ performanceTasksLoading() ? 'completed tasks' : 'performance' }}…</h4><p>Your results will appear here.</p></div>
@@ -891,12 +891,10 @@
     <button
       ejs-button
       type="button"
-      class="ai-search-close"
+      class="ai-search-close platform-action-stop"
       aria-label="Close search"
       (click)="closeSearchDialog()"
-    >
-      x
-    </button>
+     iconCss="bi bi-x-lg"></button>
   </div>
   <div class="ai-search-modal-body">
     <p class="ai-search-age-label">Older</p>
@@ -904,9 +902,9 @@
       <button
         ejs-button
         type="button"
-        class="ai-search-result"
+        class="ai-search-result platform-action-secondary"
         (click)="selectConversationFromSearch(chat)"
-      >
+       iconCss="bi bi-chat-dots">
         <span class="ai-search-result-icon" aria-hidden="true"></span>
         <span>{{ chat.title || 'Untitled Chat' }}</span>
       </button>
@@ -961,7 +959,7 @@
       }
       <p>{{ outreach['duration_weeks'] }} weeks · {{ outreach['email_count'] || 0 }} emails · {{ outreach['social_post_count'] || 0 }} social posts · {{ outreach['sms_count'] || 0 }} SMS recommendations</p>
       @if (numberValue(outreach['sms_count']) > 0) {
-        <p>SMS draft creation and scheduling are not included in this outreach flow yet.</p>
+        <p>SMS drafts can be reviewed and scheduled next. Recipient consent and available credits are checked before scheduling.</p>
       }
         <app-outreach-donor-selector [donorGroups]="outreach['donor_groups']"
           [loading]="isLoading()" [disabled]="isLoading() || outreachEditVisible()"
@@ -970,7 +968,7 @@
         @if (platform['selected'] === true) { <span class="outreach-group">{{ platform['platform'] }}</span> }
       }
       <div class="outreach-selection-footer">
-      <button ejs-button type="button" class="outreach-edit-action" [disabled]="isLoading() || outreachEditVisible()" (click)="openOutreachEditor(outreach, outreachCampaignSummary(data)['resource_type'])"><i class="bi bi-pencil" aria-hidden="true"></i> Edit Outreach Plan</button>
+      <button ejs-button type="button" class="outreach-edit-action platform-action-secondary" [disabled]="isLoading() || outreachEditVisible()" (click)="openOutreachEditor(outreach, outreachCampaignSummary(data)['resource_type'])"><i class="bi bi-pencil" aria-hidden="true"></i> Edit Outreach Plan</button>
       <div class="outreach-selection-actions">
         @for (action of outreachActions(data); track action) {
           <button [class.ai-journey-forward]="isForwardJourneyAction(action)" [class.ai-create-draft]="isCreateDraftAction(action)" [class.ai-journey-loading]="isLoading()" [class.ai-journey-secondary]="isSecondaryJourneyAction(action)"
@@ -978,7 +976,7 @@
             type="button"
             [disabled]="isLoading() || outreachEditVisible() || !!outreachValidation(outreach)"
             (click)="submitOutreachAction(action, outreach)"
-          >
+           class="platform-action-forward">
             <i class="bi bi-calendar-event" aria-hidden="true"></i>
             {{ draftActionLabel(action, action['label'] || 'Create Outreach Draft') }}
           </button>
@@ -988,7 +986,7 @@
           type="button"
           [disabled]="isLoading() || outreachEditVisible() || !hasEventChanges(outreach)"
           (click)="undoEventChanges(outreach)"
-        >
+         class="platform-action-secondary">
           <i class="platform-undo-action bi bi-arrow-counterclockwise" aria-hidden="true"></i> Undo Changes
         </button>
       </div>
@@ -1027,7 +1025,7 @@
           type="button"
           class="btn custom-btn addstoreBtn py-2"
           (click)="actionEvent(action, data?.['result']?.donor_groups)"
-        >
+         [iconCss]="isCreateDraftAction(action) ? 'bi bi-stars' : isSecondaryJourneyAction(action) ? 'bi bi-pencil-square' : 'bi bi-arrow-right-circle'" [class.platform-action-forward]="isForwardJourneyAction(action)" [class.platform-action-secondary]="!isForwardJourneyAction(action)">
           {{ draftActionLabel(action, action['label'] || titleCase(action['action_type'])) }}
         </button>
       }
@@ -1061,7 +1059,7 @@
             <button [class.ai-journey-forward]="isForwardJourneyAction(action)" [class.ai-create-draft]="isCreateDraftAction(action)" [class.ai-journey-loading]="isLoading()" [class.ai-journey-secondary]="isSecondaryJourneyAction(action)"
               ejs-button
               type="button"
-              class="btn custom-btn ai-primary-button py-2"
+              class="btn custom-btn ai-primary-button py-2 platform-action-secondary"
               [disabled]="
                 isLoading() ||
                 campaignEditing() ||
@@ -1077,7 +1075,7 @@
           <button
             ejs-button
             type="button"
-            class="platform-undo-action btn custom-btn ai-primary-button py-2"
+            class="platform-undo-action btn custom-btn ai-primary-button py-2 platform-action-secondary"
             [disabled]="
               isLoading() ||
               campaignEditing() ||
@@ -1085,7 +1083,7 @@
               !hasEventChanges(campaign)
             "
             (click)="undoEventChanges(campaign)"
-          >
+           iconCss="bi bi-arrow-counterclockwise">
             Undo Changes
           </button>
         </div>
@@ -1118,13 +1116,13 @@
       <p class="ai-field-error">Enter a description and a whole-dollar amount greater than zero.</p>
     }
     <footer>
-      <button ejs-button type="submit" [disabled]="isLoading()" class="btn custom-btn platform-action-forward">
+      <button ejs-button type="submit" [disabled]="isLoading()" class="btn custom-btn platform-action-forward" iconCss="bi bi-pencil-square">
         Update</button><button
         ejs-button
         type="button"
         class="btn custom-btn lightBtn platform-action-stop"
         (click)="cancelCampaignTier()"
-      >
+       iconCss="bi bi-x-lg">
         Cancel
       </button>
     </footer>
@@ -1149,7 +1147,7 @@
                 <button [class.platform-undo-action]="eventActionLabel(action) === 'Undo Changes'" [class.ai-journey-forward]="isForwardJourneyAction(action)" [class.ai-create-draft]="isCreateDraftAction(action)" [class.ai-journey-loading]="isLoading()" [class.ai-journey-secondary]="isSecondaryJourneyAction(action)"
                   ejs-button
                   type="button"
-                  class="btn custom-btn ai-primary-button py-2"
+                  class="btn custom-btn ai-primary-button py-2 platform-action-secondary"
                   (click)="actionEvent(action, event)"
                   [disabled]="isLoading() || channelPublishBlocked(action, event) || (isUndoEventAction(action) && !hasEventChanges(event))"
                   [attr.aria-busy]="isLoading()"
@@ -1202,7 +1200,7 @@
           <button [class.ai-journey-forward]="isForwardJourneyAction(action)" [class.ai-create-draft]="isCreateDraftAction(action)" [class.ai-journey-loading]="isLoading()" [class.ai-journey-secondary]="isSecondaryJourneyAction(action)"
             ejs-button
             type="button"
-            class="btn custom-btn ai-primary-button py-2"
+            class="btn custom-btn ai-primary-button py-2 platform-action-secondary"
             [disabled]="isLoading()"
             (click)="actionEvent(action)"
           >
@@ -1262,7 +1260,7 @@
             <div>
               <i class="bi bi-list-task" aria-hidden="true"></i
               ><span
-                ><strong>{{ summary.count ?? 'â€”' }}</strong
+                ><strong>{{ summary.count ?? '—' }}</strong
                 >Scheduled Outreach Tasks</span
               >
             </div>
@@ -1293,11 +1291,11 @@
             }
           </ul>
           <div class="outreach-ready-actions">
-            <button ejs-button type="button" (click)="openOutreachMonitoring(data)">
+            <button ejs-button type="button" (click)="openOutreachMonitoring(data)" class="platform-action-secondary">
               <i class="bi bi-bar-chart" aria-hidden="true"></i> View Outreach Dashboard
             </button>
             @if (outreachCampaignUrl(data); as url) {
-              <button ejs-button type="button" (click)="actionEvent({ url: url })">
+              <button ejs-button type="button" (click)="actionEvent({ url: url })" iconCss="bi bi-arrow-left" class="platform-action-back">
                 Return to Campaign
               </button>
             }
@@ -1410,7 +1408,7 @@
               class="btn custom-btn ai-primary-button platform-action-forward"
               (click)="saveCampaignDetails()"
               [disabled]="isLoading() || !!campaignValidation(campaignDetailDraft)"
-            >
+             iconCss="bi bi-pencil-square">
               Update
             </button>
             <button
@@ -1419,7 +1417,7 @@
               class="btn custom-btn lightBtn platform-action-stop"
               [disabled]="isLoading()"
               (click)="cancelCampaignDetails()"
-            >
+             iconCss="bi bi-x-lg">
               Cancel
             </button>
           </div>
@@ -1507,7 +1505,7 @@
             @if (numberValue(outreach['social_post_count']) === 0) {
               <p>No social posts are included in this recommendation.</p>
             }
-            @if (numberValue(outreach['social_post_count']) > 0) {
+            @if (outreach['can_use_social_post'] === true || arrayData(outreach['social_platforms']).length > 0) {
               <label
                 >Social posts<ejs-numerictextbox [step]="1" [validateDecimalOnType]="true"
                   [value]="numberValue(outreach['social_post_count'])"
@@ -1529,17 +1527,13 @@
           </div>
           <div class="outreach-channel-note">
             <h4><i class="bi bi-chat-dots" aria-hidden="true"></i> SMS Text Messages</h4>
-            @if (numberValue(outreach['sms_count']) > 0) {
-              <p>
-                {{ outreach['sms_count'] }} SMS text messages recommended. The organization has SMS
-                credits available.
-              </p>
-            }
-            @if (numberValue(outreach['sms_count']) > 0) {
-              <p>SMS draft creation and scheduling are not included in this outreach flow yet.</p>
-            }
-            @if (numberValue(outreach['sms_count']) === 0) {
-              <p>SMS is not included in this recommendation.</p>
+            @if (outreach['can_use_sms'] === true) {
+              <p>{{ outreach['sms_credits_remaining'] }} SMS credits available. SMS targets selected managed donor groups. Credit cost depends on message length and eligible recipients.</p>
+              <label>SMS messages<ejs-numerictextbox [step]="1" [validateDecimalOnType]="true"
+                [value]="numberValue(outreach['sms_count'])" [min]="0" [max]="4" [decimals]="0" format="n0"
+                (change)="outreach['sms_count'] = $event.value"></ejs-numerictextbox></label>
+            } @else {
+              <p>SMS outreach requires available SMS credits for this nonprofit.</p>
             }
           </div>
         </section>
@@ -1551,8 +1545,8 @@
     <ng-template #content>
 <ng-container *ngTemplateOutlet="outreachPlanFields; context: { $implicit: outreachEditDraft }" />
 <p role="alert">{{ outreachValidation(outreachEditDraft) }}</p>
-<button ejs-button type="button" [disabled]="isLoading() || !!outreachValidation(outreachEditDraft)" (click)="saveOutreachEditor()" class="platform-action-forward">Update</button>
-<button ejs-button type="button" [disabled]="isLoading()" (click)="cancelOutreachEditor()" class="platform-action-stop">Cancel</button>
+<button ejs-button type="button" [disabled]="isLoading() || !!outreachValidation(outreachEditDraft)" (click)="saveOutreachEditor()" class="platform-action-forward" iconCss="bi bi-pencil-square">Update</button>
+<button ejs-button type="button" [disabled]="isLoading()" (click)="cancelOutreachEditor()" class="platform-action-stop" iconCss="bi bi-x-lg">Cancel</button>
     </ng-template>
   </ejs-dialog>
 }

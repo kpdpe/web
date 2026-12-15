@@ -126,3 +126,41 @@ Store print-logo refinement (13 October 2026): per user request, no new Home Pag
 Product setup shows the selected variant production cost, selling price, estimated proceeds and gross margin before other costs. Selling-price form changes feed a signal so the estimate updates in the zoneless UI. Missing/non-USD costs disable new publication; below-cost and break-even prices show a warning. Shipping, taxes, processing and platform fees are explicitly excluded. No currency conversion is assumed. Deploy the updated publishing Lambda first; no new API route is needed.
 
 Validation: 37 Store tests, all three repository UI checks, and mocked desktop (1440px) / mobile (390px) browser flows passed. Browser checks cover price changes, saved print-logo reuse, publication retry and reload recovery. Evidence: artifacts/pod-publishing/editor-1440.png, editor-390.png and results.json. No live provider mutations were performed.
+
+## Fundraising evidence review extension — November 5, 2026
+
+JUSTIFIED new behavior, not a Web parity repair. Web origin/develop keeps AI Assistant
+conversation and completed-performance routes in its existing module and has no
+learning-review packet surface. Web2.0 already owns the Outreach Dashboard at
+/ai-assistant/:chatid/outreach?journey=...; this change extends that page without a new
+route, navigation entry, recommendation service, or parallel planning system.
+
+The dashboard retains its schedule/conversation requests, filters, performance SQL,
+errors and deep links. A shared feature component imports only local learning-review
+packets scoped to the selected campaign/Offering and signed-in organization/runway.
+Staff organization context uses organizationIdFor; the selected resource comes from
+the existing journey context, never from the uploaded file. Missing or conflicting
+resource IDs disable the review panel. These browser checks are not server authorization.
+
+The existing AiAssistantService reads the existing organization profile endpoint for
+organization time-zone display, including staff sessions. Missing zone evidence leaves
+the dashboard usable but withholds review dates and blocks a planning-reviewed draft.
+The shared file picker now has an optional showFileList input, default true for existing
+callers; review uses selection-only mode. The shared download service handles the JSON
+blob. Shared section headings, radio/button/text controls and global CSS are reused.
+
+Reviewer decisions remain local, unsigned drafts. They carry the source report hash,
+the imported packet hash, a claimed reviewer identity, and review-context journey ID;
+no server verification, plan attribution, AI writeback or execution authorization is
+inferred. Fundraiser-wide totals are explicitly not assigned to the selected plan.
+
+Trusted decision persistence and an authenticated server audit trail are outstanding.
+A future endpoint must derive reviewer identity from authentication, verify organization,
+resource, role, report provenance and freshness on the server, and enforce versioned
+review decisions. It must not trust a local packet's hashes or claimed reviewer identity
+as authorization. No infrastructure or deployment was performed for this UI extension.
+
+
+## Operations CRM Outreach navigation — 11 December 2026
+
+Required by the user: combine the Operations Contacts, Donor Groups and Communications tabs into Outreach, defaulting to Donor Engagement. The existing organization-scoped CRM workspace, sidebar, routes, support injector, tenant validation and leave guards remain authoritative. Existing contact/group/email deep links select Outreach without changing their destination. Overview and Support Activity remain available. An unscoped Outreach entry requires organization selection; no tenant is inferred. No new API or service layer is introduced.

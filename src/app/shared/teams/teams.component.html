@@ -17,7 +17,7 @@
       type="button"
       class="btn custom-btn addstoreBtn py-2 mb-3"
       (click)="toggleRequested.emit()"
-    >
+     [iconCss]="showForm ? 'bi bi-x-lg' : 'bi bi-plus-lg'" [class.platform-action-stop]="showForm" [class.platform-action-forward]="!showForm">
       {{ showForm ? 'Close' : 'Add Team' }}
     </button>
   </div>
@@ -27,7 +27,7 @@
         <e-tabitem [header]="{ text: 'Information', iconCss: 'bi bi-info-circle' }" />
         <e-tabitem
           [header]="{ text: 'Manage Members', iconCss: 'bi bi-people' }"
-          [disabled]="!editingId.trim() || !campaignId.trim()"
+          [disabled]="!campaignId.trim()"
         />
       </e-tabitems>
     </ejs-tab>
@@ -37,7 +37,21 @@
         [memberCampaignId]="campaignId"
         [memberTeamId]="editingId"
       />
-      <button ejs-button type="button" (click)="cancelRequested.emit()">Back to Teams</button>
+      <button ejs-button type="button" class="btn custom-btn lightBtn mt-3 platform-action-back" (click)="editorTabChanged.emit(0)" iconCss="bi bi-arrow-left">Back to Information</button>
+    } @else if (editorTab === 1 && campaignId.trim()) {
+      <div class="team-member-prerequisite mb-3 p-3 bg-light rounded border" role="status">
+        <p class="mb-2"><strong>Team details are required before managing members.</strong> Complete the team information below and save to start managing team members.</p>
+      </div>
+      <app-team-editor
+        [form]="form"
+        [ready]="!!campaignId"
+        [saving]="saving"
+        [loading]="loading"
+        [loadFailed]="loadFailed"
+        saveLabel="Save Team &amp; Manage Members"
+        (saveRequested)="manageMembersSaveRequested.emit()"
+        (cancelRequested)="cancelRequested.emit()"
+      />
     }
   }
   @if (showForm && editorTab === 0) {
@@ -96,7 +110,7 @@
             <button
               ejs-button
               type="button"
-              class="btn btn-apply editbtn p-0"
+              class="platform-grid-icon-action btn btn-apply editbtn p-0 platform-action-secondary"
               title="Edit Team"
               (click)="editRequested.emit(data)"
             >
@@ -105,7 +119,7 @@
             <button
               ejs-button
               type="button"
-              class="btn btn-apply deleteBtnList btn-trash-action p-0 m-1"
+              class="platform-grid-icon-action btn btn-apply deleteBtnList btn-trash-action p-0 m-1 platform-action-stop"
               title="Delete Team"
               (click)="deleteRequested.emit(data)"
             >
@@ -114,7 +128,7 @@
             <button
               ejs-button
               type="button"
-              class="btn btn-apply editbtn p-0 ms-1"
+              class="platform-grid-icon-action btn btn-apply editbtn p-0 ms-1 platform-action-primary"
               title="Open Team Page"
               (click)="openRequested.emit(data)"
             >

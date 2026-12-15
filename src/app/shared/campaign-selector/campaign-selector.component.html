@@ -11,11 +11,11 @@
   [htmlAttributes]="{ 'aria-label': 'Campaign Association' }"
 />
 @if (loading()) {
-  <p role="status">Loading campaigns…</p>
+  <p role="status" class="platform-wait">Loading campaigns…</p>
 }
 @if (error()) {
   <p role="alert">{{ error() }}</p>
-  <button ejs-button type="button" (click)="load()">Retry campaigns</button>
+  <button ejs-button type="button" (click)="load()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">Retry campaigns</button>
 }
 @if (!loading() && !error() && options().length === 0) {
   <p role="status">No open campaigns are available.</p>

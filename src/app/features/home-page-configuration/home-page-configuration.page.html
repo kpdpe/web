@@ -21,9 +21,9 @@
                   <button
                     ejs-button
                     type="button"
-                    class="home-config-breadcrumb-link"
+                    class="home-config-breadcrumb-link platform-action-secondary"
                     (click)="selectTab('organization')"
-                  >
+                   iconCss="bi bi-house">
                     Home Page
                   </button>
                   <span aria-hidden="true">&gt;</span>
@@ -32,7 +32,7 @@
               </nav>
             </div>
           </div>
-          <div class="align-self-center">
+          <div class="align-self-center col-lg-6 col-md-6 col-sm-6 col-12">
             <div
               class="fetaures-side-hero-image text-end position-relative d-flex justify-content-end"
             >
@@ -57,15 +57,14 @@
       <a
         ejs-button
         [routerLink]="supportContext ? managementPath : '/dashboard'"
-        class="ga-back-button home-config-btn home-config-btn-light"
-        >Go Back</a
-      >
+        class="ga-back-button home-config-btn home-config-btn-light platform-action-back"
+         iconCss="bi bi-arrow-left">Go Back</a>
       <button
         ejs-button
         type="button"
-        class="home-config-btn home-config-btn-primary"
+        class="home-config-btn home-config-btn-primary platform-action-primary"
         (click)="openCampaignHome()"
-      >
+       iconCss="bi bi-house">
         Go To Home Page
       </button>
     </div>
@@ -89,7 +88,7 @@
                 <button
                   ejs-button
                   type="button"
-                  class="home-config-tab-button"
+                  class="home-config-tab-button platform-action-secondary"
                   [ngClass]="{ active: activeTab() === item.id }"
                   (click)="selectTab(item.id)"
                 >
@@ -101,7 +100,7 @@
                   <button
                     ejs-button
                     type="button"
-                    class="home-config-tab-button home-config-tab-parent"
+                    class="home-config-tab-button home-config-tab-parent platform-action-secondary"
                     [attr.aria-expanded]="isGroupExpanded(item)"
                     (click)="toggleNavigationGroup(item)"
                   >
@@ -115,7 +114,7 @@
                         <button
                           ejs-button
                           type="button"
-                          class="home-config-tab-button home-config-tab-child"
+                          class="home-config-tab-button home-config-tab-child platform-action-secondary"
                           [ngClass]="{ active: activeTab() === child.id }"
                           (click)="selectTab(child.id)"
                         >
@@ -176,7 +175,7 @@
                     class="home-config-preview"
                     (click)="orgImageInput.click()"
                     (keydown.enter)="orgImageInput.click()"
-                  >
+                   data-button-icon-exempt="image-preview">
                     @if (imagePreview()) {
                       <img [src]="imagePreview()" alt="Main organization preview" />
                     } @else {
@@ -220,7 +219,7 @@
                   <button
                     ejs-button
                     type="button"
-                    class="home-config-preview logo-preview"
+                    class="home-config-preview logo-preview platform-action-secondary"
                     (click)="orgLogoInput.click()"
                     (keydown.enter)="orgLogoInput.click()"
                   >
@@ -297,9 +296,9 @@
               <button
                 ejs-button
                 type="submit"
-                class="home-config-btn home-config-btn-save"
+                class="home-config-btn home-config-btn-save platform-action-forward"
                 [disabled]="form.invalid || isSaving()"
-              >
+               iconCss="bi bi-save">
                 {{ isSaving() ? 'Saving...' : 'Save' }}
               </button>
             </div>
@@ -345,6 +344,7 @@
               [intervals]="recurringFrequencies"
               [intervalFields]="recurringFrequencyFields"
               [recommendedIntervals]="recommendedFrequencies"
+              [loaded]="intakeLoaded()"
               [previewRevision]="intakePreviewRevision()"
               [saving]="isSaving()"
               [bankAccount]="intakeBankAccount()"
@@ -412,6 +412,11 @@
                 <span aria-hidden="true"></span>
               </label>
             </div>
+            @if (communityLoading()) { <p role="status" class="platform-wait">Loading communities and membership status…</p> }
+            @if (communityError()) {
+              <p role="alert">{{ communityError() }}</p>
+              <button ejs-button type="button" (click)="selectTab('community')" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">Retry</button>
+            }
             <div class="home-config-table-wrap home-config-data-grid">
               <ejs-grid
                 class="home-config-community-grid"
@@ -434,13 +439,13 @@
                         <button
                           ejs-button
                           type="button"
-                          class="home-config-icon-btn danger"
+                          class="platform-grid-icon-action home-config-icon-btn danger platform-action-stop"
+                          [disabled]="isSaving() || communityLoading() || !!communityError()"
                           (click)="optOutCommunity(data)"
-                        >
-                          Opt Out
-                        </button>
+                         iconCss="bi bi-x-circle" aria-label="Opt Out" title="Opt Out"></button>
                       } @else {
                         <ejs-checkbox
+                          [disabled]="isSaving() || communityLoading() || !!communityError()"
                           [checked]="isCommunitySelected(data)"
                           (change)="toggleCommunitySelection(data, $event.checked === true)"
                           aria-label="Select community"
@@ -488,10 +493,10 @@
               <button
                 ejs-button
                 type="button"
-                class="home-config-btn home-config-btn-save"
-                [disabled]="selectedCommunityIds().length === 0 || isSaving()"
+                class="home-config-btn home-config-btn-save platform-action-forward"
+                [disabled]="selectedCommunityIds().length === 0 || isSaving() || communityLoading() || !!communityError()"
                 (click)="joinSelectedCommunities()"
-              >
+               iconCss="bi bi-send">
                 Send Request
               </button>
             </div>
@@ -507,9 +512,9 @@
               <button
                 ejs-button
                 type="button"
-                class="home-config-btn home-config-btn-primary"
+                class="home-config-btn home-config-btn-primary platform-action-forward"
                 (click)="startNewVideo()"
-              >
+               iconCss="bi bi-plus-lg">
                 Add Stories &amp; Highlights Video
               </button>
             </div>
@@ -540,18 +545,18 @@
                 <div class="home-config-update-actions">
                   <button
                     ejs-button
-                    class="home-config-btn home-config-btn-save"
+                    class="home-config-btn home-config-btn-save platform-action-forward"
                     type="submit"
                     [disabled]="videoForm.invalid || isSaving()"
-                  >
+                   iconCss="bi bi-save">
                     Save Video
                   </button>
                   <button
                     ejs-button
-                    class="home-config-btn home-config-btn-secondary"
+                    class="home-config-btn home-config-btn-secondary platform-action-stop"
                     type="button"
                     (click)="showVideoForm.set(false)"
-                  >
+                   iconCss="bi bi-x-lg">
                     Cancel
                   </button>
                 </div>
@@ -573,17 +578,17 @@
                     <button
                       ejs-button
                       type="button"
-                      class="home-config-icon-btn"
+                      class="home-config-icon-btn platform-action-secondary"
                       (click)="editVideo(video)"
-                    >
+                     iconCss="bi bi-pencil-square">
                       Edit
                     </button>
                     <button
                       ejs-button
                       type="button"
-                      class="home-config-icon-btn danger"
+                      class="home-config-icon-btn danger platform-action-stop"
                       (click)="deleteVideo(video)"
-                    >
+                     iconCss="bi bi-trash2">
                       Delete
                     </button>
                   </div>
@@ -605,9 +610,9 @@
               <button
                 ejs-button
                 type="button"
-                class="home-config-btn home-config-btn-primary"
+                class="home-config-btn home-config-btn-primary platform-action-forward"
                 (click)="bulletinImageInput.click()"
-              >
+               iconCss="bi bi-plus-lg">
                 Add Community in Action Image
               </button>
               <app-file-picker
@@ -624,10 +629,10 @@
                   <button
                     ejs-button
                     type="button"
-                    class="home-config-btn home-config-btn-save"
+                    class="home-config-btn home-config-btn-save platform-action-secondary"
                     (click)="uploadBulletinImage()"
                     [disabled]="isSaving()"
-                  >
+                   iconCss="bi bi-upload">
                     Upload Image
                   </button>
                 </div>

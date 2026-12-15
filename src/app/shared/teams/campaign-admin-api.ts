@@ -39,16 +39,22 @@ export function deleteCampaignUpdate(
   updateId: string,
 ): Observable<unknown> {
   return api
-    .delete<unknown>(`/campaign/${campaignId}/updates/${updateId}`)
+    .requestWithBody<unknown>('DELETE', `/campaign/${encodeURIComponent(campaignId)}/updates/${encodeURIComponent(updateId)}`, {
+      source_id: campaignId,
+      update_id: updateId,
+    })
     .pipe(map(assertApiSuccess));
 }
 
 export function getCampaignIntakeSettings(
   api: ApiClientService,
   campaignId: string,
+  includeDisabledIntervals = true,
 ): Observable<Record<string, unknown>> {
   return api
-    .get<Record<string, unknown>>(`/campaign/${campaignId}/intakesettings`)
+    .post<Record<string, unknown>, object>(`/campaign/${campaignId}/intakesettings`, {
+      include_disabled_intervals: includeDisabledIntervals,
+    })
     .pipe(map(assertApiSuccess));
 }
 

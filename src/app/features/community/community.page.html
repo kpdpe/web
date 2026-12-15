@@ -32,17 +32,15 @@
   <section class="terms-sections-list web-campaign-list-section">
     <article class="container-new community-workspace">
       <div class="community-toolbar">
-        <a ejs-button routerLink="/dashboard" class="ga-back-button btn custom-btn lightBtn py-2"
-          >Go Back</a
-        >
+        <a ejs-button routerLink="/dashboard" class="ga-back-button btn custom-btn lightBtn py-2 platform-action-back"
+           iconCss="bi bi-arrow-left">Go Back</a>
         <a
           ejs-button
           [href]="communityPublicUrl()"
           target="_blank"
           rel="noopener"
-          class="btn custom-btn community-purple-btn py-2"
-          >Go To Community Page</a
-        >
+          class="btn custom-btn community-purple-btn py-2 platform-action-primary"
+           iconCss="bi bi-people">Go To Community Page</a>
       </div>
 
       <div
@@ -59,7 +57,7 @@
                 <button
                   ejs-button
                   type="button"
-                  class="web-campaign-menu-item"
+                  class="web-campaign-menu-item platform-action-secondary"
                   [class.active]="activeTab() === item.id"
                   [disabled]="!canOpen(item.id)"
                   (click)="setTab(item.id)"
@@ -114,13 +112,14 @@
                       <div class="form-group mb-2">
                         <label class="form-lable-update">Main Community Image</label>
                         <div
-                          class="web-upload-panel community-image-upload"
-                          (click)="imageFile.click()"
-                          (keydown.enter)="imageFile.click()"
-                          (keydown.space)="$event.preventDefault(); imageFile.click()"
-                          aria-label="Choose community image"
-                          role="button"
-                          tabindex="0"
+                          class="web-upload-panel community-image-upload platform-image-control"
+                          [class.platform-image-preview-only]="!!imagePreview()"
+                          [attr.aria-label]="imagePreview() ? null : 'Choose community image'"
+                          [attr.role]="imagePreview() ? null : 'button'"
+                          [attr.tabindex]="imagePreview() ? null : 0"
+                          (click)="openImagePicker()"
+                          (keydown.enter)="!imagePreview() && openImagePicker()"
+                          (keydown.space)="!imagePreview() && $event.preventDefault(); !imagePreview() && openImagePicker()"
                         >
                           @if (imagePreview()) {
                             <img [src]="imagePreview()" alt="" />
@@ -159,9 +158,9 @@
                         <button
                           ejs-button
                           type="submit"
-                          class="btn custom-btn addstoreBtn py-2"
+                          class="btn custom-btn addstoreBtn py-2 platform-action-forward"
                           [disabled]="communityForm.invalid"
-                        >
+                         iconCss="bi bi-save">
                           {{ communityId() ? 'Update' : 'Save' }}
                         </button>
                       </div>
@@ -181,7 +180,7 @@
                     type="button"
                     [class.active]="memberTab() === 'manage'"
                     (click)="setMemberTab('manage')"
-                  >
+                   class="platform-action-primary">
                     <i class="bi bi-people" aria-hidden="true"></i> Manage<br />Remove / Message
                     Members
                   </button>
@@ -190,7 +189,7 @@
                     type="button"
                     [class.active]="memberTab() === 'invite'"
                     (click)="setMemberTab('invite')"
-                  >
+                   class="platform-action-secondary">
                     <i class="bi bi-person-plus" aria-hidden="true"></i> Invite<br />Send Invitation
                     To Join
                   </button>
@@ -259,19 +258,19 @@
                       <button
                         ejs-button
                         type="button"
-                        class="btn custom-btn addstoreBtn py-2"
+                        class="btn custom-btn addstoreBtn py-2 platform-action-stop"
                         [disabled]="selectedMemberIds().length === 0"
                         (click)="removeSelectedMembers()"
-                      >
+                       iconCss="bi bi-trash2">
                         Remove Selected Members
                       </button>
                       <button
                         ejs-button
                         type="button"
-                        class="btn custom-btn addstoreBtn py-2"
+                        class="btn custom-btn addstoreBtn py-2 platform-action-secondary"
                         [disabled]="selectedMemberIds().length === 0"
                         (click)="openMessageDialog()"
-                      >
+                       iconCss="bi bi-send">
                         Message Selected Members
                       </button>
                     </div>
@@ -314,18 +313,18 @@
                         <button
                           ejs-button
                           type="button"
-                          class="btn custom-btn addstoreBtn py-2"
+                          class="btn custom-btn addstoreBtn py-2 platform-action-secondary"
                           [disabled]="!organizationSearch()"
                           (click)="searchOrganizations()"
-                        >
+                         iconCss="bi bi-search">
                           Search
                         </button>
                         <button
                           ejs-button
                           type="button"
-                          class="btn custom-btn lightBtn py-2"
+                          class="btn custom-btn lightBtn py-2 platform-action-secondary"
                           (click)="resetOrganizationSearch()"
-                        >
+                         iconCss="bi bi-eraser">
                           Reset
                         </button>
                       </div>
@@ -386,10 +385,10 @@
                     <button
                       ejs-button
                       type="button"
-                      class="btn custom-btn addstoreBtn py-2 mt-3"
+                      class="btn custom-btn addstoreBtn py-2 mt-3 platform-action-forward"
                       [disabled]="!canSendInvitations()"
                       (click)="sendInvitations()"
-                    >
+                     iconCss="bi bi-send">
                       Send Invitations
                     </button>
                   </div>
@@ -411,7 +410,7 @@
                       type="button"
                       class="btn custom-btn addstoreBtn py-2 mb-3"
                       (click)="toggleAddMedia()"
-                    >
+                     [class.platform-action-stop]="addMediaOpen()" [iconCss]="addMediaOpen() ? 'bi bi-x-lg' : ''">
                       {{ addMediaOpen() ? 'Cancel' : addMediaLabel() }}
                     </button>
                   </div>
@@ -430,7 +429,7 @@
                           <button
                             ejs-button
                             type="button"
-                            class="community-media-card"
+                            class="community-media-card platform-action-secondary"
                             [class.selected]="isMediaSelected(item)"
                             (click)="toggleMedia(item)"
                           >
@@ -450,10 +449,10 @@
                       <button
                         ejs-button
                         type="button"
-                        class="btn custom-btn addstoreBtn py-2 mt-3"
+                        class="btn custom-btn addstoreBtn py-2 mt-3 platform-action-forward"
                         [disabled]="selectedMedia().length === 0"
                         (click)="saveMediaSelection()"
-                      >
+                       iconCss="bi bi-save">
                         Save
                       </button>
                     </div>
@@ -478,7 +477,7 @@
                             title="Delete"
                             aria-label="Delete"
                             (click)="deleteSavedMedia(item)"
-                          >
+                           class="platform-action-stop">
                             <i class="bi bi-trash2" aria-hidden="true"></i>
                           </button>
                         </div>
@@ -527,11 +526,9 @@
                             <button
                               ejs-button
                               type="button"
-                              class="community-optout"
+                              class="platform-grid-icon-action community-optout platform-action-stop"
                               (click)="optOut(data)"
-                            >
-                              Opt Out
-                            </button>
+                             iconCss="bi bi-x-circle" aria-label="Opt Out" title="Opt Out"></button>
                           } @else {
                             <ejs-checkbox
                               [checked]="isSelectedCommunity(data)"
@@ -568,10 +565,10 @@
                   <button
                     ejs-button
                     type="button"
-                    class="btn custom-btn addstoreBtn py-2 mt-3"
+                    class="btn custom-btn addstoreBtn py-2 mt-3 platform-action-forward"
                     [disabled]="selectedCommunityIds().length === 0"
                     (click)="joinSelectedCommunities()"
-                  >
+                   iconCss="bi bi-send">
                     Send Request
                   </button>
                 </div>
@@ -605,7 +602,7 @@
         placeholder="Enter your message"
       ></ejs-textbox>
       <div class="community-form-actions">
-        <button ejs-button type="submit" class="btn custom-btn addstoreBtn py-2">Send</button>
+        <button ejs-button type="submit" class="btn custom-btn addstoreBtn py-2 platform-action-forward" iconCss="bi bi-send">Send</button>
       </div>
     </form>
   </ng-template>

@@ -18,7 +18,7 @@ export function completionForImport(
   if (!reference) return null;
   for (const item of messages) {
     const subject = String(item['subject'] ?? '');
-    const body = String(item['message'] ?? '');
+    const body = String(item['message_content'] ?? item['message'] ?? '');
     const phase = /^Your uploaded contacts file - (success|partial_success|failed)$/.exec(
       subject,
     )?.[1];

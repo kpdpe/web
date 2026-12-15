@@ -17,7 +17,23 @@ describe("CRM contact CSV contract", () => {
       ),
     ).not.toThrow();
   });
+  it.each(["email", "EMAIL", " eMaIl ", "\uFEFFEmail"])(
+    "accepts the API email header variant %s",
+    (header) => {
+      expect(() =>
+        validateContactCsv(header + ",Company\r\na@example.invalid,Example"),
+      ).not.toThrow();
+    },
+  );
+  it("checks the matched column even when it is not first", () => {
+    expect(() => validateContactCsv("Company, EMAIL \nExample,")).toThrow(
+      "cannot be empty",
+    );
+  });
   it.each([
+    ["Email,email\na@example.invalid,b@example.invalid", "unique"],
+    ["Email,Name, NAME \na@example.invalid,A,B", "unique"],
+    ["Email,  \na@example.invalid,A", "nonempty"],
     ["", "completely empty"],
     ["Email\n", "no records"],
     ["FirstName\nJoe", "required"],

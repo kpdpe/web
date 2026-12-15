@@ -45,7 +45,7 @@ describe('Recurring donations source contract', () => {
     const rows = await firstValueFrom(service.getRecurringRows(session));
     expect(rows).toHaveLength(1);
     expect(rows[0].schedule_payment_id).toBe('schedule-1');
-    expect(rows[0].paid_date).toEqual(new Date('2026-09-01'));
+    expect(rows[0].paid_date).toEqual(new Date(2026, 8, 1));
     expect(api.get).toHaveBeenCalledWith('payer/give/recurring');
     expect(reporting.runSql).toHaveBeenCalledWith(
       expect.stringContaining("payeraccountid = 'payer'"),

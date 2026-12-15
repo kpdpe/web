@@ -25,7 +25,7 @@ export class EmailVerificationComponent {
   readonly errorMessage = signal('');
   readonly statusMessage = signal('Enter the verification code sent to your email address.');
   readonly form = inject(FormBuilder).nonNullable.group({
-    code: ['', [Validators.required, Validators.pattern(/\S/)]],
+    code: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]],
   });
 
   verify(): void {

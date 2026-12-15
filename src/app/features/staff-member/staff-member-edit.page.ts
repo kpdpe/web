@@ -1,3 +1,6 @@
+import { moduleIds, operationsModules, ModuleId } from '../../core/auth/operations-modules';
+import { DestroyRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { appEnvironment } from '../../core/config/app-environment';
 import { nestedCapitalizedErrorMessage as errorMessage } from '../../core/api/api-error';
 import { trimmedStringValue as stringValue } from '../../shared/forms/value-conversion';
@@ -8,6 +11,8 @@ import {
   canManageStaffTarget,
   isStaffOwner,
 } from '../../core/auth/staff-management-access';
+import { OperationsService } from '../operations/operations.service';
+import { PlatformAccount } from '../operations/platform-account.model';
 import { OperationsAccessService } from '../../core/auth/operations-access.service';
 
 import { Component, OnInit, inject, signal } from '@angular/core';
@@ -19,7 +24,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { ButtonModule, SwitchModule } from '@syncfusion/ej2-angular-buttons';
+import { ButtonModule, SwitchModule, CheckBoxModule } from '@syncfusion/ej2-angular-buttons';
 import { MaskedTextBoxModule, TextBoxModule } from '@syncfusion/ej2-angular-inputs';
 import { AuthSessionService } from '../../core/auth/auth-session.service';
 import { StaffMemberService, staffObject } from './staff-member.service';
@@ -47,19 +52,41 @@ type PermissionKey =
     MaskedTextBoxModule,
     ReactiveFormsModule,
     RouterLink,
-    SwitchModule,
+    SwitchModule, CheckBoxModule,
     TextBoxModule,
   ],
   templateUrl: './staff-member-edit.page.html',
   styleUrl: './staff-member-edit.page.css',
 })
 export class StaffMemberEditPage implements OnInit {
+  private readonly destroyRef = inject(DestroyRef);
   private readonly fb = inject(FormBuilder);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly sessions = inject(AuthSessionService);
   private readonly staffService = inject(StaffMemberService);
   private readonly operationsAccess = inject(OperationsAccessService);
+
+  private readonly operations = inject(OperationsService, { optional: true });
+  readonly platformMode = this.route.snapshot?.data?.['platformStaff'] === true;
+  private readonly originalOrganizationId =
+    this.route.snapshot?.paramMap?.get('organizationId') ?? '';
+  readonly organizationLoading = signal(false);
+  private readonly staffTargetAllowed = signal(false);
+  readonly targetOrganization = signal<PlatformAccount | null>(null);
+  private platformAllowed(): boolean {
+    if (!this.platformMode) return false;
+    const access = this.operationsAccess.access();
+    return (
+      this.platformMode && access.allowed && (access.can_delegate || access.is_platform_operator)
+    );
+  }
+  listPath(): string[] {
+    return [this.platformMode ? '/operations/staff' : '/staffmember'];
+  }
+  listQuery(): Record<string, string> {
+    return this.platformMode ? { organization: this.organizationId() } : {};
+  }
 
   readonly permissionError = this.operationsAccess.error;
   readonly designationBusy = signal(false);
@@ -87,6 +114,7 @@ export class StaffMemberEditPage implements OnInit {
 
   canDesignateOrganization(): boolean {
     return (
+      !this.platformMode &&
       this.sessions.session()?.accountType.toLowerCase() === 'organization' &&
       this.operationsAccess.access().is_platform_operator
     );
@@ -95,30 +123,40 @@ export class StaffMemberEditPage implements OnInit {
   setPlatformDesignation(enabled: boolean | undefined): void {
     if (!this.canDesignateOrganization() || this.designationBusy() || enabled === undefined) return;
     this.designationBusy.set(true);
-    this.staffService.setPlatformDesignation(this.organizationId(), enabled).subscribe({
-      next: () => {
-        void this.operationsAccess.refresh().then(() => {
-          this.updateOperationsControl();
+    this.staffService
+      .setPlatformDesignation(this.organizationId(), enabled)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          void this.operationsAccess.refresh().then(() => {
+            this.updateOperationsControl();
+            this.designationBusy.set(false);
+            this.setStatus(
+              'info',
+              enabled
+                ? 'Platform organization access enabled.'
+                : 'Organization-based Operations access removed.',
+            );
+          });
+        },
+        error: (error: unknown) => {
           this.designationBusy.set(false);
           this.setStatus(
-            'info',
-            enabled
-              ? 'Platform organization access enabled.'
-              : 'Organization-based Operations access removed.',
+            'error',
+            errorMessage(error, 'Unable to change platform organization access.'),
           );
-        });
-      },
-      error: (error: unknown) => {
-        this.designationBusy.set(false);
-        this.setStatus(
-          'error',
-          errorMessage(error, 'Unable to change platform organization access.'),
-        );
-      },
-    });
+        },
+      });
   }
 
   private updateOperationsControl(): void {
+    if (this.platformMode) {
+      this.targetAllowed.set(
+        this.platformAllowed() &&
+          !!this.targetOrganization() &&
+          (!this.staffId() || this.staffTargetAllowed()),
+      );
+    }
     for (const permission of this.permissions) {
       const control = this.form.controls.staff_privilege.controls[permission.key];
       const allowed =
@@ -134,10 +172,25 @@ export class StaffMemberEditPage implements OnInit {
   }
 
   isOwner(): boolean {
-    return isStaffOwner(this.sessions.session());
+    return this.platformAllowed() || isStaffOwner(this.sessions.session());
+  }
+
+  readonly moduleIds = moduleIds;
+  readonly moduleLabels = operationsModules;
+  private accessVersion?: string;
+  readonly selectedModules = signal<ModuleId[]>([]);
+  modulesEdited = false;
+  changeModules(values: ModuleId[]): void {
+    this.modulesEdited = true;
+    this.selectedModules.set([...new Set(values)]);
+  }
+  toggleModule(id: ModuleId, enabled: boolean): void {
+    this.changeModules(enabled ? [...this.selectedModules(), id] : this.selectedModules().filter(value => value !== id));
   }
 
   canAssignOperations(): boolean {
+    if (this.platformMode)
+      return this.platformAllowed() && this.targetOrganization()?.is_platform_account === true;
     return this.isOwner() && this.operationsAccess.canDelegate();
   }
 
@@ -206,6 +259,30 @@ export class StaffMemberEditPage implements OnInit {
     void this.operationsAccess.refresh().then(() => {
       this.updateOperationsControl();
     });
+    if (this.platformMode) {
+      this.targetAllowed.set(false);
+      this.organizationLoading.set(true);
+      this.operations!.getPlatformAccount(this.organizationId())
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe({
+          next: (organization) => {
+            this.organizationLoading.set(false);
+            this.targetOrganization.set(organization);
+            if (!this.staffId()) this.targetAllowed.set(this.platformAllowed());
+            this.updateOperationsControl();
+          },
+          error: (error) => {
+            this.organizationLoading.set(false);
+            this.targetOrganization.set(null);
+            this.targetAllowed.set(false);
+            this.updateOperationsControl();
+            this.setStatus(
+              'error',
+              errorMessage(error, 'Unable to verify the selected organization.'),
+            );
+          },
+        });
+    }
     this.loadStaffCount();
     if (this.staffId()) this.loadStaffMember();
   }
@@ -216,7 +293,21 @@ export class StaffMemberEditPage implements OnInit {
   }
 
   saveStaffMember(): void {
-    if (this.saving() || !this.targetAllowed() || !canManageStaff(this.sessions.session())) return;
+    if (
+      this.saving() ||
+      !this.targetAllowed() ||
+      !(this.platformMode
+        ? this.platformAllowed() && this.targetOrganization()
+        : canManageStaff(this.sessions.session()))
+    )
+      return;
+    if (
+      this.platformMode &&
+      this.route.snapshot.paramMap.get('organizationId') !== this.originalOrganizationId
+    ) {
+      this.setStatus('error', 'Organization context changed. Reload this page before saving.');
+      return;
+    }
     this.form.markAllAsTouched();
     if (this.form.invalid) return;
     if (!this.staffId() && !this.canCreateStaff()) {
@@ -230,23 +321,32 @@ export class StaffMemberEditPage implements OnInit {
     const organizationId = this.organizationId();
     if (!organizationId)
       return this.setStatus('error', 'Your session has timed out. Please log in again.');
+    const staffId = this.staffId();
     const raw = this.form.getRawValue();
     const request: Record<string, unknown> = {
+      ...(this.accessVersion ? { operations_access_version: this.accessVersion } : {}),
       first_name: raw.first_name,
       last_name: raw.last_name,
       phone: raw.phone,
       staff_privilege: raw.staff_privilege,
     };
-    if (!this.staffId()) request['email'] = raw.email;
+    if (this.canAssignOperations() && (!staffId || this.modulesEdited))
+      request['allowed_operations_modules'] = raw.staff_privilege.access_operations ? this.selectedModules() : [];
+    if (!staffId) request['email'] = raw.email;
 
     this.saving.set(true);
     this.setStatus('info', 'Saving staff member...');
-    const save$ = this.staffId()
-      ? this.staffService.updateOrganizationStaffMember(organizationId, this.staffId(), request)
+    const save$ = staffId
+      ? this.staffService.updateOrganizationStaffMember(organizationId, staffId, request)
       : this.staffService.saveOrganizationStaffMember(organizationId, request);
 
-    save$.subscribe({
-      next: () => void this.router.navigate(['/staffmember']),
+    save$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => {
+        void this.router.navigate(this.listPath(), {
+          queryParams: this.listQuery(),
+          state: { staffMemberSaved: staffId ? 'updated' : 'created' },
+        });
+      },
       error: (error: unknown) => {
         this.saving.set(false);
         this.setStatus('error', errorMessage(error, 'Unable to save staff member.'));
@@ -258,62 +358,76 @@ export class StaffMemberEditPage implements OnInit {
     const organizationId = this.organizationId();
     if (!organizationId)
       return this.setStatus('error', 'Your session has timed out. Please log in again.');
-    this.staffService.getOrganizationStaffMemberDetails(organizationId, this.staffId()).subscribe({
-      next: (response) => {
-        const staff = staffObject(response);
-        const privilege = staff.privilege ?? staff.staff_privilege ?? {};
-        this.targetAllowed.set(
-          canManageStaffTarget(this.sessions.session(), {
-            ...staff,
-            organization_staff_id: this.staffId(),
-          }),
-        );
-        if (!this.targetAllowed())
-          this.setStatus('error', 'Only the organization owner can manage this staff member.');
-        this.form.patchValue({
-          email: stringValue(staff.email),
-          first_name: stringValue(staff.first_name),
-          last_name: stringValue(staff.last_name),
-          phone: stringValue(staff.phone),
-          staff_id: stringValue(staff.organization_staff_id ?? staff.staff_id),
-          staff_privilege: {
-            access_staff_member: privilege.access_staff_member === true,
-            access_operations: privilege.access_operations === true,
-            access_donation: privilege.access_donation === true,
-            access_store: privilege.access_store === true,
-            access_ticket: privilege.access_ticket === true,
-            access_reporting: privilege.access_reporting === true,
-            access_raffle: privilege.access_raffle === true,
-            access_auction: privilege.access_auction === true,
-            access_crm: privilege.access_crm === true,
-            access_billing: privilege.access_billing === true,
-            access_class: privilege.access_class === true,
-            access_personalization: privilege.access_personalization === true,
-            access_community: privilege.access_community === true,
-          },
-        });
-        this.updateOperationsControl();
-      },
-      error: (error: unknown) => {
-        this.targetAllowed.set(false);
-        this.updateOperationsControl();
-        this.setStatus('error', errorMessage(error, 'Unable to load staff member.'));
-      },
-    });
+    this.staffService
+      .getOrganizationStaffMemberDetails(organizationId, this.staffId())
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (response) => {
+          const staff = staffObject(response);
+          this.accessVersion = staff.operations_access_version;
+          this.selectedModules.set(moduleIds.filter(id => staff.allowed_operations_modules?.includes(id)));
+          this.modulesEdited = false;
+          const privilege = staff.privilege ?? staff.staff_privilege ?? {};
+          this.staffTargetAllowed.set(
+            this.platformMode
+              ? this.platformAllowed() && this.staffId() !== this.sessions.session()?.accountId
+              : canManageStaffTarget(this.sessions.session(), {
+                  ...staff,
+                  organization_staff_id: this.staffId(),
+                }),
+          );
+          this.targetAllowed.set(this.staffTargetAllowed());
+          if (!this.staffTargetAllowed())
+            this.setStatus('error', 'Only the organization owner can manage this staff member.');
+          this.form.patchValue({
+            email: stringValue(staff.email),
+            first_name: stringValue(staff.first_name),
+            last_name: stringValue(staff.last_name),
+            phone: stringValue(staff.phone),
+            staff_id: stringValue(staff.organization_staff_id ?? staff.staff_id),
+            staff_privilege: {
+              access_staff_member: privilege.access_staff_member === true,
+              access_operations: privilege.access_operations === true,
+              access_donation: privilege.access_donation === true,
+              access_store: privilege.access_store === true,
+              access_ticket: privilege.access_ticket === true,
+              access_reporting: privilege.access_reporting === true,
+              access_raffle: privilege.access_raffle === true,
+              access_auction: privilege.access_auction === true,
+              access_crm: privilege.access_crm === true,
+              access_billing: privilege.access_billing === true,
+              access_class: privilege.access_class === true,
+              access_personalization: privilege.access_personalization === true,
+              access_community: privilege.access_community === true,
+            },
+          });
+          this.updateOperationsControl();
+        },
+        error: (error: unknown) => {
+          this.targetAllowed.set(false);
+          this.updateOperationsControl();
+          this.setStatus('error', errorMessage(error, 'Unable to load staff member.'));
+        },
+      });
   }
 
   private loadStaffCount(): void {
     const organizationId = this.organizationId();
     if (!organizationId) return;
-    this.staffService.getOrganizationStaffMembers(organizationId).subscribe({
-      next: (response) => {
-        const list = Array.isArray(response) ? response : [];
-        this.staffCount.set(list.length);
-      },
-    });
+    this.staffService
+      .getOrganizationStaffMembers(organizationId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (response) => {
+          const list = Array.isArray(response) ? response : [];
+          this.staffCount.set(list.length);
+        },
+      });
   }
 
   private canCreateStaff(): boolean {
+    // The backend enforces the selected organization's subscription allowance.
+    if (this.platformMode) return !!this.targetOrganization();
     const session = this.sessions.session();
     const subscriptionInfo = session?.subscriptionInfo;
     const subscription = String(subscriptionInfo?.['subscription'] ?? '').toLowerCase();
@@ -326,7 +440,9 @@ export class StaffMemberEditPage implements OnInit {
 
   private isPremiumSubscription(): boolean {
     const subscription = String(
-      this.sessions.session()?.subscriptionInfo?.['subscription'] ?? '',
+      this.platformMode
+        ? (this.targetOrganization()?.plan ?? '')
+        : (this.sessions.session()?.subscriptionInfo?.['subscription'] ?? ''),
     ).toLowerCase();
     return subscription === 'premium' || subscription === 'impact';
   }
@@ -335,6 +451,7 @@ export class StaffMemberEditPage implements OnInit {
     return `${appEnvironment.campaignSiteUrl}/campaign?organizationid=${encodeURIComponent(this.organizationId())}`;
   }
   private organizationId(): string {
+    if (this.platformMode) return this.originalOrganizationId;
     const session = this.sessions.session();
     return stringValue(organizationIdFor(session));
   }

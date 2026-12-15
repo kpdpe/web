@@ -1,4 +1,5 @@
 vi.mock('@syncfusion/ej2-angular-buttons',()=>new Proxy({}, {has:()=>true,get:(_t,n)=>n==='then'?undefined:class {}}));
+vi.mock('@syncfusion/ej2-angular-dropdowns',()=>new Proxy({}, {has:()=>true,get:(_t,n)=>n==='then'?undefined:class {}}));
 vi.mock('@syncfusion/ej2-angular-popups',()=>new Proxy({}, {has:()=>true,get:(_t,n)=>n==='then'?undefined:class {}}));
 vi.mock('@syncfusion/ej2-popups', () => ({ DialogUtility: { confirm: (options: { okButton: { click: () => void } }) => {
  queueMicrotask(() => options.okButton.click());

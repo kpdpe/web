@@ -1,9 +1,12 @@
+import { ApiResponseError, isApiRejection, structuredApiRejection } from './api-response';
 import { stringValue } from '../../shared/forms/value-conversion';
 export function errorMessage(
   error: unknown,
   fallback: string,
   allowCapitalizedMessage = false,
 ): string {
+  const rejection = structuredApiRejection(error);
+  if (rejection) return rejection.message;
   if (typeof error === 'object' && error !== null) {
     const record = error as Record<string, unknown>;
     const nested = record['error'];
@@ -53,5 +56,22 @@ function nonblankErrorMessage(error: unknown, fallback: string, paths: readonly 
       return (record['error'] as Record<string, unknown> | undefined)?.[path.split('.')[1]];
     })
     .find((value) => value !== null && value !== undefined);
+  return typeof message === 'string' && message.trim() ? message : fallback;
+}
+
+/** Only expose explicit client-validation responses, never HTTP transport diagnostics. */
+export function validationErrorMessage(error: unknown, fallback: string): string {
+  const rejection = structuredApiRejection(error);
+  if (rejection) return rejection.message;
+  if (!isApiRejection(error)) return fallback;
+  if (error instanceof ApiResponseError) return error.message.trim() || fallback;
+  const record = error as Record<string, unknown>;
+  const payload = record['error'];
+  const details = payload && typeof payload === 'object'
+    ? payload as Record<string, unknown>
+    : record;
+  // HttpErrorResponse.message describes transport failure, not the rejected input.
+  if (details['errorType'] || (details === record && 'error' in record)) return fallback;
+  const message = details['message'] ?? details['Message'];
   return typeof message === 'string' && message.trim() ? message : fallback;
 }

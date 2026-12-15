@@ -1,6 +1,6 @@
 import { of, throwError } from 'rxjs';
 import { CAMPAIGN_EDITOR_CONTEXT } from '../../core/auth/campaign-editor-context';
-import { Component, effect, inject, input, signal } from '@angular/core';
+import { Component, effect, inject, input, signal, ElementRef, viewChild, HostListener } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ButtonModule } from '@syncfusion/ej2-angular-buttons';
 import { CampaignService } from '../../features/campaign/campaign.service';
@@ -18,11 +18,29 @@ export class IntakePreviewComponent {
   private readonly sanitizer = inject(DomSanitizer);
   readonly campaignId = input.required<string>();
   readonly revision = input(0);
+  readonly draftSettings = input<Record<string, unknown> | null>(null);
+  readonly frame = viewChild<ElementRef<HTMLIFrameElement>>('previewFrame');
+  private readonly previewToken = crypto.randomUUID();
+  private previewOrigin = '';
+
+  @HostListener('window:message', ['$event'])
+  onPreviewReady(event: MessageEvent): void {
+    if (event.source === this.frame()?.nativeElement.contentWindow && event.origin === this.previewOrigin &&
+        event.data?.type === 'giving-preview-ready' && event.data?.token === this.previewToken) this.sendDraft();
+  }
+
+  sendDraft(): void {
+    const settings = this.draftSettings();
+    if (!settings || !this.previewOrigin) return;
+    this.frame()?.nativeElement.contentWindow?.postMessage({ type: 'giving-preview-settings',
+      token: this.previewToken, settings }, this.previewOrigin);
+  }
   readonly retry = signal(0);
   readonly previewUrl = signal<SafeResourceUrl | null>(null);
   readonly message = signal('');
 
   constructor() {
+    effect(() => { this.draftSettings(); this.frame(); this.sendDraft(); });
     effect((onCleanup) => {
       const campaignId = this.campaignId();
       this.revision();
@@ -44,6 +62,9 @@ export class IntakePreviewComponent {
             return;
           }
           const url = new URL(normalized);
+          this.previewOrigin = url.origin;
+          url.searchParams.set('giving_preview_token', this.previewToken);
+          url.searchParams.set('giving_preview_origin', window.location.origin);
           url.searchParams.set('timestamp', String(Date.now()));
           this.previewUrl.set(trustedResourceUrl(url.toString(), this.sanitizer));
           this.message.set('');

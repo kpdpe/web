@@ -1,3 +1,5 @@
+import { permits, routeAllowed } from '../../core/auth/operations-modules';
+import { ActivatedRoute as ModuleRoute } from '@angular/router';
 import { DashboardBreakdownComponent, summarizeBreakdown } from './dashboard-breakdown.component';
 import { ActivatedRoute, Router } from '@angular/router';
 import { OperationsHealthComponent } from './operations-health.component';
@@ -24,6 +26,7 @@ import { creationSources } from './campaign-overview.model';
   styleUrl: './channel-creation-overview.component.css',
 })
 export class ChannelCreationOverviewComponent {
+  private readonly moduleRoute = inject(ModuleRoute, { optional: true });
   readonly fixedChannel = input('');
   readonly embedded = input(false);
   readonly amountCurrency = input('');
@@ -144,7 +147,7 @@ export class ChannelCreationOverviewComponent {
       this.revision(); this.refresh();
       untracked(() => {
         this.snapshot.set(null); this.error.set(''); this.loading.set(false);
-        if (!session || !access.allowed || (!access.can_delegate && !access.is_platform_operator)) return;
+        if (!session || !routeAllowed(access, this.moduleRoute?.snapshot?.data?.['operationsModules'])) return;
         this.loading.set(true);
         const subscription = this.api.get<ChannelCreationOverview>('/operations/campaigns?' + query)
           .pipe(timeout(30000), map(assertApiSuccess), map(validateCreationOverview)).subscribe({

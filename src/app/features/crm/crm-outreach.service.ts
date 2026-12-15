@@ -1,11 +1,62 @@
+import { environment } from '../../../environments/environment';
+import { SmsInsightsQuery, SmsInsightsResponse, readSmsInsights, smsInsightsQuery } from './sms-insights.model';
+import { SmsSendAttempts, requireCompletedSms } from './sms-send-attempts';
+export interface SmsTrackingFields {
+  resource_id?: string;
+  resource_type?: string;
+  text_message_campaign_id?: string;
+  destination_url?: string;
+  scheduled_at_utc?: string;
+}
 import { Injectable } from "@angular/core";
-import { Observable, map } from "rxjs";
-import { assertApiSuccess } from "../../core/api/api-response";
+import { Observable, defer, firstValueFrom, map } from "rxjs";
+import { assertApiSuccess, isApiRejection } from "../../core/api/api-response";
 import { ApiClientService } from "../../core/api/api-client.service";
 
 @Injectable({ providedIn: "root" })
 export class CrmOutreachService {
+  private readonly smsAttempts = new SmsSendAttempts({
+    getItem: key => localStorage.getItem(key),
+    setItem: (key, value) => localStorage.setItem(key, value),
+    removeItem: key => localStorage.removeItem(key),
+  });
   constructor(private readonly api: ApiClientService) { }
+
+  getSmsInsights(query: SmsInsightsQuery): Observable<SmsInsightsResponse> {
+    // Identity comes from authenticated claims, never a query-string account ID.
+    return defer(() => this.api.get<unknown>('sms/analytics?' + smsInsightsQuery(query)))
+      .pipe(map(readSmsInsights));
+  }
+
+  previewTextMessage(organizationId: string, request: object): Observable<unknown> {
+    // No destination phone/contact is included: a gateway that drops preview_only
+    // must fail validation rather than accidentally dispatch a preview.
+    return this.api.post<unknown, object>(      'organization/' + organizationId + '/text-messages', {
+        body: (request as Record<string, unknown>)['body'],
+        resource_id: (request as Record<string, unknown>)['resource_id'],
+        resource_type: (request as Record<string, unknown>)['resource_type'],
+        text_message_campaign_id: (request as Record<string, unknown>)['text_message_campaign_id'],
+        destination_url: (request as Record<string, unknown>)['destination_url'],
+        preview_only: true,
+      })
+      .pipe(map(assertApiSuccess));
+  }
+
+  private submitSms(organizationId: string, operation: string, request: object,
+    submit: (payload: object) => Observable<unknown>): Observable<unknown> {
+    return defer(async () => {
+      const attempt = await this.smsAttempts.reserve(environment.apiBaseUrl + ':' + organizationId + ':' + operation, request);
+      try {
+        const response = await firstValueFrom(submit({ ...request, idempotency_key: attempt.key }));
+        requireCompletedSms(assertApiSuccess(response));
+        this.smsAttempts.complete(attempt.storageKey, attempt.key);
+        return response;
+      } catch (error) {
+        if (isApiRejection(error)) this.smsAttempts.complete(attempt.storageKey, attempt.key);
+        throw error;
+      }
+    });
+  }
 
   getSocialConnections(organizationId: string): Observable<unknown> {
     return this.api.get<unknown>(`organization/${organizationId}/social/connections?organization_id=${encodeURIComponent(organizationId)}`,).pipe(map(assertApiSuccess));
@@ -82,12 +133,12 @@ export class CrmOutreachService {
   }
 
   sendTextMessage(organizationId: string, request: object,): Observable<unknown> {
-    return this.api.post<unknown, object>(`organization/${organizationId}/text-messages`, { ...request, send_message: request, send_text_message: request, },).pipe(map(assertApiSuccess));
+    return this.submitSms(organizationId, "send", request, payload => this.api.post<unknown, object>(`organization/${organizationId}/text-messages`, { ...payload, send_message: payload, send_text_message: payload }));
   }
 
   previewBulkTextMessages(
     organizationId: string,
-    request: {
+    request: SmsTrackingFields & {
       preview_only?: boolean;
       group_type?: string;
       country_code?: string;
@@ -107,23 +158,23 @@ export class CrmOutreachService {
     organizationId: string,
     request:
       | readonly object[]
-      | {
+      | (SmsTrackingFields & {
         preview_only?: boolean;
         group_type?: string;
         country_code?: string;
         body?: string;
         messages?: readonly object[];
-      },
+      }),
   ): Observable<unknown> {
     const payload = Array.isArray(request) ? { country_code: 'US', messages: request } : { country_code: 'US', preview_only: false, ...request };
-    return this.api.post<unknown, object>(`organization/${organizationId}/text-messages/bulk`, payload).pipe(map(assertApiSuccess));
+    return this.submitSms(organizationId, "bulk", payload, body => this.api.post<unknown, object>(`organization/${organizationId}/text-messages/bulk`, body));
   }
 
   scheduleTextMessage(organizationId: string, request: object,): Observable<unknown> {
-    return this.api.post<unknown, object>(`organization/${organizationId}/text-messages/scheduled`, request,).pipe(map(assertApiSuccess));
+    return this.submitSms(organizationId, "schedule", request, payload => this.api.post<unknown, object>(`organization/${organizationId}/text-messages/scheduled`, payload));
   }
 
   cancelTextMessage(organizationId: string, messageId: string,): Observable<unknown> {
-    return this.api.requestWithBody<unknown>("DELETE", `organization/${organizationId}/text-messages/${messageId}`, {},).pipe(map(assertApiSuccess));
+    return this.api.requestWithBody<unknown>("DELETE",`organization/${organizationId}/text-messages/${messageId}`,{ message_id: messageId },).pipe(map(assertApiSuccess));
   }
 }

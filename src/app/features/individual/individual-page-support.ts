@@ -145,6 +145,7 @@ export function admitIndividualRecord<T>(options: {
   update: (session: AuthSession) => Observable<unknown>;
   reload: () => Observable<T>;
   apply: (record: T) => void;
+  finished?: () => void;
   current: () => boolean;
 }): void {
   const session = activeSession(options.sessions);
@@ -152,7 +153,10 @@ export function admitIndividualRecord<T>(options: {
   const current = () => session === options.sessions.session() && options.current();
   options
     .update(session)
-    .pipe(switchMap(() => (current() ? options.reload() : EMPTY)))
+    .pipe(
+      switchMap(() => (current() ? options.reload() : EMPTY)),
+      finalize(() => options.finished?.()),
+    )
     .subscribe((record) => {
       if (current()) options.apply(record);
     });

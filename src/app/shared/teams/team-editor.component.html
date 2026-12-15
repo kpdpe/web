@@ -30,6 +30,14 @@
               formControlName="captain_email"
               placeholder="Team Captain Email"
             ></ejs-textbox>
+            @if (form.get('captain_email')?.touched && form.get('captain_email')?.errors?.['required']) {
+              <p class="e-error" role="alert">Team captain email is required.</p>
+            } @else if (
+              (form.get('captain_email')?.dirty || form.get('captain_email')?.touched) &&
+              (form.get('captain_email')?.errors?.['email'] || form.get('captain_email')?.errors?.['pattern'])
+            ) {
+              <p class="e-error" role="alert">Please enter a valid email address.</p>
+            }
           </div>
         </div>
       </div>
@@ -38,10 +46,10 @@
       <div class="team-editor-fields">
         @if (!externalIdentity) {
           <div class="form-group mb-2 required-optional mt-2 col-12 team-goal-field">
-            <label class="form-lable-update d-flex align-items-center"
+            <div class="form-lable-update d-flex align-items-center"
               ><span>Target Goal</span
-              ><ejs-switch class="ms-2" formControlName="has_target_goal"></ejs-switch
-            ></label>
+              ><ejs-switch class="ms-2" formControlName="has_target_goal" ariaLabel="Target Goal"></ejs-switch
+            ></div>
             <ejs-numerictextbox
               id="team-goal-amount"
               width="100%"
@@ -84,18 +92,18 @@
       <button
         ejs-button
         type="submit"
-        class="btn custom-btn greenBtn py-2 me-2"
+        class="btn custom-btn greenBtn py-2 me-2 platform-action-forward"
         [disabled]="!ready || form.invalid || saving || loading || loadFailed"
-      >
+       iconCss="bi bi-save">
         {{ saveLabel }}
       </button>
       @if (showCancel) {
         <button
           ejs-button
           type="button"
-          class="btn custom-btn pinkBtn py-2"
+          class="btn custom-btn pinkBtn py-2 platform-action-stop"
           (click)="cancelRequested.emit()"
-        >
+         iconCss="bi bi-x-lg">
           Cancel
         </button>
       }

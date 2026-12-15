@@ -1,3 +1,4 @@
+import { apiTimestamp } from '../forms/api-date';
 interface DateSortGrid {
   sortSettings: { columns?: { field?: string; direction?: string }[] };
 }
@@ -52,6 +53,6 @@ export function gridDateTimestamp(value: unknown): number | null {
   const day = Number(isoDay ? isoDay[3] : usDay![2]);
   const calendarDay = new Date(Date.UTC(year, month - 1, day));
   if (calendarDay.getUTCFullYear() !== year || calendarDay.getUTCMonth() !== month - 1 || calendarDay.getUTCDate() !== day) return null;
-  const timestamp = Date.parse(text);
+  const timestamp = apiTimestamp(text);
   return Number.isFinite(timestamp) ? timestamp : null;
 }

@@ -57,7 +57,7 @@ export function normalizeSocialPost(value: unknown): Record<string, unknown> {
       p['ScheduledPublishDateUTC'],
     published_date_utc:
       p['published_date_utc'] || p['PublishedDateUtc'] || p['PublishedDateUTC'],
-    error_message: p['error_message'] || p['ErrorMessage'],
+    error_message: p['error_message'] || p['ErrorMessage'] || p['schedule_error'] || p['ScheduleError'],
     deliveries: p['deliveries'] || p['Deliveries'] || envelope['deliveries'] || envelope['Deliveries'] || [],
     meta_social: p['meta_social'] || p['MetaSocial'] || [],
   };
@@ -118,4 +118,33 @@ export function tikTokPublishingModes(connection: Record<string, unknown>, now =
   if (scopes.includes('video.publish')) modes.push({ label: 'Publish to profile', value: false });
   if (scopes.includes('video.upload')) modes.push({ label: 'Send to TikTok inbox', value: true });
   return modes;
+}
+
+export function instagramImageUrlError(value: string): string {
+  const message = 'Instagram needs a direct, publicly accessible HTTPS JPEG image URL. A website, Instagram profile or post link cannot be used as the image.';
+  try {
+    const url = new URL(value.trim());
+    const host = url.hostname.toLowerCase();
+    if (url.protocol !== 'https:' || url.username || url.password || url.hash ||
+        host === 'localhost' || host === '[::1]' || /^127\./.test(host) ||
+        /(^|\.)(instagram|yopmail)\.com$/.test(host) ||
+        (url.pathname === '/' && !url.search) ||
+        /\.(html?|php|png|gif|webp|svg|pdf)$/i.test(url.pathname)) return message;
+    return '';
+  } catch {
+    return message;
+  }
+}
+
+export function socialPublicationError(post: Record<string, unknown>): string {
+  const deliveries = (Array.isArray(post['deliveries']) ? post['deliveries'] : []) as Record<string, unknown>[];
+  const errors = deliveries.map(delivery => {
+    const code = String(delivery['error_code'] || delivery['ErrorCode'] || '').trim();
+    const platform = String(delivery['platform'] || delivery['Platform'] || 'social').trim();
+    if (code === '190') return `Reconnect the ${platform} account: its access token is expired or invalid. Then retry this post.`;
+    if (platform === 'instagram' && ['36001', '9004'].includes(code))
+      return 'Instagram could not read the image. Use a direct, publicly accessible HTTPS JPEG image URL, not a website, profile or post link.';
+    return String(delivery['error_message'] || delivery['ErrorMessage'] || '').trim();
+  }).filter(Boolean);
+  return [...new Set(errors)].join(' ') || String(post['error_message'] || '').trim() || 'Publication failed. Open Status for delivery details.';
 }

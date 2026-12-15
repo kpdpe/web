@@ -38,7 +38,71 @@ function setup(context: IntakeContext) {
   return { workflow, id, identity, save, load, reset, status };
 }
 
+describe('campaign measurement confirmation', () => {
+  it('preserves the draft if a legacy server does not save an enabled flag', () => {
+    const { workflow, status } = setup('campaign');
+    patchIntakeSettings(workflow, { allow_custom_donation: true });
+    workflow.form.controls.optimization.setValue(true);
+    saveIntakeSettings(workflow);
+    expect(status).toHaveBeenCalledWith('error', expect.stringContaining('measurement setting'));
+    expect(workflow.form.controls.optimization.value).toBe(true);
+    expect(workflow.previewRevision()).toBe(0);
+  });
+  it('round trips explicit off and on without changing giving settings', () => {
+    const { workflow, save, load, status } = setup('campaign');
+    for (const optimization of [true, false]) {
+      patchIntakeSettings(workflow, { allow_custom_donation: true, optimization });
+      load.mockReturnValue(of({ allow_custom_donation: true, optimization }));
+      saveIntakeSettings(workflow);
+      expect(save).toHaveBeenLastCalledWith('campaign-1', expect.objectContaining({ optimization, minimum_donation_amount: 1, payer_cover_fee: true }));
+      expect(status).toHaveBeenLastCalledWith('success', 'Intake page settings updated.');
+    }
+  });
+});
+
 describe.each(['campaign', 'home'] as const)('shared %s intake workflow', (context) => {
+  it.each([false, true])('confirms reordered saved JSON with custom amounts %s', (custom) => {
+    const { workflow, load, save, status } = setup(context);
+    const configuration = {
+      interval: 'onetime', amounts: [{ id: 'amount-1', amount: 2, description: '', display_order: 0 }],
+      default_amount_id: 'amount-1', recommended_amount_id: null,
+      ...(custom ? {} : { allow_custom_amount: false }),
+    };
+    patchIntakeSettings(workflow, { allow_custom_donation: true, maximum_predefined_amounts: 20, interval_configurations: [configuration] });
+    load.mockReturnValue(of({ interval_configurations: [{
+      allow_custom_amount: custom, recommended_amount_id: null, default_amount_id: 'amount-1',
+      amounts: [{ display_order: 0, description: '', amount: 2, id: 'amount-1' }], interval: 'onetime',
+    }] }));
+    saveIntakeSettings(workflow);
+    expect(save).toHaveBeenCalledWith('campaign-1', expect.objectContaining({
+      interval_configurations: [expect.objectContaining({ allow_custom_amount: custom })],
+    }));
+    expect(status).toHaveBeenLastCalledWith('success', 'Intake page settings updated.');
+    expect(workflow.previewRevision()).toBe(1);
+  });
+
+  it.each(['missing', 'amount', 'custom', 'order', 'default', 'description'])('preserves drafts on a real interval mismatch: %s', (difference) => {
+    const { workflow, load, status } = setup(context);
+    const configuration = {
+      interval: 'onetime', amounts: [{ id: 'amount-1', amount: 2, description: '', display_order: 0 }],
+      default_amount_id: 'amount-1', recommended_amount_id: null, allow_custom_amount: false,
+    };
+    patchIntakeSettings(workflow, { allow_custom_donation: true, maximum_predefined_amounts: 20, interval_configurations: [configuration] });
+    const saved = structuredClone(configuration);
+    if (difference === 'amount') saved.amounts[0].amount = 3;
+    if (difference === 'custom') saved.allow_custom_amount = true;
+    if (difference === 'order') saved.amounts[0].display_order = 1;
+    if (difference === 'default') saved.default_amount_id = 'other';
+    if (difference === 'description') saved.amounts[0].description = 'changed';
+    load.mockReturnValue(of(difference === 'missing' ? {} : { interval_configurations: [saved] }));
+    saveIntakeSettings(workflow);
+    expect(status).toHaveBeenLastCalledWith('error', expect.stringContaining('interval-specific amounts'));
+    expect(workflow.previewRevision()).toBe(0);
+    expect(workflow.form.controls.intervalConfigurations.value).toEqual([configuration]);
+    expect(workflow.saving()).toBe(false);
+  });
+
+
   it('requires loaded settings and valid donation options before saving', () => {
     const { workflow, save, status } = setup(context);
     saveIntakeSettings(workflow);
@@ -48,6 +112,18 @@ describe.each(['campaign', 'home'] as const)('shared %s intake workflow', (conte
     saveIntakeSettings(workflow);
     expect(save).not.toHaveBeenCalled();
     expect(status).toHaveBeenLastCalledWith('error', expect.stringContaining('Provide a donation'));
+  });
+
+  it('blocks a government ID question already in the draft at Save and Preview', () => {
+    const { workflow, save, status } = setup(context);
+    patchIntakeSettings(workflow, { allow_custom_donation: true });
+    workflow.form.controls.additionalInformationEnabled.setValue(true);
+    workflow.form.controls.additionalInformationFields.setValue([
+      { datafield_id: 'q-1', label: 'Government Identifiers', type: 'LongText', required: false, display_order: 1 },
+    ]);
+    saveIntakeSettings(workflow);
+    expect(save).not.toHaveBeenCalled();
+    expect(status).toHaveBeenLastCalledWith('error', expect.stringContaining('government identifiers'));
   });
 
   it('marks invalid fields touched and rejects a missing campaign id', () => {
@@ -213,5 +289,36 @@ it('preserves unsaved Campaign local reset and Home saved-record requirement', a
     expect(workflow.form.controls.backgroundColor.value).toBe(
       context === 'campaign' ? '#502488' : '#123456',
     );
+  }
+});
+
+
+describe('question visibility save confirmation', () => {
+  for (const enabled of [false, true]) {
+    it('preserves the draft when the server returns the opposite Show state: ' + enabled, () => {
+      const { workflow, load, status } = setup('campaign');
+      patchIntakeSettings(workflow, { allow_custom_donation: true });
+      const fields = [{ datafield_id: 'question-1', label: 'Comments', type: 'Text', required: false, display_order: 1, enabled }];
+      workflow.form.controls.additionalInformationEnabled.setValue(true);
+      workflow.form.controls.additionalInformationFields.setValue(fields);
+      load.mockReturnValue(of({ additional_information: { enabled: true, fields: [{ ...fields[0], enabled: !enabled }] } }));
+      saveIntakeSettings(workflow);
+      expect(workflow.form.controls.additionalInformationFields.value).toEqual(fields);
+      expect(workflow.previewRevision()).toBe(0);
+      expect(status).toHaveBeenLastCalledWith('error', expect.stringContaining('Show settings'));
+    });
+    it('saves and reloads the selected Show state: ' + enabled, () => {
+      const { workflow, save, load, status } = setup('campaign');
+      patchIntakeSettings(workflow, { allow_custom_donation: true });
+      const fields = [{ datafield_id: 'question-1', label: 'Comments', type: 'Text', required: false, display_order: 1, enabled }];
+      workflow.form.controls.additionalInformationEnabled.setValue(true);
+      workflow.form.controls.additionalInformationFields.setValue(fields);
+      load.mockReturnValue(of({ additional_information: { enabled: true, fields } }));
+      saveIntakeSettings(workflow);
+      expect(save).toHaveBeenCalledWith('campaign-1', expect.objectContaining({ additional_information: expect.objectContaining({ fields }) }));
+      expect(workflow.form.controls.additionalInformationFields.value).toEqual(fields);
+      expect(workflow.previewRevision()).toBe(1);
+      expect(status).toHaveBeenLastCalledWith('success', 'Intake page settings updated.');
+    });
   }
 });

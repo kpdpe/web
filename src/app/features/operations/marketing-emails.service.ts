@@ -1,8 +1,13 @@
+import { EmailDocument } from '../../shared/email-builder/email-document';
 import { Injectable, inject } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, Observable } from 'rxjs';
+import { EmailMediaAdapter, EmailMediaItem, EmailMediaPage, validEmailMedia } from '../../shared/email-builder/email-media.service';
 import { ApiClientService } from '../../core/api/api-client.service';
 
 export interface MarketingOption {
+  category?: string;
+  tags?: string[];
+  updated_at?: string;
   token_fields?: string[];
   token_defaults?: Record<string, string>;
   id: string;
@@ -20,6 +25,14 @@ export interface MarketingOption {
   html?: string;
 }
 export interface MarketingOptions {
+  recipient_selection_enabled?: boolean;
+  designed_email_enabled?: boolean;
+  ai_enabled?: boolean;
+  classic_email_enabled?: boolean;
+  html_import_enabled?: boolean;
+  media_enabled?: boolean;
+  design_library_enabled?: boolean;
+  design_content_enabled?: boolean;
   editor_html_supported?: boolean;
   editor_version?: number;
   organization_id?: string;
@@ -31,6 +44,11 @@ export interface MarketingOptions {
   timezone?: string;
 }
 export interface MarketingSelection {
+  source_resource_id?: string;
+  source_revision?: string;
+  editor_mode?: 'LEGACY_CONTENT' | 'DESIGNED' | 'CLASSIC' | 'HTML';
+  imported_html?: string;
+  design_document?: EmailDocument;
   token_values?: Record<string, string>;
   edited_html?: string;
   campaign_id?: string;
@@ -50,6 +68,7 @@ export interface MarketingSelection {
   subject: string;
   audience: string;
   group_ids: string[];
+  contact_ids?: string[];
 }
 export interface MarketingPreview {
   preview_id: string;
@@ -66,6 +85,8 @@ export interface MarketingStatus {
   scheduled_at?: string;
 }
 export interface MarketingEmail {
+  source_resource_id?: string;
+  editor_mode?: string;
   campaign_id?: string;
   email_id: string;
   name: string;
@@ -84,10 +105,44 @@ export interface MarketingEmailDetail {
   scheduled_at: string;
 }
 
+export type MarketingLibraryKind = 'template' | 'block';
+export interface MarketingLibraryItem {
+  id: string;
+  kind: MarketingLibraryKind;
+  name: string;
+  description: string;
+  category: string;
+  visibility: 'private' | 'platform' | 'system';
+  subject: string;
+  document: EmailDocument;
+  revision: string;
+}
+export interface MarketingDesignContentItem {
+  id: string;
+  kind: 'platform-resource' | 'platform-promotion';
+  name: string;
+  summary: string;
+  image_url: string;
+  url: string;
+  cta: string;
+  expires_at?: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class MarketingEmailsService {
   private readonly api = inject(ApiClientService);
   private readonly base = '/operations/marketing';
+  readonly media: EmailMediaAdapter = {
+    list: (cursor: string): Observable<EmailMediaPage> => this.api.get<EmailMediaPage>(`${this.base}/media${cursor ? '?cursor=' + encodeURIComponent(cursor) : ''}`),
+    upload: (name: string, contentType: string, image: string): Observable<EmailMediaItem> => this.api.post<EmailMediaItem, object>(`${this.base}/media`, { name, content_type: contentType, image }),
+    archive: (item: EmailMediaItem): Observable<{ archived: boolean }> => {
+      if (!validEmailMedia(item)) throw new Error('Invalid marketing media selection.');
+      return this.api.post<{ archived: boolean }, object>(`${this.base}/media/${encodeURIComponent(item.id)}/archive`, { version: item.version });
+    },
+  };
+  contacts(): Promise<{ items: Record<string, unknown>[] }> {
+    return this.post('list', { kind: 'contacts' });
+  }
   options(): Promise<MarketingOptions> {
     return firstValueFrom(this.api.get<MarketingOptions>(`${this.base}/options`));
   }
@@ -107,7 +162,7 @@ export class MarketingEmailsService {
   detail(emailId: string): Promise<MarketingEmailDetail> {
     return this.post('detail', { email_id: emailId });
   }
-  render(selection: MarketingSelection): Promise<{ html: string; editor_html?: string }> {
+  render(selection: MarketingSelection): Promise<{ html: string; snapshot?: boolean; editor_html?: string }> {
     return this.post('render', selection);
   }
   preview(selection: MarketingSelection): Promise<MarketingPreview> {
@@ -137,9 +192,38 @@ export class MarketingEmailsService {
       scheduled_at: scheduledAt?.toISOString() ?? '',
     });
   }
+  changeSchedule(previewId: string, expectedDue: string, local: string, cancel: boolean): Promise<MarketingStatus & { scheduled_at: string }> {
+    return this.post('schedule', { preview_id: previewId, expected_due: expectedDue, scheduled_local: local, cancel });
+  }
   status(previewId: string): Promise<MarketingStatus> {
     return this.post('status', { preview_id: previewId });
   }
+  deliverability(operation: 'email_health' | 'email_eligibility' | 'email_pause' | 'email_policy_read' | 'email_policy_update' | 'email_suppressions', input: object): Promise<unknown> {
+    return this.post(operation, input);
+  }
+
+  importHtml(command: object): Promise<Record<string, unknown>> {
+    return this.post('html_import', command);
+  }
+  libraryList(kind: MarketingLibraryKind, cursor = ''): Promise<{ items: Record<string, unknown>[]; next_cursor: string | null }> {
+    return this.post('library', { action: 'list', kind, cursor });
+  }
+  libraryDetail(kind: MarketingLibraryKind, id: string): Promise<{ item: MarketingLibraryItem }> {
+    return this.post('library', { action: 'detail', kind, id });
+  }
+  libraryPreview(kind: MarketingLibraryKind, id: string): Promise<{ html: string }> {
+    return this.post('library', { action: 'preview', kind, id });
+  }
+  librarySave(item: MarketingLibraryItem): Promise<{ id: string; revision: string }> {
+    return this.post('library', { action: 'save', kind: item.kind, id: item.id, revision: item.revision, item });
+  }
+  libraryDelete(item: MarketingLibraryItem): Promise<unknown> {
+    return this.post('library', { action: 'delete', kind: item.kind, id: item.id, revision: item.revision });
+  }
+  designContent(kind: string, cursor = '', search = ''): Promise<{ items: MarketingDesignContentItem[]; next_cursor: string | null }> {
+    return this.post('design_content', { kind, cursor, search });
+  }
+
   private post<T>(operation: string, input: object): Promise<T> {
     return firstValueFrom(this.api.post<T, object>(`${this.base}/${operation}`, input));
   }

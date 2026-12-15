@@ -1,0 +1,38 @@
+<section class="email-composition-section" aria-label="Recipients">
+  <header>
+    <h3>Recipients</h3>
+    <button
+      ejs-button
+      type="button"
+      class="platform-action-secondary"
+      [iconCss]="expanded ? 'bi bi-chevron-up' : 'bi bi-pencil-square'"
+      [attr.aria-expanded]="expanded"
+      [attr.aria-controls]="panelId"
+      (click)="expandedChange.emit(!expanded)"
+    >
+      {{ expanded ? 'Hide' : 'Edit' }}
+    </button>
+  </header>
+  <p>{{ summary }}</p>
+  <div [id]="panelId" [hidden]="!expanded">
+    @if (showModes) {
+      <h3>Who are you emailing?</h3>
+      <div class="platform-audience-modes" role="group" aria-label="Who do you want to reach?">
+        @for (mode of modes; track mode['id']) {
+          <div>
+            <ejs-radiobutton
+              [name]="panelId + '-mode'"
+              [label]="$any(mode['name'])"
+              [value]="$any(mode['id'])"
+              [formControl]="control"
+              [disabled]="disabled"
+              (change)="select(mode['id'])"
+            />
+            <p>{{ description(mode) }}</p>
+          </div>
+        }
+      </div>
+    }
+    <ng-content />
+  </div>
+</section>

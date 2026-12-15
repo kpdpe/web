@@ -1,0 +1,8 @@
+{
+  "include": [
+    "src/**/*.d.ts",
+    "src/app/features/crm/contact-birth-date.spec.ts",
+    "src/app/features/crm/crm-contact-regression.spec.ts"
+  ],
+  "extends": "./tsconfig.spec.json"
+}

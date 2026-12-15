@@ -48,18 +48,16 @@
             <a
               ejs-button
               routerLink="/dashboard"
-              class="ga-back-button btn custom-btn lightBtn py-2 me-lg-3 me-md-3 me-sm-3 me-0 mb-3"
-              >Go Back</a
-            >
+              class="ga-back-button btn custom-btn lightBtn py-2 me-lg-3 me-md-3 me-sm-3 me-0 mb-3 platform-action-back"
+               iconCss="bi bi-arrow-left">Go Back</a>
             @if (showAuctionPageLink()) {
               <a
                 ejs-button
                 [href]="organizationAuctionUrl()"
                 target="_blank"
                 rel="noopener"
-                class="btn custom-btn addstoreBtn py-2 mb-3"
-                >Go To Auction Page</a
-              >
+                class="btn custom-btn addstoreBtn py-2 mb-3 platform-action-primary"
+                 iconCss="bi bi-hammer">Go To Auction Page</a>
             }
           </div>
         </div>
@@ -69,6 +67,15 @@
           This older link does not identify an auction. Choose Auction Items beside the auction you
           want to manage. If your list is empty, there are no auctions available in this account.
         </p>
+      }
+      @if (saveSuccess()) {
+        <p class="home-config-status success" role="status">{{ saveSuccess() }}</p>
+      }
+      @if (itemSaveSuccess) {
+        <p class="home-config-status success" role="status">{{ itemSaveSuccess }}</p>
+      }
+      @if (auctionDeleteSuccess()) {
+        <p class="home-config-status success" role="status">{{ auctionDeleteSuccess() }}</p>
       }
       @if (statusMessage()) {
         <p class="home-config-status" [ngClass]="statusType()">
@@ -90,7 +97,7 @@
                 <button
                   ejs-button
                   type="button"
-                  class="web-campaign-menu-item"
+                  class="web-campaign-menu-item platform-action-secondary"
                   [ngClass]="{ active: activeTab() === item.id }"
                   (click)="goToTab(item)"
                 >
@@ -108,7 +115,7 @@
               <button
                 ejs-button
                 type="button"
-                class="web-campaign-menu-item"
+                class="web-campaign-menu-item platform-action-secondary"
                 [ngClass]="{ active: activeTab() === item.id }"
                 (click)="goToTab(item)"
               >
@@ -177,17 +184,15 @@
                         <a
                           ejs-button
                           [routerLink]="supportRoute('/auction/add')"
-                          class="btn custom-btn addstoreBtn py-2 ms-lg-3 ms-md-3 ms-sm-3 ms-0 mb-3"
-                          >Add Auction</a
-                        >
+                          class="btn custom-btn addstoreBtn py-2 ms-lg-3 ms-md-3 ms-sm-3 ms-0 mb-3 platform-action-forward"
+                           iconCss="bi bi-plus-lg">Add Auction</a>
                       }
                       @if (activeTab() === 'items') {
                         <a
                           ejs-button
                           [routerLink]="supportRoute(['/auction', selectedAuctionId(), 'auctionitem', 'add'])"
-                          class="btn custom-btn addstoreBtn py-2 ms-lg-3 ms-md-3 ms-sm-3 ms-0 mb-3"
-                          >Add Auction Item</a
-                        >
+                          class="btn custom-btn addstoreBtn py-2 ms-lg-3 ms-md-3 ms-sm-3 ms-0 mb-3 platform-action-forward"
+                           iconCss="bi bi-plus-lg">Add Auction Item</a>
                       }
                     </div>
                     @if (activeTab() === 'auction') {
@@ -195,7 +200,7 @@
                         <ejs-grid
                           #platformDateGrid1
                           [sortSettings]="{
-                            columns: [{ field: 'event_datetime_str', direction: 'Descending' }],
+                            columns: [{ field: 'event_datetime', direction: 'Descending' }],
                           }"
                           #grid
                           class="campaign-sync-grid table table-striped table-bordered"
@@ -226,15 +231,15 @@
                             ></e-column>
                             <e-column
                               [sortComparer]="
-                                compareGridDates(platformDateGrid1, 'event_datetime_str')
+                                compareGridDates(platformDateGrid1, 'event_datetime')
                               "
-                              field="event_datetime_str"
+                              field="event_datetime"
                               headerText="Auction Date / Time"
-                              width="180"
+                              width="220"
                               clipMode="EllipsisWithTooltip"
                               textAlign="Left"
                               headerTextAlign="Left"
-                            ></e-column>
+                            ><ng-template #template let-data>{{ formatEventTime(data.event_datetime, timeZone()) }}</ng-template></e-column>
                             <e-column
                               headerText="Action"
                               width="170"
@@ -247,13 +252,13 @@
                                     title="Edit Auction"
                                     aria-label="Edit Auction"
                                     [routerLink]="supportRoute(['/auction/edit', auctionId(data)])"
-                                    ><i class="bi bi-pencil-square" aria-hidden="true"></i
+                                     class="platform-grid-icon-action"><i class="bi bi-pencil-square" aria-hidden="true"></i
                                   ></a>
                                   <a
                                     title="Auction Items"
                                     aria-label="Auction Items"
                                     [routerLink]="supportRoute(['/auction', auctionId(data), 'auctionitem'])"
-                                    ><img
+                                     class="platform-grid-icon-action"><img
                                       class="canonical-action-image"
                                       src="/assets/images/new-ui-image/items.png"
                                       alt=""
@@ -265,7 +270,7 @@
                                     title="Delete Auction"
                                     aria-label="Delete Auction"
                                     (click)="deleteAuction(data)"
-                                  >
+                                   class="platform-grid-icon-action platform-action-stop">
                                     <i class="bi bi-trash2" aria-hidden="true"></i>
                                   </button>
                                 </div>
@@ -280,7 +285,7 @@
                         <ejs-grid
                           #platformDateGrid2
                           [sortSettings]="{
-                            columns: [{ field: 'start_datetime_str', direction: 'Descending' }],
+                            columns: [{ field: 'start_datetime', direction: 'Descending' }],
                           }"
                           #grid
                           class="campaign-sync-grid table table-striped table-bordered"
@@ -319,26 +324,34 @@
                             ></e-column>
                             <e-column
                               [sortComparer]="
-                                compareGridDates(platformDateGrid2, 'start_datetime_str')
+                                compareGridDates(platformDateGrid2, 'start_datetime')
                               "
-                              field="start_datetime_str"
+                              field="start_datetime"
                               headerText="Auction Start Date"
                               width="180"
                               clipMode="EllipsisWithTooltip"
                               textAlign="Left"
                               headerTextAlign="Left"
-                            ></e-column>
+                            >
+                              <ng-template #template let-data>{{
+                                formatAuctionItemDateTime(data.start_datetime)
+                              }}</ng-template>
+                            </e-column>
                             <e-column
                               [sortComparer]="
-                                compareGridDates(platformDateGrid2, 'end_datetime_str')
+                                compareGridDates(platformDateGrid2, 'end_datetime')
                               "
-                              field="end_datetime_str"
+                              field="end_datetime"
                               headerText="Auction End Date"
                               width="180"
                               clipMode="EllipsisWithTooltip"
                               textAlign="Left"
                               headerTextAlign="Left"
-                            ></e-column>
+                            >
+                              <ng-template #template let-data>{{
+                                formatAuctionItemDateTime(data.end_datetime)
+                              }}</ng-template>
+                            </e-column>
                             <e-column
                               headerText="Action"
                               width="130"
@@ -357,7 +370,7 @@
                                       'edit',
                                       itemId(data),
                                     ])"
-                                    ><i class="bi bi-pencil-square" aria-hidden="true"></i
+                                     class="platform-grid-icon-action"><i class="bi bi-pencil-square" aria-hidden="true"></i
                                   ></a>
                                   <button
                                     ejs-button
@@ -365,7 +378,7 @@
                                     title="Delete Auction Item"
                                     aria-label="Delete Auction Item"
                                     (click)="deleteAuctionItem(data)"
-                                  >
+                                   class="platform-grid-icon-action platform-action-stop">
                                     <i class="bi bi-trash2" aria-hidden="true"></i>
                                   </button>
                                 </div>
@@ -451,14 +464,11 @@
                       </div>
                     }
                     @if (activeTab() === 'downloads') {
-                      <app-poster-editor channel="auction" [channelId]="selectedAuctionId()" />
-              <app-qr-download
-                        channel="auction" activity="bids" [open]="selectedAuctionOpen()"
-                        [assetUrl]="selectedAuctionQrUrl()"
-                        [organizationId]="organizationId()"
-                        downloadType="Auction"
+                      <app-channel-downloads
+                        channel="auction"
                         [downloadId]="selectedAuctionId()"
-                        description="Let supporters scan to open your auction."
+                        [assetUrl]="selectedAuctionQrUrl()"
+                        [open]="selectedAuctionOpen()"
                       />
                     }
                   </div>

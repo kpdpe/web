@@ -1,3 +1,5 @@
+import type { AxisModel } from '@syncfusion/ej2-charts';
+import { organizationTimeZone, formatEventTime } from '../event/event-time-zone';
 import { REPORTING_PERIODS, setReportingPeriod } from '../../shared/ui/summary-format';
 import { comparisonLabel } from '../../shared/ui/summary-format';
 import { PlatformDashboardComponent } from './platform-dashboard.component';
@@ -7,24 +9,24 @@ import { appEnvironment } from '../../core/config/app-environment';
 import { organizationIdFor } from '../../core/auth/auth-session.service';
 import { ButtonModule } from '@syncfusion/ej2-angular-buttons';
 import { DropDownListModule, ChangeEventArgs } from '@syncfusion/ej2-angular-dropdowns';
-import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
+import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { catchError, forkJoin, from, map, of, switchMap } from 'rxjs';
+import { catchError, combineLatest, forkJoin, from, map, of, shareReplay, startWith, switchMap, tap } from 'rxjs';
 import {
   AccumulationChartModule,
   AccumulationTooltipService,
   AreaSeriesService,
-  AxisModel,
   CategoryService,
   ChartModule,
   PieSeriesService,
   TooltipService,
 } from '@syncfusion/ej2-angular-charts';
 import { AuthSessionService } from '../../core/auth/auth-session.service';
-import { ReportingService, arrayFromApi } from '../reporting/reporting.service';
+import { ReportingService } from '../reporting/reporting.service';
 import { CrmService } from '../crm/crm.service';
+import type { ContactActivitySummary } from '../crm/crm-contact-activity';
 import { organizationSummary, SummaryRow } from './organization-summary.model';
 
 @Component({
@@ -35,7 +37,6 @@ import { organizationSummary, SummaryRow } from './organization-summary.model';
     ButtonModule,
     DropDownListModule,
     CurrencyPipe,
-    DatePipe,
     DecimalPipe,
     RouterLink,
     ChartModule,
@@ -80,12 +81,17 @@ export class OrganizationActivitySummaryComponent implements OnInit {
   }
   readonly feeHelp = signal<{ label: string; help: string } | null>(null);
   readonly loading = signal(true);
+  readonly contactsLoading = signal(true);
   readonly reportError = signal(false);
   readonly contactError = signal(false);
   readonly days = signal(30);
+  readonly timeZone = signal('UTC');
+  readonly timeZoneMissing = signal(false);
+  activityDate(value: Date): string { return formatEventTime(value.toISOString(), this.timeZone()); }
   readonly rows = signal<readonly SummaryRow[]>([]);
   readonly contacts = signal<readonly SummaryRow[]>([]);
-  readonly summary = computed(() => organizationSummary(this.rows(), this.contacts(), this.days()));
+  readonly contactSummary = signal<ContactActivitySummary | null>(null);
+  readonly summary = computed(() => organizationSummary(this.rows(), this.contacts(), this.days(), new Date(), this.timeZone(), this.contactSummary()));
   readonly cards = computed(() => {
     const s = this.summary();
     return [
@@ -197,27 +203,36 @@ export class OrganizationActivitySummaryComponent implements OnInit {
       .pipe(
         switchMap((session) => {
           this.platformScope.set(false);
+          this.timeZone.set('UTC');
+          this.timeZoneMissing.set(false);
           this.rows.set([]);
           this.contacts.set([]);
+          this.contactSummary.set(null);
           this.loading.set(true);
+          this.contactsLoading.set(false);
+          this.reportError.set(false);
+          this.contactError.set(false);
           // Resolve designation on the server for each session before choosing data scope.
-          if (!session) return of({ report: null, contacts: null });
+          if (!session) return of({ report: null, contacts: null, profile: null });
           return from(this.operationsAccess.refresh()).pipe(
             switchMap((access) => {
               this.platformScope.set(
                 Boolean(access?.allowed && (access.can_delegate || access.is_platform_operator)),
               );
               // Platform data is fetched only through the server-authorized dashboard endpoint.
-              if (this.platformScope()) return of({ report: null, contacts: null });
+              if (this.platformScope()) return of({ report: null, contacts: null, profile: null });
               // Cancel previous-organization requests and clear its totals before loading another account.
               this.rows.set([]);
               this.contacts.set([]);
+              this.contactSummary.set(null);
               this.reportError.set(false);
               this.contactError.set(false);
               this.loading.set(true);
               const organizationId = organizationIdFor(session);
               if (!organizationId && !this.platformScope()) {
-                return of({ report: null, contacts: null });
+                this.reportError.set(this.canReport);
+                this.contactError.set(this.canCrm);
+                return of({ report: null, contacts: null, profile: null });
               }
 
               const earliestTransactionDate = new Date();
@@ -229,51 +244,62 @@ export class OrganizationActivitySummaryComponent implements OnInit {
               const scopeFilter = this.platformScope()
                 ? `EXISTS (SELECT 1 FROM account scope_account WHERE scope_account.account_id = transactionreport.organizationid AND scope_account.runway = '${this.runway}')`
                 : `organizationid = '${escapedOrganizationId}'`;
-              const transactionQuery = `SELECT DISTINCT transactionid, transactiondate, campaign, givername, giveremail, giveamount, channel, platformfees, processingfee, payercoveramount FROM transactionreport WHERE ${scopeFilter} AND statusstate = 'success' AND transactiondate >= '${earliestTransactionDate.toISOString()}' ORDER BY transactiondate DESC`;
+              // The reporting view also contains explicit DEV records for production
+              // organizations. Account scope alone cannot establish payment runway.
+              const transactionRunway = `NOT EXISTS (SELECT 1 FROM transactionamount summary_source WHERE summary_source.transactionid = transactionreport.transactionid AND NULLIF(TRIM(summary_source.runway), '') IS NOT NULL AND summary_source.runway <> '${this.runway}')`;
+              const transactionQuery = `SELECT DISTINCT transactionid, transactiondate, campaign, givername, giveremail, giveamount, channel, platformfees, processingfee, payercoveramount FROM transactionreport WHERE ${scopeFilter} AND ${transactionRunway} AND statusstate = 'success' AND transactiondate >= '${earliestTransactionDate.toISOString()}' ORDER BY transactiondate DESC`;
 
-              const platformContactQuery = `SELECT COALESCE(payload::jsonb->'CreateDate'->>'S', payload::jsonb->>'CreateDate') AS create_date FROM donorcontact WHERE COALESCE(NULLIF(TRIM(COALESCE(payload::jsonb->'Runway'->>'S', payload::jsonb->>'Runway')), ''), (SELECT runway FROM account WHERE account_id = donorcontact.organizationid)) IN ('${this.runway}', '${this.runway === 'dev' ? 'development' : 'prod'}') AND (NULLIF(COALESCE(payload::jsonb->'CreateDate'->>'S', payload::jsonb->>'CreateDate'), '') IS NULL OR (COALESCE(payload::jsonb->'CreateDate'->>'S', payload::jsonb->>'CreateDate'))::timestamptz >= '${earliestTransactionDate.toISOString()}')`;
-              const contactRequest = !this.canCrm
-                ? of(null)
-                : this.platformScope()
-                  ? this.reports.runSql(platformContactQuery).pipe(
-                      map((response) => {
-                        if (!Array.isArray(response.data_set))
-                          throw new Error('Platform contacts unavailable.');
-                        return response.data_set;
-                      }),
-                    )
-                  : this.crm.getContacts(organizationId);
-
-              return forkJoin({
+              const profile = this.reports.getOrganizationProfile(organizationId).pipe(
+                catchError(() => of(null)),
+                shareReplay({ bufferSize: 1, refCount: true }),
+              );
+              const contactRequest = profile.pipe(
+                switchMap(value => this.crm.getContactActivitySummary(
+                  organizationId, value ? organizationTimeZone(value) ?? 'UTC' : 'UTC',
+                )),
+              );
+              this.contactsLoading.set(this.canCrm);
+              const financial = forkJoin({
+                profile,
                 report: this.canReport
-                  ? this.reports.runSql(transactionQuery).pipe(
+                  ? this.reports.runSqlPaged(transactionQuery).pipe(
                       catchError(() => {
                         this.reportError.set(true);
                         return of(null);
                       }),
                     )
                   : of(null),
+              });
+              // Contact totals arrive in one compact response, independently of financial data.
+              // switchMap still cancels both streams when the staff organization changes.
+              return combineLatest({
+                financial,
                 contacts: this.canCrm
                   ? contactRequest.pipe(
                       catchError(() => {
                         this.contactError.set(true);
                         return of(null);
                       }),
+                      tap(() => this.contactsLoading.set(false)),
+                      startWith(null),
                     )
                   : of(null),
-              });
+              }).pipe(map(({ financial, contacts }) => ({ ...financial, contacts })));
             }),
           );
         }),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((activity) => {
+        const zone = activity.profile ? organizationTimeZone(activity.profile) : null;
+        this.timeZone.set(zone ?? 'UTC');
+        this.timeZoneMissing.set(!zone);
         const reportRows = activity.report?.data_set;
         if (activity.report && !Array.isArray(reportRows)) {
           this.reportError.set(true);
         }
         this.rows.set(Array.isArray(reportRows) ? reportRows : []);
-        this.contacts.set(arrayFromApi<SummaryRow>(activity.contacts, 'contacts', 'items'));
+        this.contactSummary.set(activity.contacts);
         this.loading.set(false);
       });
   }
@@ -296,3 +322,4 @@ export class OrganizationActivitySummaryComponent implements OnInit {
     return comparisonLabel(value);
   }
 }
+

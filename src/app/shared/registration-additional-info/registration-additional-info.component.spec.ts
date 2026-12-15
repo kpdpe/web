@@ -1,3 +1,4 @@
+import { SaveNoticeService } from '../ui/save-notice.service';
 import { ThankYouGiftSetupComponent } from '../intake-editor/thank-you-gift-setup.component';
 import { DialogUtility } from '@syncfusion/ej2-popups';
 import { TestBed } from '@angular/core/testing';
@@ -128,6 +129,7 @@ describe('Additional information data requests', () => {
     expect(editor.fields()[0].datafield_id).toBe(field.datafield_id);
     expect(editor.fields()[0]['enabled']).toBe(false);
     expect(editor.fields()[0].required).toBe(true);
+
     expect(publish).toHaveBeenCalled();
     editor.updateFieldToggle(editor.fields()[0], 'enabled', true);
     expect(editor.fields()[0]['enabled']).toBe(true);
@@ -238,6 +240,40 @@ describe('Additional information data requests', () => {
     vi.restoreAllMocks();
   });
 
+  it('creates a phone request with gift-only contact help', () => {
+    editor.source = 'campaign';
+    editor.moduleId = 'campaign-1';
+    editor.chooseRequest(editor.requestCatalog.find(preset => preset.id === 'phone')!);
+    editor.saveField();
+    expect(editor.fieldError()).toBe('');
+    expect(editor.fields()[0]).toMatchObject({
+      type: 'Phone', enabled: true,
+      help_text: 'A contact number for questions about this gift only.',
+    });
+  });
+
+  it('blocks Government ID questions in campaign drafts with a validation message', () => {
+    editor.source = 'campaign';
+    editor.moduleId = 'campaign-1';
+    const publish = vi.spyOn(editor.draftFieldsChange, 'emit');
+    editor.openEditor();
+    editor.form.patchValue({ label: 'Please provide your Government ID number', type: 'Text' });
+    editor.saveField();
+    expect(editor.fieldError()).toContain('Government ID');
+    expect(publish).not.toHaveBeenCalled();
+    expect(editor.fields()).toHaveLength(0);
+  });
+
+  it('still allows campaign questions that do not request a government ID', () => {
+    editor.source = 'campaign';
+    editor.moduleId = 'campaign-1';
+    editor.openEditor();
+    editor.form.patchValue({ label: 'Any dietary requirements?', type: 'Text' });
+    editor.saveField();
+    expect(editor.fieldError()).toBe('');
+    expect(editor.fields()).toHaveLength(1);
+  });
+
   it('keeps campaign drafts local with stable IDs when editing and new IDs when duplicating', () => {
     editor.source = 'campaign';
     editor.moduleId = 'campaign-1';
@@ -261,6 +297,56 @@ describe('Additional information data requests', () => {
     expect(editor.fields()).toHaveLength(2);
     expect(editor.fields()[1].datafield_id).not.toBe(original.datafield_id);
     http.expectNone(() => true);
+  });
+
+  it('keeps an auction request editable after rejection and reloads only after a successful retry', () => {
+    editor.source = 'auction';
+    editor.openEditor();
+    editor.form.patchValue({ label: 'Dietary needs', type: 'Text', required: true });
+    editor.saveField();
+    const save = request('PUT', '/organization/org-1/auctions/event-1');
+    expect(save.request.body).toEqual({ owner_account_id: 'org-1', event_id: 'event-1',
+      data_field_changes: { action: 'create', datafield: expect.objectContaining({
+        label: 'Dietary needs', type: 'Text', required: true, display_order: 1,
+      }) } });
+    save.flush({ errorMessage: JSON.stringify({ Status: 403, Message: 'This event is expired! Update is not allow.' }) },
+      { status: 400, statusText: 'Bad Request' });
+    expect(editor.fieldError()).toContain('expired');
+    expect(editor.editorOpen()).toBe(true);
+    expect(editor.form.controls.label.value).toBe('Dietary needs');
+    expect(editor.busy()).toBe(false);
+    http.expectNone(r => r.method === 'GET');
+    editor.saveField();
+    request('PUT', '/organization/org-1/auctions/event-1').flush({ success: true });
+    request('GET', '/organization/org-1/auctions/event-1').flush({ auction: { data_fields: [field] } });
+    expect(editor.editorOpen()).toBe(false);
+    expect(editor.fields()).toEqual([field]);
+  });
+
+  it('validates auction ZIP codes only when location is enabled', () => {
+    const auction = TestBed.runInInjectionContext(() => new AuctionEditPage());
+    const form = auction.auctionForm;
+    form.controls.requires_location.setValue(true);
+    expect(form.controls.postal_code.hasError('required')).toBe(true);
+    for (const zip of ['abcde', '1234', '123456', '12345-abc']) {
+      form.controls.postal_code.setValue(zip);
+      expect(form.controls.postal_code.hasError('postalCode'), zip).toBe(true);
+    }
+    auction.saveAuction();
+    expect(form.controls.postal_code.touched).toBe(true);
+    http.expectNone(request => request.method === 'POST' || request.method === 'PUT');
+    for (const zip of ['01234', '92604', '92604-1234']) {
+      form.controls.postal_code.setValue(zip);
+      expect(form.controls.postal_code.valid, zip).toBe(true);
+    }
+    form.controls.postal_code.setValue('bad');
+    form.controls.requires_location.setValue(false);
+    expect(form.controls.postal_code.valid).toBe(true);
+    form.controls.requires_location.setValue(true);
+    expect(form.controls.postal_code.invalid).toBe(true);
+    form.controls.country_code.setValue('CA');
+    form.controls.postal_code.setValue('K1A 0B1');
+    expect(form.controls.postal_code.valid).toBe(true);
   });
   it('saves the new toggle for Raffle, Auction, and Store, including turning it off again', () => {
     const raffle = TestBed.runInInjectionContext(() => new RaffleEditPage());
@@ -387,10 +473,18 @@ describe('Additional information data requests', () => {
     http.expectNone(() => true);
   });
 
+  it('opens the original field when a grid row supplies its identifier', () => {
+    editor.fields.set([field]);
+    editor.openGridEditor(field.datafield_id);
+    expect(editor.editorOpen()).toBe(true);
+    expect(editor.form.controls.label.value).toBe(field.label);
+  });
+
   it('adds a request with the source payload, and reloads the saved fields', () => {
     editor.openEditor();
     editor.form.patchValue({ label: ' Meal preference ', required: true });
     editor.saveField();
+    expect(TestBed.inject(SaveNoticeService).notice()?.type).toBe('info');
     const save = request('POST', '/ticket/event/event-1/fields');
     expect(save.request.body).toEqual({
       source: 'event',
@@ -406,6 +500,7 @@ describe('Additional information data requests', () => {
       },
     });
     save.flush('field-1');
+    expect(TestBed.inject(SaveNoticeService).notice()?.type).toBe('success');
     request('GET', '/ticket/event/event-1/fields').flush([field]);
     expect(editor.editorOpen()).toBe(false);
     expect(editor.fields()[0].required).toBe(true);
@@ -441,6 +536,7 @@ describe('Additional information data requests', () => {
     expect(editor.form.controls.label.value).toBe('Meal preference');
     expect(editor.busy()).toBe(false);
     expect(editor.fieldError()).toContain('Unable to save');
+    expect(TestBed.inject(SaveNoticeService).notice()?.type).toBe('error');
   });
 
   it('does not let a stale response overwrite a newly selected event', () => {

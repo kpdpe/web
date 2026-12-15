@@ -1,3 +1,6 @@
+import { inject as injectVisibility } from '@angular/core';
+import { OperationsAccessService as VisibilityService } from '../../core/auth/operations-access.service';
+import { apiDate } from '../../shared/forms/api-date';
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { CurrencyPipe, DatePipe, PercentPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -41,6 +44,11 @@ import { GivingRecord } from './platform-giving.model';
   styleUrl: './giving-overview.component.css',
 })
 export class GivingOverviewComponent {
+  readonly moduleVisibility = injectVisibility(VisibilityService);
+  readonly apiDate = (value: unknown): Date | null => {
+    const date = apiDate(value);
+    return Number.isFinite(date.getTime()) ? date : null;
+  };
   @Input() donations: GivingOverview | null = null;
   @Input() pledges: GivingOverview | null = null;
   @Input() donationError = '';

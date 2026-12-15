@@ -3,7 +3,7 @@
   <app-management-banner [showGuide]="false" />
   <section class="terms-sections-list">
     <article class="container-new">
-      <div class="platform-page-actions"><a routerLink="/dashboard" class="ga-back-button btn custom-btn lightBtn">Go Back</a></div>
+      <div class="platform-page-actions"><a routerLink="/dashboard" class="ga-back-button btn custom-btn lightBtn platform-action-back"><i class="bi bi-arrow-left" aria-hidden="true"></i> Go Back</a></div>
       <ejs-tab [selectedItem]="view()" (selected)="selectView($event.selectedIndex)">
         <e-tabitems>
           @for (tab of tabs; track tab.path) { <e-tabitem [header]="tab" /> }
@@ -14,7 +14,7 @@
         <div class="platform-channel-section-body">
           @if (view() === 2) {
             <app-campaign-organization-lookup [organizationId]="organization()" (selected)="chooseOrganization($event)" />
-            @if (supportLoading()) { <p role="status">Verifying organization access…</p> }
+            @if (supportLoading()) { <p role="status" class="platform-wait">Verifying organization access…</p> }
             @if (supportError()) { <p class="alert alert-danger" role="alert">{{ supportError() }}</p> }
             @if (support(); as context) {
               <div class="platform-channel-context">

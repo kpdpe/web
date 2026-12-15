@@ -3,19 +3,19 @@
   <app-management-banner icon="bi bi-person-gear management-module-icon" heading="Account" sectionLabel="Operations" image="/assets/management-console/crm.webp" subtitle="Manage nonprofit relationships, onboarding, subscriptions, and account health." [showGuide]="false" />
   <section class="terms-sections-list"><article class="container-new">
     <div class="platform-page-actions">
-      <a routerLink="/dashboard" class="ga-back-button btn custom-btn lightBtn">Go Back</a>
-      <button ejs-button type="button" iconCss="bi bi-arrow-clockwise" [disabled]="!state.allowed() || state.loading()" (click)="refresh()">Refresh</button>
+      <a routerLink="/dashboard" class="ga-back-button btn custom-btn lightBtn platform-action-back"><i class="bi bi-arrow-left" aria-hidden="true"></i> Go Back</a>
+      <button ejs-button type="button" iconCss="bi bi-arrow-clockwise" [disabled]="!state.allowed() || state.loading()" (click)="refresh()" class="platform-action-secondary">Refresh</button>
     </div>
     @if (!state.allowed()) { <p role="alert">Platform Account access is required.</p> } @else {
       <ejs-tab [selectedItem]="state.view()" (selected)="selectView($event.selectedIndex)"><e-tabitems>
         @for (tab of tabs; track tab.text) { <e-tabitem [header]="tab" /> }
       </e-tabitems></ejs-tab>
       @if (state.view() === 0) {
-        @if (overviewLoading()) { <p role="status">Loading account overview…</p> }
-        @if (overviewError()) { <div class="alert alert-danger" role="alert">{{ overviewError() }} <button ejs-button type="button" (click)="refreshOverview()">Retry overview</button></div> }
+        @if (overviewLoading()) { <p role="status" class="platform-wait">Loading account overview…</p> }
+        @if (overviewError()) { <div class="alert alert-danger" role="alert">{{ overviewError() }} <button ejs-button type="button" (click)="refreshOverview()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">Retry overview</button></div> }
         <div class="account-dashboard-kpis">
           @for (card of cards(); track card.kind) {
-            <button ejs-button type="button" class="platform-panel account-dashboard-kpi" (click)="metric(card.kind)" [disabled]="!overview()">
+            <button ejs-button type="button" class="platform-panel account-dashboard-kpi platform-action-secondary" (click)="metric(card.kind)" [disabled]="!overview()" iconCss="bi bi-bar-chart-line">
               <span [class]="card.icon" aria-hidden="true"></span>
               <span><strong>{{ card.value === undefined ? '—' : (card.value | number) }}</strong><span>{{ card.label }}</span></span>
             </button>
@@ -29,7 +29,7 @@
                 <h2 class="platform-section-title-bar">Account Health</h2>
                 <div class="platform-channel-section-body">
                   <p>Health classifications are not recorded. Review the setup and verification signals in Needs Attention.</p>
-                  <button ejs-button type="button" (click)="metric('attention')">Review account signals</button>
+                  <button ejs-button type="button" (click)="metric('attention')" iconCss="bi bi-bar-chart-line" class="platform-action-secondary">Review account signals</button>
                 </div>
               </section>
               <section class="platform-panel">
@@ -54,7 +54,7 @@
                     }
                     <p>{{ data.total | number }} accounts. Saved plan distribution includes unknown and legacy plans; it does not certify live billing status.</p>
                     @for (plan of data.plans; track plan.label) {
-                      <button ejs-button type="button" cssClass="e-flat" (click)="filterPlan(plan.label)">{{ plan.label | titlecase }}: {{ plan.value | number }}</button>
+                      <button ejs-button type="button" cssClass="e-flat platform-action-secondary" (click)="filterPlan(plan.label)" iconCss="bi bi-credit-card">{{ plan.label | titlecase }}: {{ plan.value | number }}</button>
                     }
                   } @else { <p>Plan counts are unavailable.</p> }
                 </div>
@@ -65,11 +65,11 @@
               <div class="platform-channel-section-body">
                 <p>Account signals are not support tickets. Assignment and resolution use Operations Support. Issue start times and owners are not recorded here.</p>
                 @for (row of overview()?.attention_accounts ?? []; track row.record_id) {
-                  <button ejs-button type="button" class="platform-channel-record-link" (click)="openDetails(row)">
+                  <button ejs-button type="button" class="platform-channel-record-link platform-action-secondary" (click)="openDetails(row)">
                     <strong>{{ row.name || row.record_id }}</strong><span>{{ issues(row).join(' · ') }}</span><span>Review account details <span class="bi bi-arrow-right" aria-hidden="true"></span></span>
                   </button>
                 } @empty { <p>{{ overview() ? 'No actionable setup signals found.' : 'Account signals are unavailable.' }}</p> }
-                <button ejs-button type="button" (click)="metric('attention')">View all accounts requiring attention</button>
+                <button ejs-button type="button" (click)="metric('attention')" iconCss="bi bi-eye" class="platform-action-secondary">View all accounts requiring attention</button>
               </div>
             </section>
             <section class="platform-panel">
@@ -88,9 +88,9 @@
             <section class="platform-panel">
               <h2 class="platform-section-title-bar">Quick Actions</h2>
               <div class="platform-channel-section-body account-dashboard-actions">
-                <a routerLink="/operations/accounts" [queryParams]="{ view: 'attention', issue: 'Tax-exempt verification needs review' }">Review tax verification signals <span class="bi bi-arrow-right" aria-hidden="true"></span></a>
-                <a routerLink="/operations/accounts" [queryParams]="{ view: 'attention', issue: 'Account onboarding in progress' }">Review onboarding <span class="bi bi-arrow-right" aria-hidden="true"></span></a>
-                <a routerLink="/operations/support-center">View support cases <span class="bi bi-arrow-right" aria-hidden="true"></span></a>
+                @if (moduleVisibility.hasModuleAccess('AccountManagement')) { <a routerLink="/operations/accounts" [queryParams]="{ view: 'attention', issue: 'Tax-exempt verification needs review' }">Review tax verification signals <span class="bi bi-arrow-right" aria-hidden="true"></span></a> }
+                @if (moduleVisibility.hasModuleAccess('AccountManagement')) { <a routerLink="/operations/accounts" [queryParams]="{ view: 'attention', issue: 'Account onboarding in progress' }">Review onboarding <span class="bi bi-arrow-right" aria-hidden="true"></span></a> }
+                @if (moduleVisibility.hasModuleAccess('Support')) { <a routerLink="/operations/support-center">View support cases <span class="bi bi-arrow-right" aria-hidden="true"></span></a> }
                 <p>Payment-provider issues and organization creation remain in their authorized workflows.</p>
               </div>
             </section>
@@ -102,13 +102,13 @@
               <h2 class="platform-section-title-bar">Top Plan Types</h2>
               <div class="platform-channel-section-body account-dashboard-bars">
                 @for (plan of overview()?.plans ?? []; track plan.label) {
-                  <div><button ejs-button type="button" cssClass="e-flat" (click)="filterPlan(plan.label)">{{ plan.label | titlecase }}</button><meter min="0" [max]="overview()?.total || 1" [value]="plan.value" [attr.aria-label]="plan.label + ': ' + plan.value"></meter><strong>{{ plan.value | number }}</strong></div>
+                  <div><button ejs-button type="button" cssClass="e-flat platform-action-secondary" (click)="filterPlan(plan.label)" iconCss="bi bi-credit-card">{{ plan.label | titlecase }}</button><meter min="0" [max]="overview()?.total || 1" [value]="plan.value" [attr.aria-label]="plan.label + ': ' + plan.value"></meter><strong>{{ plan.value | number }}</strong></div>
                 } @empty { <p>Plan counts are unavailable.</p> }
               </div>
             </section>
           </aside>
         </div>
-        @if (overview(); as data) { <p class="platform-channel-note">Reporting snapshot: {{ data.as_of | date:'medium':'UTC' }} UTC.</p> }
+        @if (overview(); as data) { <p class="platform-channel-note">Reporting snapshot: {{ apiDate(data.as_of) | date:'medium':'UTC' }} UTC.</p> }
       }
 
       @if (state.view() === 1 || state.view() === 2) {
@@ -162,14 +162,14 @@
     @if (state.view() === 2) {
       <label for="account-issue">Issue type</label><ejs-dropdownlist id="account-issue" [dataSource]="issueOptions" [fields]="fields" [value]="issue()" (change)="issue.set($event.value || '')" />
     }
-    <button ejs-button type="button" cssClass="e-primary" (click)="apply()">Apply Filters</button>
+    <button ejs-button type="button" cssClass="e-primary platform-action-forward" (click)="apply()" iconCss="bi bi-funnel">Apply Filters</button>
     <p class="platform-channel-note">
       Dates use each organization's time zone, with UTC when unavailable. Onboarding reflects the saved account status;
       payment-provider verification is separate.
     </p>
 
-        @if (state.loading()) { <p role="status">Loading account page…</p> }
-        @if (state.error()) { <div class="alert alert-danger" role="alert">{{ state.error() }} <button ejs-button type="button" (click)="state.load()">Retry accounts</button></div> }
+        @if (state.loading()) { <p role="status" class="platform-wait">Loading account page…</p> }
+        @if (state.error()) { <div class="alert alert-danger" role="alert">{{ state.error() }} <button ejs-button type="button" (click)="state.load()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">Retry accounts</button></div> }
         @if (state.ready()) {
         <section class="platform-panel">
           <h2 class="platform-section-title-bar">
@@ -183,7 +183,7 @@
               iconCss="bi bi-download"
               [disabled]="!gridRows().length"
               (click)="export()"
-            >
+             class="platform-action-secondary">
               Export Current Page
             </button>
           </div>
@@ -206,9 +206,8 @@
                 textAlign="Left"
                 headerTextAlign="Left"
                 ><ng-template #template let-row
-                  ><button ejs-button type="button" cssClass="e-flat" (click)="openDetails(row)">
-                    {{ row.name || 'Incomplete organization profile' }}</button
-                  ><small>{{ row.record_id }}</small></ng-template
+                  ><button ejs-button type="button" cssClass="e-flat platform-action-secondary" (click)="openDetails(row)" iconCss="bi bi-person-lines-fill">
+                    {{ row.name || 'Incomplete organization profile' }}</button><small>{{ row.record_id }}</small></ng-template
                 ></e-column
               >
               <e-column
@@ -271,9 +270,9 @@
             </e-columns>
           </ejs-grid>
           <nav class="platform-channel-grid-actions" aria-label="Account pages">
-            <button ejs-button type="button" [disabled]="page() <= 1 || state.loading()" (click)="apply(page() - 1)">Previous</button>
+            <button ejs-button type="button" [disabled]="page() <= 1 || state.loading()" (click)="apply(page() - 1)" iconCss="bi bi-arrow-left" class="platform-action-back">Previous</button>
             <span>Page {{ page() }} of {{ pages() }}</span>
-            <button ejs-button type="button" [disabled]="page() >= pages() || state.loading()" (click)="apply(page() + 1)">Next</button>
+            <button ejs-button type="button" [disabled]="page() >= pages() || state.loading()" (click)="apply(page() + 1)" iconCss="bi bi-arrow-right" class="platform-action-forward">Next</button>
           </nav>
         </section>
 
@@ -282,7 +281,7 @@
       @if (state.view() === 3) {
         <section class="platform-panel"><h2 class="platform-section-title-bar">Account Details</h2>
           @if (state.selected() || state.detailError() || state.detailLoading()) { <ng-container *ngTemplateOutlet="details" /> }
-          @else { <div class="platform-channel-section-body"><p>Select an organization to view its account details.</p><button ejs-button type="button" (click)="selectView(1)">Browse Accounts</button></div> }
+          @else { <div class="platform-channel-section-body"><p>Select an organization to view its account details.</p><button ejs-button type="button" (click)="selectView(1)" iconCss="bi bi-person-lines-fill" class="platform-action-primary">Browse Accounts</button></div> }
         </section>
       }
     }
@@ -290,7 +289,7 @@
 </main>
 <ng-template #details>
   @if (state.detailLoading()) {
-    <p role="status">Loading account details…</p>
+    <p role="status" class="platform-wait">Loading account details…</p>
   }
   @if (state.detailError()) {
     <p role="alert">{{ state.detailError() }}</p>
@@ -338,9 +337,9 @@
           @if (row.require_action_reason) {
             <p>{{ row.require_action_reason }}</p>
           }
-          <a routerLink="/operations/support-center" [queryParams]="{ view: 'all', organization: row.organization_id }"
+          @if (moduleVisibility.hasModuleAccess('Support')) { <a routerLink="/operations/support-center" [queryParams]="{ view: 'all', organization: row.organization_id }"
             >Review support and coordinate follow-up</a
-          >
+          > }
         }
         @case (1) {
           <dl class="platform-channel-facts">
@@ -435,13 +434,13 @@
         @case (5) {
           <p>Open the Operations channel filtered to this organization.</p>
           <p>
-            <a
+            @if (moduleVisibility.hasModuleAccess('DonationsPledges')) { <a
               routerLink="/operations/donations-pledges"
               [queryParams]="{ organization: row.organization_id }"
               >Donations &amp; Pledges</a
-            >
+            > }
           </p>
-          @for (channel of channels; track channel.path) {
+          @for (channel of channels.filter(channelVisibleForCard); track channel.path) {
             <p>
               <a
                 [routerLink]="'/operations/' + channel.path"
@@ -452,15 +451,15 @@
           }
         }
         @case (6) {
-          <p><a [routerLink]="['/operations/crm', row.organization_id, 'contacts']">Open CRM Support</a></p>
+          <p><a [routerLink]="['/operations/crm', row.organization_id, 'contacts']">Open CRM</a></p>
           <p>
             Reuse Operations Support for incident assignments, internal notes, and resolution work.
             Account-manager assignment and standalone follow-up tasks are not available in this
             view.
           </p>
-          <a routerLink="/operations/support-center" [queryParams]="{ view: 'all', organization: row.organization_id }"
+          @if (moduleVisibility.hasModuleAccess('Support')) { <a routerLink="/operations/support-center" [queryParams]="{ view: 'all', organization: row.organization_id }"
             >Open Organization Support</a
-          >
+          > }
         }
         @case (7) {
           <dl class="platform-channel-facts">
@@ -473,9 +472,9 @@
             Record timestamps are not a login history or administrative audit feed. Support
             incidents retain their own activity history.
           </p>
-          <a routerLink="/operations/support-center" [queryParams]="{ view: 'all', organization: row.organization_id }"
+          @if (moduleVisibility.hasModuleAccess('Support')) { <a routerLink="/operations/support-center" [queryParams]="{ view: 'all', organization: row.organization_id }"
             >Review Support Activity</a
-          >
+          > }
         }
       }
     </div>

@@ -43,12 +43,13 @@ const partner: Opportunity = {
 };
 const now = Date.parse('2026-10-13T02:00:00Z');
 async function setup(partnerMode = true) {
-  const access = signal({ allowed: true, can_delegate: true, is_platform_operator: false });
+  const access = signal({ allowed: true, can_delegate: true, is_platform_operator: false, allowed_operations_modules: [] as string[] });
   const session = signal({ accountId: 'actor', token: 'token' });
   const api = {
     getBusinessOpportunities: vi
       .fn()
       .mockReturnValue(of([partner, { ...partner, record_id: 'org', kind: 'organization' }])),
+    getOpportunityOwners: vi.fn().mockReturnValue(of([])),
     getBusinessOpportunity: vi.fn().mockReturnValue(of(partner)),
     getPlatformAccounts: vi.fn().mockReturnValue(of([])),
     saveBusinessOpportunity: vi.fn().mockReturnValue(of({ ...partner, version: 2 })),
@@ -56,13 +57,13 @@ async function setup(partnerMode = true) {
   TestBed.configureTestingModule({
     providers: [
       { provide: OperationsService, useValue: api },
-      { provide: OperationsAccessService, useValue: { access } },
+      { provide: OperationsAccessService, useValue: { access, hasModuleAccess: OperationsAccessService.prototype.hasModuleAccess } },
       { provide: AuthSessionService, useValue: { session } },
       {
         provide: ActivatedRoute,
         useValue: {
           snapshot: {
-            data: { workspace: partnerMode ? 'partners' : '' },
+            data: { workspace: partnerMode ? 'partners' : '', operationsModules: [partnerMode ? 'Partners' : 'BusinessDevelopment'] },
             queryParamMap: { get: () => null },
           },
         },
@@ -96,6 +97,18 @@ describe('Partner lifecycle and renewal rules', () => {
   });
 });
 describe('Partner workspace reuse', () => {
+  it('keeps the owner without loading staff for Partners-only editors', async () => {
+    const { page, api, access } = await setup();
+    access.set({ ...access(), can_delegate: false, allowed_operations_modules: ['Partners'] });
+    await page.edit(partner);
+    expect(api.getOpportunityOwners).not.toHaveBeenCalled();
+    expect(page.editorAssignments().map(option => option.value)).toEqual(['keep']);
+    page.form.controls.assignment.setValue('unassigned');
+    await page.save();
+    expect(api.saveBusinessOpportunity).not.toHaveBeenCalled();
+    await page.edit();
+    expect(page.editorAssignments()).toEqual([{ label: 'Unassigned', value: 'unassigned' }]);
+  });
   it('requires platform access and reuses the existing workspace', () => {
     const route = routes.find((route) => route.path === 'partners');
     expect(route?.canActivate).toEqual([authGuard, platformGrowthGuard]);
