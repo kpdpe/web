@@ -155,7 +155,7 @@ export class OperationalAnalyticsComponent implements OnChanges, OnDestroy {
   readonly titles = titles;
   readonly details = details;
   readonly activitySummaryFields = activitySummaryFields;
-  readonly activitySummary = signal<readonly RecordRow[]>([]);
+  readonly activitySummary = signal<RecordRow[]>([]);
   readonly activitySummaryError = signal(false);
   private activityRequest?: Subscription;
   readonly axis = {
