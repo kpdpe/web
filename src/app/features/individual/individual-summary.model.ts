@@ -1,4 +1,3 @@
-import { apiDate } from '../../shared/forms/api-date';
 export interface GivingEntry {
   amount: number;
   date: Date | null;
@@ -12,7 +11,7 @@ export function givingEntries(rows: readonly Record<string, unknown>[]): GivingE
     const amount = Number(row['giveamount'] ?? row['giveAmount']);
     if (!Number.isFinite(amount)) return [];
     const rawDate = row['transactiondate'] ?? row['transactionDate'];
-    const date = rawDate ? apiDate(rawDate) : null;
+    const date = rawDate ? new Date(String(rawDate)) : null;
     return [
       {
         amount,

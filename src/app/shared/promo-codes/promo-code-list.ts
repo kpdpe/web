@@ -57,7 +57,6 @@ export function promoCodesForCategory<T extends object>(
         ...row,
         code: promo.code ?? promo.promo_code ?? promo.promocode ?? '',
         events: names.filter(Boolean).join(', '),
-        ...(category === 'raffle' ? { raffles: names.filter(Boolean).join(', ') } : {}),
       };
     });
 }

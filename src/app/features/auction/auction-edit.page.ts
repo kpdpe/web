@@ -1,5 +1,3 @@
-import { postalCodeValidator } from '../../shared/address-fields/postal-code-validator';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ChannelSupportNavigationComponent } from '../../core/auth/channel-support-navigation.component';
 import { channelSupportNavigation } from '../../core/auth/channel-support-navigation';
 import { CAMPAIGN_EDITOR_CONTEXT } from '../../core/auth/campaign-editor-context';
@@ -57,7 +55,7 @@ import { SponsorshipPackagesComponent } from '../../shared/sponsorship/sponsorsh
 export class AuctionEditPage implements OnInit {
   readonly supportContext = inject(CAMPAIGN_EDITOR_CONTEXT, { optional: true });
   readonly supportRoute = channelSupportNavigation();
-  readonly guidedExpert = signal(!!this.supportContext?.creationChannel);
+  readonly guidedExpert = signal(false);
   @ViewChild('selectFile') private readonly selectFile?: ImageFieldComponent;
 
   private readonly fb = inject(FormBuilder);
@@ -100,31 +98,6 @@ export class AuctionEditPage implements OnInit {
     postal_code: [''],
   });
 
-  constructor() {
-    this.auctionForm.controls.requires_location.valueChanges
-      .pipe(takeUntilDestroyed())
-      .subscribe(enabled => {
-        const locationValidators = enabled
-          ? [Validators.required, Validators.pattern(/\S/)]
-          : [];
-        for (const control of [
-          this.auctionForm.controls.location_name,
-          this.auctionForm.controls.street_1,
-          this.auctionForm.controls.state,
-          this.auctionForm.controls.city,
-        ]) {
-          control.setValidators(locationValidators);
-          control.updateValueAndValidity({ emitEvent: false });
-        }
-        const postalCode = this.auctionForm.controls.postal_code;
-        postalCode.setValidators(enabled ? [Validators.required, postalCodeValidator] : []);
-        postalCode.updateValueAndValidity({ emitEvent: false });
-        const country = this.auctionForm.controls.country_code;
-        country.setValidators(enabled ? [Validators.required] : []);
-        country.updateValueAndValidity({ emitEvent: false });
-      });
-  }
-
   ngOnInit(): void {
     this.auctionId = stringValue(this.route.snapshot.paramMap.get('auctionid'));
     if (this.auctionId) {
@@ -132,7 +105,7 @@ export class AuctionEditPage implements OnInit {
     }
   }
 
-  showFieldError(field: 'name' | 'description' | 'event_datetime' | 'drawing_datetime',): boolean {
+  showFieldError(field: 'name' | 'description'): boolean {
     return showControlError(this.auctionForm.controls[field]);
   }
 
@@ -162,17 +135,6 @@ export class AuctionEditPage implements OnInit {
   }
 
   saveAuction(): void {
-    if (this.auctionForm.invalid) {
-      this.auctionForm.markAllAsTouched();
-      this.setStatus('error', 'Please complete all required fields.');
-      return;
-    }
-
-    this.setStatus(
-      'info',
-      this.auctionId ? 'Updating auction...' : 'Saving auction...'
-    );
-
     saveChannelRecord({
       form: this.auctionForm,
       saving: this.saving,
@@ -216,12 +178,11 @@ export class AuctionEditPage implements OnInit {
           : this.auctionService.saveOrganizationAuction(organizationId, request);
       },
       complete: () => {
-        void this.router.navigate(this.supportRoute(['/auction']), { queryParams: this.supportContext?.creationChannel ? { organization: this.supportContext.value.organization.organization_id } : {}, state: { auctionSaved: this.auctionId ? 'updated' : 'created' } });
+        void this.router.navigate(this.supportRoute(['/auction']));
       },
       success: () =>
         this.auctionId ? 'Auction updated successfully.' : 'Auction saved successfully.',
       failure: 'Unable to save auction.',
-      allowCapitalizedMessage: true,
       status: (type, message) => this.setStatus(type, message),
     });
   }

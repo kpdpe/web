@@ -7,9 +7,9 @@
   <div class="platform-page-actions"><button
         ejs-button
         type="button"
-        class="ga-back-button btn custom-btn lightBtn py-2 platform-action-back"
+        class="ga-back-button btn custom-btn lightBtn py-2"
         (click)="cancel()"
-       iconCss="bi bi-arrow-left">
+      >
         Go Back
       </button></div>
   <form class="pledge-edit-page" [formGroup]="form" (ngSubmit)="save()">
@@ -18,17 +18,18 @@
       @if (needsPaymentSource()) {
       <a
         ejs-button
-        class="btn custom-btn greenBtn py-2 platform-action-secondary"
+        class="btn custom-btn greenBtn py-2"
         routerLink="/individualdashboard/settings"
         [queryParams]="paymentSourceQuery"
-         iconCss="bi bi-plus-lg">New Payment Source</a>
+        >New Payment Source</a
+      >
       }
       <button
         ejs-button
         type="submit"
-        class="btn custom-btn addstoreBtn py-2 platform-action-forward"
+        class="btn custom-btn addstoreBtn py-2"
         [disabled]="busy() || !detailsReady()"
-       iconCss="bi bi-save">
+      >
         {{
           form.controls.type.value === 'recurring'
             ? 'Save Recurring Donation'
@@ -88,7 +89,7 @@
                   placeholder="Search nonprofit by name"
                 />
               </label>
-              <button ejs-button type="button" [disabled]="busy()" (click)="searchOrganizations()" iconCss="bi bi-search" class="platform-action-secondary">
+              <button ejs-button type="button" [disabled]="busy()" (click)="searchOrganizations()">
                 Search
               </button>
               <label

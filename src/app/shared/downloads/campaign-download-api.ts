@@ -61,8 +61,6 @@ export function getCampaignDownload(
           type === 'campaign_poster' ? campaign.poster_url : campaign.qrcode_url || campaign.url;
         if (savedUrl?.trim()) return of(savedUrl.trim());
 
-        // A missing dashboard URL is not proof that generation is pending.
-        // The download endpoint recovers or generates the saved Offering poster.
         return legacyDownload().pipe(
           map((download) => {
             if (!downloadValue(download, type === 'campaign_poster' ? 'poster' : 'qrcode').trim()) {

@@ -10,7 +10,6 @@ interface SocialAttribution {
   clickId?: string;
   visitorId?: string;
   clickRecorded?: boolean;
-  deliveryId?: string;
 }
 
 const storageKey = 'giveanywhere.social-attribution';
@@ -42,13 +41,12 @@ export class SocialAttributionService {
         tree.queryParams['smsid'] || tree.queryParams['socialpostid'],
         tree.queryParams['campaignId'] || tree.queryParams['qrcode_id'] || pathCampaign || '',
         tree.queryParams['smsid'] ? 'sms' : 'social',
-        Number(tree.queryParams[tree.queryParams['smsid'] ? 'smsat' : 'socialat']) || undefined,
-        tree.queryParams['socialdeliveryid'],
+        Number(tree.queryParams['smsat']) || undefined,
       );
       const attribution = this.current();
       const recorder = attribution?.channel === 'sms' ? recordSmsClick : recordClick;
       if (!recorder || !attribution || attribution.clickRecorded) return;
-      const recordingKey = (attribution.channel || 'social') + ':' + attribution.postId + ':' + (attribution.deliveryId || '');
+      const recordingKey = (attribution.channel || 'social') + ':' + attribution.postId;
       if (recording.has(recordingKey)) return;
       const suppliedClick = tree.queryParams[attribution.channel === 'sms' ? 'smsclickid' : 'socialclickid'];
       const suppliedVisitor = tree.queryParams[attribution.channel === 'sms' ? 'smsvisitorid' : 'socialvisitorid'];
@@ -56,8 +54,7 @@ export class SocialAttributionService {
       attribution.visitorId ||= typeof suppliedVisitor === 'string' && guid.test(suppliedVisitor) ? suppliedVisitor : this.visitorId();
       this.persist();
       recording.add(recordingKey);
-      void recorder({ [attribution.channel === 'sms' ? 'sms_message_id' : 'social_post_id']: attribution.postId, click_id: attribution.clickId, visitor_id: attribution.visitorId,
-        ...(attribution.channel !== 'sms' && attribution.deliveryId ? { social_delivery_id: attribution.deliveryId } : {}) })
+      void recorder({ [attribution.channel === 'sms' ? 'sms_message_id' : 'social_post_id']: attribution.postId, click_id: attribution.clickId, visitor_id: attribution.visitorId })
         .then(() => { attribution.clickRecorded = true; this.persist(); })
         .catch(() => { /* Tracking failure must not block checkout. Retry on later navigation. */ })
         .finally(() => { recording.delete(recordingKey); });
@@ -80,17 +77,13 @@ export class SocialAttributionService {
       );
   }
 
-  capture(postId: unknown, campaignId = '', channel: 'social' | 'sms' = 'social', capturedAt = Date.now(), deliveryId?: unknown): void {
+  capture(postId: unknown, campaignId = '', channel: 'social' | 'sms' = 'social', capturedAt = Date.now()): void {
     if (typeof postId !== 'string' || !guid.test(postId)) return;
     const normalized = postId.toLowerCase();
-    const delivery = channel === 'social' && typeof deliveryId === 'string' &&
-      /^(facebook|instagram|threads|x|linkedin|tiktok)-[0-9a-f-]{36}(?:-[0-9]+)?$/i.test(deliveryId)
-      ? deliveryId.toLowerCase() : undefined;
     // Internal links carrying the same ID must not extend the attribution window.
-    if (this.current()?.postId === normalized && (this.attribution?.channel || 'social') === channel &&
-        (!delivery || this.attribution?.deliveryId === delivery)) return;
+    if (this.current()?.postId === normalized && (this.attribution?.channel || 'social') === channel) return;
     if (capturedAt > Date.now() || Date.now() - capturedAt >= attributionLifetime) return;
-    this.attribution = { postId: normalized, channel, campaignId, capturedAt, deliveryId: delivery };
+    this.attribution = { postId: normalized, channel, campaignId, capturedAt };
     this.persist();
   }
 
@@ -116,7 +109,7 @@ export class SocialAttributionService {
     const fields = this.donationFields(campaignId);
     const smsId = fields['sms_message_id'];
     if (smsId) {
-      for (const key of ['socialpostid', 'socialclickid', 'socialvisitorid', 'socialdeliveryid', 'socialat']) url.searchParams.delete(key);
+      for (const key of ['socialpostid', 'socialclickid', 'socialvisitorid']) url.searchParams.delete(key);
       url.searchParams.set('smsid', smsId);
       url.searchParams.set('smsat', String(this.attribution!.capturedAt));
       if (this.attribution?.clickId) url.searchParams.set('smsclickid', this.attribution.clickId);
@@ -126,9 +119,6 @@ export class SocialAttributionService {
     if (postId) {
       for (const key of ['smsid', 'smsclickid', 'smsvisitorid', 'smsat']) url.searchParams.delete(key);
       url.searchParams.set('socialpostid', postId);
-      url.searchParams.set('socialat', String(this.attribution!.capturedAt));
-      if (this.attribution?.deliveryId) url.searchParams.set('socialdeliveryid', this.attribution.deliveryId);
-      else url.searchParams.delete('socialdeliveryid');
       if (this.attribution?.clickId) url.searchParams.set('socialclickid', this.attribution.clickId);
       if (this.attribution?.visitorId) url.searchParams.set('socialvisitorid', this.attribution.visitorId);
     }

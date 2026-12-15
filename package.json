@@ -40,7 +40,6 @@
     "@syncfusion/ej2-base": "^34.2.6",
     "@syncfusion/ej2-buttons": "^34.2.6",
     "@syncfusion/ej2-calendars": "34.2.6",
-    "@syncfusion/ej2-charts": "34.2.6",
     "@syncfusion/ej2-data": "^34.2.6",
     "@syncfusion/ej2-dropdowns": "^34.2.7",
     "@syncfusion/ej2-grids": "^34.2.7",

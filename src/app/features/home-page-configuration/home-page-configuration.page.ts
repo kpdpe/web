@@ -43,7 +43,6 @@ import {
 } from '../../shared/downloads/code-snippet-dialog.component';
 import { PLATFORM_ICONS } from '../../shared/ui/platform-icons';
 import { organizationIdFor } from '../../core/auth/auth-session.service';
-import { arrayFromApi } from '../../core/api/api-response';
 import { AccountWorkspaceHeaderComponent } from '../../shared/layout/account-workspace-header.component';
 import { confirmAction } from '../../shared/ui/confirm-action';
 import { FilePickerComponent } from '../../shared/ui/file-picker.component';
@@ -63,7 +62,7 @@ import { DropDownListModule, MultiSelectAllModule } from '@syncfusion/ej2-angula
 import { GridModule, PageService, SortService } from '@syncfusion/ej2-angular-grids';
 import { NumericTextBoxModule, TextBoxModule } from '@syncfusion/ej2-angular-inputs';
 import { AccordionModule, TabModule } from '@syncfusion/ej2-angular-navigations';
-import { Subject, finalize, forkJoin, takeUntil } from 'rxjs';
+import { Subject, finalize, takeUntil } from 'rxjs';
 import { appEnvironment } from '../../core/config/app-environment';
 import { AuthSessionService } from '../../core/auth/auth-session.service';
 import { SafeResourceUrlPipe } from '../../shared/pipes/safe-resource-url.pipe';
@@ -254,9 +253,6 @@ export class HomePageConfigurationPage {
   readonly bulletinImages = signal<readonly BulletinImage[]>([]);
   readonly videos = signal<readonly BulletinVideo[]>([]);
   readonly teams = signal<readonly CampaignTeam[]>([]);
-  readonly communityLoading = signal(false);
-  readonly communityError = signal('');
-  private communityLoadVersion = 0;
   readonly communityRows = signal<readonly CommunityGridRow[]>([]);
   readonly joinedCommunityIds = signal<readonly string[]>([]);
   readonly selectedCommunityIds = signal<readonly string[]>([]);
@@ -585,22 +581,7 @@ export class HomePageConfigurationPage {
     teamLoadVersion: 0,
     formatTeam: toCampaignTeamRow,
     compareTeams: sortByCreateDateDescending,
-    normalizeUpdates: (response) => {
-      const rows = arrayFromApi<CampaignUpdate>(response, 'updates');
-      return rows.map((item) => {
-        const rawId =
-          item.update_id ??
-          item.id ??
-          (item as Record<string, unknown>)['_id'] ??
-          (item as Record<string, unknown>)['campaign_update_id'];
-        const idStr = rawId ? String(rawId).trim() : '';
-        return {
-          ...item,
-          update_id: idStr || item.update_id,
-          id: idStr || item.id,
-        };
-      });
-    },
+    normalizeUpdates: (response) => (Array.isArray(response) ? response : []),
     normalizeTeams: (response) => (Array.isArray(response) ? response : []),
     selectedUpdateId: () => '',
   };
@@ -824,7 +805,6 @@ export class HomePageConfigurationPage {
   }
 
   toggleCommunitySelection(community: CommunityGridRow, checked: boolean): void {
-    if (this.communityLoading() || this.communityError() || this.isSaving() || this.isCommunityJoined(community)) return;
     const communityId = community.community_id;
     if (!communityId) {
       return;
@@ -848,11 +828,8 @@ export class HomePageConfigurationPage {
   }
 
   joinSelectedCommunities(): void {
-    if (this.isSaving() || this.communityLoading() || this.communityError()) return;
     const organizationId = this.organizationId();
-    const availableIds = new Set(this.communityRows()
-      .filter(row => !this.isCommunityJoined(row)).map(row => row.community_id));
-    const communityIds = this.selectedCommunityIds().filter(id => availableIds.has(id));
+    const communityIds = this.selectedCommunityIds();
     if (!organizationId || communityIds.length === 0) {
       return;
     }
@@ -874,7 +851,6 @@ export class HomePageConfigurationPage {
   }
 
   async optOutCommunity(community: CommunityGridRow): Promise<void> {
-    if (this.isSaving() || this.communityLoading() || this.communityError()) return;
     const memberOrganizationId = this.organizationId();
     const ownerOrganizationId = community.account_id;
     const communityId = community.community_id;
@@ -1137,35 +1113,26 @@ export class HomePageConfigurationPage {
 
   private loadCommunities(): void {
     const organizationId = this.organizationId();
-    const session = this.sessions.session();
-    const version = ++this.communityLoadVersion;
-    const isCurrent = () => version === this.communityLoadVersion
-      && session === this.sessions.session() && organizationId === this.organizationId();
-    this.communityRows.set([]);
-    this.joinedCommunityIds.set([]);
-    this.selectedCommunityIds.set([]);
-    this.communityError.set('');
-    this.communityLoading.set(false);
-    if (!organizationId) return;
+    if (!organizationId) {
+      this.communityRows.set([]);
+      this.joinedCommunityIds.set([]);
+      return;
+    }
 
-    this.communityLoading.set(true);
-    forkJoin({
-      communities: this.homePage.getAllCommunities('active'),
-      joined: this.homePage.getOrganizationCommunityJoinedList(organizationId),
-    }).pipe(
-      takeUntilDestroyed(this.downloadDestroyRef),
-      finalize(() => {
-        if (version === this.communityLoadVersion) this.communityLoading.set(false);
-      }),
-    ).subscribe({
-      next: ({ communities, joined }) => {
-        if (!isCurrent()) return;
-        this.communityRows.set((Array.isArray(communities) ? communities : []).map(toCommunityGridRow));
-        this.joinedCommunityIds.set((Array.isArray(joined) ? joined : []).map(communityIdOf).filter(Boolean));
+    this.homePage.getAllCommunities('active').subscribe({
+      next: (communities) => {
+        this.communityRows.set(
+          (Array.isArray(communities) ? communities : []).map(toCommunityGridRow),
+        );
+        this.homePage.getOrganizationCommunityJoinedList(organizationId).subscribe({
+          next: (joined) =>
+            this.joinedCommunityIds.set(
+              (Array.isArray(joined) ? joined : []).map(communityIdOf).filter(Boolean),
+            ),
+          error: () => this.joinedCommunityIds.set([]),
+        });
       },
-      error: () => {
-        if (isCurrent()) this.communityError.set('Unable to load communities and membership status. Retry before sending a request or opting out.');
-      },
+      error: () => this.communityRows.set([]),
     });
   }
 

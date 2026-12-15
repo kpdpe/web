@@ -8,7 +8,7 @@ import { CAMPAIGN_EDITOR_CONTEXT, supportManagementPath } from './campaign-edito
 })
 export class CampaignSupportBannerComponent { readonly support = inject(CAMPAIGN_EDITOR_CONTEXT, { optional: true });
   supportPath(): string {
-    const type = this.support?.creationChannel ?? this.support?.value.record?.record_type;
+    const type = this.support?.value.record?.record_type;
     return supportManagementPath(type) + '/support';
   }
 }

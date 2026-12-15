@@ -275,20 +275,15 @@ export interface BulkPreviewInfo {
   excludedCount: number;
   optedOutCount: number;
   invalidPhoneCount: number;
-  bodyPreview: string;
-  campaignId: string;
-  trackingStatus: string;
   raw: Record<string, unknown>;
 }
 
 export function parseBulkPreviewResponse(response: unknown, fallbackRecipients = 0): BulkPreviewInfo {
   const record = (response && typeof response === 'object' && !Array.isArray(response) ? ((response as Record<string, unknown>)['data'] as Record<string, unknown>) || (response as Record<string, unknown>) : {}) as Record<string, unknown>;
 
-  const summary = record['recipient_summary'] as Record<string, unknown> | undefined;
-  const source = { ...summary, ...record };
   const num = (keys: string[]): number | undefined => {
     for (const key of keys) {
-      const val = source[key];
+      const val = record[key];
       if (typeof val === 'number' && Number.isFinite(val)) return val;
       if (typeof val === 'string' && val.trim() && !Number.isNaN(Number(val))) return Number(val);
     }
@@ -296,7 +291,6 @@ export function parseBulkPreviewResponse(response: unknown, fallbackRecipients =
   };
 
   const eligibleRecipients = num([
-    'eligible_recipient_count', 'EligibleRecipientCount',
     'eligible_contacts', 'EligibleContacts',
     'eligible_recipients', 'EligibleRecipients',
     'recipient_count', 'RecipientCount',
@@ -307,14 +301,12 @@ export function parseBulkPreviewResponse(response: unknown, fallbackRecipients =
   ]) ?? fallbackRecipients;
 
   const totalContacts = num([
-    'selected_contact_count', 'total_contact_count', 'TotalContactCount',
     'total_contacts', 'TotalContacts',
     'total', 'Total',
     'contacts', 'Contacts',
   ]) ?? eligibleRecipients;
 
   const segmentsPerRecipient = num([
-    'credits_per_recipient',
     'segments_per_recipient', 'SegmentsPerRecipient',
     'segments_per_message', 'SegmentsPerMessage',
     'segments', 'Segments',
@@ -332,7 +324,6 @@ export function parseBulkPreviewResponse(response: unknown, fallbackRecipients =
   ]) ?? (eligibleRecipients * segmentsPerRecipient);
 
   const excludedCount = num([
-    'excluded_contact_count', 'ExcludedContactCount',
     'excluded', 'Excluded',
     'excluded_contacts', 'ExcludedContacts',
     'skipped', 'Skipped',
@@ -357,32 +348,6 @@ export function parseBulkPreviewResponse(response: unknown, fallbackRecipients =
     excludedCount,
     optedOutCount,
     invalidPhoneCount,
-    bodyPreview: String(record['body_preview'] || ''),
-    campaignId: String(record['text_message_campaign_id'] || ''),
-    trackingStatus: String(record['tracking_status'] || 'untracked'),
     raw: record,
   };
-}
-/** Keep General Fund's Offering identity explicit in every send and preview. */
-export function smsTrackingResource(selection: string): {resource_id: string; resource_type: 'campaign' | 'offering'} {
-  return selection.startsWith('offering:')
-    ? {resource_id: selection.slice('offering:'.length), resource_type: 'offering'}
-    : {resource_id: selection, resource_type: 'campaign'};
-}
-
-/** Resolve only our known SMS routes when replacing a scheduled message. */
-export function smsTrackingLinkMessageId(link: string): string | null {
-  try {
-    const url = new URL(link);
-    if (url.protocol !== 'https:' || url.username || url.password || url.port) return null;
-    if (url.hostname === 'api.gogiveanywhere.com') {
-      return /^\/(?:dev|prod)\/sms\/l\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i.exec(url.pathname)?.[1].toLowerCase() || null;
-    }
-    if (url.hostname !== 'tinyurl.gogiveanywhere.com') return null;
-    const token = /^\/s\/[dp]\/([A-Za-z0-9_-]{21}[AQgw])$/.exec(url.pathname)?.[1];
-    if (!token) return null;
-    const bytes = atob(token.replaceAll('-', '+').replaceAll('_', '/') + '==');
-    const hex = Array.from(bytes, c => c.charCodeAt(0).toString(16).padStart(2, '0')).join('');
-    return [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-');
-  } catch { return null; }
 }

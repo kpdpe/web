@@ -1,4 +1,4 @@
-import { RaffleBundleDefinition } from './raffle-bundle-validation';
+import { RaffleBundleDefinition } from '../../shared/sponsorship/raffle-bundle-validation';
 import { registrationFieldsFromResponse } from '../../shared/registration-additional-info/registration-field-request';
 import {
   registrationFieldChange,
@@ -36,7 +36,6 @@ export interface RaffleRecord {
   readonly image_uri?: string;
   readonly video_url?: string;
   readonly open?: boolean;
-  readonly status_state?: string;
   readonly do_physically?: boolean;
   readonly requires_location?: boolean;
   readonly location_name?: string;

@@ -50,11 +50,11 @@
             <button
               ejs-button
               type="button"
-              class="platform-guide-more platform-action-secondary"
+              class="platform-guide-more"
               [attr.aria-expanded]="expanded()"
               [attr.aria-controls]="id + '-instructions'"
               (click)="expanded.set(!expanded())"
-             iconCss="bi bi-chevron-expand">
+            >
               {{ expanded() ? 'Less' : '… More' }}
             </button>
           }

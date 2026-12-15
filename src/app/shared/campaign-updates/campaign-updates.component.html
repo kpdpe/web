@@ -16,7 +16,7 @@
       type="button"
       class="btn custom-btn addstoreBtn py-2 mb-3"
       (click)="toggleRequested.emit()"
-     [iconCss]="showForm ? 'bi bi-x-lg' : 'bi bi-plus-lg'" [class.platform-action-stop]="showForm" [class.platform-action-forward]="!showForm">
+    >
       {{ showForm ? 'Close' : 'Add Updates' }}
     </button>
   </div>
@@ -74,7 +74,7 @@
             <button
               ejs-button
               type="button"
-              class="platform-grid-icon-action btn btn-apply editbtn p-0 platform-action-secondary"
+              class="btn btn-apply editbtn p-0"
               title="Edit Campaign Update"
               (click)="editRequested.emit(data)"
             >
@@ -83,7 +83,7 @@
             <button
               ejs-button
               type="button"
-              class="platform-grid-icon-action btn btn-apply deleteBtnList btn-trash-action p-0 m-1 platform-action-stop"
+              class="btn btn-apply deleteBtnList btn-trash-action p-0 m-1"
               title="Delete Campaign Update"
               (click)="deleteRequested.emit(data)"
             >

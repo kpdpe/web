@@ -1,5 +1,3 @@
-import { postalCodeValidator } from '../../shared/address-fields/postal-code-validator';
-import { SaveNoticeService } from '../../shared/ui/save-notice.service';
 import { EventSupportNavigationComponent } from './event-support-navigation.component';
 import { eventSupportNavigation } from '../../core/auth/event-support-navigation';
 import { CAMPAIGN_EDITOR_CONTEXT } from '../../core/auth/campaign-editor-context';
@@ -50,7 +48,7 @@ import { EventRecord, EventService, objectFromApi } from './event.service';
   styleUrl: './event-edit.page.css',
   selector: 'app-event-edit-page',
   providers: [EventGuidedCreationService],
-  imports: [EventSupportNavigationComponent, CampaignSupportBannerComponent,
+  imports: [EventSupportNavigationComponent,CampaignSupportBannerComponent,
     GuidedCreationShellComponent,
     GuidedRequiredDetailsComponent,
     EventRecommendationComponent,
@@ -80,7 +78,7 @@ import { EventRecord, EventService, objectFromApi } from './event.service';
 })
 export class EventEditPage implements OnInit {
   readonly eventRoute = eventSupportNavigation();
-  readonly supportContext = inject(CAMPAIGN_EDITOR_CONTEXT, { optional: true });
+  readonly supportContext = inject(CAMPAIGN_EDITOR_CONTEXT, {optional:true});
   readonly managementPath = this.supportContext ? '/operations/events/support' : '/event';
   @ViewChild(EventRecommendationComponent) recommendationCard?: EventRecommendationComponent;
   get campaignOrganizationId(): string {
@@ -108,7 +106,6 @@ export class EventEditPage implements OnInit {
   );
   readonly downloadAssetUrl = signal('');
   readonly downloadOpen = signal<boolean | undefined>(undefined);
-  private readonly saveNotice = inject(SaveNoticeService);
   readonly statusMessage = signal('');
   readonly statusType = signal<'info' | 'error' | 'success'>('info');
   readonly saving = signal(false);
@@ -128,7 +125,7 @@ export class EventEditPage implements OnInit {
   private uploadedImage = '';
   private deleteImage = false;
 
-  readonly expertMode = this.fb.nonNullable.control(!!this.supportContext?.creationChannel);
+  readonly expertMode = this.fb.nonNullable.control(false);
   @ViewChild(GuidedRequiredDetailsComponent) requiredDetails?: GuidedRequiredDetailsComponent;
   readonly requestedDetails = signal<Record<string, unknown> | null>(null);
   private detailsPurpose = '';
@@ -211,28 +208,21 @@ export class EventEditPage implements OnInit {
     const validation = eventPublishValidation(event);
     if (validation) {
       this.recommendationMessage.set(validation);
-      this.saveNotice.show('error', validation);
       return;
     }
     if (!this.publishAttempted()) this.eventSavedOnly.set(saveOnly);
     this.publishAttempted.set(true);
     this.publishingRecommendation.set(true);
-    this.saveNotice.begin(this.eventSavedOnly() ? 'Saving event draft…' : 'Publishing event…');
     this.recommendationMessage.set('');
     (this.eventSavedOnly() ? this.guided.save(session, event) : this.guided.publish(session, event)).pipe(
       takeUntilDestroyed(this.destroyRef),
       finalize(() => this.publishingRecommendation.set(false)),
     ).subscribe({
-      next: data => {
-        this.publishedEvent.set(data);
-        this.saveNotice.show('success', this.eventSavedOnly() ? 'Event draft saved successfully.' : 'Event published successfully.');
-      },
+      next: data => this.publishedEvent.set(data),
       error: error => {
         // Before Publish is dispatched, validation failures can still be corrected.
         this.publishAttempted.set(this.guided.publicationStarted);
-        const message = error?.message || 'Unable to confirm publication. Check the publish result.';
-        this.recommendationMessage.set(message);
-        this.saveNotice.show('error', message);
+        this.recommendationMessage.set(error?.message || 'Unable to confirm publication. Check the publish result.');
       },
     });
   }
@@ -246,8 +236,8 @@ export class EventEditPage implements OnInit {
     recurring_end_datetime: [null as Date | null],
     event_start_date: [null as Date | null, Validators.required],
     event_start_time: [null as Date | null, Validators.required],
-    event_end_date: [null as Date | null, Validators.required],
-    event_end_time: [null as Date | null, Validators.required],
+    event_end_date: [null as Date | null],
+    event_end_time: [null as Date | null],
     video_url: [''],
     description: ['', [Validators.required, Validators.pattern(/\S/)]],
     image_url: [''],
@@ -256,49 +246,22 @@ export class EventEditPage implements OnInit {
     location_name: ['', [Validators.required, Validators.pattern(/\S/)]],
     street_1: ['', [Validators.required, Validators.pattern(/\S/)]],
     street_2: [''],
-    country_code: ['US', Validators.required],
     state: ['', [Validators.required, Validators.pattern(/\S/)]],
     city: ['', [Validators.required, Validators.pattern(/\S/)]],
-    postal_code: ['', [Validators.required, postalCodeValidator]],
+    postal_code: ['', [Validators.required, Validators.pattern(/(^\d{5}$)|(^\d{5}-\d{4}$)/)]],
   });
 
   ngOnInit(): void {
     if (this.supportContext) { this.showPackages.set(this.route.snapshot.data['eventSection'] === 'sponsorshippackages'); this.showDownloads.set(this.route.snapshot.data['eventSection'] === 'downloads'); }
     this.eventId = stringValue(this.route.snapshot.paramMap.get('eventid'));
-    this.eventForm.controls.recurrence.valueChanges
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.updateEventEndDateValidators());
-    this.updateEventEndDateValidators();
 
     if (this.eventId) {
       this.loadEvent();
     }
   }
 
-  showFieldError(
-    field:
-      | 'name'
-      | 'description'
-      | 'event_start_date'
-      | 'event_start_time'
-      | 'event_end_date'
-      | 'event_end_time',
-  ): boolean {
+  showFieldError(field: 'name' | 'description'): boolean {
     return showControlError(this.eventForm.controls[field]);
-  }
-
-  private updateEventEndDateValidators(): void {
-    const endDate = this.eventForm.controls.event_end_date;
-    const endTime = this.eventForm.controls.event_end_time;
-    if (this.eventForm.controls.recurrence.value === 'onetime') {
-      endDate.setValidators(Validators.required);
-      endTime.setValidators(Validators.required);
-    } else {
-      endDate.clearValidators();
-      endTime.clearValidators();
-    }
-    endDate.updateValueAndValidity({ emitEvent: false });
-    endTime.updateValueAndValidity({ emitEvent: false });
   }
 
   clickUpload(file: File): void {
@@ -327,30 +290,16 @@ export class EventEditPage implements OnInit {
   }
 
   saveEvent(configurePackages = false): void {
-    if (this.saving()) return;
-    this.updateEventEndDateValidators();
-    if (this.eventForm.invalid) {
-      this.eventForm.markAllAsTouched();
-      this.saveNotice.dismiss();
-      return;
-    }
     saveChannelRecord({
       form: this.eventForm,
       saving: this.saving,
       session: () => this.sessions.session(),
-      organization: () => this.campaignOrganizationId,
       prepare: (session, organizationId) => {
         organizationId = this.supportContext?.value.organization.organization_id || organizationId;
-        const rawValue = this.eventForm.getRawValue();
-        const value = {
-          ...rawValue,
-          event_end_date: dateValue(rawValue.event_end_date),
-          event_end_time: dateValue(rawValue.event_end_time),
-          recurring_end_datetime: dateValue(rawValue.recurring_end_datetime),
-        };
+        const value = this.eventForm.getRawValue();
         const start = eventDateTime(value.event_start_date, value.event_start_time);
         const end = eventDateTime(value.event_end_date, value.event_end_time);
-        if (value.recurrence === 'onetime' && value.event_end_date && (!end || !start || end <= start)) {
+        if (value.recurrence === 'onetime' && (!end || !start || end <= start)) {
           this.setStatus('error', 'Choose an event end date and time after its start.');
           return;
         }
@@ -378,9 +327,9 @@ export class EventEditPage implements OnInit {
             frequency: value.recurrence,
             ...(value.recurrence === 'monthly'
               ? {
-                day_in_month: value.event_start_date?.getDate(),
-                recurring_interval: value.recurring_interval,
-              }
+                  day_in_month: value.event_start_date?.getDate(),
+                  recurring_interval: value.recurring_interval,
+                }
               : {}),
             ...(['weekly', 'daily'].includes(value.recurrence)
               ? { days_in_week: value.days_in_week }
@@ -405,17 +354,11 @@ export class EventEditPage implements OnInit {
           location: channelLocationRequest(value, { emptyStreet2AsNull: true }),
         };
 
-        this.saveNotice.begin('Saving event…');
         return this.eventId
           ? this.eventService.updateOrganizationEvent(this.eventId, request)
           : this.eventService.saveOrganizationEvent(request);
       },
       complete: (response) => {
-        if (this.supportContext?.creationChannel) {
-          void this.router.navigate(['/operations/events/all'], { queryParams: { organization: this.campaignOrganizationId } });
-          return;
-        }
-
         if (configurePackages) {
           const saved = objectFromApi<EventRecord>(response, 'event', 'ticketEvent');
           const id = this.eventId || stringValue(saved.event_id || saved.id);
@@ -433,7 +376,7 @@ export class EventEditPage implements OnInit {
             replaceUrl: true,
           });
         } else {
-          void this.router.navigate([this.managementPath], { queryParams: this.supportContext ? { organization: this.campaignOrganizationId } : {} });
+          void this.router.navigate([this.managementPath], {queryParams: this.supportContext ? {organization:this.campaignOrganizationId} : {}});
         }
       },
       success: () => (this.eventId ? 'Event updated successfully.' : 'Event saved successfully.'),
@@ -487,6 +430,5 @@ export class EventEditPage implements OnInit {
   private setStatus(type: 'info' | 'error' | 'success', message: string): void {
     this.statusType.set(type);
     this.statusMessage.set(message);
-    this.saveNotice.show(type, message);
   }
 }

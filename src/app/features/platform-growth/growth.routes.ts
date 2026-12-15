@@ -4,10 +4,6 @@ import { platformGrowthGuard } from './platform-growth.guard';
 
 export const routes: Routes = [
   {
-    path: 'optimization',
-    loadChildren: () => import('./optimization/optimization.routes').then(module => module.routes),
-  },
-  {
     path: 'referrals',
     canActivate: [authGuard, platformGrowthGuard],
     loadComponent: () => import('./referrals.page').then(module => module.PlatformReferralsPage),

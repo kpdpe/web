@@ -19,11 +19,3 @@ describe('Revenue coverage and close timestamps',()=>{
  it('does not infer close date from updated date',()=>{const data=businessDashboard([row('a',{stage:'won'}),row('b',{stage:'won',closed_at:'2026-10-01T00:00:00Z'})],now);expect(data.wonThisQuarter).toBe(1);expect(data.unknownWonDates).toBe(1);});
  it('removes completed followups from upcoming but keeps next-step attention',()=>{const data=businessDashboard([row('a',{follow_up_status:'completed'})],now);expect(data.followUps).toEqual([]);expect(data.attention).toHaveLength(1);});
 });
-
-
-it('counts UTC records and wins without suffixes in the current reporting period', () => {
-  const data = businessDashboard([row('utc', { create_date: '2026-11-11T20:18:04', stage: 'won', closed_at: '2026-11-11T20:18:04' })], Date.parse('2026-11-11T22:00:00Z'));
-  expect(data.newThisMonth).toBe(1);
-  expect(data.wonThisQuarter).toBe(1);
-});
-

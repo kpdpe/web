@@ -1,4 +1,3 @@
-import { apiDate, apiTimestamp } from '../../shared/forms/api-date';
 import { NgTemplateOutlet } from '@angular/common';
 import { TabModule } from '@syncfusion/ej2-angular-navigations';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -117,13 +116,13 @@ export class PromoDashboardComponent implements OnInit {
   );
   readonly rows = computed(() => {
     const start = this.days()
-      ? apiTimestamp(this.snapshot()?.as_of ?? '') - this.days() * 86400000
+      ? Date.parse(this.snapshot()?.as_of ?? '') - this.days() * 86400000
       : -Infinity;
     const search = this.search().trim().toLowerCase();
     return (this.snapshot()?.transactions ?? [])
       .filter(
         (row) =>
-          apiTimestamp(row.date) >= start &&
+          Date.parse(row.date) >= start &&
           this.inRange(row.date) &&
           (this.currencies().length <= 1 || row.currency === this.currency()) &&
           (!this.redeemingOrganization() || row.organization_id === this.redeemingOrganization()) &&
@@ -133,28 +132,28 @@ export class PromoDashboardComponent implements OnInit {
               .toLowerCase()
               .includes(search)),
       )
-      .sort((a, b) => apiTimestamp(b.date) - apiTimestamp(a.date));
+      .sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
   });
   readonly totals = computed(() => promoTotals(this.rows()));
   readonly monthly = computed(() => this.group('month'));
   readonly byCode = computed(() => this.group('code'));
   readonly benefits = computed(() => {
-    const now = apiTimestamp(this.snapshot()?.as_of ?? '');
+    const now = Date.parse(this.snapshot()?.as_of ?? '');
     return (this.snapshot()?.benefits ?? [])
       .filter((row) => !this.code() || row.PromoCodeID === this.code())
       .map((row) => ({
         ...row,
         status: !row.IsActive
           ? 'Inactive'
-          : apiTimestamp(row.StartDateUtc) > now
+          : Date.parse(row.StartDateUtc) > now
             ? 'Upcoming'
-            : apiTimestamp(row.EndDateUtc) <= now
+            : Date.parse(row.EndDateUtc) <= now
               ? 'Expired'
               : 'Active',
         expiring:
           row.IsActive &&
-          apiTimestamp(row.EndDateUtc) > now &&
-          apiTimestamp(row.EndDateUtc) <= now + 30 * 86400000
+          Date.parse(row.EndDateUtc) > now &&
+          Date.parse(row.EndDateUtc) <= now + 30 * 86400000
             ? 'Within 30 days'
             : '',
       }));
@@ -218,11 +217,11 @@ export class PromoDashboardComponent implements OnInit {
       .filter((code) => !this.code() || code.id === this.code())
       .map((code) => {
         const records = this.successful().filter((row) => row.promo_id === code.id);
-        const now = apiTimestamp(this.snapshot()?.as_of ?? '');
+        const now = Date.parse(this.snapshot()?.as_of ?? '');
         const status =
-          code.ends && apiTimestamp(code.ends) <= now
+          code.ends && Date.parse(code.ends) <= now
             ? 'Expired'
-            : code.starts && apiTimestamp(code.starts) > now
+            : code.starts && Date.parse(code.starts) > now
               ? 'Scheduled'
               : code.status === 'active'
                 ? 'Active'
@@ -325,8 +324,8 @@ export class PromoDashboardComponent implements OnInit {
     if (!zone) return false;
     const next = new Date(end.getFullYear(), end.getMonth(), end.getDate() + 1);
     return (
-      apiTimestamp(value) >= apiTimestamp(storeDateToUtc(start, zone)!) &&
-      apiTimestamp(value) < apiTimestamp(storeDateToUtc(next, zone)!)
+      Date.parse(value) >= Date.parse(storeDateToUtc(start, zone)!) &&
+      Date.parse(value) < Date.parse(storeDateToUtc(next, zone)!)
     );
   }
   monthKey(value: string): string {
@@ -337,7 +336,7 @@ export class PromoDashboardComponent implements OnInit {
         timeZone: zone,
         year: 'numeric',
         month: '2-digit',
-      }).formatToParts(apiDate(value));
+      }).formatToParts(new Date(value));
       return (
         parts.find((p) => p.type === 'year')!.value +
         '-' +
@@ -482,7 +481,7 @@ export class PromoDashboardComponent implements OnInit {
         timeZone: zone,
         dateStyle: 'medium',
         timeStyle: 'short',
-      }).format(apiDate(value));
+      }).format(new Date(value));
     } catch {
       return 'Time zone unavailable';
     }
@@ -499,7 +498,7 @@ export class PromoDashboardComponent implements OnInit {
           timeZone: zone,
           year: 'numeric',
           month: '2-digit',
-        }).formatToParts(apiDate(row.date));
+        }).formatToParts(new Date(row.date));
         label =
           parts.find((part) => part.type === 'year')!.value +
           '-' +

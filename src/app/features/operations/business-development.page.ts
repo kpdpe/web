@@ -1,4 +1,3 @@
-import { apiTimestamp } from '../../shared/forms/api-date';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { BusinessOverviewComponent } from './business-overview.component';
 import { ManagementBannerComponent } from '../../shared/layout/management-banner.component';
@@ -367,7 +366,7 @@ export class BusinessDevelopmentPage {
     });
   }
   createdThisMonth(row:Opportunity):boolean {
-    const now=new Date(this.state.evaluatedAt()); const value=apiTimestamp(row.create_date);
+    const now=new Date(this.state.evaluatedAt()); const value=Date.parse(row.create_date);
     return value>=Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),1)&&value<=now.getTime();
   }
   syncNavigation(view=this.state.view(), record?:string):void {

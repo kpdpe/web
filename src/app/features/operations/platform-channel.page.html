@@ -1,7 +1,7 @@
 <app-account-workspace-header />
 <main class="inside-body-content platform-page platform-channel-operations">
   <div class="platform-page-actions">
-    <a routerLink="/dashboard" class="ga-back-button platform-action-back"><i class="bi bi-arrow-left" aria-hidden="true"></i> Go Back</a>
+    <a routerLink="/dashboard" class="ga-back-button">Go Back</a>
   </div>
   <header class="platform-channel-heading">
     <img
@@ -27,7 +27,7 @@
       iconCss="bi bi-arrow-clockwise"
       [disabled]="loading() || !allowed()"
       (click)="load()"
-     class="platform-action-secondary">
+    >
       Refresh
     </button>
   </header>
@@ -148,9 +148,9 @@
                 <button
                   ejs-button
                   type="button"
-                  class="platform-channel-record-link platform-action-secondary"
+                  class="platform-channel-record-link"
                   (click)="open(row)"
-                 iconCss="bi bi-person-lines-fill">
+                >
                   <strong>{{ row.name }}</strong
                   ><span>{{ row.organization_name }}</span
                   ><span>{{ formatDate(row.end_date, row.time_zone) }}</span>
@@ -167,9 +167,9 @@
                 <button
                   ejs-button
                   type="button"
-                  class="platform-channel-record-link platform-action-secondary"
+                  class="platform-channel-record-link"
                   (click)="open(row)"
-                 iconCss="bi bi-pencil-square">
+                >
                   <strong>{{ row.name }}</strong
                   ><span
                     >{{ row.organization_name }} ·
@@ -189,14 +189,14 @@
                 <button
                   ejs-button
                   type="button"
-                  class="platform-channel-record-link platform-action-secondary"
+                  class="platform-channel-record-link"
                   (click)="open(row)"
-                 iconCss="bi bi-person-lines-fill">
+                >
                   <strong>{{ row.name || row.record_id }}</strong
                   ><span>{{ issues(row).join(' · ') }}</span>
                 </button>
               }
-              <button ejs-button type="button" (click)="view.set(2)" iconCss="bi bi-eye" class="platform-action-secondary">
+              <button ejs-button type="button" (click)="view.set(2)">
                 View all attention items
               </button>
             </div>
@@ -216,7 +216,7 @@
               iconCss="bi bi-download"
               [disabled]="!gridRows().length"
               (click)="export()"
-             class="platform-action-secondary">
+            >
               Export Excel
             </button>
           </div>
@@ -238,8 +238,9 @@
                 [headerText]="config.singular"
                 width="220"
                 ><ng-template #template let-row
-                  ><button ejs-button type="button" cssClass="e-flat platform-action-secondary" (click)="open(row)" iconCss="bi bi-person-lines-fill">
-                    {{ row.name || row.record_id }}</button><small>{{ row.record_id }}</small></ng-template
+                  ><button ejs-button type="button" cssClass="e-flat" (click)="open(row)">
+                    {{ row.name || row.record_id }}</button
+                  ><small>{{ row.record_id }}</small></ng-template
                 ></e-column
               >
               <e-column
@@ -340,7 +341,7 @@
           } @else {
             <div class="platform-channel-section-body">
               <p>Select a record from All {{ config.plural }} to review details.</p>
-              <button ejs-button (click)="view.set(1)" iconCss="bi bi-list-ul" class="platform-action-primary">Browse {{ config.plural }}</button>
+              <button ejs-button (click)="view.set(1)">Browse {{ config.plural }}</button>
             </div>
           }
         </section>

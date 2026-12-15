@@ -15,7 +15,6 @@ import {
 export class FilePickerComponent {
   @ViewChild('uploader') private uploader?: UploaderComponent;
   readonly accept = input('');
-  readonly showFileList = input(true);
   readonly selected = output<File>();
   clear(): void {
     this.uploader?.clearAll();

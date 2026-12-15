@@ -31,11 +31,11 @@
         <div class="operations-layout">
           <aside class="nav flex-lg-column flex-md-column flex-sm-row flex-row nav-pills me-0 w-auto sub-menu-list p-0 web-campaign-submenu operations-sidebar" aria-label="Referrals sections">
             <div class="web-menu-section-heading">Growth</div>
-            <button ejs-button type="button" class="web-campaign-menu-item platform-action-secondary" [class.active]="activeSection() === 'program'" [attr.aria-current]="activeSection() === 'program' ? 'page' : null" aria-controls="referral-workspace" (click)="activeSection.set('program')">
+            <button ejs-button type="button" class="web-campaign-menu-item" [class.active]="activeSection() === 'program'" [attr.aria-current]="activeSection() === 'program' ? 'page' : null" aria-controls="referral-workspace" (click)="activeSection.set('program')">
               <img [src]="referralIcon" alt="" aria-hidden="true" />
               <span>Referral Program</span>
             </button>
-            <button ejs-button type="button" class="web-campaign-menu-item platform-action-secondary"
+            <button ejs-button type="button" class="web-campaign-menu-item"
               [class.active]="activeSection() === 'commissions'"
               [attr.aria-current]="activeSection() === 'commissions' ? 'page' : null"
               aria-controls="referral-workspace" (click)="activeSection.set('commissions')">

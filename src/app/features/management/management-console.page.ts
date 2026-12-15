@@ -110,7 +110,7 @@ export class ManagementConsolePage implements OnInit {
   }
 
   showStaffMemberHeader(): boolean {
-    return this.isPlatformDashboard() || this.isOrganizationType() || this.staffPrivilege('access_staff_member');
+    return this.isOrganizationType() || this.staffPrivilege('access_staff_member');
   }
 
   isAllowedOperations(): boolean {

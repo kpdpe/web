@@ -68,9 +68,6 @@ importers:
       '@syncfusion/ej2-calendars':
         specifier: 34.2.6
         version: 34.2.6
-      '@syncfusion/ej2-charts':
-        specifier: 34.2.6
-        version: 34.2.6
       '@syncfusion/ej2-data':
         specifier: ^34.2.6
         version: 34.2.6

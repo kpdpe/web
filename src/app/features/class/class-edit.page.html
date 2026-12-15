@@ -57,8 +57,9 @@
               ejs-button
               [routerLink]="supportContext ? ['/operations/classes/support'] : supportRoute('/class')"
               [queryParams]="supportContext ? { organization: supportContext.value.organization.organization_id, record: supportContext.value.record?.record_id, type: 'class' } : null"
-              class="ga-back-button btn custom-btn lightBtn py-2 me-lg-3 me-md-3 me-sm-3 me-0 mb-3 align-self-center platform-action-back"
-               iconCss="bi bi-arrow-left">Go Back</a>
+              class="ga-back-button btn custom-btn lightBtn py-2 me-lg-3 me-md-3 me-sm-3 me-0 mb-3 align-self-center"
+              >Go Back</a
+            >
           </div>
         </div>
       </div>
@@ -95,7 +96,7 @@
             />
             }
             <div class="profile-settings" [hidden]="showDownloads()">
-              @if (!classId && !supportContext?.creationChannel) {
+              @if (!classId) {
                 <app-channel-guided-creation channel="workshop" (expertChange)="guidedExpert.set($event)" />
               }
               @if (classId || guidedExpert()) {
@@ -118,7 +119,7 @@
                               [chooseDefault]="!classId"
                             />
                           </div>
-                          <div class="form-group mb-2 col-sm-12">
+<div class="form-group mb-2 col-sm-12">
                             <label class="form-lable-update">Name</label>
                             <ejs-textbox
                               formControlName="name"
@@ -137,9 +138,6 @@
                               [strictMode]="true"
                               placeholder="Select Start Date"
                             ></ejs-datepicker>
-                            @if (showFieldError('start_date')) {
-                              <small class="e-error" role="alert">Start Date is required</small>
-                            }
                           </div>
                           <div class="form-group mb-2 col-sm-6">
                             <label class="form-lable-update">Start Time</label>
@@ -148,9 +146,6 @@
                               placeholder="Select Start Time"
                               [step]="15"
                             ></ejs-timepicker>
-                            @if (showFieldError('class_start_time')) {
-                              <small class="e-error" role="alert">Start Time is required</small>
-                            }
                           </div>
                           <div class="form-group mb-2 col-sm-6">
                             <label class="form-lable-update">End Date</label>
@@ -167,9 +162,6 @@
                               placeholder="Select End Time"
                               [step]="15"
                             ></ejs-timepicker>
-                            @if (showFieldError('class_end_time')) {
-                              <small class="e-error" role="alert">End Time is required</small>
-                            }
                           </div>
                           <div class="form-group mb-2 col-sm-12">
                             <label class="form-lable-update">Recurrence</label>
@@ -192,10 +184,10 @@
                               <button
                                 ejs-button
                                 type="button"
-                                class="class-day-button platform-action-secondary"
+                                class="class-day-button"
                                 [ngClass]="{ active: selectedDays().includes(day) }"
                                 (click)="toggleDay(day)"
-                               iconCss="bi bi-calendar-event">
+                              >
                                 {{ day.slice(0, 3) }}
                               </button>
                               }
@@ -269,9 +261,6 @@
                               format="###"
                               placeholder="Maximum Capacity"
                             ></ejs-numerictextbox>
-                            @if (showFieldError('max_capacity')) {
-                              <small class="e-error" role="alert">Maximum Capacity is required and must be at least 1</small>
-                            }
                           </div>
                           <div class="form-group mb-2 col-sm-12">
                             <label class="form-lable-update">Price</label>
@@ -282,9 +271,6 @@
                               format="c2"
                               placeholder="Price"
                             ></ejs-numerictextbox>
-                            @if (showFieldError('price')) {
-                              <small class="e-error" role="alert">Price is required and must be at least $0.01</small>
-                            }
                           </div>
                         </div>
                         <div class="form-group mb-2 col-sm-12 platform-information-description">
@@ -351,7 +337,6 @@
                               >
                               <ejs-switch
                                 formControlName="required_transportation_info"
-                                (change)="loadTransportationOptions()"
                               ></ejs-switch>
                             </div>
                             }
@@ -361,54 +346,6 @@
                       </div>
                     </div>
 
-
-                    @if (classForm.controls.required_additional_info.value && classForm.controls.required_transportation_info.value) {
-                      <section class="platform-information-section" aria-label="Transportation Information">
-                        <h2>Transportation Information</h2>
-                        @if (transportationError()) { <p role="alert" class="e-error">{{ transportationError() }}</p> }
-                        <div class="row">
-                          <div class="form-group col-12 col-sm-6">
-                            <label for="class-transport-service">Transportation Service</label>
-                            <ejs-dropdownlist id="class-transport-service" formControlName="transportation_service"
-                              [dataSource]="transportationServices()" [fields]="{ text: 'company', value: 'transportation_service_id' }"
-                              placeholder="Select Transportation Service" [allowFiltering]="true" />
-                            @if (showTransportationFieldError('transportation_service')) {
-                              <small class="e-error" role="alert">Transportation Service is required</small>
-                            }
-                          </div>
-                          <div class="form-group col-12 col-sm-6">
-                            <label for="class-transport-staff">Staff Admin to Notify in event of an issue</label>
-                            <ejs-dropdownlist id="class-transport-staff" formControlName="transportation_staff"
-                              [dataSource]="transportationStaff()" [fields]="{ text: 'name', value: 'id' }"
-                              placeholder="Select Staff Admin" [allowFiltering]="true" />
-                            @if (showTransportationFieldError('transportation_staff')) {
-                              <small class="e-error" role="alert">Staff Admin is required</small>
-                            }
-                          </div>
-                          <div class="form-group col-12 col-sm-6">
-                            <label for="class-notification-date">Notification Offset Date</label>
-                            <ejs-datepicker id="class-notification-date" formControlName="notification_date"
-                              placeholder="Select Notification Offset Date" [strictMode]="true" />
-                            @if (showTransportationFieldError('notification_date')) {
-                              <small class="e-error" role="alert">Notification Offset Date is required</small>
-                            }
-                          </div>
-                          <div class="form-group col-12 col-sm-6">
-                            <label for="class-notification-time">Notification Offset Time</label>
-                            <ejs-timepicker id="class-notification-time" formControlName="notification_time"
-                              placeholder="Select Notification Offset Time" />
-                            @if (showTransportationFieldError('notification_time')) {
-                              <small class="e-error" role="alert">Notification Offset Time is required</small>
-                            }
-                          </div>
-                          <div class="form-group col-12">
-                            <label for="class-transport-disclaimer">Disclaimer</label>
-                            <ejs-textbox id="class-transport-disclaimer" formControlName="transportation_disclaimer"
-                              [multiline]="true" placeholder="Enter Transportation Disclaimer" />
-                          </div>
-                        </div>
-                      </section>
-                    }
                     <app-registration-additional-info
                       [hidden]="!classForm.controls.required_additional_info.value"
                       [enabled]="classForm.controls.required_additional_info.value"
@@ -421,19 +358,19 @@
                       <button
                         ejs-button
                         type="button"
-                        class="btn custom-btn greenBtn py-2 me-2 platform-action-forward"
+                        class="btn custom-btn greenBtn py-2 me-2"
                         [disabled]="saving()"
                         (click)="saveClass()"
-                       iconCss="bi bi-save">
+                      >
                         Save Class
                       </button>
                       <button
                         ejs-button
                         type="button"
-                        class="btn custom-btn pinkBtn py-2 platform-action-stop"
+                        class="btn custom-btn pinkBtn py-2"
                         [routerLink]="supportContext ? ['/operations/classes/support'] : supportRoute('/class')"
               [queryParams]="supportContext ? { organization: supportContext.value.organization.organization_id, record: supportContext.value.record?.record_id, type: 'class' } : null"
-                       iconCss="bi bi-x-lg">
+                      >
                         Cancel
                       </button>
                     </div>

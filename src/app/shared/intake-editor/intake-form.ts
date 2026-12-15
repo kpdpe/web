@@ -1,6 +1,5 @@
 import { FormBuilder, FormControl, Validators } from "@angular/forms";
 import { IntakeBankAccount } from "../ui/intake-bank-account.component";
-import { DonationIntervalConfiguration, intervalErrors, legacyInterval } from './donation-intervals';
 
 import type { RegistrationField } from "../registration-additional-info/registration-additional-info.component";
 
@@ -8,12 +7,6 @@ import type { RegistrationField } from "../registration-additional-info/registra
 export type IntakeContext = "campaign" | "home";
 export function createIntakeForm(builder: FormBuilder, context: IntakeContext) {
   return builder.group({
-    intervalConfigurations: new FormControl<DonationIntervalConfiguration[] | null>(null),
-    maximumPredefinedAmounts: [0],
-    configurationRevision: [0],
-    supportedIntervals: new FormControl<string[] | null>(null),
-    currencies: new FormControl<string[]>(['USD'], { nonNullable: true }),
-    optimization: [false],
     useOrganizationBranding: [false],
     additionalInformationEnabled: [false],
     additionalInformationVersion: [""],
@@ -59,12 +52,10 @@ export function createDonationAmount(
   builder: FormBuilder,
   amount = 1,
   description = "",
-  frequency = "onetime",
 ) {
   return builder.group({
     amount: [amount, [Validators.required, Validators.min(1)]],
     description: [description],
-    frequency: [frequency.trim() || "onetime", Validators.required],
   });
 }
 export function patchIntakeForm(
@@ -87,34 +78,12 @@ export function patchIntakeForm(
           builder,
           numberValue(amount?.["amount"], 0, context),
           stringValue(amount?.["description"]),
-          stringValue(amount?.["frequency"]),
         ),
       );
     }
   }
   const additional = recordValue(settings["additional_information"]);
   form.patchValue({
-    maximumPredefinedAmounts: Number(settings['maximum_predefined_amounts'] ?? 0),
-    configurationRevision: Number(settings['configuration_revision'] ?? 0),
-    supportedIntervals: Array.isArray(settings['available_donation_intervals']) ? settings['available_donation_intervals'] as string[] : null,
-    currencies: Array.isArray(settings['allow_currencies']) ? settings['allow_currencies'] as string[] : ['USD'],
-    intervalConfigurations: Array.isArray(settings['interval_configurations'])
-      ? (structuredClone(settings['interval_configurations']) as DonationIntervalConfiguration[]).map(configuration => ({
-        ...configuration,
-        amounts: [...configuration.amounts].sort((left, right) => left.display_order - right.display_order),
-        allow_custom_amount: configuration.allow_custom_amount === undefined
-          ? settings['allow_custom_donation'] === undefined
-            ? true
-            : booleanValue(settings['allow_custom_donation'])
-          : booleanValue(configuration.allow_custom_amount),
-      }))
-      : Number(settings['maximum_predefined_amounts']) > 0 &&
-        (!Array.isArray(settings['allow_currencies']) ||
-          (settings['allow_currencies'].length === 1 && settings['allow_currencies'][0] === 'USD'))
-        ? (Array.isArray(settings['recurring_frequencies']) && settings['recurring_frequencies'].length
-          ? settings['recurring_frequencies'] as string[] : ['onetime']).map(interval => legacyInterval(settings, interval))
-        : null,
-    optimization: context === "campaign" && settings["optimization"] === true,
     additionalInformationEnabled: additional?.["enabled"] === true,
     additionalInformationVersion: String(additional?.["version"] ?? ""),
     additionalInformationFields: Array.isArray(additional?.["fields"]) ? additional["fields"] as RegistrationField[] : [],
@@ -180,13 +149,6 @@ export function intakePayload(
 ): Record<string, unknown> {
   const value = form.getRawValue();
   return {
-    ...(value.intervalConfigurations === null ? {} : {
-      interval_configurations: value.intervalConfigurations.map(configuration => ({
-        ...configuration, allow_custom_amount: configuration.allow_custom_amount ?? value.allowCustomDonation,
-      })), allow_currencies: value.currencies,
-      configuration_revision: value.configurationRevision,
-    }),
-    ...(context === "campaign" ? { optimization: value.optimization === true } : {}),
     campaign_bank_account: bankAccount,
     background_color: value.backgroundColor,
     use_organization_branding: value.useOrganizationBranding === true,
@@ -229,36 +191,10 @@ export function intakePayload(
     allow_paypal_payment: value.allowPaypalPayment,
   };
 }
-
-export function intakePreviewSettings(
-  form: IntakeForm,
-  recommendedFrequency: string,
-  hasUnsavedChanges = true,
-): Record<string, unknown> | null {
-  if (!hasUnsavedChanges) return null;
-  const value = form.getRawValue();
-  const brandingSettings = { use_organization_branding: value.useOrganizationBranding === true,};
-  if (value.intervalConfigurations === null) return brandingSettings;
-  return {
-    ...brandingSettings,
-    interval_configurations: value.intervalConfigurations,
-    recurring_frequencies: value.recurringFrequencies,
-    default_frequency: value.defaultFrequency,
-    recommended_frequency: recommendedFrequency,
-    minimum_donation_amount: value.minimumDonationAmount,
-    allow_currencies: value.currencies,
-  };
-}
 export function hasInvalidIntakeOptions(form: IntakeForm): boolean {
   const settings = form.getRawValue();
   return Boolean(
-    (settings.supportedIntervals !== null && settings.recurringFrequencies?.some(interval => !settings.supportedIntervals!.includes(interval))) ||
-    (settings.intervalConfigurations !== null && intervalErrors(settings.intervalConfigurations,
-      settings.recurringFrequencies ?? [], settings.minimumDonationAmount ?? 1,
-      settings.maximumPredefinedAmounts ?? 0,
-      Math.min(...settings.currencies.map(currency => new Intl.NumberFormat('en', { style: 'currency', currency })
-        .resolvedOptions().maximumFractionDigits ?? 2))).length > 0) ||
-    (settings.intervalConfigurations === null && !settings.allowCustomDonation &&
+    (!settings.allowCustomDonation &&
       settings.predefinedAmounts.length === 0) ||
     !(settings.recurringFrequencies ?? []).includes(
       settings.defaultFrequency ?? "",
@@ -266,7 +202,7 @@ export function hasInvalidIntakeOptions(form: IntakeForm): boolean {
     (settings.recommendedFrequency &&
       !(settings.recurringFrequencies ?? []).includes(
         settings.recommendedFrequency,
-      ) && !settings.intervalConfigurations?.some(configuration => configuration.interval === settings.recommendedFrequency)),
+      )),
   );
 }
 function stringValue(value: unknown): string {

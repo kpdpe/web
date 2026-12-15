@@ -3,7 +3,7 @@
   <app-management-banner [showGuide]="false" />
   <section class="terms-sections-list">
     <article class="container-new">
-      <div class="platform-page-actions"><a routerLink="/dashboard" class="ga-back-button btn custom-btn lightBtn platform-action-back"><i class="bi bi-arrow-left" aria-hidden="true"></i> Go Back</a></div>
+      <div class="platform-page-actions"><a routerLink="/dashboard" class="ga-back-button btn custom-btn lightBtn">Go Back</a></div>
       <ejs-tab [selectedItem]="view()" (selected)="selectView($event.selectedIndex)">
         <e-tabitems>
           @for (tab of tabs; track tab.path) { <e-tabitem [header]="tab" /> }

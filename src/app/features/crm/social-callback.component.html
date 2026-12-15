@@ -14,14 +14,14 @@
               <i class="bi bi-check-circle-fill callback-icon callback-success" aria-hidden="true"></i>
               <h4 class="callback-success">Connection Complete!</h4>
               <p class="callback-success-message">{{ successMessage() }}</p>
-              <button ejs-button type="button" class="btn btn-primary callback-return platform-action-back" (click)="goToPlatforms()" iconCss="bi bi-arrow-left">Return to Social Platforms</button>
+              <button ejs-button type="button" class="btn btn-primary callback-return" (click)="goToPlatforms()">Return to Social Platforms</button>
             </div>
           } @else {
             <div class="callback-result" role="alert">
               <i class="bi bi-exclamation-triangle-fill callback-icon callback-error" aria-hidden="true"></i>
               <h4 class="callback-error">Authorization Failed</h4>
               <p>{{ errorMessage() }}</p>
-              <button ejs-button type="button" class="btn btn-outline-secondary callback-return platform-action-back" (click)="goToPlatforms()" iconCss="bi bi-arrow-left">Back to Social Platforms</button>
+              <button ejs-button type="button" class="btn btn-outline-secondary callback-return" (click)="goToPlatforms()">Back to Social Platforms</button>
             </div>
           }
         </div>

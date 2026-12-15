@@ -1,4 +1,3 @@
-import { SaveNoticeService } from '../../shared/ui/save-notice.service';
 import { GuidedDetailsRequired } from '../../shared/ui/guided-required-details';
 import { EventGuidedCreationService } from './event-guided-creation.service';
 vi.mock(
@@ -50,7 +49,7 @@ describe('Create Event compatibility', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: EventGuidedCreationService, useValue: { recommend, publish } },
-        { provide: EventService, useValue: { saveOrganizationEvent: save, getOrganizationEventDetails: vi.fn(() => of({ event_end_datetime: "0001-01-01T00:00:00", recurring_end_datetime: "0001-01-01T00:00:00" })) } },
+        { provide: EventService, useValue: { saveOrganizationEvent: save } },
         { provide: CampaignService, useValue: {} },
         {
           provide: AuthSessionService,
@@ -139,14 +138,6 @@ describe('Create Event compatibility', () => {
     await page.startEventRecommendation();
     expect(navigate).not.toHaveBeenCalled();
   });
-  it('provides every control required by the shared address fields and saves the country', () => {
-    for (const field of ['location_name', 'street_1', 'street_2', 'city', 'state', 'postal_code', 'country_code']) {
-      expect(page.eventForm.get(field)).not.toBeNull();
-    }
-    expect(page.eventForm.controls.country_code.value).toBe('US');
-    page.saveEvent();
-    expect(save).toHaveBeenCalledWith(expect.objectContaining({ location: expect.objectContaining({ country_code: 'US' }) }));
-  });
   it('saves an event without any sponsorship packages', () => {
     page.saveEvent();
     expect(save).toHaveBeenCalledTimes(1);
@@ -156,8 +147,7 @@ describe('Create Event compatibility', () => {
       require_additional_info: false,
     });
     expect(save.mock.calls[0][0]).not.toHaveProperty('sponsorship_package');
-    expect(navigate).toHaveBeenCalledWith(['/event'], { queryParams: {} });
-    expect(TestBed.inject(SaveNoticeService).notice()?.type).toBe('success');
+    expect(navigate).toHaveBeenCalledWith(['/event']);
   });
   it('uses persisted event ID before configuring packages', () => {
     page.saveEvent(true);
@@ -229,35 +219,4 @@ describe('Create Event compatibility', () => {
     expect(payload[1]['base64_image']).toBeUndefined();
     expect(payload[1]['image_url']).toBeUndefined();
   });
-  it('shows required-field feedback without sending an invalid save', () => {
-    page.eventForm.patchValue({ name: '' });
-    page.saveEvent();
-    expect(save).not.toHaveBeenCalled();
-    expect(TestBed.inject(SaveNoticeService).notice()?.type).toBe('error');
-  });
-
-  it('sends null when no event end date is set', () => {
-    page.eventForm.patchValue({ event_end_date: null, event_end_time: null });
-    page.saveEvent();
-    expect(save).toHaveBeenCalledWith(expect.objectContaining({ event_end_datetime: null, recurring_end_datetime: null }));
-  });
-  it('normalizes legacy minimum end dates to null before saving', () => {
-    page.eventForm.patchValue({ event_end_date: new Date('0001-01-01T00:00:00Z'), event_end_time: new Date('0001-01-01T00:00:00Z'), recurring_end_datetime: new Date('0001-01-01T00:00:00Z') });
-    page.saveEvent();
-    expect(save).toHaveBeenCalledWith(expect.objectContaining({ event_end_datetime: null, recurring_end_datetime: null }));
-  });
-  it('sends a null recurrence end when no end date is set', () => {
-    page.eventForm.patchValue({ recurrence: 'daily', recurring_end_datetime: null });
-    page.saveEvent();
-    expect(save).toHaveBeenCalledWith(expect.objectContaining({ recurring_settings: expect.objectContaining({ recurring_end_date: null }) }));
-  });
-
-  it('loads minimum API dates as empty event and recurrence fields', () => {
-    Object.assign(TestBed.inject(ActivatedRoute).snapshot, { paramMap: convertToParamMap({ eventid: 'existing-event' }) });
-    page.ngOnInit();
-    expect(page.eventForm.controls.event_end_date.value).toBeNull();
-    expect(page.eventForm.controls.event_end_time.value).toBeNull();
-    expect(page.eventForm.controls.recurring_end_datetime.value).toBeNull();
-  });
 });
-

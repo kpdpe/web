@@ -1,8 +1,5 @@
-import { CrmErrorExperienceDirective } from './shared/ui/crm-error-experience.directive';
-import { SaveNoticeService } from './shared/ui/save-notice.service';
-import { ButtonModule } from '@syncfusion/ej2-angular-buttons';
 import { ReadableControlsDirective } from './shared/ui/readable-controls.directive';
-import { Component, HostListener, computed, effect, inject, signal } from '@angular/core';
+import { Component, HostListener, computed, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { AuthService } from './core/auth/auth.service';
@@ -13,14 +10,13 @@ import { SiteHeader } from './shared/layout/site-header/site-header';
 import { OrganizationWorkspaceHeaderComponent } from './shared/layout/organization-workspace-header/organization-workspace-header.component';
 
 @Component({
-  imports: [CrmErrorExperienceDirective, ButtonModule, ReadableControlsDirective, RouterLink, RouterOutlet, SiteFooter, SiteHeader, OrganizationWorkspaceHeaderComponent],
+  imports: [ReadableControlsDirective, RouterLink, RouterOutlet, SiteFooter, SiteHeader, OrganizationWorkspaceHeaderComponent],
   selector: 'app-root',
   host: { '[class.public-site]': '!isWorkspaceRoute()' },
   styleUrl: './app.css',
   templateUrl: './app.html',
 })
 export class App {
-  readonly saveNotice = inject(SaveNoticeService);
   readonly isWorkspaceRoute = signal(false);
   readonly isFullscreenRoute = signal(false);
   readonly isAccountMenuOpen = signal(false);
@@ -35,10 +31,6 @@ export class App {
     private readonly session: AuthSessionService,
     seo: SeoService,
   ) {
-    effect(() => {
-      this.session.session();
-      this.saveNotice.dismiss();
-    });
     seo.initialize();
     this.setRouteMode(this.router.url);
     this.router.events
@@ -80,7 +72,6 @@ export class App {
     this.isWorkspaceRoute.set(
       url.startsWith('/dashboard') ||
         url === '/billing' ||
-        url === '/growth/optimization' ||
         url === '/growth/marketing' ||
         url === '/growth/referrals' ||
         ['/addcard', '/addbank', '/paymentsources', '/verifybankaccount', '/ticket', '/admission', '/schedulepayment', '/team/', '/sponsornonprofit', '/individual/', '/individualpledgedonationhistory', '/newindividualpledgedonation', '/newuiindividualpledgedonation', '/resources/manage'].some(prefix => url === prefix || url.startsWith(prefix.endsWith('/') ? prefix : prefix + '/') || url.startsWith(prefix + '?')) ||

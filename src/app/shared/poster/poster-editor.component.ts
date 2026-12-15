@@ -2,6 +2,7 @@ import { DownloadCardComponent } from '../downloads/download-card.component';
 import { CAMPAIGN_EDITOR_CONTEXT } from '../../core/auth/campaign-editor-context';
 import { createGeneralFundPoster } from './general-fund-poster';
 import { RouterLink } from '@angular/router';
+import { objectFromApi as unwrapApi, assertApiSuccess } from '../../core/api/api-response';
 import { recommendationImageUrl } from '../image-field/recommendation-image-policy';
 import { Component, Input, OnDestroy, OnChanges, SimpleChanges, inject, signal, effect } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -19,9 +20,7 @@ import { ClassService } from '../../features/class/class.service';
 import { StoreService } from '../../features/store/store.service';
 import { RaffleService } from '../../features/raffle/raffle.service';
 import { AuctionService } from '../../features/auction/auction.service';
-import { getCampaignDownload } from '../downloads/campaign-download-api';
-import { downloadValue } from '../downloads/download-response';
-import { AssetDownloadService, fetchAssetWithFallback } from '../downloads/asset-download.service';
+import { AssetDownloadService } from '../downloads/asset-download.service';
 import { createPoster, PosterChannel, PosterDocument, PosterSettings, DEFAULT_POSTER_SETTINGS, POSTER_FORMATS, PosterStyle } from './poster-model';
 import { PosterRenderer } from './poster-renderer';
 
@@ -39,7 +38,7 @@ export class PosterEditorComponent implements OnDestroy, OnChanges {
   @Input() downloadCard = false;
   @Input() recommendation: Record<string, unknown> = {};
   ngOnChanges(changes: SimpleChanges): void {
-    if ((this.opened() || this.loading()) && (changes['channel'] || changes['channelId'] || changes['draft'])) this.close();
+    if (this.opened() && (changes['channel'] || changes['channelId'] || changes['draft'])) this.close();
   }
   private readonly supportContext = inject(CAMPAIGN_EDITOR_CONTEXT, { optional: true });
   private organizationId(): string { return this.supportContext?.value.organization.organization_id ?? organizationIdFor(this.sessions.session()); }
@@ -60,7 +59,6 @@ export class PosterEditorComponent implements OnDestroy, OnChanges {
   readonly error = signal('');
   readonly warnings = signal<string[]>([]);
   readonly preview = signal('');
-  readonly previewPages = signal<string[]>([]);
   readonly status = signal('');
   document: PosterDocument | null = null;
   private original: PosterDocument | null = null;
@@ -70,14 +68,6 @@ export class PosterEditorComponent implements OnDestroy, OnChanges {
   private timer: ReturnType<typeof setTimeout> | undefined;
   private owner = '';
   private ownerSession: ReturnType<AuthSessionService['session']> = null;
-  get isStaff(): boolean {
-    return this.sessions.session()?.accountType.trim().toLowerCase() === 'staff';
-  }
-  get canEditOrganizationProfile(): boolean {
-    const session = this.sessions.session();
-    return session?.accountType.trim().toLowerCase() === 'organization'
-      && this.organizationId() === organizationIdFor(session);
-  }
   readonly fields = { text: 'label', value: 'value' };
   readonly styles = [{ label: 'Photo + White — Ink Saver', value: 'photo' }, { label: 'Minimal Black & White', value: 'minimal' }, { label: 'Full Color', value: 'color' }];
   get formats() {
@@ -90,46 +80,7 @@ export class PosterEditorComponent implements OnDestroy, OnChanges {
       if (this.owner && (organization !== this.owner || this.sessions.session() !== this.ownerSession)) this.close();
     });
   }
-  async downloadSavedPoster(): Promise<void> {
-    if (this.loading() || !this.channelId) return;
-    const organization = this.organizationId();
-    if (!organization) { this.error.set('Select an authorized organization first.'); return; }
-    this.close();
-    const session = this.sessions.session();
-    const id = this.channelId;
-    const channel = this.channel;
-    const generation = ++this.generation;
-    this.owner = organization;
-    this.ownerSession = session;
-    const current = () => generation === this.generation && session === this.sessions.session()
-      && organization === this.organizationId() && id === this.channelId && channel === this.channel;
-    this.loading.set(true);
-    this.error.set('');
-    this.status.set('Preparing download...');
-    try {
-      const response = await firstValueFrom(getCampaignDownload(this.api, organization,
-        'campaign_poster', id, channel === 'general-fund' ? 'organization-dashboard' : 'campaigns')
-        .pipe(timeout(30000)));
-      if (!current()) return;
-      const blob = await firstValueFrom(fetchAssetWithFallback(this.downloads, downloadValue(response, 'poster'), {
-        isCurrent: current,
-        onFallback: () => this.status.set('If the file opens in your browser, save it from there.'),
-      }), { defaultValue: null });
-      if (current() && blob) {
-        this.downloads.save(blob, 'poster');
-        this.status.set('Download started.');
-      }
-    } catch (error) {
-      if (current()) this.error.set(error instanceof Error ? error.message : 'Unable to download the poster.');
-    } finally {
-      if (current()) this.loading.set(false);
-    }
-  }
   async open(): Promise<void> {
-    if (this.channel === 'campaign' || this.channel === 'general-fund') {
-      await this.downloadSavedPoster();
-      return;
-    }
     if (this.loading() || !this.channelId) return;
     const session = this.sessions.session();
     const organization = this.organizationId();
@@ -141,6 +92,29 @@ export class PosterEditorComponent implements OnDestroy, OnChanges {
     const channel = this.channel === 'class' ? 'workshop' : this.channel;
     const id = this.channelId;
     try {
+      if (channel === 'general-fund') {
+        const [dashboardResponse, profileResponse] = await Promise.all([
+          firstValueFrom(this.api.get<unknown>(`/organization/${organization}/dashboard/info`).pipe(timeout(30000))),
+          firstValueFrom(this.api.get<unknown>(`/organization/${organization}/profile`).pipe(timeout(30000))),
+        ]);
+        if (generation !== this.generation || session !== this.sessions.session() || id !== this.channelId) return;
+        const dashboard = unwrapApi<Record<string, any>>(assertApiSuccess(dashboardResponse));
+        const records = [dashboard['selected_campaign'], ...(dashboard['open_campaigns'] || [])].filter(Boolean);
+        const record = records.find(item => item.qrcode_id === id);
+        if (!record) throw new Error('This General Fund is not available in the selected organization.');
+        const profile = unwrapApi<Record<string, any>>(assertApiSuccess(profileResponse), 'profile', 'organization');
+        this.original = createGeneralFundPoster(id, organization, record, profile);
+        this.document = structuredClone(this.original);
+        this.settings = { ...DEFAULT_POSTER_SETTINGS, showOrganizationLogo: true, showWebsite: true };
+        this.loading.set(false);
+        this.changed();
+        return;
+      }
+      // Campaign ownership is confirmed through the existing tenant list before its info endpoint.
+      if (channel === 'campaign') {
+        const campaigns = await firstValueFrom(this.campaigns.getCampaigns(organization));
+        if (!arrayFromApi<any>(campaigns, 'campaigns').some((item: any) => (item.campaign_id || item.id) === id)) throw new Error('This campaign is not available to your organization.');
+      }
       const requests = {
         campaign: () => this.campaigns.getCampaignInfo(id),
         event: () => this.events.getOrganizationEventDetails(organization, id),
@@ -157,7 +131,7 @@ export class PosterEditorComponent implements OnDestroy, OnChanges {
         inventoryRequest,
       ]);
       if (generation !== this.generation || session !== this.sessions.session() || id !== this.channelId) return;
-      const record = { ...structuredClone(objectFromApi<Record<string, any>>(response, channel, 'class', 'campaign_info', 'event', 'store') || {}) };
+      const record = structuredClone(objectFromApi<Record<string, any>>(response, channel, 'class', 'campaign_info', 'event', 'store') || {});
       if (inventory) {
         const items = arrayFromApi<Record<string, unknown>>(inventory, 'rafflePrizeList', 'prizes', 'rafflePrizes', 'auctionItemList', 'items', 'auctionItems');
         if (items.length) record[channel === 'raffle' ? 'featured_prize' : 'featured_item'] = items[0];
@@ -214,10 +188,10 @@ export class PosterEditorComponent implements OnDestroy, OnChanges {
     try {
       const result = await this.renderer.render(structuredClone(this.document), { ...this.settings });
       if (generation !== this.generation) return;
-      this.canvas = result.canvas; this.preview.set(result.canvas.toDataURL('image/png')); this.previewPages.set((result.pages || [result.canvas]).map(page => page.toDataURL('image/png'))); this.warnings.set(result.warnings);
+      this.canvas = result.canvas; this.preview.set(result.canvas.toDataURL('image/png')); this.warnings.set(result.warnings);
       this.status.set(`Preview ready in ${Math.round(performance.now() - started)} ms.`);
     } catch (error) {
-      if (generation === this.generation) { this.preview.set(''); this.previewPages.set([]); this.error.set(error instanceof Error ? error.message : 'Unable to render poster.'); }
+      if (generation === this.generation) { this.preview.set(''); this.error.set(error instanceof Error ? error.message : 'Unable to render poster.'); }
     } finally { if (generation === this.generation) this.rendering.set(false); }
   }
   async download(): Promise<void> {

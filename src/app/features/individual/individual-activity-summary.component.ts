@@ -1,4 +1,3 @@
-import type { AxisModel } from '@syncfusion/ej2-charts';
 import { comparisonLabel } from '../../shared/ui/summary-format';
 import {
   AccumulationChartModule,
@@ -8,6 +7,7 @@ import {
   ChartModule,
   PieSeriesService,
   TooltipService,
+  AxisModel,
 } from '@syncfusion/ej2-angular-charts';
 import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';

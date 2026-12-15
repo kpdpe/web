@@ -1,4 +1,3 @@
-import { validationErrorMessage } from '../api/api-error';
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { catchError, throwError } from 'rxjs';
@@ -24,14 +23,11 @@ export const authTokenInterceptor: HttpInterceptorFn = (request, next) => {
 
   return next(authenticatedRequest).pipe(
     catchError((error: unknown) => {
-      const incorrectCurrentPassword = request.method === 'PUT' && path === '/password'
-        && validationErrorMessage(error, '') === 'Incorrect current password.';
       if (
         error instanceof HttpErrorResponse &&
         error.status === 401 &&
         token &&
         !isLoginRequest &&
-        !incorrectCurrentPassword &&
         authenticatedRequest.headers.get('Authorization') === `Bearer ${token}`
       ) {
         sessions.expireSession(token);

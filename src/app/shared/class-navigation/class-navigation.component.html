@@ -1,4 +1,4 @@
-@if (supportContext?.value.record) { <aside app-channel-support-navigation></aside> } @else if (!supportContext?.creationChannel) {
+@if (supportContext) { <aside app-channel-support-navigation></aside> } @else {
 <aside
   class="nav flex-lg-column flex-md-column flex-sm-row flex-row nav-pills me-0 w-auto sub-menu-list p-0 web-campaign-submenu class-sidebar"
   aria-label="Class sections"
@@ -9,7 +9,7 @@
       <button
         ejs-button
         type="button"
-        class="web-campaign-menu-item platform-action-secondary"
+        class="web-campaign-menu-item"
         [class.active]="active === item.id && !downloadsActive"
         (click)="editingClass && item.id === 'classes' && informationRequested.emit()"
         [routerLink]="editingClass && item.id === 'classes' ? null : item.route"
@@ -20,7 +20,7 @@
   }
   @if (downloadsAvailable) {
     <div class="web-menu-section-heading">Resources</div>
-    <button ejs-button type="button" class="web-campaign-menu-item platform-action-secondary"
+    <button ejs-button type="button" class="web-campaign-menu-item"
       [class.active]="downloadsActive" [attr.aria-current]="downloadsActive ? 'page' : null"
       (click)="downloadsRequested.emit()">
       <img src="/assets/images/new-ui-image/downloads-buttons.png" alt="" /><span>Downloads</span>

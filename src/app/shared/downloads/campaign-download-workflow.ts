@@ -1,6 +1,6 @@
 import { DestroyRef, WritableSignal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { EMPTY, Observable, Subject, finalize, of, switchMap, takeUntil } from 'rxjs';
+import { EMPTY, Observable, Subject, finalize, switchMap, takeUntil } from 'rxjs';
 import { AuthSession } from '../../core/auth/auth-session.service';
 import { AssetDownloadService, fetchAssetWithFallback } from './asset-download.service';
 import { downloadValue } from './download-response';
@@ -53,7 +53,6 @@ export function downloadCampaignAsset(
     .pipe(
       switchMap((response) => {
         if (!currentContext()) return EMPTY;
-        if (resultType === 'poster' && response instanceof Blob) return of(response);
         const value = downloadValue(
           response,
           resultType === 'poster' || resultType === 'qrcode' ? resultType : 'html',

@@ -1,15 +1,3 @@
-import { Location } from '@angular/common';
-import { StoreAttributeEditPage } from './store-attribute-edit.page';
-import { AuctionManagementPage } from '../auction/auction-management.page';
-import { AuctionService } from '../auction/auction.service';
-vi.mock('@syncfusion/ej2-popups', () => ({
-  DialogUtility: {
-    confirm: (options: { okButton: { click: () => void } }) => {
-      queueMicrotask(() => options.okButton.click());
-      return { hide: vi.fn(), destroy: vi.fn() };
-    },
-  },
-}));
 vi.mock(
   '@syncfusion/ej2-angular-buttons',
   () =>
@@ -82,50 +70,6 @@ import { AssetDownloadService } from '../../shared/downloads/asset-download.serv
 import { storeDateFromUtc, storeDateToUtc } from './store-date';
 
 describe('Store source contract parity', () => {
-  it('keeps attribute deletion success when background stores finish later', async () => {
-    setup({}, { storeTab: 'attributes' });
-    const backgroundStores = new Subject<unknown>();
-    const attributes = new Subject<unknown>();
-    stores['getOrganizationStores'] = vi.fn(() => backgroundStores);
-    stores['getOrganizationStoreAttributes'] = vi.fn(() => attributes);
-    stores['deleteOrganizationStoreAttribute'] = vi.fn(() => of({}));
-    const page = TestBed.runInInjectionContext(() => new StoreManagementPage());
-    page.ngOnInit();
-    attributes.next([{ attribute_id: 'custom', name: 'Custom' }]);
-    attributes.complete();
-    stores['getOrganizationStoreAttributes'] = vi.fn(() => of([]));
-    await page.deleteAttribute({ attribute_id: 'custom' });
-    backgroundStores.next([]);
-    expect(page.statusMessage()).toBe('Store attribute deleted successfully.');
-    expect(page.statusType()).toBe('success');
-    expect(page.attributes()).toEqual([]);
-  });
-  it('retains attribute update confirmation after router navigation has finished', () => {
-    setup();
-    vi.spyOn(TestBed.inject(Router), 'getCurrentNavigation').mockReturnValue(null);
-    vi.spyOn(TestBed.inject(Location), 'getState').mockReturnValue({ attributeSaved: 'updated' });
-    const page = TestBed.runInInjectionContext(() => new StoreManagementPage());
-    expect(page.saveSuccess).toBe('Attribute updated successfully.');
-  });
-  it.each([{ rows: [] }, { rows: [{ promo_code_id: 'remaining', category: 'store', code: 'KEEP' }] }])(
-    'keeps deletion success visible after an asynchronous promo refresh',
-    async ({ rows }) => {
-      setup();
-      const deletion = new Subject<unknown>();
-      const refresh = new Subject<unknown>();
-      stores['deleteOrganizationPromoCode'] = vi.fn(() => deletion);
-      stores['getOrganizationPromoCodes'] = vi.fn(() => refresh);
-      const page = TestBed.runInInjectionContext(() => new StoreManagementPage());
-      await page.deletePromoCode({ promo_code_id: 'removed' });
-      expect(page.statusMessage()).not.toBe('Promo code deleted successfully.');
-      deletion.next({});
-      expect(page.statusMessage()).toBe('Promo code deleted successfully.');
-      refresh.next({ promoCodeList: rows });
-      expect(page.statusMessage()).toBe('Promo code deleted successfully.');
-      expect(page.statusType()).toBe('success');
-      expect(page.promoCodes()).toHaveLength(rows.length);
-    },
-  );
   let stores: Record<string, ReturnType<typeof vi.fn>>;
   let navigate: ReturnType<typeof vi.spyOn>;
   const session = { accountId: 'staff', organizationId: 'organization', accountType: 'staff' };
@@ -195,7 +139,6 @@ describe('Store source contract parity', () => {
           },
         },
         { provide: StoreService, useValue: stores },
-        { provide: AuctionService, useValue: {getOrganizationAuctions: () => of([{event_id:'auction-1',event_datetime:'2030-01-02T20:30:00Z'}])} },
         { provide: AuthSessionService, useValue: { session: () => session } },
         { provide: CampaignService, useValue: {} },
         { provide: AssetDownloadService, useValue: {} },
@@ -211,51 +154,6 @@ describe('Store source contract parity', () => {
     });
     navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
   }
-  it('formats raw auction timestamps even when the API omits display strings', () => {
-    setup();
-    const page = TestBed.runInInjectionContext(() => new AuctionManagementPage());
-    page.ngOnInit();
-    expect(page.auctions()[0].event_datetime_str).toContain('01/02/2030');
-    expect(page.auctions()[0].event_datetime_str).toContain('12:30 PM');
-    expect(page.auctions()[0].event_datetime).toBe('2030-01-02T20:30:00Z');
-  });
-  it.each(['created', 'updated'])('retains the %s attribute save confirmation on the list', action => {
-    setup();
-    vi.spyOn(TestBed.inject(Router), 'getCurrentNavigation').mockReturnValue({extras:{state:{attributeSaved:action}}} as never);
-    const page = TestBed.runInInjectionContext(() => new StoreManagementPage());
-    page.ngOnInit();
-    expect(page.saveSuccess).toBe(action === 'created' ? 'Attribute saved successfully.' : 'Attribute updated successfully.');
-  });
-  it.each(['', 'attribute-1'])('saves attribute %s with optional empty fields and passes success to the list', id => {
-    setup();
-    stores['saveOrganizationStoreAttribute'] = vi.fn(() => of({}));
-    stores['updateOrganizationStoreAttribute'] = vi.fn(() => of({}));
-    const page = TestBed.runInInjectionContext(() => new StoreAttributeEditPage());
-    page.attributeId = id;
-    page.addField();
-    page.attributeForm.patchValue({name:'Size',description:'Choose size'});
-    page.saveAttribute();
-    expect(navigate).toHaveBeenCalledWith(['/store/attributes'], {state:{attributeSaved:id ? 'updated' : 'created'}});
-    const call = stores[id ? 'updateOrganizationStoreAttribute' : 'saveOrganizationStoreAttribute'].mock.calls[0];
-    expect(call.at(-1).attribute_fields).toEqual([]);
-  });
-  it('preserves attribute deletion feedback after asynchronous refresh and blocks system attributes', async () => {
-    setup();
-    const refresh = new Subject<unknown>();
-    stores['deleteOrganizationStoreAttribute'] = vi.fn(() => of({}));
-    stores['getOrganizationStoreAttributes'] = vi.fn(() => refresh);
-    const page = TestBed.runInInjectionContext(() => new StoreManagementPage());
-    await page.deleteAttribute({attribute_id:'system',default:true});
-    const systemWithoutFlag = {attribute_id:'system-owner',account_id:'00000000-0000-0000-0000-000000000000'};
-    expect(page.isSystemAttribute(systemWithoutFlag)).toBe(true);
-    await page.deleteAttribute(systemWithoutFlag);
-    expect(page.isSystemAttribute({attribute_id:'custom',account_id:'org'})).toBe(false);
-    expect(stores['deleteOrganizationStoreAttribute']).not.toHaveBeenCalled();
-    await page.deleteAttribute({attribute_id:'custom'});
-    refresh.next([]);
-    expect(page.statusMessage()).toBe('Store attribute deleted successfully.');
-    expect(page.statusType()).toBe('success');
-  });
   it('opens the store QR link when the asset server blocks fetching', () => {
     setup();
     const downloads = {
@@ -423,20 +321,6 @@ describe('Store source contract parity', () => {
     });
   });
 
-  it('requires an explicit Type choice for new Store promos and preserves edit values', () => {
-    setup();
-    const page = TestBed.runInInjectionContext(() => new StorePromoCodeEditPage());
-    expect(page.promoCodeForm.controls.type.value).toBe('');
-    expect(page.promoCodeForm.controls.type.hasError('required')).toBe(true);
-    expect(page.promoCodeForm.controls.activate_code.value).toBe(false);
-    page.ready.set(true);
-    page.savePromoCode();
-    expect(page.promoCodeForm.controls.type.touched).toBe(true);
-    expect(stores['saveOrganizationPromoCode']).not.toHaveBeenCalled();
-    page.promoCodeForm.patchValue({ type: '$ Off', activate_code: true });
-    expect(page.promoCodeForm.controls.type.valid).toBe(true);
-    expect(page.promoCodeForm.controls.activate_code.value).toBe(true);
-  });
   it('builds mixed store/item promo category groups in organization time', () => {
     setup();
     const page = TestBed.runInInjectionContext(() => new StorePromoCodeEditPage());
@@ -446,7 +330,6 @@ describe('Store source contract parity', () => {
       promocode: 'SAVE',
       description: 'Sale',
       start_date: new Date(2026, 8, 28),
-      type: '% Discount',
       type_value: 10,
     });
     page.savePromoCode();

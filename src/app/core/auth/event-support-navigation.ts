@@ -5,7 +5,6 @@ import { CAMPAIGN_EDITOR_CONTEXT } from './campaign-editor-context';
 export function eventSupportNavigation() {
   const context = inject(CAMPAIGN_EDITOR_CONTEXT, { optional: true });
   return (commands: string | readonly unknown[]): any[] => {
-    if (context?.creationChannel) return ['/operations/events/all'];
     const parts = (typeof commands === 'string' ? [commands] : commands).flatMap(value => String(value).split('/')).filter(Boolean);
     if (!context || context.value.record?.record_type !== 'event' || parts[0] !== 'event') {
       return typeof commands === 'string' ? [commands] : [...commands];

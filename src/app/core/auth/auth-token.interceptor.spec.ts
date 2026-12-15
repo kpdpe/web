@@ -70,21 +70,6 @@ describe('authTokenInterceptor', () => {
     expect(TestBed.inject(AuthSessionService).sessionTimedOut()).toBe(false);
   });
 
-  it('preserves the session for an incorrect current password', () => {
-    api.put('/password', {}).subscribe({ error: () => {} });
-    http.expectOne('https://api.gogiveanywhere.com/dev/password')
-      .flush({ Message: 'Incorrect current password.' }, { status: 401, statusText: 'Unauthorized' });
-    expect(TestBed.inject(AuthSessionService).isAuthenticated()).toBe(true);
-    expect(TestBed.inject(AuthSessionService).sessionTimedOut()).toBe(false);
-  });
-
-  it('still expires a session for a genuine password endpoint authorization failure', () => {
-    api.put('/password', {}).subscribe({ error: () => {} });
-    http.expectOne('https://api.gogiveanywhere.com/dev/password')
-      .flush({ message: 'Unauthorized' }, { status: 401, statusText: 'Unauthorized' });
-    expect(TestBed.inject(AuthSessionService).sessionTimedOut()).toBe(true);
-  });
-
   it('does not send the session token to external URLs or expire on their 401', () => {
     TestBed.inject(HttpClient)
       .get('https://example.com/file')

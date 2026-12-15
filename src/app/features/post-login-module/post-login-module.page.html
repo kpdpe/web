@@ -51,8 +51,9 @@
           <a
             ejs-button
             routerLink="/dashboard"
-            class="ga-back-button btn custom-btn lightBtn py-2 me-lg-3 me-md-3 me-sm-3 me-0 mb-3 platform-action-back"
-             iconCss="bi bi-arrow-left">Go Back</a>
+            class="ga-back-button btn custom-btn lightBtn py-2 me-lg-3 me-md-3 me-sm-3 me-0 mb-3"
+            >Go Back</a
+          >
         </div>
       </div>
 
@@ -62,7 +63,7 @@
             <button
               ejs-button
               type="button"
-              class="web-campaign-menu-item platform-action-secondary"
+              class="web-campaign-menu-item"
               [ngClass]="{ active: activeTab() === tab.id }"
               (click)="activeTab.set(tab.id)"
             >
@@ -89,7 +90,7 @@
                     ></ejs-textbox>
                     <span aria-hidden="true"></span>
                   </label>
-                  <button ejs-button type="button" class="btn custom-btn addstoreBtn py-2 mb-3 platform-action-forward" iconCss="bi bi-plus-lg">
+                  <button ejs-button type="button" class="btn custom-btn addstoreBtn py-2 mb-3">
                     {{ config().addLabel }}
                   </button>
                 </div>
@@ -152,7 +153,7 @@
                           <button
                             ejs-button
                             type="button"
-                            class="platform-grid-icon-action btn btn-apply editbtn p-0 platform-action-secondary"
+                            class="btn btn-apply editbtn p-0"
                             title="Edit"
                           >
                             <i class="bi bi-pencil-square" aria-hidden="true"></i>
@@ -160,7 +161,7 @@
                           <button
                             ejs-button
                             type="button"
-                            class="platform-grid-icon-action btn btn-apply deleteBtnList btn-trash-action p-0 m-1 platform-action-stop"
+                            class="btn btn-apply deleteBtnList btn-trash-action p-0 m-1"
                             title="Delete"
                           >
                             <i class="bi bi-trash2" aria-hidden="true"></i>
@@ -259,7 +260,7 @@
                               Create Scan To Donate experiences anywhere.
                             </p>
                           </div>
-                          <button ejs-button type="button" class="btn dwn-btns platform-action-secondary" iconCss="bi bi-download">
+                          <button ejs-button type="button" class="btn dwn-btns">
                             <span class="download-arrow" aria-hidden="true"></span>
                             Download QR Code
                           </button>
@@ -285,7 +286,7 @@
                               Place on your page to iFrame the selected page.
                             </p>
                           </div>
-                          <button ejs-button type="button" class="btn dwn-btns platform-action-secondary" iconCss="bi bi-download">
+                          <button ejs-button type="button" class="btn dwn-btns">
                             <span class="download-arrow" aria-hidden="true"></span>
                             Download HTML Block
                           </button>

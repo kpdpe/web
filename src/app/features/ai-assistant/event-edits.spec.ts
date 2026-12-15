@@ -690,39 +690,3 @@ describe('Campaign saved journey snapshots', () => {
     expect(page.campaignValues(recommendation)['goal_amount']).toBe(3200);
   });
 });
-
-
-describe('Shared journey email editor persistence', () => {
-  async function setup() {
-    const { OutreachAssetsComponent } = await import('./outreach-assets.component');
-    TestBed.configureTestingModule({ providers: [provideHttpClient()] });
-    const card = TestBed.runInInjectionContext(() => new OutreachAssetsComponent());
-    vi.spyOn(card, 'editorEnabled', 'get').mockReturnValue(true);
-    const { newEmailBlock } = await import('../../shared/email-builder/email-document');
-    const document = { schemaVersion: 1, previewText: '', blocks: [{ ...newEmailBlock('text'), text: 'Editable draft' }] };
-    card.data = { result: { emails: [{ asset_id: 'email-a', subject: 'Appeal', body: 'Original body', editor_json: JSON.stringify(document), editor_revision: 4, week_number: 1 }], tasks: [{ asset_id: 'email-a', day_number: 1 }], actions: [{ action_type: 'edit_outreach_assets', payload: { journey_instance_id: 'journey-a' } }] } };
-    card.ngOnChanges();
-    return card;
-  }
-  it('emits a versioned edit and keeps unacknowledged changes recoverable without advancing the revision', async () => {
-    const card = await setup();
-    const item = card.items('emails')[0]; card.edit(item, 'emails');
-    card.editDocument!.blocks[0].text = 'Manual revision';
-    const emit = vi.spyOn(card.schedule, 'emit'); card.saveEdit();
-    expect(emit).toHaveBeenCalledWith(expect.objectContaining({ action_type: 'edit_outreach_assets', payload: expect.objectContaining({ email_editor_save: true, editor_revision: 4, journey_instance_id: 'journey-a' }) }));
-    expect(item.editor_revision).toBe(4); expect(item.editor_pending).toBe(true);
-    expect(JSON.parse(item.editor_json).blocks[0].text).toBe('Manual revision');
-    expect(item.body).toBe('Original body'); expect(card.validation).toContain('Scheduling is unavailable');
-  });
-  it('does not fall back to destructive HTML editing for an unsupported document', async () => {
-    const card = await setup(); const item = card.items('emails')[0];
-    item.editor_json = '{"schemaVersion":99,"blocks":[]}'; card.edit(item, 'emails');
-    const emit = vi.spyOn(card.schedule, 'emit'); card.editValue.content = 'Overwrite'; card.saveEdit();
-    expect(card.editError).toContain('Original content is preserved'); expect(item.body).toBe('Original body'); expect(emit).not.toHaveBeenCalled();
-  });
-  it('does not submit structured drafts when the organization feature is disabled', async () => {
-    const card = await setup(); vi.spyOn(card, 'editorEnabled', 'get').mockReturnValue(false);
-    card.edit(card.items('emails')[0], 'emails'); const emit = vi.spyOn(card.schedule, 'emit'); card.saveEdit();
-    expect(emit).not.toHaveBeenCalled(); expect(card.items('emails')[0].editor_pending).toBeUndefined();
-  });
-});

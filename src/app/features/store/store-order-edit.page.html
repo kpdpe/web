@@ -48,8 +48,9 @@
             <a
               ejs-button
               [routerLink]="supportRoute('/store/orders')"
-              class="ga-back-button btn custom-btn lightBtn py-2 me-lg-3 me-md-3 me-sm-3 me-0 mb-3 platform-action-back"
-               iconCss="bi bi-arrow-left">Go Back</a>
+              class="ga-back-button btn custom-btn lightBtn py-2 me-lg-3 me-md-3 me-sm-3 me-0 mb-3"
+              >Go Back</a
+            >
           </div>
         </div>
       </div>
@@ -101,14 +102,11 @@
             </div>
             <div class="form-group mb-3 col-lg-6">
               <label for="order-state">State</label
-              ><ejs-combobox id="order-state" formControlName="state" [dataSource]="states" [fields]="stateFields" [allowCustom]="true" [allowFiltering]="true" popupHeight="280px" />
+              ><ejs-textbox id="order-state" formControlName="state" />
             </div>
             <div class="form-group mb-3 col-lg-6">
               <label for="order-postal_code">Postal Code</label
-              ><ejs-textbox id="order-postal_code" formControlName="postal_code"  (input)="onPostalInput($event)" />
-              @if (orderForm.controls.postal_code.touched && orderForm.controls.postal_code.invalid) {
-                <small class="e-error" role="alert">{{ postalError }}</small>
-              }
+              ><ejs-textbox id="order-postal_code" formControlName="postal_code" />
             </div>
             <div class="form-group mb-3 col-lg-6">
               <label for="order-phoneNumber">Phone Number</label
@@ -132,18 +130,18 @@
             <button
               ejs-button
               type="button"
-              class="btn custom-btn greenBtn py-2 me-lg-3 me-md-0 me-sm-0 me-0 mb-3 w-lg-auto w-md-auto w-100 platform-action-forward"
+              class="btn custom-btn greenBtn py-2 me-lg-3 me-md-0 me-sm-0 me-0 mb-3 w-lg-auto w-md-auto w-100"
               [disabled]="saving() || loading()"
               (click)="saveOrder()"
-             iconCss="bi bi-save">
+            >
               {{ saving() ? 'Saving order…' : 'Update Order' }}
             </button>
             <button
               ejs-button
               type="button"
-              class="btn custom-btn pinkBtn py-2 mb-3 w-lg-auto w-md-auto w-100 platform-action-stop"
+              class="btn custom-btn pinkBtn py-2 mb-3 w-lg-auto w-md-auto w-100"
               [routerLink]="supportRoute('/store/orders')"
-             iconCss="bi bi-x-lg">
+            >
               Cancel
             </button>
           </div>

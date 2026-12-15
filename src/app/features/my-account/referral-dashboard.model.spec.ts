@@ -91,12 +91,3 @@ describe('Referral dashboard', () => {
   }
 
 });
-
-
-it('keeps UTC referral instants and calendar payout dates distinct', () => {
-  const rows = referralRows({ referrals: [{ create_date: '2026-11-11T20:18:04', paid_date: '2026-11-11' }] }, 'referrals');
-  expect((rows[0]['create_date'] as Date).toISOString()).toBe('2026-11-11T20:18:04.000Z');
-  const calendar = rows[0]['paid_date'] as Date;
-  expect([calendar.getFullYear(), calendar.getMonth(), calendar.getDate()]).toEqual([2026, 10, 11]);
-});
-

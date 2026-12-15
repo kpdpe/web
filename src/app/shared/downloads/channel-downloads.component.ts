@@ -19,7 +19,7 @@ import { downloadValue } from './download-response';
 })
 export class ChannelDownloadsComponent implements OnChanges {
   readonly supportContext = inject(CAMPAIGN_EDITOR_CONTEXT, { optional: true });
-  @Input({ required: true }) channel: 'event' | 'class' | 'raffle' | 'auction' = 'event';
+  @Input({ required: true }) channel: 'event' | 'class' | 'raffle' = 'event';
   @Input({ required: true }) downloadId = '';
   @Input() assetUrl = '';
   @Input() open: boolean | undefined;
@@ -43,16 +43,7 @@ export class ChannelDownloadsComponent implements OnChanges {
   }
   organizationId(): string { return (this.supportContext?.value.organization.organization_id ?? organizationIdFor(this.sessions.session())) || ''; }
   get title(): string { return this.channel.charAt(0).toUpperCase() + this.channel.slice(1); }
-  get activity(): string {
-    if (this.channel === 'class') return 'registrations';
-    if (this.channel === 'auction') return 'bids';
-    return 'ticket purchases';
-  }
-  get downloadBlockImage(): string {
-    return this.channel === 'auction'
-      ? '/assets/channel-downloads/download-' + this.channel + '.png'
-      : '/assets/web-source/images/new-ui-image/features/inner-sder/auction-ftr.png';
-  }
+  get activity(): string { return this.channel === 'class' ? 'registrations' : 'ticket purchases'; }
   downloadBlock(): void {
     if (this.busy() || !this.downloadId || !this.organizationId()) return;
     const session = this.sessions.session();

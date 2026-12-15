@@ -124,9 +124,6 @@ export class RafflePrizeEditPage implements OnInit {
     }
     const value = this.prizeForm.getRawValue();
     const request = {
-      event_id: this.raffleId,
-      owner_account_id: organizationId,
-      ...(this.prizeId ? { raffle_prize_id: this.prizeId } : {}),
       raffle_prize: {
         name: value.name.trim(),
         description: value.description.trim(),
@@ -146,7 +143,9 @@ export class RafflePrizeEditPage implements OnInit {
           null,
         ),
       },
-
+      ...(this.sessions.session()?.accountType.toLowerCase() === 'staff'
+        ? { owner_account_id: organizationId }
+        : {}),
     };
     const request$ = this.prizeId
       ? this.raffleService.updateOrganizationRafflePrize(
@@ -164,12 +163,10 @@ export class RafflePrizeEditPage implements OnInit {
           'success',
           this.prizeId ? 'Raffle prize updated successfully.' : 'Raffle prize saved successfully.',
         );
-        void this.router.navigate(this.supportRoute(['/raffle', this.raffleId, 'prizes']), {
-          state: { rafflePrizeSaveResult: this.prizeId ? 'updated' : 'created' },
-        });
+        void this.router.navigate(this.supportRoute(['/raffle', this.raffleId, 'prizes']));
       },
       error: (error: unknown) => {
-        this.setStatus('error', errorMessage(error, 'Unable to save raffle prize.', true));
+        this.setStatus('error', errorMessage(error, 'Unable to save raffle prize.'));
       },
       current: () =>
         requestSession !== null && sessionMatches(requestSession, this.sessions.session()),

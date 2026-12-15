@@ -1,6 +1,5 @@
 import { WritableSignal } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
-import { EMAIL_PATTERN } from '../forms/contact-validators';
 
 export function createUpdateForm(fb: FormBuilder) {
   return fb.group({
@@ -14,7 +13,7 @@ export function createContributionForm(fb: FormBuilder) {
     source: ['', Validators.required],
     amount: [0, [Validators.required, Validators.min(0.01)]],
     giver_name: ['', Validators.required],
-    giver_email: ['', [Validators.required, Validators.email, Validators.pattern(EMAIL_PATTERN)]],
+    giver_email: ['', [Validators.required, Validators.email]],
   });
 }
 
@@ -22,7 +21,7 @@ export function createTeamForm(fb: FormBuilder) {
   return fb.group({
     name: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(20)]],
     captain_name: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(20)]],
-    captain_email: ['', [Validators.required, Validators.email, Validators.pattern(EMAIL_PATTERN)]],
+    captain_email: ['', [Validators.required, Validators.email]],
     has_target_goal: [false],
     goal_amount: [0],
     tagline: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(20)]],

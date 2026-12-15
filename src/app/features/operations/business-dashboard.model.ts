@@ -1,10 +1,9 @@
-import { apiTimestamp } from '../../shared/forms/api-date';
 import { Opportunity, OPPORTUNITY_STAGES, opportunityOpen, opportunityAttention, followUpState } from './business-development.model';
 export function businessDashboard(rows: Opportunity[], now: number) {
   const current = new Date(now);
   const month = Date.UTC(current.getUTCFullYear(), current.getUTCMonth(), 1);
   const order = (field: 'create_date' | 'updated_at') => (a: Opportunity,b: Opportunity) =>
-    (apiTimestamp(b[field]) || 0) - (apiTimestamp(a[field]) || 0) || a.record_id.localeCompare(b.record_id);
+    (Date.parse(b[field]) || 0) - (Date.parse(a[field]) || 0) || a.record_id.localeCompare(b.record_id);
   const sourceCounts = new Map<string,number>();
   rows.forEach(row => { const source=row.source.trim() || 'Unknown'; sourceCounts.set(source,(sourceCounts.get(source)||0)+1); });
   const open=rows.filter(opportunityOpen);
@@ -20,10 +19,10 @@ export function businessDashboard(rows: Opportunity[], now: number) {
   });
   return {
     revenue, missingEstimates:open.filter(row=>!hasEstimate(row)).length,missingWeights:open.filter(row=>!hasWeight(row)).length,
-    wonThisQuarter:rows.filter(row=>row.stage==='won'&&apiTimestamp(row.closed_at||'')>=quarter&&apiTimestamp(row.closed_at||'')<=now).length,
-    unknownWonDates:rows.filter(row=>row.stage==='won'&&!Number.isFinite(apiTimestamp(row.closed_at||''))).length,
+    wonThisQuarter:rows.filter(row=>row.stage==='won'&&Date.parse(row.closed_at||'')>=quarter&&Date.parse(row.closed_at||'')<=now).length,
+    unknownWonDates:rows.filter(row=>row.stage==='won'&&!Number.isFinite(Date.parse(row.closed_at||''))).length,
     active: rows.filter(opportunityOpen).length,
-    newThisMonth: rows.filter(row => apiTimestamp(row.create_date)>=month && apiTimestamp(row.create_date)<=now).length,
+    newThisMonth: rows.filter(row => Date.parse(row.create_date)>=month && Date.parse(row.create_date)<=now).length,
     stages: OPPORTUNITY_STAGES.map(stage => ({...stage,count:rows.filter(row=>row.stage===stage.value).length})),
     sources: [...sourceCounts].map(([label,count])=>({label,count,percent:rows.length?count/rows.length:0})),
     recent: [...rows].sort(order('create_date')).slice(0,5),

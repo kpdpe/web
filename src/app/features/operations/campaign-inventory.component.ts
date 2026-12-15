@@ -1,8 +1,3 @@
-import { CHANNELS } from './platform-channel.model';
-import { DialogModule } from '@syncfusion/ej2-angular-popups';
-import { Subscription } from 'rxjs';
-import { errorMessage } from '../../core/api/api-error';
-import { DestroyRef } from '@angular/core';
 import { supportManagementPath } from '../../core/auth/campaign-editor-context';
 import { appEnvironment } from '../../core/config/app-environment';
 import { RouterLink } from '@angular/router';
@@ -23,7 +18,7 @@ import { CampaignInventoryRecord, CampaignInventoryPage, CREATION_PATHS, invento
 
 @Component({
   selector: 'app-campaign-inventory',
-  imports: [RouterLink, CurrencyPipe, FormsModule, ButtonModule, TextBoxModule, DropDownListModule, DateRangePickerModule, GridModule, DialogModule],
+  imports: [RouterLink, CurrencyPipe, FormsModule, ButtonModule, TextBoxModule, DropDownListModule, DateRangePickerModule, GridModule],
   providers: [SortService],
   templateUrl: './campaign-inventory.component.html',
   styleUrl: './campaign-inventory.component.css',
@@ -50,19 +45,6 @@ export class CampaignInventoryComponent {
     if (this.selectionTrigger?.isConnected) this.selectionTrigger.focus();
   }
   readonly selected = signal<CampaignInventoryRecord | null>(null);
-  readonly canCreate = computed(() => this.permitted() && this.access.access().is_platform_operator);
-  readonly canDelete = computed(() => this.permitted() && this.access.access().is_platform_operator);
-  readonly channelLabel = computed(() => CHANNELS[this.channel()].singular);
-  readonly addLink = computed(() => [supportManagementPath(this.channel()), this.organizationId(), 'add']);
-  readonly deletion = signal<CampaignInventoryRecord | null>(null);
-  readonly checkingDeletion = signal(false);
-  readonly deleting = signal(false);
-  readonly deletionAllowed = signal(false);
-  readonly deletionError = signal('');
-  readonly actionMessage = signal('');
-  deleteReason = '';
-  private deletionRequest?: Subscription;
-  private deleteOperation = '';
   readonly result = signal<CampaignInventoryPage | null>(null);
   readonly loading = signal(false);
   readonly error = signal('');
@@ -79,11 +61,6 @@ export class CampaignInventoryComponent {
   endRange: Date[] | null = null;
   sortSettings: SortSettingsModel = { columns: [{ field: 'created_at', direction: 'Descending' }], allowUnsort: false };
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.deletionRequest?.unsubscribe());
-    effect(() => {
-      this.sessions.session(); this.organizationId(); this.channel(); this.canDelete();
-      untracked(() => this.closeDeletion(true));
-    });
     effect(() => { this.detailPanel()?.nativeElement.focus(); });
     effect(() => {
       const organization = this.organizationId();
@@ -105,45 +82,6 @@ export class CampaignInventoryComponent {
         });
         onCleanup(() => subscription.unsubscribe());
       });
-    });
-  }
-  beginDeletion(row: CampaignInventoryRecord): void {
-    if (!this.canDelete() || row.record_type === 'general_fund' || this.deleting()) return;
-    this.closeDeletion();
-    this.deletion.set(row); this.checkingDeletion.set(true);
-    this.deleteOperation = crypto.randomUUID();
-    this.deletionRequest = this.service.checkPlatformChannelDeletion(row).subscribe({
-      next: result => {
-        if (this.deletion() !== row) return;
-        this.checkingDeletion.set(false);
-        if (result.record_id !== row.record_id || result.organization_id !== row.organization_id || result.record_type !== row.record_type) {
-          this.deletionError.set('The record context changed. Close this dialog and try again.'); return;
-        }
-        this.deletionAllowed.set(result.allowed === true);
-        this.deletionError.set(result.reason);
-      },
-      error: error => { this.checkingDeletion.set(false); this.deletionError.set(errorMessage(error, 'Unable to verify dependencies. Deletion is blocked.')); },
-    });
-  }
-  closeDeletion(force = false): void {
-    if (this.deleting() && !force) return;
-    this.deletionRequest?.unsubscribe(); this.deletionRequest = undefined;
-    this.deletion.set(null); this.deletionAllowed.set(false); this.deletionError.set('');
-    this.checkingDeletion.set(false); this.deleting.set(false); this.deleteReason = '';
-  }
-  confirmDeletion(): void {
-    const row = this.deletion(); const reason = this.deleteReason.trim();
-    if (!row || !this.canDelete() || !this.deletionAllowed() || this.deleting() || reason.length < 5 || reason.length > 1000) return;
-    this.deleting.set(true); this.deletionError.set('');
-    this.deletionRequest = this.service.deletePlatformChannel(row, reason, this.deleteOperation).subscribe({
-      next: result => {
-        this.deleting.set(false); this.closeDeletion(); this.actionMessage.set(result.message);
-        this.revision.update(value => value + 1);
-      },
-      error: error => {
-        this.deleting.set(false); this.deletionAllowed.set(false);
-        this.deletionError.set(errorMessage(error, 'The result could not be confirmed. Refresh the list and review support activity before retrying.'));
-      },
     });
   }
   apply(): void {

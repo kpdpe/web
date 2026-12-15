@@ -17,7 +17,7 @@
           <button
             ejs-button
             type="button"
-            class="ai-event-edit-main platform-action-secondary"
+            class="ai-event-edit-main"
             title="Edit event details"
             aria-label="Edit event details"
             [disabled]="busy"
@@ -71,7 +71,7 @@
             <h4>Registration &amp; Tickets</h4>
             <button ejs-button
               type="button"
-              class="ai-event-edit-main ai-card-add platform-action-forward" title="Add ticket" aria-label="Add ticket"
+              class="ai-event-edit-main ai-card-add" title="Add ticket" aria-label="Add ticket"
               [disabled]="busy || eventEditVisible()"
               (click)="addEventItem('ticket')"><i
               class="bi bi-plus-lg" aria-hidden="true"></i>
@@ -101,7 +101,7 @@
                     aria-label="Edit ticket"
                     [disabled]="busy"
                     (click)="openEventEditor(ticket, 'ticket')"
-                   class="platform-action-secondary">
+                  >
                     <i class="bi bi-pencil-square"></i>
                   </button>
                   @if (arrayData(event['tickets']).length > 1) {
@@ -112,7 +112,7 @@
                       aria-label="Remove ticket"
                       [disabled]="busy"
                       (click)="removeEventItem(event, 'tickets', itemIndex)"
-                     class="platform-action-stop">
+                    >
                       <i class="bi bi-trash2"></i>
                     </button>
                   }
@@ -137,7 +137,7 @@
             <h4>Sponsorship Opportunities</h4>
             <button ejs-button
               type="button"
-              class="ai-event-edit-main ai-card-add platform-action-forward" title="Add sponsorship" aria-label="Add sponsorship"
+              class="ai-event-edit-main ai-card-add" title="Add sponsorship" aria-label="Add sponsorship"
               [disabled]="busy || eventEditVisible()"
               (click)="addEventItem('sponsorship')"><i
               class="bi bi-plus-lg" aria-hidden="true"></i>
@@ -174,15 +174,16 @@
                     aria-label="Edit sponsorship"
                     [disabled]="busy"
                     (click)="openEventEditor(sponsor, 'sponsorship')"
-                   class="platform-action-secondary">
-                    <i class="bi bi-pencil-square"></i></button><button
+                  >
+                    <i class="bi bi-pencil-square"></i></button
+                  ><button
                     ejs-button
                     type="button"
                     title="Remove sponsorship"
                     aria-label="Remove sponsorship"
                     [disabled]="busy"
                     (click)="removeEventItem(event, 'sponsorships', itemIndex)"
-                   class="platform-action-stop">
+                  >
                     <i class="bi bi-trash2"></i>
                   </button>
                 </div>
@@ -321,13 +322,13 @@
           type="button"
           class="btn custom-btn greenBtn ai-event-edit-save platform-action-forward"
           (click)="saveEventEditor()"
-         iconCss="bi bi-pencil-square">
+        >
           {{ addingEventItem() ? 'Add' : 'Update' }}</button><button
           ejs-button
           type="button"
           class="btn custom-btn pinkBtn ai-event-edit-cancel platform-action-stop"
           (click)="closeEventEditor()"
-         iconCss="bi bi-x-lg">
+        >
           Cancel
         </button>
       </footer>

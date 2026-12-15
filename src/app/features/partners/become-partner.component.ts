@@ -8,7 +8,6 @@ import { DropDownListModule } from '@syncfusion/ej2-angular-dropdowns';
 import { NumericTextBoxModule, TextBoxModule } from '@syncfusion/ej2-angular-inputs';
 import { finalize } from 'rxjs';
 import { ApiClientService } from '../../core/api/api-client.service';
-import { EMAIL_PATTERN, PHONE_PATTERN } from '../../shared/forms/contact-validators';
 
 @Component({
   selector: 'app-become-partner',
@@ -50,8 +49,8 @@ export class BecomePartnerComponent {
   readonly contactForm = this.fb.group({
     username: [''],
     subject: ['Become Partner Application'],
-    email: ['', [Validators.required, Validators.pattern(EMAIL_PATTERN)]],
-    phone: ['', [Validators.required, Validators.pattern(PHONE_PATTERN)]],
+    email: ['', [Validators.required, Validators.email]],
+    phone: ['', Validators.required],
     first_name: ['', Validators.required],
     last_name: ['', Validators.required],
     job_title: [''],
@@ -77,7 +76,9 @@ export class BecomePartnerComponent {
   });
 
   scrollToApplication(): void {
-    this.document.getElementById('partner-application') ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    this.document
+      .getElementById('partner-application')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   onSubmit(): void {
@@ -86,22 +87,25 @@ export class BecomePartnerComponent {
     this.errorMessage.set('');
     if (this.contactForm.invalid) {
       this.contactForm.markAllAsTouched();
-      if (this.contactForm.controls.email.errors?.['pattern']) {
-        this.errorMessage.set('Please enter a valid business email address.');
-      } else if (this.contactForm.controls.phone.errors?.['pattern']) {
-        this.errorMessage.set('Please enter a valid 10-digit phone number.');
-      } else {
-        this.errorMessage.set(
-          'Complete the required contact fields and enter a valid business email.',
-        );
-      }
+      this.errorMessage.set(
+        'Complete the required contact fields and enter a valid business email.',
+      );
       return;
     }
 
     this.submitting.set(true);
-    this.api.post<unknown, object>('user/contactus', this.contactForm.getRawValue()).pipe(takeUntilDestroyed(this.destroyRef),finalize(() => this.submitting.set(false)),).subscribe({
+    // The existing MyAccountService contact DTO requires a message field absent from
+    // this source request. Reuse the shared API client without changing that service.
+    this.api
+      .post<unknown, object>('user/contactus', this.contactForm.getRawValue())
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.submitting.set(false)),
+      )
+      .subscribe({
         next: () => {
           this.isFormSubmitted.set(true);
+          // Non-nullable defaults preserve subject and checkbox booleans on a new application.
           this.contactForm.reset();
         },
         error: () => this.errorMessage.set('Failed to submit request. Please try again.'),

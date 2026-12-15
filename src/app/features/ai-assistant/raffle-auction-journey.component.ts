@@ -1,5 +1,4 @@
-import { parseDate } from '../../shared/forms/value-conversion';
-import { raffleBundleError } from '../raffle/raffle-bundle-validation';
+import { raffleBundleError } from '../../shared/sponsorship/raffle-bundle-validation';
 import { RecommendationImageComponent } from '../../shared/image-field/recommendation-image.component';
 import { imagePublicationBlocked, isChannelPublishAction } from '../../shared/image-field/recommendation-image-policy';
 import { CampaignSelectorComponent } from '../../shared/campaign-selector/campaign-selector.component';
@@ -120,7 +119,7 @@ export class RaffleAuctionJourneyComponent implements OnChanges {
   }
   scheduleDateValue(key: string): Date | null {
     const value = String(this.scheduleValues[key] || '');
-    if (!parseDate(value)) return null;
+    if (!value) return null;
     const parsed = new Date(value.length === 10 ? `${value}T00:00:00` : value);
     if (Number.isNaN(parsed.getTime())) return null;
     if (/(?:Z|[+-]\d{2}:?\d{2})$/.test(value) && this.values['time_zone']) {
@@ -134,7 +133,7 @@ export class RaffleAuctionJourneyComponent implements OnChanges {
     return parsed;
   }
   setScheduleDate(key: string, value: Date | null): void {
-    const valid = value && parseDate(value);
+    const valid = value && !Number.isNaN(value.getTime());
     if (key === 'recurrence_end_date') {
       this.setEnding(key, valid ? dateString(value) : null);
       return;
@@ -328,8 +327,8 @@ export class RaffleAuctionJourneyComponent implements OnChanges {
     this.editor = null;
     if (this.channel === 'raffle') {
       for (const bundle of this.rows('ticket_levels')) bundle['bundle_id'] ||= crypto.randomUUID();
+      for (const prize of this.rows('prizes')) prize['prize_id'] ||= crypto.randomUUID();
     }
-    this.normalizeEndDates();
     this.original = clone(this.values);
     this.error = '';
   }
@@ -418,7 +417,8 @@ export class RaffleAuctionJourneyComponent implements OnChanges {
   }
   updatePrizes(change: { prizes: Values[]; drawingLevel: string }): void {
     if (this.busy) return;
-    this.values[this.inventoryKey] = change.prizes;
+    this.values[this.inventoryKey] = this.channel === 'raffle'
+      ? change.prizes.map(prize => ({ ...prize, prize_id: prize['prize_id'] || crypto.randomUUID() })) : change.prizes;
     if (this.channel === 'raffle') this.values['drawing_level'] = change.drawingLevel;
     this.refreshEditedDraft();
   }
@@ -509,12 +509,46 @@ export class RaffleAuctionJourneyComponent implements OnChanges {
     this.editor.values['label'] = this.editor.values['name'];
     this.editor.values['admissions_per_ticket'] = ({ 'Couples Admission':2, 'Group of 4':4, 'Table of 8':8, 'Table of 10':10 } as Record<string,number>)[type] || 1;
   }
-  raffleBundleValidation(rows: Values[] = this.rows('ticket_levels')): string {
-    return raffleBundleError(rows.map(row => ({
-      bundle_id: row['bundle_id'], name: row['name'],
-      entries_per_bundle: Number(row['quantity']), price: Number(row['price']),
-      available: row['available'] !== false,
-    })));
+  readonly raffleBundleFields = { text: 'name', value: 'bundle_id' };
+  readonly rafflePrizeFields = { text: 'name', value: 'prize_id' };
+  get availableRaffleBundles(): Values[] { return this.rows('ticket_levels').filter(row => row['available'] !== false); }
+  allocations(row: Values): Values[] { return Array.isArray(row['included_raffle_bundles']) ? row['included_raffle_bundles'] : []; }
+  addRaffleAllocation(): void {
+    if (!this.editor || this.busy) return;
+    this.editor.values['included_raffle_bundles'] = [...this.allocations(this.editor.values), { bundle_id: '', prize_id: '', bundle_quantity: 1 }];
+  }
+  removeRaffleAllocation(index: number): void {
+    if (this.editor && !this.busy) this.editor.values['included_raffle_bundles'] = this.allocations(this.editor.values).filter((_, i) => i !== index);
+  }
+  raffleAllocationText(line: Values): string {
+    const bundle = this.rows('ticket_levels').find(row => row['bundle_id'] === line['bundle_id']);
+    const prize = this.rows('prizes').find(row => row['prize_id'] === line['prize_id']);
+    return (bundle?.['name'] || 'Unavailable bundle') + ' × ' + line['bundle_quantity'] + ' · ' +
+      (Number(bundle?.['quantity'] || 0) * Number(line['bundle_quantity'])) + ' entries · ' +
+      (line['prize_id'] ? prize?.['name'] || 'Unavailable prize' : 'Entire raffle');
+  }
+  rafflePlanError(plan: Values = this.values): string {
+    if (this.channel !== 'raffle') return '';
+    const bundles: Values[] = plan['ticket_levels'] || [];
+    const error = raffleBundleError(bundles.map(row => ({ bundle_id: row['bundle_id'], name: row['name'],
+      entries_per_bundle: Number(row['quantity']), price: Number(row['price']), available: row['available'] !== false })));
+    if (error) return error;
+    for (const sponsor of plan['sponsorships'] || []) {
+      const keys = new Set<string>();
+      let entries = 0;
+      for (const line of this.allocations(sponsor)) {
+        const bundle = bundles.find(row => row['bundle_id'] === line['bundle_id'] && row['available'] !== false);
+        const key = (line['prize_id'] || '') + ':' + line['bundle_id'];
+        const prizeValid = plan['drawing_level'] === 'prize'
+          ? (plan['prizes'] || []).some((prize: Values) => prize['prize_id'] === line['prize_id']) : !line['prize_id'];
+        if (!bundle || !prizeValid || keys.has(key) || !Number.isSafeInteger(line['bundle_quantity']) || line['bundle_quantity'] < 1)
+          return 'Check sponsorship raffle allocations: select an available bundle, a whole quantity, and a prize only for prize-level drawings. Remove duplicate allocations.';
+        keys.add(key);
+        entries += Number(bundle['quantity']) * line['bundle_quantity'];
+      }
+      if (entries > 10000) return 'A sponsorship package cannot include more than 10,000 raffle entries.';
+    }
+    return '';
   }
   cancelEditor(): void {
     this.editor = null;
@@ -552,13 +586,6 @@ export class RaffleAuctionJourneyComponent implements OnChanges {
       }
       if (!values['is_recurring']) values['recurrence_rule'] = null;
     }
-    if (this.channel === 'raffle' && key === 'ticket_levels') {
-      values['bundle_id'] ||= crypto.randomUUID();
-      const candidate = index === null ? [...this.rows(key), values]
-        : this.rows(key).map((row, i) => i === index ? values : row);
-      const error = this.raffleBundleValidation(candidate);
-      if (error) { this.error = error; return; }
-    }
     if (this.channel === 'raffle' && key === 'ticket_levels' && index !== null) {
       const previous = this.rows(key)[index];
       const oldPrice = Number(previous['price']);
@@ -583,6 +610,14 @@ export class RaffleAuctionJourneyComponent implements OnChanges {
       this.cancelEditor();
       this.refreshEditedDraft();
       return;
+    }
+    if (this.channel === 'raffle') {
+      if (key === 'ticket_levels') values['bundle_id'] ||= crypto.randomUUID();
+      const candidate = clone(this.values);
+      if (!key) Object.assign(candidate, clone(values));
+      else candidate[key] = index === null ? [...this.rows(key), clone(values)] : this.rows(key).map((row, i) => i === index ? clone(values) : row);
+      const validation = this.rafflePlanError(candidate);
+      if (validation) { this.error = validation; return; }
     }
     if (!key) this.values = clone(values);
     else if (index === null) this.values[key] = [...this.rows(key), clone(values)];
@@ -610,23 +645,12 @@ export class RaffleAuctionJourneyComponent implements OnChanges {
     if (frequency === 'onetime') this.scheduleValues['recurrence_rule'] = null;
     this.scheduleChanged();
   }
-  private normalizeEndDates(): void {
-    for (const key of ['end_date', 'event_end_datetime', 'recurrence_end_date', 'recurring_end_datetime']) {
-      if (key in this.values && !parseDate(this.values[key])) this.values[key] = null;
-    }
-  }
-
   submit(action: Values): void {
-    this.normalizeEndDates();
     if (this.imageBlocksAction(action)) return;
     if (this.busy || action['disabled']) return;
     if (this.editor || this.prizeEditing) {
       this.error = 'Update or cancel the open editor before continuing.';
       return;
-    }
-    if (this.channel === 'raffle') {
-      const error = this.raffleBundleValidation();
-      if (error) { this.error = error; return; }
     }
     let type = String(action['action_type'] || action['actionType'] || action['type'] || '');
     if (!type) {
@@ -694,6 +718,8 @@ export class RaffleAuctionJourneyComponent implements OnChanges {
         }
       }
     }
+    const raffleError = this.rafflePlanError();
+    if (raffleError) { this.error = raffleError; return; }
     this.error = '';
     this.action.emit({
       ...action,

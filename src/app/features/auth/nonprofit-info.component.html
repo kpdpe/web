@@ -4,7 +4,7 @@
     <h1>Tell Us About Your <span class="light-text">Nonprofit</span></h1>
   </div>
 </section>
-<section class="contact-form-section nonprofit-info-workspace">
+<section class="contact-form-section">
   <div class="container-new">
     <div class="row">
       <div class="col-lg-5 col-md-5 col-sm-12 col-12 nonprofit-introduction">
@@ -27,10 +27,10 @@
           [attr.aria-busy]="isSubmitting() || isLoading()"
         >
           @if (isLoading()) {
-            <p role="status" class="nonprofit-onboarding-status">Loading organization types…</p>
+            <p role="status">Loading organization types…</p>
           }
           @if (isSubmitting()) {
-            <p role="status" class="nonprofit-onboarding-status">Preparing your organization profile and secure onboarding…</p>
+            <p role="status">Preparing your organization profile and secure onboarding…</p>
           }
           @if (errorMessage()) {
             <p role="alert" class="e-error">{{ errorMessage() }}</p>
@@ -57,14 +57,13 @@
           <div class="row mt-3 d-flex justify-content-center">
             <div class="col-lg-10 col-md-10 col-sm-10 col-12 nonprofit-field">
               <label for="cause_statement"><strong>Mission / Purpose*</strong></label>
-              <div class="platform-purpose-voice nonprofit-purpose-voice">
-                <ejs-textbox
-                  id="cause_statement"
-                  cssClass="platform-purpose-editor"
-                  formControlName="causeStatement"
-                  [multiline]="true"
-                  [htmlAttributes]="{ rows: '2', maxlength: '500' }"
-                  [readonly]="isSubmitting()"
+              <div class="platform-purpose-voice"><ejs-textbox
+                id="cause_statement"
+                cssClass="platform-purpose-editor"
+                formControlName="causeStatement"
+                [multiline]="true"
+                [htmlAttributes]="{ rows: '3', maxlength: '500' }"
+                [readonly]="isSubmitting()"
                 [placeholder]="'Describe your nonprofit’s mission (minimum ' + purposeMinimum + ' words).'"
               /><app-speech-to-text [control]="form.controls.causeStatement" [maxLength]="500" [disabled]="isSubmitting()" /></div>
               <div
@@ -97,12 +96,12 @@
               <button
                 ejs-button
                 type="submit"
-                class="btn custom-btn submitRequestBtn pinkBtn w-100 onboarding-continue platform-action-secondary"
+                class="btn custom-btn submitRequestBtn pinkBtn w-100 onboarding-continue"
                 [attr.aria-busy]="isSubmitting()"
                 [disabled]="
                   form.invalid || isSubmitting() || isLoading() || !organizationTypes().length
                 "
-               iconCss="bi bi-arrow-right">
+              >
                 @if (isSubmitting()) {
                   <span class="onboarding-progress-spinner" aria-hidden="true"></span>
                   <span>Preparing…</span>

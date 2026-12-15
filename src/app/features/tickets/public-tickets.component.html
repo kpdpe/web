@@ -10,11 +10,11 @@
       @if (!orderId) {
         <ejs-textbox placeholder="Ticket holder email" type="email" [(ngModel)]="email" [enabled]="!busy()" aria-label="Ticket holder email"></ejs-textbox>
       }
-      <button ejs-button cssClass="e-primary platform-action-secondary" [disabled]="busy()" (click)="requestAccess()" iconCss="bi bi-send">Email me an access link</button>
+      <button ejs-button cssClass="e-primary" [disabled]="busy()" (click)="requestAccess()">Email me an access link</button>
     </section>
   }
   @if (hasAccess()) {
-    <button ejs-button [disabled]="busy()" (click)="load()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">Refresh tickets</button>
+    <button ejs-button [disabled]="busy()" (click)="load()">Refresh tickets</button>
     @for (order of orders(); track order.order_id) {
       <section class="platform-panel public-ticket-order" [attr.aria-label]="'Order ' + order.order_number">
         <h2>{{ order.event?.name || 'Ticket order' }}</h2>
@@ -31,7 +31,7 @@
               <dt>Remaining</dt><dd>{{ package.remaining_admissions }}</dd>
             </dl>
             @if (package.remaining_admissions === 0) { <p>All admissions claimed.</p> }
-            <button ejs-button [disabled]="busy() || !package.claimable || !!pending" (click)="selectPackage(package)" iconCss="bi bi-send" class="platform-action-secondary">Claim / Send Admissions</button>
+            <button ejs-button [disabled]="busy() || !package.claimable || !!pending" (click)="selectPackage(package)">Claim / Send Admissions</button>
           </section>
         }
         @if (order.tickets.length) {
@@ -42,7 +42,7 @@
                 <h4>{{ ticket.ticket_type }}</h4>
                 <p>{{ ticket.event_name }} · {{ ticket.holder }} · {{ ticket.email }}</p>
                 <p>{{ status(ticket.status) }}</p>
-                @if (ticket.can_resend) { <button ejs-button [disabled]="busy()" (click)="resend(ticket.ticket_id)" iconCss="bi bi-send" class="platform-action-secondary">Resend Ticket</button> }
+                @if (ticket.can_resend) { <button ejs-button [disabled]="busy()" (click)="resend(ticket.ticket_id)">Resend Ticket</button> }
               </article>
             }
           </div>
@@ -50,7 +50,7 @@
       </section>
     }
     @if (!busy() && !orders().length && !error()) { <p>No tickets were found for this link.</p> }
-    @if (nextCursor()) { <button ejs-button [disabled]="busy()" (click)="load(nextCursor())" iconCss="bi bi-shop" class="platform-action-secondary">Load more orders</button> }
+    @if (nextCursor()) { <button ejs-button [disabled]="busy()" (click)="load(nextCursor())">Load more orders</button> }
   }
   @if (selected) {
     <section class="platform-panel public-ticket-claim" aria-labelledby="claim-title">
@@ -67,12 +67,12 @@
             <ejs-textbox placeholder="Guest name" [attr.aria-label]="'Guest ' + (index + 1) + ' name'" [(ngModel)]="recipient.name" [enabled]="!busy() && !pending"></ejs-textbox>
             <ejs-textbox placeholder="Email" type="email" [attr.aria-label]="'Guest ' + (index + 1) + ' email'" [(ngModel)]="recipient.email" [enabled]="!busy() && !pending"></ejs-textbox>
             <ejs-numerictextbox [attr.aria-label]="'Guest ' + (index + 1) + ' ticket quantity'" [min]="1" [max]="50" [decimals]="0" format="n0" [(ngModel)]="recipient.quantity" [enabled]="!busy() && !pending"></ejs-numerictextbox>
-            <button ejs-button [disabled]="busy() || !!pending || recipients.length === 1" (click)="recipients.splice(index, 1)" [attr.aria-label]="'Remove guest ' + (index + 1)" iconCss="bi bi-trash2" class="platform-action-stop">Remove</button>
+            <button ejs-button [disabled]="busy() || !!pending || recipients.length === 1" (click)="recipients.splice(index, 1)" [attr.aria-label]="'Remove guest ' + (index + 1)">Remove</button>
           </div>
         }
-        <button ejs-button [disabled]="busy() || !!pending || recipients.length >= 40" (click)="recipients.push({ name: '', email: '', quantity: 1 })" iconCss="bi bi-plus-lg" class="platform-action-forward">Add guest</button>
+        <button ejs-button [disabled]="busy() || !!pending || recipients.length >= 40" (click)="recipients.push({ name: '', email: '', quantity: 1 })">Add guest</button>
       }
-      <button ejs-button cssClass="e-primary platform-action-forward" [disabled]="busy()" (click)="send()" iconCss="bi bi-arrow-clockwise">{{ pending ? 'Retry sending these tickets' : 'Send ' + total() + ' tickets' }}</button>
+      <button ejs-button cssClass="e-primary" [disabled]="busy()" (click)="send()">{{ pending ? 'Retry sending these tickets' : 'Send ' + total() + ' tickets' }}</button>
     </section>
   }
 </main>

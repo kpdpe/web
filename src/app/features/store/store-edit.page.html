@@ -62,8 +62,9 @@
               ejs-button
               [routerLink]="supportContext ? ['/operations/stores/support'] : supportRoute('/store')"
               [queryParams]="supportContext ? { organization: supportContext.value.organization.organization_id, record: supportContext.value.record?.record_id, type: 'store' } : null"
-              class="ga-back-button btn custom-btn lightBtn py-2 me-lg-3 me-md-3 me-sm-3 me-0 mb-3 align-self-center platform-action-back"
-               iconCss="bi bi-arrow-left">Go Back</a>
+              class="ga-back-button btn custom-btn lightBtn py-2 me-lg-3 me-md-3 me-sm-3 me-0 mb-3 align-self-center"
+              >Go Back</a
+            >
           </div>
         </div>
       </div>
@@ -83,7 +84,7 @@
           <section class="tab-pane fade show active px-lg-3 px-md-3 px-sm-0 px-0">
             <div class="profile-settings">
               @if (section() === 'information') {
-              @if (!storeId && !supportContext?.creationChannel) {
+              @if (!storeId) {
                 <app-channel-guided-creation channel="store" (expertChange)="guidedExpert.set($event)" />
               }
               @if (storeId || guidedExpert()) {
@@ -198,18 +199,18 @@
                         <button
                           ejs-button
                           type="button"
-                          class="btn custom-btn greenBtn py-2 me-2 platform-action-forward"
+                          class="btn custom-btn greenBtn py-2 me-2"
                           [disabled]="saving() || !loaded() || (storeId && !itemsLoaded())"
                           (click)="saveStore()"
-                         iconCss="bi bi-save">
+                        >
                           {{ saving() ? 'Saving store…' : 'Save Store' }}
                         </button>
                         <button
                           ejs-button
                           type="button"
-                          class="btn custom-btn pinkBtn py-2 platform-action-stop"
+                          class="btn custom-btn pinkBtn py-2"
                           (click)="cancel()"
-                         iconCss="bi bi-x-lg">
+                        >
                           Cancel
                         </button>
                       </div>
@@ -222,9 +223,9 @@
             </div>
             @if (storeId && section() === 'information') {
             <h2>Store Items</h2>
-            <a ejs-button [routerLink]="supportRoute(['/store', storeId, 'item', 'add'])" iconCss="bi bi-plus-lg" class="platform-action-forward">Add Store Item</a>
+            <a ejs-button [routerLink]="supportRoute(['/store', storeId, 'item', 'add'])">Add Store Item</a>
             @if (storeOpen()) {
-            <a ejs-button [href]="storeUrl()" target="_blank" rel="noopener" iconCss="bi bi-shop" class="platform-action-primary">Go To Store Page</a>
+            <a ejs-button [href]="storeUrl()" target="_blank" rel="noopener">Go To Store Page</a>
             }
             <ejs-grid [dataSource]="items()" [allowPaging]="true" [allowSorting]="true"
               ><e-columns>
@@ -249,13 +250,14 @@
                       ejs-button
                       [routerLink]="supportRoute(['/store', storeId, 'item', 'edit', item.storefront_item_id])"
                       aria-label="Edit store item"
-                       class="platform-action-secondary"><i class="bi bi-pencil-square"></i> Edit</a>
+                      ><i class="bi bi-pencil-square"></i> Edit</a
+                    >
                     <button
                       ejs-button
                       type="button"
                       (click)="deleteItem(item)"
                       aria-label="Delete store item"
-                     class="platform-action-stop">
+                    >
                       <i class="bi bi-trash2"></i> Delete
                     </button>
                   </ng-template></e-column
@@ -286,11 +288,11 @@
                 <div class="store-import-actions">
                   <button
                     ejs-button
-                    class="store-import-submit platform-action-secondary"
+                    class="store-import-submit"
                     type="button"
                     [disabled]="importing() || !selectedImportIds().length"
                     (click)="importSelectedItems()"
-                   iconCss="bi bi-box-arrow-in-down">
+                  >
                     {{ importing() ? 'Importing…' : 'Import' }}
                   </button>
                 </div>

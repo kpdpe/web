@@ -53,5 +53,4 @@ export class TeamsComponent {
   @Output() readonly editRequested = new EventEmitter<CampaignTeam>();
   @Output() readonly deleteRequested = new EventEmitter<CampaignTeam>();
   @Output() readonly openRequested = new EventEmitter<CampaignTeam>();
-  @Output() readonly manageMembersSaveRequested = new EventEmitter<void>();
 }

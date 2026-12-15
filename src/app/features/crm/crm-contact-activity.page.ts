@@ -1,5 +1,6 @@
 import { appEnvironment } from '../../core/config/app-environment';
 import { CRM_SUPPORT_CONTEXT } from '../../core/auth/crm-support-context';
+import { MarketingNavigationComponent } from '../marketing/marketing-navigation.component';
 import { CrmFeedbackComponent } from './crm-feedback.component';
 import { stringValue } from '../../shared/forms/value-conversion';
 import { CONTACT_GROUP_COLUMNS, GridColumn } from './crm-grid-columns';
@@ -29,9 +30,9 @@ import { CrmService, arrayFromApi, crmId } from './crm.service';
 type ActivityType = 'groups' | 'notes' | 'pledges' | 'documents' | 'payments';
 
 @Component({
-  host: { 'data-crm-error-scope': '' },
   selector: 'app-crm-contact-activity-page',
-  imports: [CrmFeedbackComponent,
+  imports: [MarketingNavigationComponent,
+    CrmFeedbackComponent,
     CrmGuideComponent,
     AccountWorkspaceHeaderComponent,
     TextBoxModule,
@@ -296,7 +297,7 @@ export class CrmContactActivityPage implements OnInit {
 
   async deleteRecord(row: Record<string, unknown>): Promise<void> {
     if (this.deletingRecord()) return;
-    if (!(await confirmAction('Delete this CRM record?', { cssClass: 'platform-dialog-accent-header' }))) return;
+    if (!(await confirmAction('Delete this CRM record?'))) return;
     const orgId = this.organizationId();
     const contactId = this.contactId();
     const type = this.activityType();

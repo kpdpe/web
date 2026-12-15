@@ -1,4 +1,3 @@
-import { CrmFieldErrorDirective } from '../../shared/forms/crm-field-error.directive';
 import { Component, EventEmitter, Input, OnInit, Output, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -15,9 +14,8 @@ interface SmsTriggerRule { enabled: boolean; template_name: string; body: string
 interface SmsTriggerOption { id: string; name: string; supported: boolean; unavailable_reason: string; }
 
 @Component({
-  host: { 'data-crm-error-scope': '' },
   selector: 'app-sms-triggers',
-  imports: [CrmFieldErrorDirective, FormsModule, ButtonModule, MultiSelectModule, DropDownListModule, TextBoxModule],
+  imports: [FormsModule, ButtonModule, MultiSelectModule, DropDownListModule, TextBoxModule],
   templateUrl: './sms-triggers.component.html',
   styleUrl: './sms-triggers.component.css',
 })

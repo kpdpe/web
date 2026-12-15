@@ -519,17 +519,4 @@ describe('Spreadsheet campaign workflow fixes', () => {
     expect(page.generatedDonationTiers).toEqual([{ amount: 90, frequency: 'onetime' }]);
   });
 
-
-  it('sends null dates when the target timeframe is disabled', () => {
-    page.ngOnInit();
-    page.campaignId.set('existing-campaign');
-    page.campaignForm.patchValue({ name: 'Campaign', tagline: 'Help our community', description: 'Campaign story',
-      campaign_ai_input: 'Provide food for families in our community who need nutritious meals every day',
-      has_target_goal: false, goal_amount: 0, has_target_timeframe: false, start_date: null, end_date: null });
-    service.updateCampaign.mockReturnValue(of({ success: true }));
-    page.saveCampaign(true);
-    expect(service.updateCampaign).toHaveBeenCalledWith(expect.anything(), 'existing-campaign',
-      expect.objectContaining({ start_date: null, end_date: null }));
-  });
-
 });

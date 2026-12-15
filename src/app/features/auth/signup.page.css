@@ -82,6 +82,19 @@
 .password-toggle {
   flex: 0 0 40px;
 }
+.password-rules {
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  color: #a22132;
+  margin: 12px 0 0;
+}
+.password-rules li {
+  margin: 5px 0;
+}
+.password-rules .rule-met {
+  color: #087947;
+}
 .signup-codes {
   display: flex;
   flex-wrap: wrap;

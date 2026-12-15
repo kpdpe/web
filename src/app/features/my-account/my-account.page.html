@@ -4,7 +4,7 @@
   <section class="features-hero-section purple-block-background">
     <article class="container-new topheader-feature-relative">
       <div class="row">
-        <div class="col-12 align-self-center">
+        <div class="col-lg-6 col-md-6 col-sm-6 col-12 align-self-center">
           <div class="features-content position-relative">
             <h1 class="banner-title mb-4 text-white">
               {{ pageTitle() }}
@@ -22,24 +22,43 @@
             </nav>
           </div>
         </div>
+        <div class="col-lg-6 col-md-6 col-sm-6 col-12 align-self-center">
+          <div
+            class="fetaures-side-hero-image text-end position-relative d-flex justify-content-end"
+          >
+            <div class="button-video-icon-box d-flex flex-wrap flex-column align-items-center">
+              <img
+                src="/assets/management-console/profile-avatar.svg"
+                alt=""
+                aria-hidden="true"
+                class="img-fluid topFeatures-icon-images w-100 campaign-guide-image my-account-guide-image"
+              />
+              <span class="web-guide-me platform-guide-trigger" aria-hidden="true"
+                ><span class="web-guide-camera"></span> Guide Me</span
+              >
+            </div>
+          </div>
+        </div>
       </div>
     </article>
   </section>
 
   <section class="terms-sections-list web-campaign-list-section">
     <article class="container-new">
+      
         <div class="data-entries-store-lists">
           <div class="action-buttons-top-table">
             <div class="table-top-btns d-flex justify-content-end flex-wrap">
               <a
                 ejs-button
                 [routerLink]="accountHome()"
-                class="ga-back-button btn custom-btn lightBtn py-2 me-lg-3 me-md-3 me-sm-3 me-0 mb-3 platform-action-back"
-                 iconCss="bi bi-arrow-left">Go Back</a>
+                class="ga-back-button btn custom-btn lightBtn py-2 me-lg-3 me-md-3 me-sm-3 me-0 mb-3"
+                >Go Back</a
+              >
             </div>
           </div>
         </div>
-      @if (statusMessage() && !composeOpen()) {
+      @if (statusMessage()) {
         <p class="home-config-status" [ngClass]="statusType()">
           {{ statusMessage() }}
         </p>
@@ -59,7 +78,7 @@
               <button
                 ejs-button
                 type="button"
-                class="web-campaign-menu-item platform-action-secondary"
+                class="web-campaign-menu-item"
                 [ngClass]="{ active: activeTab() === item.id }"
                 (click)="goTo(item)"
               >
@@ -92,28 +111,9 @@
                         class="account-form-grid"
                         (ngSubmit)="saveProfile()"
                       >
-                        <div
-                          class="account-avatar-uploader platform-image-control"
-                          [class.platform-image-preview-only]="profileImagePreview()"
-                        >
+                        <div class="account-avatar-uploader">
                           @if (profileImagePreview()) {
-                            <img
-                              class="profile-preview"
-                              [src]="profileImagePreview()"
-                              alt="Profile image preview"
-                            />
-                            <button
-                              ejs-button
-                              type="button"
-                              class="platform-image-delete"
-                              title="Remove profile image"
-                              aria-label="Remove profile image"
-                              [disabled]="loading()"
-                              (keydown)="$event.stopPropagation()"
-                              (click)="$event.stopPropagation(); removeProfileImage()"
-                            >
-                              <i class="bi bi-trash2" aria-hidden="true"></i>
-                            </button>
+                            <img [src]="profileImagePreview()" alt="Profile" />
                           } @else {
                             <img
                               src="/assets/home-page-configuration/upload_img.svg"
@@ -122,18 +122,15 @@
                               aria-hidden="true"
                             />
                           }
-                          @if (!profileImagePreview()) {
-                            <ejs-uploader
-                              [autoUpload]="false"
-                              [multiple]="false"
-                              [showFileList]="false"
-                              [enabled]="!loading()"
-                              allowedExtensions=".jpg,.jpeg,.png,.gif,.bmp,.webp,.svg"
-                              (selected)="selectProfileImage($event)"
-                              [htmlAttributes]="{ 'aria-label': 'Upload profile image' }"
-                            />
-                            <p>Upload image or Drag image here</p>
-                          }
+                          <ejs-uploader
+                            [autoUpload]="false"
+                            [multiple]="false"
+                            [showFileList]="false"
+                            allowedExtensions=".jpg,.jpeg,.png,.gif,.bmp,.webp,.svg"
+                            (selected)="selectProfileImage($event)"
+                            [htmlAttributes]="{ 'aria-label': 'Upload profile image' }"
+                          />
+                          <p>Upload image or Drag image here</p>
                         </div>
                         <label
                           >Username<ejs-textbox
@@ -216,7 +213,6 @@
                             cssClass="e-outline"
                             formControlName="state"
                             [dataSource]="states"
-                            [fields]="stateFields"
                             placeholder="Select State"
                           ></ejs-dropdownlist
                         ></label>
@@ -224,18 +220,18 @@
                           <button
                             ejs-button
                             type="submit"
-                            class="btn custom-btn addstoreBtn py-2 account-save-profile platform-action-forward"
+                            class="btn custom-btn addstoreBtn py-2 account-save-profile"
                             [disabled]="loading()"
-                           iconCss="bi bi-save">
+                          >
                             Save Profile
                           </button>
                           <button
                             ejs-button
                             type="button"
-                            class="btn custom-btn lightBtn py-2 platform-action-stop"
+                            class="btn custom-btn lightBtn py-2"
                             (click)="cancelProfile()"
                             [disabled]="loading()"
-                           iconCss="bi bi-x-lg">
+                          >
                             Cancel
                           </button>
                         </div>
@@ -252,69 +248,9 @@
                       </div>
                       <form
                         [formGroup]="organizationForm"
-                        class="account-form-grid organization-profile-form"
-                        autocomplete="off"
+                        class="account-form-grid"
                         (ngSubmit)="saveOrganizationProfile()"
                       >
-                        <div class="organization-profile-account-id">
-                          <span>Account ID :</span>
-                          <strong>{{ organizationAccountId() }}</strong>
-                        </div>
-                        <label
-                          >Organization Name<ejs-textbox
-                            formControlName="organizationName"
-                            placeholder="Organization Name"
-                          ></ejs-textbox
-                        ></label>
-                        <label
-                          >Description<ejs-textbox
-                            [multiline]="true"
-                            formControlName="description"
-                            placeholder="Describe your organization"
-                          ></ejs-textbox
-                        ></label>
-                        <div class="organization-profile-logo-field">
-                          <span class="organization-profile-field-label">Logo</span>
-                          <div class="platform-image-control">
-                            <button
-                              ejs-button
-                              type="button"
-                              class="organization-profile-logo-preview platform-action-secondary"
-                              aria-label="Upload or replace organization logo"
-                              [disabled]="loading() || organizationLogoReading()"
-                              (click)="organizationLogoPicker.click()"
-                            >
-                              @if (organizationLogoPreview()) {
-                                <img
-                                  [src]="organizationLogoPreview()"
-                                  alt="Organization logo preview"
-                                />
-                              } @else {
-                                <span>Choose an organization logo</span>
-                              }
-                            </button>
-                            @if (organizationLogoPreview()) {
-                              <button
-                                ejs-button
-                                type="button"
-                                class="platform-image-delete"
-                                title="Remove organization logo"
-                                aria-label="Remove organization logo"
-                                [disabled]="loading() || organizationLogoReading()"
-                                (keydown)="$event.stopPropagation()"
-                                (click)="$event.stopPropagation(); removeOrganizationLogo()"
-                              >
-                                <i class="bi bi-trash2" aria-hidden="true"></i>
-                              </button>
-                            }
-                          </div>
-                          <app-file-picker
-                            #organizationLogoPicker
-                            accept=".jpg,.jpeg,.bmp,.gif,.png"
-                            hidden
-                            (selected)="selectOrganizationLogo($event)"
-                          ></app-file-picker>
-                        </div>
                         <label
                           >EIN<ejs-textbox
                             formControlName="ein"
@@ -322,49 +258,27 @@
                             readonly="true"
                           ></ejs-textbox
                         ></label>
-                        <div class="organization-profile-readonly-field">
-                          <span class="organization-profile-field-label">Created On</span>
-                          <span class="organization-profile-readonly-control">{{
-                            organizationCreatedOn()
-                          }}</span>
-                        </div>
                         <label
                           >Public URL<ejs-textbox
                             formControlName="url"
                             placeholder="Organization URL"
                           ></ejs-textbox
                         ></label>
-                        <div class="organization-profile-readonly-field">
-                          <span class="organization-profile-field-label">Email</span>
-                          <div
-                            class="organization-profile-readonly-control"
-                            role="textbox"
-                            aria-label="Email"
-                            aria-readonly="true"
-                          >
-                            {{ organizationForm.controls.email.value }}
-                          </div>
-                        </div>
+                        <label
+                          >Email<ejs-textbox
+                            formControlName="email"
+                            placeholder="Email"
+                            readonly="true"
+                          ></ejs-textbox
+                        ></label>
                         <label
                           >Phone<ejs-textbox
                             formControlName="phone"
                             placeholder="(999) 999-9999"
                             (input)="formatOrganizationPhone()"
-                            [attr.aria-invalid]="
-                              organizationForm.controls.phone.touched &&
-                              organizationForm.controls.phone.hasError('pattern')
-                            "
-                          ></ejs-textbox>
-                        @if (
-                          organizationForm.controls.phone.touched &&
-                          organizationForm.controls.phone.hasError('pattern')
-                        ) {
-                          <small class="e-error" role="alert">
-                            Enter a valid 10-digit phone number.
-                          </small>
-                        }
-                        </label>
-                        <label
+                          ></ejs-textbox
+                        ></label>
+                        <label class="span-2"
                           >Address<ejs-textbox
                             formControlName="address"
                             placeholder="Street Address"
@@ -377,25 +291,10 @@
                           >State<ejs-dropdownlist
                             formControlName="state"
                             [dataSource]="states"
-                            [fields]="stateFields"
                             placeholder="Select State"
-                            (change)="onOrganizationStateChange($event.value)"
                           ></ejs-dropdownlist
                         ></label>
-                        <label
-                          >Incorporation Date<ejs-datepicker
-                            formControlName="incorporationDate"
-                            format="MM/dd/yyyy"
-                            placeholder="Select incorporation date"
-                          ></ejs-datepicker
-                        ></label>
-                        <label
-                          >Registration Type<ejs-textbox
-                            formControlName="registrationType"
-                            placeholder="Registration Type"
-                          ></ejs-textbox
-                        ></label>
-                        <label
+                        <label class="span-2"
                           >Organization Type<ejs-multiselect
                             formControlName="organizationTypes"
                             [dataSource]="organizationTypes()"
@@ -403,27 +302,26 @@
                             placeholder="Select Organization Type"
                           ></ejs-multiselect
                         ></label>
-                        <label>Time Zone
+                        <label class="span-2">Time Zone
                           <ejs-dropdownlist formControlName="timeZone" [dataSource]="timeZones"
                             [allowFiltering]="true" placeholder="Select organization time zone"></ejs-dropdownlist>
                           <small>Times use this time zone. If none is available, times are shown in UTC.</small>
                         </label>
-                        <div class="account-form-actions organization-profile-span-3">
+                        <div class="account-form-actions span-2">
                           <button
                             ejs-button
                             type="submit"
-                            class="btn custom-btn addstoreBtn py-2 platform-action-forward"
-                            [disabled]="loading() || organizationLogoReading()"
-                           iconCss="bi bi-save">
+                            class="btn custom-btn addstoreBtn py-2"
+                            [disabled]="loading()"
+                          >
                             Save Organization
                           </button>
                           <button
                             ejs-button
                             type="button"
-                            class="btn custom-btn lightBtn py-2 platform-action-stop"
-                            [disabled]="loading() || organizationLogoReading()"
-                            (click)="cancelOrganizationChanges()"
-                           iconCss="bi bi-x-lg">
+                            class="btn custom-btn lightBtn py-2"
+                            (click)="loadProfile()"
+                          >
                             Cancel
                           </button>
                         </div>
@@ -445,36 +343,38 @@
                           (ngSubmit)="changePassword()"
                         >
                           <label
-                            >Current Password<app-password-field label="current password">
-                              <ejs-textbox
-                                cssClass="e-outline"
-                                formControlName="currentPassword"
-                                type="password"
-                                placeholder="Current Password"
-                              ></ejs-textbox
-                            >
-                            </app-password-field>
-                            </label>
+                            >Current Password<ejs-textbox
+                              cssClass="e-outline"
+                              formControlName="currentPassword"
+                              type="password"
+                              placeholder="Current Password"
+                            ></ejs-textbox
+                          ></label>
                           <label
-                            >New Password<app-password-field label="new password">
-                              <ejs-textbox
-                                cssClass="e-outline"
-                                formControlName="newPassword"
-                                type="password"
-                                placeholder="New Password"
-                                [htmlAttributes]="{ 'aria-describedby': 'password-requirements' }"
-                              ></ejs-textbox
-                            >
-                            </app-password-field></label>
-                          <app-password-requirements requirementsId="password-requirements" [password]="passwordForm.controls.newPassword.value"></app-password-requirements>
+                            >New Password<ejs-textbox
+                              cssClass="e-outline"
+                              formControlName="newPassword"
+                              type="password"
+                              placeholder="New Password"
+                            ></ejs-textbox
+                          ></label>
                           <div class="security-card-action">
+                            <div class="account-helper" id="password-requirements">
+                              <strong>New password requirements</strong>
+                              <ul>
+                                <li>At least 8 characters</li>
+                                <li>At least one uppercase letter and one lowercase letter</li>
+                                <li>At least one number</li>
+                                <li>At least one special character: $ &#64; ^ ! % * ? &amp;</li>
+                              </ul>
+                            </div>
                             <button
                               ejs-button
                               type="submit"
-                              class="btn custom-btn addstoreBtn py-2 platform-action-secondary"
+                              class="btn custom-btn addstoreBtn py-2"
                               [disabled]="loading()"
                               aria-describedby="password-requirements"
-                             iconCss="bi bi-pencil-square">
+                            >
                               Change Password
                             </button>
                           </div>
@@ -517,10 +417,10 @@
                             <button
                               ejs-button
                               type="button"
-                              class="btn custom-btn lightBtn py-2 platform-action-forward"
+                              class="btn custom-btn lightBtn py-2"
                               [disabled]="loading()"
                               (click)="sendMfaCode()"
-                             iconCss="bi bi-send">
+                            >
                               Send Code
                             </button>
                           }
@@ -540,10 +440,10 @@
                             <button
                               ejs-button
                               type="button"
-                              class="btn custom-btn addstoreBtn py-2 platform-action-secondary"
+                              class="btn custom-btn addstoreBtn py-2"
                               [disabled]="loading()"
                               (click)="verifyMfaCode()"
-                             iconCss="bi bi-shield-check">
+                            >
                               Verify MFA
                             </button>
                           </div>
@@ -562,37 +462,23 @@
                           <button
                             ejs-button
                             type="button"
-                            class="btn custom-btn lightBtn py-2 platform-action-secondary"
+                            class="btn custom-btn lightBtn py-2"
                             (click)="openCompose()"
-                           iconCss="bi bi-send">
+                          >
                             Compose
                           </button>
                           <button
                             ejs-button
                             type="button"
-                            class="btn custom-btn dangerBtn py-2 platform-action-stop"
+                            class="btn custom-btn dangerBtn py-2"
                             (click)="deleteAllMessages()"
-                           iconCss="bi bi-trash2">
+                          >
                             Delete All
                           </button>
                         </div>
                       </div>
-                      <div class="table-top-btns d-flex justify-content-start flex-wrap">
-                        <label class="campaign-search web-search-box"
-                          ><ejs-textbox
-                            class="searchtext"
-                            type="text"
-                            placeholder="Search..."
-                            [htmlAttributes]="{ 'aria-label': 'Search messages' }"
-                            [showClearButton]="true"
-                            (input)="messageGrid?.search(inputValue($any($event.event)))"
-                          ></ejs-textbox
-                          ><span aria-hidden="true"></span
-                        ></label>
-                      </div>
                       <div class="table-responsive table-shield-box">
                         <ejs-grid
-                          #messageGrid
                           #platformDateGrid1
                           [sortSettings]="{
                             columns: [{ field: 'message_datetime_str', direction: 'Descending' }],
@@ -652,7 +538,7 @@
                                     title="Delete Message"
                                     aria-label="Delete Message"
                                     (click)="deleteMessage(data)"
-                                   class="platform-grid-icon-action platform-action-stop">
+                                  >
                                     <i class="bi bi-trash2" aria-hidden="true"></i>
                                   </button>
                                 </div>
@@ -674,28 +560,14 @@
                         <div>
                           <p class="eyebrow-title">Payment Activity</p>
                           <h2>Banking Activities</h2>
-                          @if (isOrganization() && subscription()) {
-                            <p class="account-helper">
-                              Payment Source: <strong>{{ defaultPaymentSource() }}</strong>
-                            </p>
-                          }
                         </div>
-                        <a
-                          ejs-button
-                          [routerLink]="paymentSourceRoute()"
-                          [queryParams]="paymentSourceQueryParams()"
-                          class="btn custom-btn py-2 platform-action-forward"
-                          iconCss="bi bi-credit-card"
-                        >
-                          Change Payment Source
-                        </a>
                       </div>
                       <form [formGroup]="bankingFilterForm" class="account-filter-bar">
                         <label
                           >Year<ejs-dropdownlist
                             formControlName="year"
                             [dataSource]="years"
-                            (change)="onBankingYearChange($any($event))"
+                            (change)="loadBankingActivities()"
                           ></ejs-dropdownlist
                         ></label>
                         <label
@@ -703,18 +575,10 @@
                             formControlName="month"
                             [dataSource]="months"
                             [fields]="monthFields"
-                            (change)="onBankingMonthChange($any($event))"
+                            (change)="loadBankingActivities()"
                           ></ejs-dropdownlist
                         ></label>
                       </form>
-                      <div class="table-top-btns d-flex justify-content-start flex-wrap">
-                        <app-search
-                          [searchModel]="bankingSearch"
-                          (searchModelChange)="bankingSearch = $event"
-                          [grid]="platformDateGrid2"
-                          [showSearchButton]="true"
-                        ></app-search>
-                      </div>
                       <div class="table-responsive table-shield-box">
                         <ejs-grid
                           #platformDateGrid2
@@ -787,9 +651,9 @@
                         <button
                           ejs-button
                           type="button"
-                          class="btn custom-btn dangerBtn py-2 platform-action-stop"
+                          class="btn custom-btn dangerBtn py-2"
                           (click)="cancelSubscription()"
-                         iconCss="bi bi-x-lg">
+                        >
                           Cancel Subscription
                         </button>
                       </div>
@@ -800,21 +664,17 @@
                         <div>
                           <span>Billing Cycle</span><strong>{{ subscriptionCycle() }}</strong>
                         </div>
-                        <div class="account-metric-payment">
-                          <span>Default Payment</span>
-                          <strong>{{ defaultPaymentSource() }}</strong>
-                          <a ejs-button routerLink="/paymentsources"
-                            [queryParams]="{ returnToSubscription: 'true' }"
-                            class="btn custom-btn py-2 platform-action-forward" iconCss="bi bi-plus-lg">Add payment source / Change payment method</a>
+                        <div>
+                          <span>Default Payment</span><strong>{{ defaultPaymentSource() }}</strong>
                         </div>
                       </div>
                       <div class="table-responsive table-shield-box">
                         <ejs-grid
-                          class="campaign-sync-grid subscription-addons-grid table table-striped table-bordered"
+                          class="campaign-sync-grid table table-striped table-bordered"
                           [dataSource]="subscriptionAddons()"
-                          [allowPaging]="subscriptionAddons().length > 0"
+                          [allowPaging]="true"
                           [allowSorting]="true"
-                          [pageSettings]="subscriptionAddonsPageSettings"
+                          [pageSettings]="pageSettings"
                         >
                           <e-columns>
                             <e-column
@@ -859,9 +719,9 @@
                             <button
                               ejs-button
                               type="button"
-                              class="btn custom-btn greenBtn py-2 platform-action-secondary"
+                              class="btn custom-btn greenBtn py-2"
                               (click)="authorizeSocial(platform)"
-                             iconCss="bi bi-plug">
+                            >
                               Connect
                             </button>
                           </div>
@@ -906,12 +766,6 @@
           placeholder="Recipient account name"
         ></ejs-textbox
       ></label>
-      @if (messageFromName()) {
-        <div class="compose-from" aria-label="Message sender">
-          <span>From:</span>
-          <span>{{ messageFromName() }}</span>
-        </div>
-      }
       <label
         >Subject<ejs-textbox
           cssClass="e-outline"
@@ -933,7 +787,7 @@
           ejs-button
           type="submit"
           [disabled]="loading()"
-          cssClass="compose-send platform-action-forward"
+          cssClass="compose-send"
           iconCss="bi bi-send"
           [isPrimary]="true"
         >
@@ -943,9 +797,9 @@
           ejs-button
           type="button"
           [disabled]="loading()"
-          cssClass="compose-cancel platform-action-stop"
+          cssClass="compose-cancel"
           (click)="composeOpen.set(false)"
-         iconCss="bi bi-x-lg">
+        >
           Cancel
         </button>
       </div>

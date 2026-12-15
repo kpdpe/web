@@ -7,14 +7,15 @@
       page, QR code, and supporter outreach—all in one guided experience.
     </p>
     <div class="button-row hero-actions">
-      <a routerLink="/register" [queryParams]="query.queryParams()" class="button button-green platform-action-forward"
+      <a routerLink="/register" [queryParams]="query.queryParams()" class="button button-green"
         >Start Fundraising Free <i class="bi bi-arrow-right" aria-hidden="true"></i
       ></a>
       <a
         routerLink="/nonprofit-spotlight"
         [queryParams]="query.queryParams()"
-        class="button secondary platform-action-secondary"
-        ><i class="bi bi-eye" aria-hidden="true"></i> See a Real Example</a>
+        class="button secondary"
+        >See a Real Example</a
+      >
     </div>
     <ul class="trust-list" aria-label="Reasons to start">
       <li><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Free forever</li>
@@ -92,7 +93,7 @@
         type="button"
         (click)="selectBenefit(selectedBenefit - 1)"
         aria-label="Previous benefit"
-       class="platform-action-secondary">
+      >
         ←
       </button>
       <div class="benefit-choices" role="group" aria-label="Choose a benefit">
@@ -101,19 +102,21 @@
           type="button"
           (click)="selectBenefit(0)"
           [attr.aria-pressed]="selectedBenefit === 0"
-         iconCss="bi bi-rocket-takeoff" class="platform-action-secondary">
-          Launch faster</button><button
+        >
+          Launch faster</button
+        ><button
           ejs-button
           type="button"
           (click)="selectBenefit(1)"
           [attr.aria-pressed]="selectedBenefit === 1"
-         iconCss="bi bi-arrow-right-circle" class="platform-action-secondary">
-          Start free</button><button
+        >
+          Start free</button
+        ><button
           ejs-button
           type="button"
           (click)="selectBenefit(2)"
           [attr.aria-pressed]="selectedBenefit === 2"
-         iconCss="bi bi-plug" class="platform-action-secondary">
+        >
           Connect tools
         </button>
       </div>
@@ -122,7 +125,7 @@
         type="button"
         (click)="selectBenefit(selectedBenefit + 1)"
         aria-label="Next benefit"
-       class="platform-action-secondary">
+      >
         →
       </button>
     </div>
@@ -266,7 +269,7 @@
         Turn a fundraising idea into a clear plan, giving page, and supporter outreach—even if your
         organization is established and your fundraising program is new.
       </p>
-      <button ejs-button type="button" class="maturity-benefit-toggle platform-action-secondary"
+      <button ejs-button type="button" class="maturity-benefit-toggle"
           [attr.aria-expanded]="expandedStages['getting-started']" aria-controls="getting-started-benefits"
           (click)="expandedStages['getting-started'] = !expandedStages['getting-started']">
           Build your fundraising foundation {{ expandedStages['getting-started'] ? '−' : '+' }}
@@ -289,7 +292,7 @@
         Build repeatable campaigns, organize supporter relationships, and coordinate outreach so you
         can build on what works.
       </p>
-      <button ejs-button type="button" class="maturity-benefit-toggle platform-action-secondary"
+      <button ejs-button type="button" class="maturity-benefit-toggle"
           [attr.aria-expanded]="expandedStages['growing-fundraising']" aria-controls="growing-fundraising-benefits"
           (click)="expandedStages['growing-fundraising'] = !expandedStages['growing-fundraising']">
           Strengthen supporter engagement {{ expandedStages['growing-fundraising'] ? '−' : '+' }}
@@ -312,7 +315,7 @@
         Connect fundraising activities, payments, and reporting as your program becomes more
         complex. Spend less time reconciling separate tools.
       </p>
-      <button ejs-button type="button" class="maturity-benefit-toggle platform-action-secondary"
+      <button ejs-button type="button" class="maturity-benefit-toggle"
           [attr.aria-expanded]="expandedStages['scaling-operations']" aria-controls="scaling-operations-benefits"
           (click)="expandedStages['scaling-operations'] = !expandedStages['scaling-operations']">
           Connect your fundraising operations {{ expandedStages['scaling-operations'] ? '−' : '+' }}
@@ -350,11 +353,9 @@
       </article>
     }
   </div>
-  <div class="pricing-home-cta">
-    <a routerLink="/pricing" [queryParams]="query.queryParams()" fragment="pricing-introduction" class="inline-link">
-      See complete pricing <i class="bi bi-arrow-right" aria-hidden="true"></i>
-    </a>
-  </div>
+  <a routerLink="/pricing" [queryParams]="query.queryParams()" class="inline-link"
+    >See complete pricing <i class="bi bi-arrow-right" aria-hidden="true"></i
+  ></a>
 </section>
 
 <section class="home-final" aria-labelledby="final-title">
@@ -365,7 +366,9 @@
     practical fundraising experience your team can review and launch.
   </p>
   <div class="button-row">
-    <a routerLink="/register" [queryParams]="query.queryParams()" class="button button-green platform-action-forward"
-      ><i class="bi bi-heart" aria-hidden="true"></i> Start Fundraising Free</a><a href="https://calendly.com/gogiveanywhere-sales/support-call" target="_blank" rel="noopener noreferrer" class="button secondary platform-action-primary"><i class="bi bi-calendar-event" aria-hidden="true"></i> Request a Demo</a>
+    <a routerLink="/register" [queryParams]="query.queryParams()" class="button button-green"
+      >Start Fundraising Free</a
+    ><a href="https://calendly.com/gogiveanywhere-sales/support-call" target="_blank" rel="noopener noreferrer" class="button secondary">Request a Demo</a
+    >
   </div>
 </section>

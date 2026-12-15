@@ -1,48 +1,37 @@
-import { organizationDay } from '../../shared/ui/organization-date';
-import { apiDate } from '../../shared/forms/api-date';
-import type { ContactActivitySummary } from '../crm/crm-contact-activity';
 export type SummaryRow = Record<string, unknown>;
 export const revenueChannels = ['event', 'store', 'raffle', 'auction', 'class'];
 const palette = ['#087cff', '#36ce82', '#ffbc3c', '#f047c8', '#9850ed'];
-export function organizationSummary(rows: readonly SummaryRow[], contacts: readonly SummaryRow[], days: number, now = new Date(), zone = 'UTC', contactSummary?: ContactActivitySummary | null) {
+export function organizationSummary(rows: readonly SummaryRow[], contacts: readonly SummaryRow[], days: number, now = new Date()) {
   const end = now.getTime();
-  const today = organizationDay(now.toISOString(), zone);
-  const startDate = new Date(today + 'T00:00:00Z');
-  startDate.setUTCDate(startDate.getUTCDate() - days + 1);
-  const start = startDate.toISOString().slice(0, 10);
-  const previousDate = new Date(startDate);
-  previousDate.setUTCDate(previousDate.getUTCDate() - days);
-  const previousStart = previousDate.toISOString().slice(0, 10);
-  const inCurrent = (date: Date, day: string) => Number.isFinite(+date) && day >= start && day <= today && +date <= end;
-  const inPrevious = (date: Date, day: string) => Number.isFinite(+date) && day >= previousStart && day < start;
+  const startDate = new Date(now); startDate.setHours(0, 0, 0, 0); startDate.setDate(startDate.getDate() - days + 1);
+  const start = startDate.getTime();
+  const previousDate = new Date(startDate); previousDate.setDate(previousDate.getDate() - days);
   const transactions = rows.flatMap(row => {
-    const date = apiDate(row['transactiondate']);
+    const date = new Date(String(row['transactiondate'] ?? ''));
     const amount = Number(row['giveamount']);
     if (!Number.isFinite(date.getTime()) || !Number.isFinite(amount) || amount <= 0) return [];
     const channel = String(row['channel'] ?? '').trim().toLowerCase();
-    return [{ date, day: organizationDay(String(row['transactiondate']), zone), amount, channel, donor: String(row['giveremail'] ?? '').trim().toLowerCase(),
+    return [{ date, amount, channel, donor: String(row['giveremail'] ?? '').trim().toLowerCase(),
       name: String(row['givername'] || 'Anonymous donor'), campaign: String(row['campaign'] || ''),
       isChannel: revenueChannels.includes(channel), raw: row }];
   });
-  const current = transactions.filter(t => inCurrent(t.date, t.day));
-  const previous = transactions.filter(t => inPrevious(t.date, t.day));
-  const validContacts = (contactSummary?.recent ?? contacts).flatMap(c => {
-    const date = apiDate(c['create_date']);
-    return Number.isFinite(+date) ? [{date, day: organizationDay(String(c['create_date']), zone), name: String(c['name'] || [c['first_name'], c['last_name']].filter(Boolean).join(' ') || c['email'] || 'New contact')}] : [];
+  const current = transactions.filter(t => +t.date >= start && +t.date <= end);
+  const previous = transactions.filter(t => +t.date >= +previousDate && +t.date < start);
+  const validContacts = contacts.flatMap(c => {
+    const date = new Date(String(c['create_date'] ?? ''));
+    return Number.isFinite(+date) ? [{date, name: String(c['name'] || [c['first_name'], c['last_name']].filter(Boolean).join(' ') || c['email'] || 'New contact')}] : [];
   });
   const metrics = (entries: typeof current) => ({
     donations: entries.filter(t => !t.isChannel).reduce((s,t) => s+t.amount,0),
     donors: new Set(entries.filter(t => !t.isChannel && t.donor).map(t => t.donor)).size,
     revenue: entries.filter(t => t.isChannel).reduce((s,t) => s+t.amount,0),
   });
-  const countContacts = (from: string, to: string) => contactSummary
-    ? contactSummary.daily_counts.filter(row => row.day >= from && row.day <= to).reduce((sum, row) => sum + row.count, 0)
-    : validContacts.filter(c => c.day >= from && c.day <= to && +c.date <= end).length;
-  const values = {...metrics(current), contacts: countContacts(start, today)};
+  const values = {...metrics(current), contacts: validContacts.filter(c => +c.date >= start && +c.date <= end).length};
   // Use the report's actual fee amounts across every channel, not reference rates
   // or the coverage flag. Signed adjustments are retained when present in this report.
   const feeRows = rows.filter(row => {
-    return inCurrent(apiDate(row['transactiondate']), organizationDay(String(row['transactiondate']), zone));
+    const date = new Date(String(row['transactiondate'] ?? '')).getTime();
+    return date >= start && date <= end;
   });
   const amountOrNull = (value: unknown): number | null => {
     if (typeof value !== 'number' && typeof value !== 'string') return null;
@@ -97,21 +86,21 @@ export function organizationSummary(rows: readonly SummaryRow[], contacts: reado
   const feeCoveragePercent = feesAvailable && !hasNoTransactionVolume
     ? grossFees! > 0 ? Math.min(100, Math.max(0, feesSaved! / grossFees! * 100)) : 0
     : null;
-  const previousEnd = new Date(startDate); previousEnd.setUTCDate(previousEnd.getUTCDate() - 1);
-  const before = {...metrics(previous), contacts: countContacts(previousStart, previousEnd.toISOString().slice(0, 10))};
+  const before = {...metrics(previous), contacts: validContacts.filter(c => +c.date >= +previousDate && +c.date < start).length};
   const comparison = (key: keyof typeof values) => before[key] > 0 ? Math.round((values[key]-before[key])*100/before[key]) : null;
   const channels = revenueChannels.map((channel, index) => ({ name: channel === 'event' ? 'Events' : channel[0].toUpperCase()+channel.slice(1),
     amount: current.filter(t => t.channel === channel).reduce((s,t) => s+t.amount,0), color: palette[index] }))
     .map(channel => ({...channel, percent: values.revenue ? channel.amount * 100 / values.revenue : 0}));
   const trend = Array.from({length: days}, (_,i) => {
-    const date = new Date(startDate); date.setUTCDate(date.getUTCDate()+i);
-    const day = date.toISOString().slice(0,10);
-    return {label: date.toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric'}), amount: current.filter(t => t.day === day).reduce((s,t)=>s+t.amount,0)};
+    const date = new Date(startDate); date.setDate(date.getDate()+i);
+    const next = new Date(date); next.setDate(next.getDate()+1);
+    return {label: date.toLocaleDateString('en-US',{month:'short',day:'numeric'}), amount: current.filter(t => +t.date >= +date && +t.date < +next).reduce((s,t)=>s+t.amount,0)};
   });
   const recent = [
     ...current.map(t => ({date:t.date, title:t.isChannel ? `${t.channel[0].toUpperCase()+t.channel.slice(1)} payment received` : 'New donation received', detail:`$${t.amount.toFixed(2)} from ${t.name}`, icon:t.isChannel ? '▱' : '♥'})),
-    ...validContacts.filter(c => inCurrent(c.date, c.day)).map(c => ({date:c.date,title:'New contact added',detail:c.name,icon:'♟'})),
+    ...validContacts.filter(c => +c.date >= start && +c.date <= end).map(c => ({date:c.date,title:'New contact added',detail:c.name,icon:'♟'})),
   ].sort((a,b)=>+b.date-+a.date).slice(0,5);
   return {feesSaved, effectiveCost, feeCoveragePercent, originalVolume, grossFees, netFees, hasNoTransactionVolume, values, comparison, channels, trend, recent, hasRevenue: current.length>0,
-    contactDatesAvailable: contactSummary ? contactSummary.invalid_date_count === 0 && contactSummary.time_zone === zone : !contacts.length || validContacts.length === contacts.length};
+    contactDatesAvailable: !contacts.length || validContacts.length === contacts.length};
 }
+

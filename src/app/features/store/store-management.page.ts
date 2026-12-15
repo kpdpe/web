@@ -1,4 +1,3 @@
-import { isSystemStoreAttribute } from './store.service';
 import { channelSupportNavigation } from '../../core/auth/channel-support-navigation';
 import { CAMPAIGN_EDITOR_CONTEXT } from '../../core/auth/campaign-editor-context';
 import { CampaignSupportBannerComponent } from '../../core/auth/campaign-support-banner.component';
@@ -16,7 +15,7 @@ import { PLATFORM_ICONS } from '../../shared/ui/platform-icons';
 import { organizationIdFor } from '../../core/auth/auth-session.service';
 import { AccountWorkspaceHeaderComponent } from '../../shared/layout/account-workspace-header.component';
 
-import { Location, NgClass } from '@angular/common';
+import { NgClass } from '@angular/common';
 import { Component, OnInit, ViewChild, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ButtonModule } from '@syncfusion/ej2-angular-buttons';
@@ -72,7 +71,6 @@ interface StoreMenuItem {
   styleUrl: './store-management.page.css',
 })
 export class StoreManagementPage implements OnInit {
-  readonly isSystemAttribute = isSystemStoreAttribute;
   readonly supportContext = inject(CAMPAIGN_EDITOR_CONTEXT, { optional: true });
   readonly supportRoute = channelSupportNavigation();
   readonly compareGridDates = compareGridDates;
@@ -85,15 +83,6 @@ export class StoreManagementPage implements OnInit {
   private readonly router = inject(Router);
 
   readonly activeTab = signal<StoreTab>('stores');
-  private readonly savedAction = this.router.getCurrentNavigation?.()?.extras.state?.['attributeSaved']
-    ?? (inject(Location).getState() as { attributeSaved?: unknown } | null)?.attributeSaved;
-  readonly saveSuccess = signal(
-    this.savedAction === 'updated'
-      ? 'Attribute updated successfully.'
-      : this.savedAction === 'created'
-        ? 'Attribute saved successfully.'
-        : '',
-  );
   readonly statusMessage = signal('');
   readonly statusType = signal<'info' | 'error' | 'success'>('info');
   readonly stores = signal<readonly Storefront[]>([]);
@@ -104,8 +93,6 @@ export class StoreManagementPage implements OnInit {
   readonly selectedInventoryItem = signal<(StoreItem & { attributesText?: string }) | null>(null);
   readonly inventoryRows = signal<readonly Record<string, unknown>[]>([]);
   readonly pageSettings = { pageSize: 20, pageSizes: [20, 50, 100, 200] };
-  readonly inventoryLoading = signal(false);
-  readonly inventoryLoaded = signal(false);
   readonly inventorySaving = signal(false);
   readonly scopedStoreId = this.route.snapshot.paramMap.get('storeid') || '';
 
@@ -212,7 +199,6 @@ export class StoreManagementPage implements OnInit {
   }
 
   async deleteAttribute(attribute: StoreAttribute): Promise<void> {
-    if (isSystemStoreAttribute(attribute)) return;
     const organizationId = this.organizationId();
     const attributeId = this.attributeId(attribute);
     if (!organizationId || !attributeId) return;
@@ -221,11 +207,8 @@ export class StoreManagementPage implements OnInit {
       message: 'Delete this store attribute?',
       request: () =>
         this.storeService.deleteOrganizationStoreAttribute(organizationId, attributeId),
-      status: (type, message) => {
-        if (type === 'success') this.saveSuccess.set('');
-        this.setStatus(type, message);
-      },
-      reload: () => this.loadAttributes(true),
+      status: (type, message) => this.setStatus(type, message),
+      reload: () => this.loadAttributes(),
       success: 'Store attribute deleted successfully.',
       failure: 'Unable to delete store attribute.',
       current: () => session === this.sessions.session(),
@@ -241,7 +224,7 @@ export class StoreManagementPage implements OnInit {
       message: 'Delete this promo code?',
       request: () => this.storeService.deleteOrganizationPromoCode(organizationId, promoCodeId),
       status: (type, message) => this.setStatus(type, message),
-      reload: () => this.loadPromoCodes(true),
+      reload: () => this.loadPromoCodes(),
       success: 'Promo code deleted successfully.',
       failure: 'Unable to delete promo code.',
       current: () => session === this.sessions.session(),
@@ -256,86 +239,49 @@ export class StoreManagementPage implements OnInit {
       return;
     }
     this.selectedInventoryItem.set(item);
-    this.inventoryRows.set([]);
-    this.inventoryLoaded.set(false);
-    this.inventoryLoading.set(true);
     this.setStatus('info', 'Loading inventory...');
-    this.storeService
-      .getOrganizationStoresItemInventoryData(organizationId, itemId)
-      .pipe(finalize(() => this.inventoryLoading.set(false)))
-      .subscribe({
-        next: (response) => {
-          this.inventoryRows.set(
-            arrayFromApi<Record<string, unknown>>(
-              response,
-              'inventory_field_items',
-              'storeItemInventoryDataList',
-              'inventory',
-              'items',
-            ),
-          );
-          this.inventoryLoaded.set(true);
-          this.setStatus('info', this.inventoryRows().length ? '' : 'No inventory rows to display.');
-        },
-        error: (error: unknown) =>
-          this.setStatus('error', errorMessage(error, 'Unable to load inventory.')),
-      });
+    this.storeService.getOrganizationStoresItemInventoryData(organizationId, itemId).subscribe({
+      next: (response) => {
+        this.inventoryRows.set(
+          arrayFromApi<Record<string, unknown>>(
+            response,
+            'inventory_field_items',
+            'storeItemInventoryDataList',
+            'inventory',
+            'items',
+          ),
+        );
+        this.setStatus('info', this.inventoryRows().length ? '' : 'No inventory rows to display.');
+      },
+      error: (error: unknown) =>
+        this.setStatus('error', errorMessage(error, 'Unable to load inventory.')),
+    });
   }
 
   closeInventory(): void {
     this.selectedInventoryItem.set(null);
     this.inventoryRows.set([]);
-    this.inventoryLoaded.set(false);
   }
 
   setInventoryNumber(
     row: Record<string, unknown>,
-    field: 'threshold' | 'number_on_hand',
+    field: string,
     event: { value?: number | string },
   ): void {
     const value = Number(event.value ?? 0);
-    if (!Number.isFinite(value)) return;
-
-    const rows = this.inventoryRows();
-    const rowIndex = rows.indexOf(row);
-    const rowKeyValues = row['key_values'];
-    const matchingRowIndex =
-      rowIndex >= 0
-        ? rowIndex
-        : Array.isArray(rowKeyValues)
-          ? rows.findIndex(
-              (inventoryRow) =>
-                JSON.stringify(inventoryRow['key_values']) === JSON.stringify(rowKeyValues),
-            )
-          : rows.length === 1
-            ? 0
-            : -1;
-    if (matchingRowIndex < 0) {
-      this.setStatus('error', 'Unable to identify the inventory row. Reopen the item and try again.');
-      return;
-    }
-
-    this.inventoryRows.set(
-      rows.map((inventoryRow, index) =>
-        index === matchingRowIndex ? { ...inventoryRow, [field]: value } : inventoryRow,
-      ),
-    );
+    row[field] = Number.isFinite(value) ? value : 0;
   }
 
   saveInventory(): void {
     if (this.inventorySaving()) return;
-    if (this.inventoryLoading() || !this.inventoryLoaded()) {
-      this.setStatus('error', 'Wait for inventory to finish loading before saving.');
-      return;
-    }
     if (
       this.inventoryRows().some((row) =>
         ['threshold', 'number_on_hand'].some(
-          (key) => !Number.isInteger(Number(row[key])) || Number(row[key]) < 0,
+          (key) => !Number.isFinite(Number(row[key])) || Number(row[key]) < 0,
         ),
       )
     ) {
-      this.setStatus('error', 'Inventory quantities and thresholds must be nonnegative whole numbers.');
+      this.setStatus('error', 'Inventory quantities and thresholds must be nonnegative numbers.');
       return;
     }
     const organizationId = this.organizationId();
@@ -346,19 +292,12 @@ export class StoreManagementPage implements OnInit {
       return;
     }
     this.inventorySaving.set(true);
-    const session = this.sessions.session();
     this.storeService
       .updateOrganizationStoresItemInventoryData(organizationId, itemId, {
         account_id: organizationId,
-        ...(session?.accountType.toLowerCase() === 'staff'
-          ? { owner_account_id: organizationId }
-          : {}),
+        owner_account_id: organizationId,
         storefront_item_id: itemId,
-        inventory_field_items: this.inventoryRows().map((row) => ({
-          ...row,
-          threshold: Number(row['threshold']),
-          number_on_hand: Number(row['number_on_hand']),
-        })),
+        inventory_field_items: this.inventoryRows(),
       })
       .pipe(finalize(() => this.inventorySaving.set(false)))
       .subscribe({
@@ -432,6 +371,11 @@ export class StoreManagementPage implements OnInit {
     return stringValue(row['attributes'] ?? row['attribute'] ?? row['name']);
   }
 
+  numberValue(value: unknown): number {
+    const parsed = Number(value ?? 0);
+    return Number.isFinite(parsed) ? parsed : 0;
+  }
+
   private tabFromRoute(): StoreTab {
     const configured = this.route.snapshot.data['storeTab'];
     if (
@@ -469,14 +413,12 @@ export class StoreManagementPage implements OnInit {
       this.setStatus('error', 'No organization context is available.');
       return;
     }
-    if (this.activeTab() === 'stores') this.setStatus('info', 'Loading stores...');
+    this.setStatus('info', 'Loading stores...');
     loadRecords({
       request: () => this.storeService.getOrganizationStores(organizationId),
       rows: this.stores,
       map: (response) => arrayFromApi<Storefront>(response, 'stores', 'storeList', 'storefronts'),
-      status: (type, message) => {
-        if (this.activeTab() === 'stores') this.setStatus(type, message);
-      },
+      status: (type, message) => this.setStatus(type, message),
       message: () =>
         this.stores().length || this.activeTab() !== 'stores' ? '' : 'No records to display',
       failure: 'Unable to load stores.',
@@ -523,13 +465,13 @@ export class StoreManagementPage implements OnInit {
     });
   }
 
-  private loadAttributes(preserveStatus = false): void {
+  private loadAttributes(): void {
     const organizationId = this.organizationId();
     if (!organizationId) {
       this.setStatus('error', 'No organization context is available.');
       return;
     }
-    if (!preserveStatus) this.setStatus('info', 'Loading attributes...');
+    this.setStatus('info', 'Loading attributes...');
     loadRecords({
       request: () => this.storeService.getOrganizationStoreAttributes(organizationId),
       rows: this.attributes,
@@ -541,7 +483,7 @@ export class StoreManagementPage implements OnInit {
           'storeitemattributes',
         ),
       status: (type, message) => this.setStatus(type, message),
-      message: preserveStatus ? undefined : () => (this.attributes().length ? '' : 'No records to display'),
+      message: () => (this.attributes().length ? '' : 'No records to display'),
       failure: 'Unable to load store attributes.',
       current: () => organizationId === this.organizationId(),
     });
@@ -566,19 +508,19 @@ export class StoreManagementPage implements OnInit {
     });
   }
 
-  private loadPromoCodes(preserveStatus = false): void {
+  private loadPromoCodes(): void {
     const organizationId = this.organizationId();
     if (!organizationId) {
       this.setStatus('error', 'No organization context is available.');
       return;
     }
-    if (!preserveStatus) this.setStatus('info', 'Loading promo codes...');
+    this.setStatus('info', 'Loading promo codes...');
     loadRecords({
       request: () => this.storeService.getOrganizationPromoCodes(organizationId),
       rows: this.promoCodes,
       map: (response) => promoCodeRows<StorePromoCode>(response, 'store'),
       status: (type, message) => this.setStatus(type, message),
-      message: preserveStatus ? undefined : () => (this.promoCodes().length ? '' : 'No records to display'),
+      message: () => (this.promoCodes().length ? '' : 'No records to display'),
       failure: 'Unable to load promo codes.',
       current: () => organizationId === this.organizationId(),
     });

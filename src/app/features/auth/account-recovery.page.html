@@ -37,31 +37,21 @@
         ></ejs-textbox
       ></label>
       <label
-        >New password<app-password-field label="new password">
-          <ejs-textbox
-            formControlName="password"
-            type="password"
-            autocomplete="new-password"
-            placeholder="New password"
-            [htmlAttributes]="{ 'aria-describedby': 'reset-password-rules' }"
-          ></ejs-textbox
-        >
-        </app-password-field></label>
-      <app-password-requirements requirementsId="reset-password-rules" [password]="form.controls.password.value"></app-password-requirements>
+        >New password<ejs-textbox
+          formControlName="password"
+          type="password"
+          autocomplete="new-password"
+          placeholder="New password"
+        ></ejs-textbox
+      ></label>
       <label
-        >Confirm new password<app-password-field label="confirm new password">
-          <ejs-textbox [htmlAttributes]="{ 'aria-describedby': 'reset-confirm-password-rules' }"
-            formControlName="confirmPassword"
-            type="password"
-            autocomplete="new-password"
-            placeholder="Confirm new password"
-          ></ejs-textbox
-        >
-        </app-password-field>
-        <app-password-requirements
-          requirementsId="reset-confirm-password-rules"
-          [password]="form.controls.confirmPassword.value"
-        /></label>
+        >Confirm new password<ejs-textbox
+          formControlName="confirmPassword"
+          type="password"
+          autocomplete="new-password"
+          placeholder="Confirm new password"
+        ></ejs-textbox
+      ></label>
     }
 
     @if (errorMessage) {
@@ -71,7 +61,7 @@
       <p class="form-success">{{ successMessage }}</p>
     }
 
-    <button ejs-button class="button platform-action-forward" type="submit" [disabled]="isSubmitting" iconCss="bi bi-check2-circle">
+    <button ejs-button class="button" type="submit" [disabled]="isSubmitting">
       {{ isSubmitting ? 'Submitting...' : submitLabel }}
     </button>
     <div class="auth-secondary-links"><a routerLink="/login">Return to login</a></div>

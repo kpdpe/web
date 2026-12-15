@@ -26,10 +26,10 @@
                 <button
                   ejs-button
                   type="button"
-                  class="btn custom-btn verfiyBtnEPIN platform-action-secondary"
+                  class="btn custom-btn verfiyBtnEPIN"
                   [disabled]="busy()"
                   (click)="correctEin()"
-                 iconCss="bi bi-pencil-square">
+                >
                   Correct EIN
                 </button>
               </div>
@@ -47,20 +47,14 @@
                 <p class="epinInfo">If this is a newly created organization</p>
                 <form [formGroup]="form" (ngSubmit)="continueNewOrganization()">
                   <p>Re-enter your password to continue. We do not store signup passwords.</p>
-                  <app-password-field label="signup password">
-                    <ejs-textbox
-                      type="password"
-                      formControlName="password"
-                      placeholder="Signup password"
-                      [htmlAttributes]="{ 'aria-describedby': 'signup-reentry-password-rules',
-                        'aria-label': 'Signup password',
-                        autocomplete: 'new-password',
-                      }"
-                    />
-                  </app-password-field>
-                  <app-password-requirements
-                    requirementsId="signup-reentry-password-rules"
-                    [password]="form.controls.password.value"
+                  <ejs-textbox
+                    type="password"
+                    formControlName="password"
+                    placeholder="Signup password"
+                    [htmlAttributes]="{
+                      'aria-label': 'Signup password',
+                      autocomplete: 'new-password',
+                    }"
                   />
                   @if (form.controls.password.touched && form.controls.password.invalid) {
                     <p class="e-error">Enter your password of at least 8 characters.</p>
@@ -68,9 +62,9 @@
                   <button
                     ejs-button
                     type="submit"
-                    class="btn custom-btn anotherEpinOption platform-action-forward"
+                    class="btn custom-btn anotherEpinOption"
                     [disabled]="busy() || accountCreated() || !draft"
-                   iconCss="bi bi-arrow-right">
+                  >
                     Continue as a new organization
                   </button>
                 </form>

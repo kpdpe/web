@@ -41,7 +41,7 @@
             <button
               ejs-button
               type="button"
-              class="web-campaign-menu-item platform-action-secondary"
+              class="web-campaign-menu-item"
               [class.active]="selectedSection() === 'marketing-emails'"
               [attr.aria-current]="selectedSection() === 'marketing-emails' ? 'page' : null"
               (click)="selectedSection.set('marketing-emails')"
@@ -52,7 +52,7 @@
             <button
               ejs-button
               type="button"
-              class="web-campaign-menu-item platform-action-secondary"
+              class="web-campaign-menu-item"
               [class.active]="selectedSection() === 'resource-center'"
               [attr.aria-current]="selectedSection() === 'resource-center' ? 'page' : null"
               (click)="selectedSection.set('resource-center')"
@@ -65,7 +65,7 @@
               <span>Resource Center</span>
             </button>
             <div class="web-menu-section-heading">Promotion</div>
-            <button ejs-button type="button" class="web-campaign-menu-item platform-action-secondary"
+            <button ejs-button type="button" class="web-campaign-menu-item"
               [class.active]="selectedSection() === 'promo-codes'"
               [attr.aria-current]="selectedSection() === 'promo-codes' ? 'page' : null"
               (click)="selectedSection.set('promo-codes')">
@@ -75,7 +75,7 @@
             <button
               ejs-button
               type="button"
-              class="web-campaign-menu-item platform-action-secondary"
+              class="web-campaign-menu-item"
               [class.active]="selectedSection() === 'promo-discounts'"
               [attr.aria-current]="selectedSection() === 'promo-discounts' ? 'page' : null"
               (click)="selectedSection.set('promo-discounts')"
@@ -88,7 +88,7 @@
             <button
               ejs-button
               type="button"
-              class="web-campaign-menu-item platform-action-secondary"
+              class="web-campaign-menu-item"
               [class.active]="selectedSection() === 'spotlight'"
               [attr.aria-current]="selectedSection() === 'spotlight' ? 'page' : null"
               (click)="selectedSection.set('spotlight')"

@@ -6,7 +6,7 @@ import { CrmSupportEditorPage } from './crm-support-editor.page';
 
 // CRM owns the screens and route parameters; Operations owns the support boundary.
 export const crmSupportRoutes: Routes = [
-  { path: 'crm', canActivate: [authGuard, platformGrowthGuard], loadComponent: () => import('./crm-support.page').then(m => m.CrmSupportPage), title: 'CRM | GiveAnywhere' },
+  { path: 'crm', canActivate: [authGuard, platformGrowthGuard], loadComponent: () => import('./crm-support.page').then(m => m.CrmSupportPage), title: 'CRM Support | GiveAnywhere' },
   ...[...crmRoutes.filter(route => !route.path?.includes('social') && route.path !== 'sms/create'), {
     path: 'activity', loadComponent: () => import('./crm-support-activity.component').then(m => m.CrmSupportActivityComponent),
   }].map(route => route.redirectTo ? {
@@ -18,6 +18,6 @@ export const crmSupportRoutes: Routes = [
     canDeactivate: [(component: CrmSupportEditorPage) => component.canLeave()],
     loadComponent: () => import('./crm-support-editor.page').then(m => m.CrmSupportEditorPage),
     data: { ...route.data, supportComponent: route.loadComponent },
-    title: 'Organization CRM | GiveAnywhere',
+    title: 'Organization CRM Support | GiveAnywhere',
   }),
 ];

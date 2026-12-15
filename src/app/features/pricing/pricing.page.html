@@ -1,5 +1,5 @@
 <div class="pricing-page pricing-approved">
-  <section id="pricing-introduction" class="pricing-introduction" aria-labelledby="pricing-title">
+  <section class="pricing-introduction" aria-labelledby="pricing-title">
     <p class="pricing-kicker">Simple, transparent pricing</p>
     <h1 id="pricing-title">Your next fundraiser starts here.</h1>
     <p class="pricing-description">
@@ -8,9 +8,9 @@
     </p>
     <div class="pricing-billing" role="group" aria-label="Billing frequency">
       <button ejs-button type="button" [attr.aria-pressed]="billingCycle === 'monthly'"
-        (click)="selectBillingCycle('monthly')" iconCss="bi bi-credit-card" class="platform-action-secondary">Monthly</button>
+        (click)="selectBillingCycle('monthly')">Monthly</button>
       <button ejs-button type="button" [attr.aria-pressed]="billingCycle === 'annually'"
-        (click)="selectBillingCycle('annually')" iconCss="bi bi-credit-card" class="platform-action-secondary">Annual <small>Lower monthly rate</small></button>
+        (click)="selectBillingCycle('annually')">Annual <small>Lower monthly rate</small></button>
     </div>
   </section>
 
@@ -28,7 +28,7 @@
           {{ plan.name === 'Start' ? 'Free forever · No subscription fee' : billingCycle === 'annually' ? plan.annualBilling : 'Billed monthly' }}
         </p>
         <a ejs-button routerLink="/signup/organizationsignup" [queryParams]="planSignupParams(plan.name)"
-          class="pricing-plan-action platform-action-forward" iconCss="bi bi-credit-card">{{ plan.name === 'Start' ? 'Start Free' : 'Choose ' + plan.name }}</a>
+          class="pricing-plan-action">{{ plan.name === 'Start' ? 'Start Free' : 'Choose ' + plan.name }}</a>
         <h3>Plan highlights</h3>
         <ul class="pricing-plan-highlights">
           @for (highlight of plan.highlights; track highlight) {
@@ -48,7 +48,7 @@
     }
   </section>
   <p class="pricing-compare-link">
-    <button ejs-button type="button" class="pricing-comparison-toggle platform-action-secondary"
+    <button ejs-button type="button" class="pricing-comparison-toggle"
       [attr.aria-expanded]="comparisonVisible" aria-controls="plan-comparison"
       (click)="comparisonVisible = !comparisonVisible">
       {{ comparisonVisible ? 'Hide plan comparison ↑' : 'Compare all plans ↓' }}
@@ -91,7 +91,7 @@
       <h2 id="pricing-help-title">Not sure where to start?</h2>
       <p>Let’s talk about your fundraising goals.</p>
     </div>
-    <a ejs-button routerLink="/contact" [queryParams]="query.merge()" class="pricing-help-action platform-action-secondary" iconCss="bi bi-chat-dots">Talk with us</a>
+    <a ejs-button routerLink="/contact" [queryParams]="query.merge()" class="pricing-help-action">Talk with us</a>
   </section>
 
   <section class="section-block add-on-section">
@@ -157,7 +157,7 @@
   </section>
   <section class="pricing-faq-section" aria-labelledby="pricing-faq-heading">
     <h2 id="pricing-faq-heading">Frequently Asked <span>Questions</span></h2>
-    <a ejs-button class="pricing-guide platform-action-secondary" href="https://resources.gogiveanywhere.com/videos/guide-me/Demystifying%20the%20Mystery%20of%20Fundraising%20Platform%20Fees.mp4" target="_blank" rel="noopener noreferrer" iconCss="bi bi-stars">Guide Me</a>
+    <a ejs-button class="pricing-guide" href="https://resources.gogiveanywhere.com/videos/guide-me/Demystifying%20the%20Mystery%20of%20Fundraising%20Platform%20Fees.mp4" target="_blank" rel="noopener noreferrer">Guide Me</a>
     @for (group of faqGroups; track group.title; let firstGroup = $first) {
       <section class="pricing-faq-group">
         <h3>{{ group.title }}</h3>

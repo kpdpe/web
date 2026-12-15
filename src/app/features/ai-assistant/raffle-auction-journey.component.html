@@ -55,7 +55,7 @@
                 <button
                   ejs-button
                   type="button"
-                  class="ai-event-edit-main platform-action-secondary"
+                  class="ai-event-edit-main"
                   [attr.aria-label]="'Edit ' + title + ' details'"
                   [title]="'Edit ' + title + ' details'"
                   [disabled]="busy || !!editor"
@@ -93,7 +93,7 @@
               <span class="ai-event-target"><i class="bi bi-bullseye" aria-hidden="true"></i></span>
               <div>
                 <small>{{ channel === 'workshop' ? 'Price per person / session' : 'Fundraising Goal' }}</small
-                ><strong>{{ (channel === 'workshop' ? rows('ticket_levels')[0]?.['price'] : values['goal_amount']) || 0 | currency: 'USD' : 'symbol' : '1.0-0' }}</strong>
+                ><strong>{{ (channel === 'workshop' ? rows('ticket_levels')[0]?.['price'] : values['goal_amount']) || 0 | currency: 'USD' : 'symbol' : '1.2-2' }}</strong>
               </div>
             </div>
           </aside>
@@ -101,7 +101,7 @@
         @if (channel === 'workshop') {
           <div class="ai-event-columns class-recommendation-details">
             <section class="ai-event-panel">
-              <header><span><i class="bi bi-calendar3" aria-hidden="true"></i></span><h4>Schedule</h4><button ejs-button type="button" class="ai-event-edit-main platform-action-secondary" aria-label="Edit schedule" title="Edit schedule" [disabled]="busy || !!editor" (click)="openEditor()"><i class="bi bi-pencil-square" aria-hidden="true"></i></button></header>
+              <header><span><i class="bi bi-calendar3" aria-hidden="true"></i></span><h4>Schedule</h4><button ejs-button type="button" class="ai-event-edit-main" aria-label="Edit schedule" title="Edit schedule" [disabled]="busy || !!editor" (click)="openEditor()"><i class="bi bi-pencil-square" aria-hidden="true"></i></button></header>
               <p><strong>{{ classSchedule }}</strong></p>
               <p>Starting {{ classStartLabel }}</p>
               <p>{{ values['duration_minutes'] }} minutes per session · {{ values['time_zone'] }}</p>
@@ -146,7 +146,7 @@
                 @if (!completed && !(channel === 'workshop' && key === 'ticket_levels' && rows(key).length)) {
                   <button ejs-button
                     type="button"
-                    class="ai-event-edit-main ai-card-add platform-action-secondary"
+                    class="ai-event-edit-main ai-card-add"
                     [disabled]="busy || !!editor || prizeEditing"
                     [attr.aria-label]="'Add to ' + collectionTitle(key)"
                     [attr.title]="'Add to ' + collectionTitle(key)"
@@ -184,11 +184,12 @@
                     <p>{{ row['description'] || row['activity'] }}</p>
                     @if (key === 'sponsorships') {
                       <small>{{ benefits(row) }}</small>
+                      @if (channel === 'raffle') { @for (line of allocations(row); track $index) { <p>{{ raffleAllocationText(line) }}</p> } }
                     }
                   </div>
                   <div class="ai-event-item-meta">
                     @if (key !== 'session_outline') {
-                      <strong>{{ row['price'] ?? row['estimated_value'] ?? 0 | currency: 'USD' : 'symbol' : '1.2-2' }}</strong>
+                      <strong>{{ row['price'] ?? row['estimated_value'] ?? 0 | currency: 'USD' : 'symbol' : (channel === 'raffle' ? '1.2-2' : '1.0-0') }}</strong>
                     }
                     @if (key === 'items') {
                       <span>Starting bid: {{ row['starting_bid'] || 0 | currency: 'USD' : 'symbol' : '1.0-0' }}</span>
@@ -202,7 +203,7 @@
                           [disabled]="busy || !!editor"
                           [attr.aria-label]="'Edit ' + (row['name'] || row['section'])"
                           (click)="openEditor(key, index)"
-                         class="platform-action-secondary">
+                        >
                           <i class="bi bi-pencil-square" aria-hidden="true"></i>
                         </button>
                         <button
@@ -211,7 +212,7 @@
                           [disabled]="busy || !!editor"
                           [attr.aria-label]="'Remove ' + (row['name'] || row['section'])"
                           (click)="remove(key, index)"
-                         class="platform-action-secondary">
+                        >
                           <i class="bi bi-trash2" aria-hidden="true"></i>
                         </button>
                       </div>
@@ -302,8 +303,8 @@
                 } @else if (channel === 'workshop' && field === 'class_type') {
                   <ejs-dropdownlist [dataSource]="classTypes" [(ngModel)]="edit.values[field]" [enabled]="!busy" />
 
-                } @else if (channel === 'raffle' && edit.key === 'ticket_levels' && field === 'price') {
-                  <ejs-numerictextbox [(ngModel)]="edit.values[field]" [min]="0.01" [decimals]="2" [validateDecimalOnType]="true" format="c2" [enabled]="!busy" />
+                } @else if (channel === 'raffle' && field === 'price') {
+                  <ejs-numerictextbox [(ngModel)]="edit.values[field]" [min]="0" [decimals]="2" [validateDecimalOnType]="true" format="c2" [enabled]="!busy" />
                 } @else if (numeric(field)) {
                   <ejs-numerictextbox [decimals]="0" [step]="1" [validateDecimalOnType]="true" format="n0"
                     [(ngModel)]="edit.values[field]"
@@ -340,6 +341,25 @@
           @if (channel === 'raffle' && edit.key === 'ticket_levels') {
             <label>Available <ejs-switch [ngModel]="edit.values['available'] !== false" (ngModelChange)="edit.values['available'] = $event" [disabled]="busy" /></label>
           }
+          @if (channel === 'raffle' && edit.key === 'sponsorships') {
+            <section class="platform-information-section">
+              <h4>Included raffle bundles</h4>
+              <p>Optional. These entries are included with each sponsorship and issued after payment.</p>
+              @for (line of allocations(edit.values); track $index; let i = $index) {
+                <div class="account-form-grid">
+                  <label>Bundle<ejs-dropdownlist [dataSource]="availableRaffleBundles" [fields]="raffleBundleFields" [(ngModel)]="line['bundle_id']" [enabled]="!busy" /></label>
+                  @if (values['drawing_level'] === 'prize') {
+                    <label>Prize<ejs-dropdownlist [dataSource]="rows('prizes')" [fields]="rafflePrizeFields" [(ngModel)]="line['prize_id']" [enabled]="!busy" /></label>
+                  }
+                  <label>Bundles per sponsorship<ejs-numerictextbox [(ngModel)]="line['bundle_quantity']" [min]="1" [decimals]="0" format="n0" [enabled]="!busy" /></label>
+                  <button ejs-button type="button" class="btn e-danger" [disabled]="busy" (click)="removeRaffleAllocation(i)" [attr.aria-label]="'Remove raffle allocation ' + (i + 1)"><i class="bi bi-trash2" aria-hidden="true"></i></button>
+                </div>
+                <p>{{ raffleAllocationText(line) }}</p>
+              }
+              @if (!availableRaffleBundles.length) { <p>Add an available Raffle Entry Bundle first, or save this sponsorship without raffle benefits.</p> }
+              <button ejs-button type="button" class="btn custom-btn" [disabled]="busy || !availableRaffleBundles.length || (values['drawing_level'] === 'prize' && !rows('prizes').length)" (click)="addRaffleAllocation()">Add raffle bundle</button>
+            </section>
+          }
           <div class="ai-action-row" [class.ai-publish-actions]="review" [class.ai-event-actions]="review">
             <button
               ejs-button
@@ -347,14 +367,14 @@
               class="btn custom-btn addstoreBtn platform-action-forward"
               [disabled]="busy || prizeEditing"
               (click)="saveEditor()"
-             iconCss="bi bi-pencil-square">
+            >
               Update</button><button
               ejs-button
               type="button"
               class="btn custom-btn lightBtn platform-action-stop"
               [disabled]="busy || prizeEditing"
               (click)="cancelEditor()"
-             iconCss="bi bi-x-lg">
+            >
               Cancel
             </button>
           </div>
@@ -367,7 +387,7 @@
         <button [class.platform-undo-action]="item['label'] === 'Undo Changes'" [class.ga-back-button]="item['action_type'] === 'back_workshop_discovery'" [class.ai-journey-forward]="isForwardJourneyAction(item)" [class.ai-create-draft]="isCreateDraftAction(item)" [class.ai-journey-loading]="busy" [attr.aria-busy]="busy" [class.ai-journey-secondary]="isSecondaryJourneyAction(item)"
           ejs-button
           type="button"
-          class="btn custom-btn ai-primary-button py-2 platform-action-back"
+          class="btn custom-btn ai-primary-button py-2"
           [disabled]="busy || prizeEditing || !!editor || item['disabled'] || imageBlocksAction(item)"
           (click)="submit(item)"
         >
@@ -383,8 +403,9 @@
           [routerLink]="
             channel === 'workshop' ? '/class' : channel === 'raffle' ? '/raffle' : '/auction'
           "
-          class="btn custom-btn addstoreBtn py-2 platform-action-primary"
-           iconCss="bi bi-arrow-right-circle">Open {{ title }} Management</a>
+          class="btn custom-btn addstoreBtn py-2"
+          >Open {{ title }} Management</a
+        >
       }
     </div>
     </div>

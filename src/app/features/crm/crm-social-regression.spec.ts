@@ -37,7 +37,7 @@ describe('CRM social regression', () => {
     expect(page.socialPosts()[0]['content']).toBe('Our event');
     const edit = page.editSocialPost(page.socialPosts()[0]); req('GET', 'social/posts/post-1?organization_id=org-1').flush({ SocialPostID: 'post-1', Content: 'Our event', Platforms: ['facebook', 'instagram'], DestinationUrl: 'https://example.org/event', MetaSocial: [{ platform: 'instagram', image_url: 'https://example.org/image.jpg' }], ResourceID: 'event-1', ScheduledPublishDateUTC: '2030-01-01T12:00:00Z' }); await edit;
     expect(page.socialForm.controls.platforms.value).toEqual(['facebook', 'instagram']); expect(page.socialForm.controls.destination_url.value).toBe('https://example.org/event'); expect(page.socialForm.controls.scheduled.value).toBe(false);
-    page.socialForm.patchValue({ content: 'Updated event' }); page.saveSocialPost(); const update = req('PUT', 'social/posts/post-1'); expect(update.request.body).toMatchObject({ resource_id: 'event-1', content: 'Updated event', status: 'draft' }); update.flush({ social_post_id: 'post-1' }); await Promise.resolve();
+    page.socialForm.patchValue({ content: 'Updated event' }); page.saveSocialPost(); const update = req('PUT', 'social/posts/post-1'); expect(update.request.body).toMatchObject({ resource_id: 'event-1', content: 'Updated event' }); update.flush({ social_post_id: 'post-1' }); await Promise.resolve();
     req('GET', 'social/connections?organization_id=org-1').flush([]); req('GET', 'social/posts?organization_id=org-1').flush([{ social_post_id: 'post-1', content: 'Updated event', platforms: ['facebook', 'instagram'] }]); expect(page.socialPosts()[0]['content']).toBe('Updated event');
   });
   it('validates whitespace and schedule before writing a draft', () => {
@@ -90,19 +90,6 @@ describe('CRM social regression', () => {
     expect(page.details()?.['error_message']).toBe('Provider failure'); expect(page.detailRows('deliveries')).toHaveLength(1);
     load = page.viewPostDetails({ social_post_id: 'post-1' }, true); req('GET', 'social/posts/post-1/analytics?organization_id=org-1').flush({ total_clicks: 12, platform_metrics: [{ platform: 'facebook', clicks: 12 }] }); await load; expect(page.details()?.['total_clicks']).toBe(12);
   });
-  it('keeps analytics post status separate from the API success envelope', async () => {
-    for (const status of ['published', 'failed', 'cancelled', 'submission_unknown']) {
-      const load = page.viewPostDetails({ social_post_id: 'post-1' }, true);
-      req('GET', 'social/posts/post-1/analytics?organization_id=org-1').flush({
-        status: 'success', social_post: { SocialPostID: 'post-1', Status: status },
-        summary: { total_deliveries: 1 }, engagement: { clicks: 3 },
-      });
-      await load;
-      expect(page.details()?.['status']).toBe(status);
-      expect(page.engagementMetrics()?.['clicks']).toBe(3);
-      expect(page.details()?.['summary']).toEqual({ total_deliveries: 1 });
-    }
-  });
   it('normalizes provider state and response aliases with Threads support', () => {
     expect(socialCallbackPlatform(btoa(JSON.stringify({ platform: 'instagram' })), '')).toBe('instagram'); expect(socialCallbackPlatform('threads', '')).toBe('threads');
     expect(normalizeSocialPost({ data: { ID: 'p', Content: 'Text', Status: ' Published ', ScheduledDateUTC: '2030-01-01' } })).toMatchObject({ id: 'p', content: 'Text', status: 'published', scheduled_date_utc: '2030-01-01' });
@@ -137,9 +124,7 @@ describe('CRM social regression', () => {
     try {
       page.socialForm.patchValue({ content: 'Hello', platforms: ['threads'] });
       page.publishSocialForm();
-      const postRequest = req('POST', 'organization/org-1/social/posts');
-      expect(postRequest.request.body.meta_social).toEqual([expect.not.objectContaining({ image_url: expect.anything() })]);
-      postRequest.flush({ social_post: { SocialPostID: 'p' } });
+      req('POST', 'organization/org-1/social/posts').flush({ social_post: { SocialPostID: 'p' } });
       await Promise.resolve();
       req('POST', 'social/posts/p/publish').flush({ social_post: { SocialPostID: 'p', Status: 'publishing' } });
       await Promise.resolve();
@@ -162,50 +147,4 @@ describe('CRM social regression', () => {
     await Promise.resolve();
     expect(page.statusType()).toBe('error');
     expect(page.editingPostId()).toBe('');
-  });
-  it.each(['https://www.instagram.com/', 'https://instagram.com/p/test/', 'https://yopmail.com/en/wm', 'https://example.org/image.png', 'http://example.org/image.jpg', 'bad-url'])(
-    'rejects invalid Instagram image %s before saving', (image_url) => {
-      page.socialForm.patchValue({ content: 'Caption', platforms: ['instagram'], image_url });
-      page.publishSocialForm();
-      http.expectNone(request => request.method === 'POST');
-      expect(page.statusType()).toBe('error');
-      expect(page.statusMessage()).toContain('JPEG');
-    });
-
-  it.each(['36001', '190'])('retains the saved post after provider error %s and updates it as draft', async (code) => {
-    page.socialForm.patchValue({ content: 'Caption', platforms: ['instagram'], image_url: 'https://example.org/image.jpg' });
-    page.publishSocialForm();
-    req('POST', 'organization/org-1/social/posts').flush({ social_post: { SocialPostID: 'same-post' } });
-    await Promise.resolve();
-    req('POST', 'social/posts/same-post/publish').flush({ social_post: { SocialPostID: 'same-post', Status: 'failed' } });
-    await Promise.resolve();
-    req('GET', 'social/posts/same-post/status?organization_id=org-1').flush({
-      social_post: { SocialPostID: 'same-post', Status: 'failed' },
-      deliveries: [{ Platform: 'instagram', Status: 'failed', ErrorCode: code, ErrorMessage: 'Generic old server error' }]
-    });
-    for (let index = 0; index < 4; index++) await Promise.resolve();
-    expect(page.statusType()).toBe('error');
-    expect(page.statusMessage()).toContain(code === '190' ? 'Reconnect' : 'JPEG');
-    expect(page.editingPostId()).toBe('same-post');
-    expect(page.socialForm.controls.content.value).toBe('Caption');
-    page.saveSocialPost();
-    const update = req('PUT', 'social/posts/same-post');
-    expect(update.request.body.content).toBe('Caption');
-    http.expectNone(request => request.method === 'POST');
-    update.flush({ social_post: { SocialPostID: 'same-post', Status: 'draft' } });
-    await Promise.resolve();
-    req('GET', 'social/connections?organization_id=org-1').flush([]);
-    req('GET', 'social/posts?organization_id=org-1').flush([]);
-  });
-
-  it('shows uppercase backend validation messages and retains the saved draft', async () => {
-    page.socialForm.patchValue({ content: 'Caption', platforms: ['instagram'], image_url: 'https://example.org/image.jpg' });
-    page.publishSocialForm();
-    req('POST', 'organization/org-1/social/posts').flush({ social_post: { SocialPostID: 'same-post' } });
-    await Promise.resolve();
-    req('POST', 'social/posts/same-post/publish').flush({ Message: 'Reconnect the instagram account: its token expired.' }, { status: 400, statusText: 'Bad Request' });
-    for (let index = 0; index < 3; index++) await Promise.resolve();
-    expect(page.statusMessage()).toContain('Reconnect');
-    expect(page.editingPostId()).toBe('same-post');
-  });
-});
+  });});

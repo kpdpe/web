@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Observable, map, timeout } from 'rxjs';
-import { assertApiSuccess } from '../../core/api/api-response';
+import { Observable } from 'rxjs';
 import { ApiClientService } from '../../core/api/api-client.service';
 
 export interface StaffPrivilege {
@@ -20,8 +19,6 @@ export interface StaffPrivilege {
 }
 
 export interface StaffMember {
-  readonly organization_id?: string;
-  readonly organization_name?: string;
   readonly organization_staff_id?: string;
   readonly staff_id?: string;
   readonly id?: string;
@@ -40,40 +37,12 @@ export interface StaffMember {
 export class StaffMemberService {
   constructor(private readonly api: ApiClientService) {}
 
-  platformDirectory(cursor = ''): Observable<{ items: StaffMember[]; next_cursor: string }> {
-    return this.api
-      .get<{ items: StaffMember[]; next_cursor: string }>(
-        '/operations/campaigns?operation=staff-inventory&cursor=' + encodeURIComponent(cursor),
-      )
-      .pipe(
-        timeout(30000),
-        map(assertApiSuccess),
-        map((result) => {
-          if (
-            !Array.isArray(result.items) ||
-            typeof result.next_cursor !== 'string' ||
-            result.items.some((row) => !row.organization_id || !row.organization_staff_id)
-          )
-            throw new Error(
-              'The all-organizations staff directory is unavailable. Select an organization above to load its staff, or refresh to retry.',
-            );
-          return result;
-        }),
-      );
-  }
-
   setPlatformDesignation(organizationId: string, enabled: boolean): Observable<unknown> {
-    return this.api.put<unknown, object>(
-      `operations/platform-accounts/${encodeURIComponent(organizationId)}`,
-      { is_platform_account: enabled },
-    );
+    return this.api.put<unknown, object>(`operations/platform-accounts/${encodeURIComponent(organizationId)}`, { is_platform_account: enabled });
   }
 
   sendStaffRecovery(organizationId: string, staffId: string): Observable<unknown> {
-    return this.api.post<unknown, object>('/login/username/forgot', {
-      organization_id: organizationId,
-      staff_account_id: staffId,
-    });
+    return this.api.post<unknown,object>('/login/username/forgot',{organization_id:organizationId,staff_account_id:staffId});
   }
   getOrganizationStaffMembers(organizationId: string): Observable<unknown> {
     return this.api.get<unknown>(`organization/${organizationId}/staffs`);
@@ -87,15 +56,8 @@ export class StaffMemberService {
     return this.api.post<unknown, object>(`organization/${organizationId}/staffs`, request);
   }
 
-  updateOrganizationStaffMember(
-    organizationId: string,
-    staffId: string,
-    request: object,
-  ): Observable<unknown> {
-    return this.api.put<unknown, object>(
-      `organization/${organizationId}/staffs/${staffId}`,
-      request,
-    );
+  updateOrganizationStaffMember(organizationId: string, staffId: string, request: object): Observable<unknown> {
+    return this.api.put<unknown, object>(`organization/${organizationId}/staffs/${staffId}`, request);
   }
 
   deleteOrganizationStaffMember(organizationId: string, staffId: string): Observable<unknown> {
@@ -121,8 +83,7 @@ export function staffObject(response: unknown): StaffMember {
   const record = response as Record<string, unknown>;
   for (const key of ['staff', 'staff_member', 'organization_staff', 'data']) {
     const value = record[key];
-    if (typeof value === 'object' && value !== null && !Array.isArray(value))
-      return value as StaffMember;
+    if (typeof value === 'object' && value !== null && !Array.isArray(value)) return value as StaffMember;
   }
   return record as StaffMember;
 }

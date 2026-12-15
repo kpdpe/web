@@ -3,32 +3,27 @@
   class="store-logo-box store-upload-box platform-image-control position-relative text-center {{
     uploadClass
   }}"
-  [class.platform-image-preview-only]="pickerHidden"
-  [attr.role]="buttonPicker || pickerHidden ? null : 'button'"
-  [attr.tabindex]="buttonPicker || pickerHidden ? null : disabled ? -1 : 0"
-  [attr.aria-disabled]="disabled || pickerHidden"
+  [attr.role]="buttonPicker ? null : 'button'"
+  [attr.tabindex]="buttonPicker ? null : disabled ? -1 : 0"
+  [attr.aria-disabled]="disabled"
   [attr.aria-label]="buttonPicker ? null : 'Upload image'"
-  (click)="!buttonPicker && !pickerHidden && openPicker()"
-  (keydown.enter)="!buttonPicker && !pickerHidden && openPicker()"
-  (keydown.space)="!buttonPicker && !pickerHidden && $event.preventDefault(); !buttonPicker && !pickerHidden && openPicker()"
+  (click)="!buttonPicker && openPicker()"
+  (keydown.enter)="!buttonPicker && openPicker()"
+  (keydown.space)="!buttonPicker && $event.preventDefault(); !buttonPicker && openPicker()"
   (dragover)="preventDrop($event)"
   (drop)="drop($event)"
 >
   @if (buttonPicker) {
-    @if (!pickerHidden) {
-      <button
-        ejs-button
-        [disabled]="disabled"
-        type="button"
-        class="platform-image-picker"
-        aria-label="Upload image"
-        (click)="openPicker()"
-       data-button-icon-exempt="image-preview">
-        <ng-container [ngTemplateOutlet]="imagePreview" />
-      </button>
-    } @else {
+    <button
+      ejs-button
+      [disabled]="disabled"
+      type="button"
+      class="auction-image-picker"
+      aria-label="Upload image"
+      (click)="openPicker()"
+    >
       <ng-container [ngTemplateOutlet]="imagePreview" />
-    }
+    </button>
   } @else {
     <ng-container [ngTemplateOutlet]="imagePreview" />
   }
@@ -49,12 +44,7 @@
 </div>
 <ng-template #imagePreview>
   @if (previewUrl) {
-    <img
-      [src]="previewUrl"
-      class="img-fluid uploadFileImgStoreLogo"
-      [alt]="imageAlt"
-      draggable="false"
-    />
+    <img [src]="previewUrl" class="img-fluid uploadFileImgStoreLogo" [alt]="imageAlt" />
   } @else if (uploadText) {
     <i class="bi bi-cloud-arrow-up" aria-hidden="true"></i>
     <strong>{{ uploadText }}</strong><p>{{ helperText }}</p>
@@ -71,5 +61,5 @@
   #selectFile
   [accept]="accept"
   hidden
-  (selected)="!disabled && !pickerHidden && selected.emit($event)"
+  (selected)="!disabled && selected.emit($event)"
 />

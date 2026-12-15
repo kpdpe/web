@@ -1,7 +1,3 @@
-import { PasswordFieldComponent } from '../../shared/forms/password-field.component';
-import { validationErrorMessage } from '../../core/api/api-error';
-import { passwordPolicyValidator } from '../../shared/forms/password-policy';
-import { PasswordRequirementsComponent } from '../../shared/forms/password-requirements.component';
 import { ChangeDetectorRef, Component, DestroyRef, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -21,7 +17,7 @@ import { QueryParamPreservationService } from '../../core/query-params/query-par
 
 @Component({
   selector: 'app-signup-page',
-  imports: [PasswordFieldComponent, PasswordRequirementsComponent, ReactiveFormsModule, RouterLink, ButtonModule, TextBoxModule, DialogModule],
+  imports: [ReactiveFormsModule, RouterLink, ButtonModule, TextBoxModule, DialogModule],
   templateUrl: './signup.page.html',
   styleUrl: './signup.page.css',
 })
@@ -38,8 +34,8 @@ export class SignupPage {
   isSubmitting = false;
   errorMessage = '';
   successMessage = '';
+  showPassword = false;
   codeDialog: 'promoCode' | 'referralCode' | 'referralProgramCode' | null = null;
-  codeApplyAttempted = false;
   readonly codeForm = this.formBuilder.nonNullable.group({
     code: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(24)]],
   });
@@ -52,7 +48,8 @@ export class SignupPage {
       '',
       [
         Validators.required,
-        passwordPolicyValidator,
+        Validators.minLength(8),
+        Validators.pattern(/^(?=.*[0-9])(?=.*[A-Z])(?=.*[a-z])(?=.*[$@^!%*?&])[\s\S]+$/),
       ],
     ],
     promoCode: [''],
@@ -77,9 +74,6 @@ export class SignupPage {
     }
     this.syncEinValidation();
     this.syncCodeValuesFromQuery();
-    this.signupForm.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
-      if (this.submitted && this.signupForm.valid) this.submitted = false;
-    });
     this.router.events
       .pipe(
         filter((event): event is NavigationEnd => event instanceof NavigationEnd),
@@ -201,11 +195,9 @@ export class SignupPage {
             queryParams,
           });
         },
-        error: (error: unknown) => {
-          this.errorMessage = validationErrorMessage(
-            error,
-            'We could not create the account. Please confirm the information and try again.',
-          );
+        error: () => {
+          this.errorMessage =
+            'We could not create the account. Please confirm the information and try again.';
         },
       });
   }
@@ -290,6 +282,20 @@ export class SignupPage {
       : '/assets/web-source/onboarding/register-org.png';
   }
 
+  get passwordRules(): { label: string; valid: boolean }[] {
+    const password = this.signupForm.controls.password.value;
+    return [
+      { label: 'At least 8 characters', valid: password.length >= 8 },
+      { label: 'At least 1 digit', valid: /[0-9]/.test(password) },
+      { label: 'At least 1 uppercase letter', valid: /[A-Z]/.test(password) },
+      { label: 'At least 1 lowercase letter', valid: /[a-z]/.test(password) },
+      {
+        label: 'At least 1 special character: $ @ ^ ! % * ? &',
+        valid: /[$@^!%*?&]/.test(password),
+      },
+    ];
+  }
+
   get codeDialogTitle(): string {
     return this.codeDialog === 'promoCode'
       ? 'Promo Code'
@@ -300,12 +306,10 @@ export class SignupPage {
 
   openCodeDialog(code: 'promoCode' | 'referralCode' | 'referralProgramCode'): void {
     this.codeDialog = code;
-    this.codeApplyAttempted = false;
     this.codeForm.reset();
   }
 
   applyCode(): void {
-    this.codeApplyAttempted = true;
     this.codeForm.markAllAsTouched();
     if (this.codeForm.invalid || !this.codeDialog) return;
     const value = this.codeForm.controls.code.value.trim();
@@ -315,19 +319,9 @@ export class SignupPage {
     this.closeCodeDialog();
   }
 
-  applyCodeFromKeyboard(event: Event): void {
-    event.preventDefault();
-    this.applyCode();
-  }
-
   closeCodeDialog(): void {
     this.codeDialog = null;
-    this.codeApplyAttempted = false;
     this.codeForm.reset();
-  }
-
-  cancelCodeDialog(): void {
-    this.closeCodeDialog();
   }
 
   get selectedBillingFrequency(): string {

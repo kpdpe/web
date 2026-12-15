@@ -7,7 +7,6 @@ export function marketingTemplatePayload(value: Record<string, unknown>): Record
   return {
     name: value['name'],
     subject: value['subject'],
-    hide_top_banner: value['show_organization_header'] === false,
     description: value['description'],
     email_type: emailType,
     template_type: String(value['template_type'] || 'custom').toLowerCase(),

@@ -1,4 +1,3 @@
-import { apiDate } from '../../shared/forms/api-date';
 import { Component, ViewChild, computed, effect, inject, signal, untracked } from '@angular/core';
 import { DatePipe, DecimalPipe, NgTemplateOutlet, TitleCasePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -34,10 +33,6 @@ import type { StaffMember } from '../staff-member/staff-member.service';
   styleUrl: './platform-account.page.css',
 })
 export class PlatformAccountPage {
-  readonly apiDate = (value: unknown): Date | null => {
-    const date = apiDate(value);
-    return Number.isFinite(date.getTime()) ? date : null;
-  };
   private readonly sessions = inject(AuthSessionService);
   private readonly operations = inject(OperationsService);
   private readonly route = inject(ActivatedRoute);

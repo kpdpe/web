@@ -11,8 +11,6 @@ import { SearchComponent } from '../../shared/search/search.component';
 export class OperationsFilterBarComponent {
   @Input() search = '';
   @Input() label = 'Operations filters';
-  @Input() showApply = false;
-  @Output() readonly applyFilters = new EventEmitter<void>();
   @Output() readonly searchChange = new EventEmitter<string>();
   @Output() readonly resetFilters = new EventEmitter<void>();
   @Output() readonly searchSubmitted = new EventEmitter<void>();

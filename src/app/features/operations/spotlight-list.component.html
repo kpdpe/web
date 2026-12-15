@@ -19,8 +19,9 @@
                         <a
                           ejs-button
                           routerLink="/operations/spotlight/add" [queryParams]="editorQueryParams()"
-                          class="btn custom-btn addstoreBtn py-2 ms-lg-3 ms-md-3 ms-sm-3 ms-0 mb-3 platform-action-forward"
-                           iconCss="bi bi-plus-lg">Add Spotlight</a>
+                          class="btn custom-btn addstoreBtn py-2 ms-lg-3 ms-md-3 ms-sm-3 ms-0 mb-3"
+                          >Add Spotlight</a
+                        >
                       </div>
                       <ejs-grid
                         [dataSource]="filteredSpotlights()"
@@ -65,7 +66,7 @@
                             <ng-template #template let-data>
                               <a
                                 ejs-button
-                                class="platform-grid-icon-action platform-edit-action btn-apply editbtn platform-action-secondary"
+                                class="platform-edit-action btn-apply editbtn"
                                 [routerLink]="[
                                   '/operations/spotlight/edit',
                                   data.spotlight_item_id,
@@ -77,7 +78,7 @@
                               <button
                                 ejs-button
                                 type="button"
-                                class="platform-grid-icon-action platform-delete-action btn btn-apply deleteBtnList btn-trash-action p-0 platform-action-stop"
+                                class="platform-delete-action btn btn-apply deleteBtnList btn-trash-action p-0"
                                 title="Delete Spotlight"
                                 (click)="deleteSpotlight(data.spotlight_item_id)"
                                 aria-label="Delete"

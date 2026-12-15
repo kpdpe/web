@@ -1,6 +1,3 @@
-import { postalCodeValidator, postalCodeError, updatePostalCode } from '../../shared/address-fields/postal-code-validator';
-import { normalizeState, usStates } from '../../shared/address-fields/address-options';
-import { ComboBoxModule } from '@syncfusion/ej2-angular-dropdowns';
 import { channelSupportNavigation } from '../../core/auth/channel-support-navigation';
 import { CAMPAIGN_EDITOR_CONTEXT } from '../../core/auth/campaign-editor-context';
 import { CampaignSupportBannerComponent } from '../../core/auth/campaign-support-banner.component';
@@ -21,7 +18,7 @@ import { ClassService, TransportationService, objectFromApi } from './class.serv
 
 @Component({
   selector: 'app-class-service-provider-edit-page',
-  imports: [CampaignSupportBannerComponent, ComboBoxModule,
+  imports: [CampaignSupportBannerComponent,
     ClassNavigationComponent,
     AccountWorkspaceHeaderComponent,
     ButtonModule,
@@ -54,15 +51,8 @@ export class ClassServiceProviderEditPage implements OnInit {
     street_2: [''],
     state: [''],
     city: [''],
-    postal_code: ['', postalCodeValidator],
+    postal_code: [''],
   });
-
-  readonly states = usStates;
-  readonly stateFields = { text: 'name', value: 'code' };
-  get postalError(): string { return postalCodeError(this.form.controls.postal_code); }
-  onPostalInput(event: { value?: string | null }): void {
-    updatePostalCode(this.form.controls.postal_code, event.value);
-  }
 
   ngOnInit(): void {
     this.serviceId = stringValue(this.route.snapshot.paramMap.get('id'));
@@ -127,7 +117,7 @@ export class ClassServiceProviderEditPage implements OnInit {
           phone: stringValue(row.contact_info?.phone ?? row.companyPhone),
           street_1: stringValue(row.contact_info?.address?.street_1),
           street_2: stringValue(row.contact_info?.address?.street_2),
-          state: normalizeState(row.contact_info?.address?.state),
+          state: stringValue(row.contact_info?.address?.state),
           city: stringValue(row.contact_info?.address?.city),
           postal_code: stringValue(row.contact_info?.address?.postal_code),
         });

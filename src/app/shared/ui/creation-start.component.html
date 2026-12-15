@@ -50,7 +50,7 @@
       <button
         ejs-button
         type="button"
-        class="btn custom-btn campaign-start-recommendation platform-action-forward"
+        class="btn custom-btn campaign-start-recommendation"
         [disabled]="busy"
         [attr.aria-busy]="busy"
         (click)="start.emit()"
@@ -66,10 +66,10 @@
         <button
           ejs-button
           type="button"
-          class="btn campaign-next-button platform-action-forward"
+          class="btn campaign-next-button"
           [disabled]="busy"
           (click)="continue.emit()"
-         iconCss="bi bi-arrow-right">
+        >
           Next
         </button>
       }

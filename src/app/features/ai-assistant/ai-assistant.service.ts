@@ -126,10 +126,6 @@ export class AiAssistantService {
     );
   }
 
-  getOrganizationProfile(session: AuthSession): Observable<Record<string, unknown>> {
-    return this.api.get<Record<string, unknown>>('/organization/' + this.organizationId(session) + '/profile');
-  }
-
   runSql(sql: string): Observable<AiSqlResponse> {
     return runSqlQuery(this.api, sql);
   }

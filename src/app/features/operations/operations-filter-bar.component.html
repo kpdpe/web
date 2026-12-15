@@ -9,10 +9,7 @@
     />
   </div>
   <ng-content />
-  <div class="filter-actions">
-    <button ejs-button type="button" class="filter-action filter-reset platform-action-secondary" (click)="resetFilters.emit()" iconCss="bi bi-eraser">Reset filters</button>
-    @if (showApply) {
-      <button ejs-button type="button" class="filter-action filter-apply platform-action-forward" (click)="applyFilters.emit()" iconCss="bi bi-funnel">Apply filters</button>
-    }
-  </div>
+  <button ejs-button type="button" class="platform-filter-reset" (click)="resetFilters.emit()">
+    Reset Filters
+  </button>
 </section>

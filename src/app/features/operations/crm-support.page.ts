@@ -1,4 +1,3 @@
-import { EmailHealthComponent } from '../../shared/email-deliverability/email-health.component';
 import { CrmWorkspaceNavigationComponent } from './crm-workspace-navigation.component';
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
@@ -22,7 +21,7 @@ import { CrmCurrencyTotal, CrmInventory, CrmOverview, PlatformCrmContact } from 
 
 @Component({
   selector: 'app-crm-support-page',
-  imports: [EmailHealthComponent, CrmWorkspaceNavigationComponent, RouterLink, FormsModule, DatePipe, DecimalPipe, ButtonModule, TextBoxModule, GridModule,
+  imports: [CrmWorkspaceNavigationComponent, RouterLink, FormsModule, DatePipe, DecimalPipe, ButtonModule, TextBoxModule, GridModule,
     TabModule, DatePickerModule, DropDownListModule, AccumulationChartModule, AccountWorkspaceHeaderComponent,
     ManagementBannerComponent],
   providers: [PieSeriesService, AccumulationTooltipService, AccumulationLegendService],
@@ -39,7 +38,6 @@ export class CrmSupportPage {
     const access = this.access.access();
     return access.allowed && (access.is_platform_operator || access.can_delegate);
   });
-  readonly canManageEmail = computed(() => this.access.access().is_platform_operator);
   readonly tabs = [
     { text: 'Overview', iconCss: 'bi bi-bar-chart' },
     { text: 'All Contacts', iconCss: 'bi bi-people' },
@@ -70,7 +68,7 @@ export class CrmSupportPage {
   contactType = '';
   status = '';
   sort = 'create_date';
-  readonly sortOptions = [{ text: 'Newest created', value: 'create_date' }, { text: 'Name AÃ¢â‚¬â€œZ', value: 'name' }, { text: 'Organization AÃ¢â‚¬â€œZ', value: 'organization_name' }];
+  readonly sortOptions = [{ text: 'Newest created', value: 'create_date' }, { text: 'Name A–Z', value: 'name' }, { text: 'Organization A–Z', value: 'organization_name' }];
   createdFrom: Date | null = null;
   createdTo: Date | null = null;
   private pendingPath: string | null = null;
@@ -142,8 +140,8 @@ export class CrmSupportPage {
   }
   get activeWorkspace(): string { return ['overview', 'contacts', 'activity', 'groups', 'communications', 'activity'][this.view()] ?? 'contacts'; }
   chooseOrganization(id: string): void {
-    if (id && this.view() >= 1 && this.pendingPath === null) {
-      const path = this.activeWorkspace === 'contacts' ? 'contacts' : this.activeWorkspace === 'groups' ? 'contact-groups' : this.activeWorkspace === 'communications' ? 'email-marketing' : 'activity';
+    if (id && this.view() >= 2 && this.pendingPath === null) {
+      const path = this.activeWorkspace === 'groups' ? 'contact-groups' : this.activeWorkspace === 'communications' ? 'email-marketing' : 'activity';
       void this.router.navigate(['/operations/crm', id, path]);
       return;
     }
@@ -185,7 +183,7 @@ export class CrmSupportPage {
     this.page.set(1); this.filters.set({ ...this.filters(), issue }); this.selectView(1);
   }
   currencySummary(rows: CrmCurrencyTotal[]): string {
-    return rows.map(row => `${row.currency === 'Unknown' ? 'Currency not recorded' : row.currency}: ${row.amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`).join(' Ã‚Â· ') || 'No donations';
+    return rows.map(row => `${row.currency === 'Unknown' ? 'Currency not recorded' : row.currency}: ${row.amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`).join(' · ') || 'No donations';
   }
   refresh(): void { this.revision.update(value => value + 1); }
 }

@@ -2,7 +2,7 @@
   <button
     ejs-button
     type="button"
-    class="speech-mic-button platform-action-forward"
+    class="speech-mic-button"
     [disabled]="starting() || disabled() || !!control()?.disabled"
     (click)="start()"
     aria-label="Start speech to text"
@@ -14,7 +14,7 @@
     <button
       ejs-button
       type="button"
-      class="speech-action speech-cancel platform-action-stop"
+      class="speech-action speech-cancel"
       (click)="cancel()"
       aria-label="Cancel speech"
     >
@@ -28,7 +28,7 @@
     <button
       ejs-button
       type="button"
-      class="speech-action speech-confirm platform-action-secondary"
+      class="speech-action speech-confirm"
       (click)="confirm()"
       aria-label="Use speech"
     >

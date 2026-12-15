@@ -15,22 +15,6 @@
   margin-bottom: 4px;
 }
 
-/* Registration Information css start */
-.data-request-form > .data-request-switch {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.data-request-form > .data-request-switch > label {
-  margin: 0 12px 0 0;
-}
-
-.data-request-form > [class*="col-"]:not(.data-request-actions) {
-  margin-bottom: 8px;
-}
-/* Registration Information css end */
-
 @media (max-width: 767px) {
 
   #main-content .package-event-toolbar>.package-event-selector,
@@ -389,8 +373,7 @@
 }
 
 :is(#main-content .e-tab, .platform-horizontal-tabs.e-tab)>.e-tab-header .e-tab-wrap {
-  height: auto !important;
-  min-height: 52px;
+  height: 44px !important;
   box-sizing: border-box;
   display: flex;
   align-items: center;
@@ -541,12 +524,9 @@
 
 #main-content :is(.web-search-box, .input-search-box, .campaign-search) .e-input-group {
   height: 44px;
-  min-height: 44px;
   margin: 0 !important;
-  background: #ffffff !important;
   border: 1px solid #d9dfe9 !important;
   border-radius: 6px !important;
-  box-sizing: border-box;
 }
 
 #main-content :is(.table-top-btns, .action-buttons-top-table, .form-search-grid)> :is(button, a.e-btn) {
@@ -816,12 +796,12 @@ body .sms-template-actions .sms-template-use.e-btn:hover {
   content: "";
   position: absolute;
   left: 14px;
-  top: 15px;
+  top: 14px;
   width: 12px;
   height: 12px;
   border: 2px solid #536079;
   border-radius: 50%;
-  z-index: 3;
+  z-index: 2;
   pointer-events: none;
 }
 
@@ -829,26 +809,17 @@ body .sms-template-actions .sms-template-use.e-btn:hover {
   content: "";
   position: absolute;
   left: 25px;
-  top: 25px;
+  top: 26px;
   width: 7px;
   height: 2px;
   background: #536079;
   transform: rotate(45deg);
-  z-index: 3;
+  z-index: 2;
   pointer-events: none;
 }
 
 #main-content :is(.web-search-box, .campaign-search) input {
-  padding-left: 38px !important;
-}
-
-#main-content :is(.web-search-box, .input-search-box, .campaign-search) .e-clear-icon {
-  position: absolute !important;
-  right: 10px !important;
-  top: 50% !important;
-  transform: translateY(-50%) !important;
-  z-index: 3 !important;
-  cursor: pointer !important;
+  padding-left: 36px !important;
 }
 
 #main-content :is(.web-search-box, .campaign-search, .input-search-box) .e-input-focus {
@@ -1044,37 +1015,6 @@ body .sms-template-actions .sms-template-use.e-btn:hover {
   font-size: inherit;
 }
 
-:is(#main-content .signup-form, .signup-code-dialog, .email-verification-card)
-  .e-input-group.e-control-wrapper:not(.e-multi-line-input) {
-  display: flex;
-  align-items: center;
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 46px;
-  margin: 0;
-  padding-inline: 12px;
-}
-
-:is(#main-content .signup-form, .signup-code-dialog, .email-verification-card)
-  .e-input-group.e-control-wrapper:not(.e-multi-line-input) input.e-input {
-  box-sizing: border-box;
-  width: 100%;
-  min-width: 0;
-  min-height: 0;
-  height: 100%;
-  margin: 0 !important;
-  padding: 0 !important;
-  line-height: 20px;
-  vertical-align: middle;
-}
-
-:is(#main-content .signup-form, .signup-code-dialog, .email-verification-card)
-  .e-input-group.e-control-wrapper:not(.e-multi-line-input) input.e-input::placeholder {
-  line-height: 20px;
-  opacity: 1;
-  transform: none;
-}
-
 #main-content .signup-form .signup-submit.e-btn {
   min-height: 46px;
   border-radius: var(--radius-sm);
@@ -1262,43 +1202,19 @@ body .platform-purpose-editor :is(textarea.e-input, input.e-input) {
 }
 
 .referral-program-details-dialog .referral-program-code-row {
-  align-items: center;
-  display: grid;
+  display: flex;
   gap: 8px;
-  grid-template-columns: minmax(0, 1fr) auto;
-  min-width: 0;
+  align-items: stretch;
 }
 
 .referral-program-code-row ejs-textbox {
-  display: block;
+  flex: 1;
   min-width: 0;
-  width: 100%;
-}
-
-.referral-program-details-dialog .referral-program-code-row
-  .e-input-group > input.e-input {
-  box-sizing: border-box;
-  line-height: 20px;
-  padding: 0 12px !important;
-}
-
-.referral-program-details-dialog .referral-program-code-row
-  .e-input-group > input.e-input::placeholder {
-  color: #64748b;
-  opacity: 1;
 }
 
 .referral-program-code-row .e-input-group,
 .referral-program-code-row>button {
   min-height: 52px;
-}
-
-.referral-program-details-dialog .referral-program-code-row > button.e-btn {
-  box-sizing: border-box;
-  height: 44px;
-  margin: 0 !important;
-  min-height: 44px;
-  min-width: 86px;
 }
 
 .referral-program-description {
@@ -1386,15 +1302,6 @@ body .platform-purpose-editor :is(textarea.e-input, input.e-input) {
 
 .pledge-history-panel .individual-table-wrap {
   padding: 12px;
-}
-
-/* Keep pledge history grid labels and sort controls readable on the shared dark header. */
-#main-content .individual-web-page .pledge-history-panel .e-grid :is(.e-headercell, .e-headertext, .e-headercelldiv, .e-sortfilterdiv) {
-  color: #fff !important;
-}
-
-#main-content .individual-web-page .pledge-history-panel .e-grid :is(.e-headercell, .e-gridheader, .e-headercontent) {
-  background: #050918 !important;
 }
 
 .pledge-history-panel .e-grid .e-gridheader {
@@ -2099,33 +2006,6 @@ app-store-navigation {
   display: block;
 }
 
-/* Shared image upload and preview cursor behavior */
-
-/* Upload area: hand pointer only when no image exists */
-.platform-image-control:not(.platform-image-preview-only),
-.platform-image-control:not(.platform-image-preview-only) * {
-  cursor: pointer !important;
-}
-
-/* Existing image preview: default cursor */
-.platform-image-control.platform-image-preview-only,
-.platform-image-control.platform-image-preview-only * {
-  cursor: default !important;
-}
-
-/* Saved image previews are display-only; the adjacent trash control owns removal. */
-.platform-image-control.platform-image-preview-only > img.uploadFileImgStoreLogo {
-  pointer-events: none;
-  user-select: none;
-  -webkit-user-drag: none;
-}
-
-/* Delete button: always hand pointer */
-.platform-image-control .platform-image-delete,
-.platform-image-control .platform-image-delete * {
-  cursor: pointer !important;
-}
-
 body .platform-image-delete.e-btn,
 body button.platform-image-delete {
   position: absolute !important;
@@ -2181,22 +2061,22 @@ body .platform-image-delete:disabled {
 }
 
 /* Platform GO BACK controls: GiveAnywhere purple, with a break below banners. */
-body :is(.ga-back-button, .platform-action-back, .platform-action-primary),
-body :is(.ga-back-button, .platform-action-back, .platform-action-primary):visited,
-body :is(.ga-back-button, .platform-action-back, .platform-action-primary):focus {
+body .ga-back-button,
+body .ga-back-button:visited,
+body .ga-back-button:focus {
   background: #542488 !important;
   border-color: #542488 !important;
   color: #fff !important;
 }
 
-body :is(.ga-back-button, .platform-action-back, .platform-action-primary):hover:not(:disabled):not(.e-disabled),
-body :is(.ga-back-button, .platform-action-back, .platform-action-primary):active:not(:disabled):not(.e-disabled) {
+body .ga-back-button:hover,
+body .ga-back-button:active {
   background: #43206b !important;
   border-color: #43206b !important;
   color: #fff !important;
 }
 
-body :is(.ga-back-button, .platform-action-back, .platform-action-primary):focus-visible {
+body .ga-back-button:focus-visible {
   outline: 2px solid #542488;
   outline-offset: 3px;
 }
@@ -2272,7 +2152,7 @@ body :is(.features-hero-section, .home-config-hero, .platform-community-banner, 
   border: 0;
   box-shadow: none;
   color: #fff;
-  /* padding: 4px 0; */
+  padding: 4px 0;
   text-transform: none;
 }
 
@@ -2301,22 +2181,19 @@ body :is(.features-hero-section, .home-config-hero, .platform-community-banner, 
   box-shadow: 0 24px 72px rgb(25 12 45 / 28%);
 }
 
-.platform-guide-dialog .e-dlg-header-content,
-.e-dialog.platform-dialog-accent-header .e-dlg-header-content {
+.platform-guide-dialog .e-dlg-header-content {
   background: #542488;
   padding: 18px 24px;
   border: 0;
 }
 
-.platform-guide-dialog .e-dlg-header,
-.e-dialog.platform-dialog-accent-header .e-dlg-header {
+.platform-guide-dialog .e-dlg-header {
   color: #fff;
   font-size: 19px;
   font-weight: 700;
 }
 
-.platform-guide-dialog .e-dlg-header-content .e-btn .e-icons,
-.e-dialog.platform-dialog-accent-header .e-dlg-header-content .e-btn .e-icons {
+.platform-guide-dialog .e-dlg-header-content .e-btn .e-icons {
   color: #fff;
 }
 
@@ -2653,28 +2530,8 @@ body :is(button, a).platform-guide-trigger:focus-visible {
 }
 
 @media (max-width: 991.98px) {
-  /* .platform-information-grid {
-    grid-template-columns: minmax(0, 1fr);
-  } */
-  .channel-information-grid,
   .platform-information-grid {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .channel-information-form-row,
-  .channel-information-grid,
-  .platform-information-grid,
-  .platform-information-column,
-  .platform-information-section,
-  .tab-content,
-  .profileSetting-list-Content {
-    min-width: 0;
-    max-width: 100%;
-  }
-
-  .accounts-tabs > aside {
-    width: 100% !important;
-    max-width: 100%;
   }
 }
 
@@ -2682,14 +2539,9 @@ body :is(button, a).platform-guide-trigger:focus-visible {
   .platform-information-section {
     padding: 16px;
   }
-
-  .data-request-form > .col-md-6,
-  .data-request-form > .col-md-4 {
-    grid-column: 1 / -1;
-  }
 }
 
-.auction-information-page .platform-image-picker {
+.auction-information-page .auction-image-picker {
   width: 100%;
   height: 100%;
   padding: 0;
@@ -2698,7 +2550,7 @@ body :is(button, a).platform-guide-trigger:focus-visible {
   box-shadow: none;
 }
 
-.auction-information-page .platform-image-picker:focus-visible {
+.auction-information-page .auction-image-picker:focus-visible {
   outline: 2px solid #542488;
   outline-offset: 3px;
 }
@@ -3135,7 +2987,7 @@ app-organization-activity-summary .kpi-info.e-btn:focus-visible {
   box-sizing: border-box;
   width: 100%;
   max-width: none;
-  min-height: 168px;
+  min-height: 270px;
   margin: 0 0 24px;
   padding: 32px 0;
 }
@@ -3148,8 +3000,8 @@ app-organization-activity-summary .kpi-info.e-btn:focus-visible {
 
 #main-content .platform-onboarding-banner h1 {
   color: #fff;
-  font-size: clamp(1.75rem, 3vw, 2.5rem);
-  font-weight: 600;
+  font-size: clamp(2.25rem, 4vw, 3.25rem);
+  font-weight: 800;
   line-height: 1.1;
   margin: 0;
   text-align: left;
@@ -3158,7 +3010,7 @@ app-organization-activity-summary .kpi-info.e-btn:focus-visible {
 
 #main-content .platform-onboarding-banner .light-text {
   color: inherit;
-  font-weight: inherit;
+  font-weight: 300;
 }
 
 #main-content .platform-onboarding-banner-content {
@@ -3337,236 +3189,6 @@ app-organization-activity-summary .kpi-info.e-btn:focus-visible {
   color: #fff !important;
 }
 
-#main-content .my-account-page .organization-profile-form
-  .e-input-group:not(.e-multi-line-input) {
-  box-sizing: border-box;
-  min-height: 44px;
-  padding-inline: 0;
-}
-
-#main-content .my-account-page .organization-profile-form {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  column-gap: var(--platform-field-gap, 16px);
-}
-
-#main-content .my-account-page .organization-profile-form > label,
-#main-content .my-account-page .organization-profile-readonly-field,
-#main-content .my-account-page .organization-profile-logo-field {
-  color: #050b1e;
-  font-size: var(--platform-section-label-size, 16px);
-  font-style: normal;
-  font-weight: 600;
-  min-width: 0;
-}
-
-#main-content .my-account-page .organization-profile-form > label {
-  gap: var(--platform-label-gap, 6px);
-}
-
-#main-content .my-account-page .organization-profile-span-3 {
-  grid-column: 1 / -1;
-}
-
-#main-content .my-account-page .organization-profile-form
-  .e-input-group:not(.e-multi-line-input) > input.e-input {
-  box-sizing: border-box;
-  flex: 1 1 auto;
-  height: auto;
-  line-height: 20px;
-  margin: 0 !important;
-  min-height: 0;
-  min-width: 0;
-  padding: 0 12px !important;
-}
-
-#main-content .my-account-page .organization-profile-form .e-multi-select-wrapper {
-  box-sizing: border-box;
-  min-height: 44px;
-  padding: 4px 12px;
-  position: relative;
-}
-
-#main-content .my-account-page .organization-profile-form
-  .e-multi-select-wrapper
-  > .e-chips-close.e-close-hooker {
-  align-items: center;
-  background: transparent;
-  border: 0;
-  box-sizing: border-box;
-  cursor: pointer;
-  display: flex;
-  height: 24px;
-  justify-content: center;
-  margin: 0;
-  padding: 0;
-  right: 8px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 24px;
-}
-
-#main-content .my-account-page .organization-profile-form
-  .e-multi-select-wrapper
-  > .e-chips-close.e-close-hooker::before {
-  left: 0;
-  top: 0;
-}
-
-#main-content .my-account-page .organization-profile-form
-  .e-multi-select-wrapper
-  :is(.e-placeholder, .e-delim-values.e-placeholder) {
-  left: 12px;
-  line-height: 20px;
-  margin: 0;
-  padding: 0;
-  pointer-events: none;
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-}
-
-#main-content .class-admin-page .class-form-card .class-order-inline-row {
-  column-gap: 8px;
-  row-gap: 6px;
-}
-
-#main-content .class-admin-page .class-form-card .class-order-inline-row > .form-lable-update {
-  flex: 0 0 145px;
-  margin: 0;
-}
-
-.class-order-value {
-  color: #334155;
-  display: inline-block;
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.5;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-#main-content .class-admin-page .class-form-card .platform-channel-status {
-  align-items: center;
-  border: 1px solid transparent;
-  display: inline-flex;
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  line-height: 1;
-  min-height: 32px;
-  padding: 6px 12px;
-}
-
-#main-content .class-admin-page .class-form-card .platform-channel-status.class-order-status-paid {
-  background: #e7f7ef;
-  border-color: #b9ead0;
-  color: #08783d;
-}
-
-#main-content .my-account-page .organization-profile-readonly-field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--platform-label-gap, 6px);
-  min-width: 0;
-}
-
-#main-content .my-account-page .organization-profile-account-id {
-  align-items: baseline;
-  color: #334155;
-  display: flex;
-  flex-wrap: wrap;
-  font-size: 14px;
-  font-weight: 400;
-  gap: 4px;
-  grid-column: 1 / -1;
-  min-width: 0;
-}
-
-#main-content .my-account-page .organization-profile-account-id strong {
-  color: #542488;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-#main-content .my-account-page .organization-profile-field-label {
-  color: #050b1e;
-  font-size: inherit;
-  font-style: normal;
-  font-weight: 600;
-}
-
-#main-content .my-account-page .organization-profile-readonly-control {
-  align-items: center;
-  background: #fff;
-  border: 1px solid var(--platform-edit-border, #d9dfe9);
-  border-radius: var(--platform-edit-radius, 4px);
-  box-sizing: border-box;
-  color: #334155;
-  display: flex;
-  font-size: 14px;
-  min-height: 44px;
-  min-width: 0;
-  overflow-wrap: anywhere;
-  padding: 0 12px;
-  width: 100%;
-}
-
-#main-content .my-account-page .organization-profile-logo-field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--platform-label-gap, 6px);
-  min-width: 0;
-}
-
-#main-content .my-account-page .organization-profile-logo-preview {
-  align-items: center;
-  background: #fff;
-  border: 1px solid var(--platform-edit-border, #d9dfe9);
-  border-radius: var(--platform-edit-radius, 4px);
-  box-sizing: border-box;
-  color: #64748b;
-  cursor: pointer;
-  display: flex;
-  justify-content: center;
-  min-height: 96px;
-  overflow: hidden;
-  padding: 8px;
-  width: 100%;
-}
-
-#main-content .my-account-page .organization-profile-logo-preview img {
-  display: block;
-  height: 76px;
-  max-width: 100%;
-  object-fit: contain;
-  width: 100%;
-}
-
-#main-content .my-account-page .organization-profile-logo-preview:focus-visible {
-  outline: 2px solid #542488;
-  outline-offset: 2px;
-}
-
-@media (max-width: 991px) {
-  #main-content .my-account-page .organization-profile-form {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  #main-content .my-account-page .organization-profile-form .span-2 {
-    grid-column: span 2;
-  }
-}
-
-@media (max-width: 575px) {
-  #main-content .my-account-page .organization-profile-form {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  #main-content .my-account-page .organization-profile-form .span-2 {
-    grid-column: span 1;
-  }
-}
-
 #main-content .my-account-page .account-save-profile.e-btn:hover:not(:disabled) {
   background: #066238 !important;
   border-color: #066238 !important;
@@ -3577,98 +3199,6 @@ app-organization-activity-summary .kpi-info.e-btn:focus-visible {
   border-color: #527563 !important;
   color: #fff !important;
   opacity: 1;
-}
-
-#main-content .my-account-page .features-hero-section::after {
-  content: none;
-  display: none;
-}
-
-#main-content .e-grid .e-toolbar .e-toolbar-items .e-toolbar-item.e-search-wrapper,
-#main-content .my-account-page app-referral-dashboard .referral-grid.e-grid .e-toolbar-items .e-toolbar-item.e-search-wrapper {
-  box-sizing: border-box;
-  flex: 0 1 280px;
-  margin-inline-start: auto;
-  max-width: 100%;
-  min-width: 0;
-  width: 280px !important;
-}
-
-#main-content .e-grid .e-toolbar .e-toolbar-items .e-search-wrapper .e-input-group,
-#main-content .my-account-page app-referral-dashboard .referral-grid.e-grid .e-toolbar-items .e-search-wrapper .e-input-group {
-  box-sizing: border-box;
-  width: 100%;
-  height: 44px !important;
-  min-height: 44px !important;
-  background: #ffffff !important;
-  border: 1px solid #d9dfe9 !important;
-  border-radius: 6px !important;
-  display: flex !important;
-  align-items: center !important;
-  padding: 0 10px !important;
-}
-
-#main-content .e-grid .e-toolbar .e-toolbar-items .e-search-wrapper input.e-search,
-#main-content .my-account-page app-referral-dashboard .referral-grid.e-grid .e-toolbar-items .e-search-wrapper input.e-search {
-  box-sizing: border-box;
-  min-width: 0;
-  width: 100% !important;
-  height: 42px !important;
-  font-size: 14px !important;
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  padding-left: 6px !important;
-  color: #17223b !important;
-}
-
-@media (max-width: 575px) {
-  #main-content .e-grid .e-toolbar .e-toolbar-items .e-toolbar-item.e-search-wrapper,
-  #main-content .my-account-page app-referral-dashboard .referral-grid.e-grid .e-toolbar-items .e-toolbar-item.e-search-wrapper {
-    flex-basis: 100%;
-    margin-inline-start: 0;
-    width: 100% !important;
-  }
-}
-
-.my-account-page .account-metrics > div {
-  min-width: 0;
-}
-
-.my-account-page .account-metric-payment strong {
-  font-size: 20px;
-  line-height: 1.35;
-  overflow-wrap: anywhere;
-}
-
-.my-account-page .subscription-addons-grid .e-gridpager.e-pager {
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px 12px;
-  min-height: 52px;
-  overflow: visible;
-}
-
-.my-account-page .subscription-addons-grid .e-gridpager .e-pagercontainer,
-.my-account-page .subscription-addons-grid .e-gridpager .e-pagesizes {
-  min-width: 0;
-}
-
-.my-account-page .subscription-addons-grid .e-gridpager .e-pagesizes {
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.my-account-page .subscription-addons-grid .e-gridpager .e-pagerdropdown,
-.my-account-page .subscription-addons-grid .e-gridpager .e-pagerdropdown .e-input-group {
-  box-sizing: border-box;
-  min-width: 88px;
-  width: 88px !important;
-}
-
-.my-account-page .subscription-addons-grid .e-gridpager .e-parentmsgbar {
-  margin-left: auto;
-  white-space: normal;
 }
 
 /* Recommendation cards share Event layout; inventory remains a dedicated pre-publish area. */
@@ -4456,7 +3986,7 @@ app-organization-activity-summary .kpi-info.e-btn:focus-visible {
 
 .platform-intake-amount-table {
   width: 100%;
-  min-width: 620px;
+  min-width: 340px;
   table-layout: fixed;
   border-collapse: separate;
   border-spacing: 0;
@@ -4472,12 +4002,8 @@ app-organization-activity-summary .kpi-info.e-btn:focus-visible {
 }
 
 .platform-intake-amount-table th:first-child {
-  width: 155px;
+  width: 46%;
   border-radius: 9px 0 0 0;
-}
-
-.platform-intake-amount-table th:nth-child(2) {
-  width: 160px;
 }
 
 .platform-intake-amount-table th:last-child {
@@ -4495,7 +4021,6 @@ app-organization-activity-summary .kpi-info.e-btn:focus-visible {
   text-align: center;
 }
 
-.platform-intake-amount-table ejs-dropdownlist,
 .platform-intake-amount-table ejs-numerictextbox,
 .platform-intake-amount-table ejs-textbox {
   display: block;
@@ -4831,227 +4356,6 @@ body .e-pager .e-pagerdropdown .e-input-group.e-ddl {
 body .e-pager .e-pagerdropdown .e-input-group.e-ddl .e-input-group-icon {
   flex: 0 0 28px;
   width: 28px;
-}
-
-/* ===================================================================   Global Centered Grid Pager & Pagination UI — across all pages
-   ========================================================================== */
-:is(#main-content, body) .e-grid .e-gridpager.e-pager {
-  align-items: center !important;
-  background: #ffffff !important;
-  border-top: 1px solid var(--platform-grid-line, #dfe5ee) !important;
-  box-sizing: border-box !important;
-  display: flex !important;
-  flex-wrap: nowrap !important;
-  justify-content: space-between !important;
-  gap: 12px 16px !important;
-  min-height: 54px !important;
-  padding: 8px 16px !important;
-  width: 100% !important;
-}
-
-/* Explicitly hide redundant device-specific arrow containers */
-:is(#main-content, body) .e-grid .e-gridpager.e-pager > :is(.e-mfirst, .e-mprev, .e-mnext, .e-mlast) {
-  display: none !important;
-}
-
-/* 1. Left section: Page size dropdown selector (flex 1 to balance the right summary) */
-:is(#main-content, body) .e-grid .e-gridpager.e-pager .e-pagesizes {
-  align-items: center !important;
-  display: inline-flex !important;
-  flex: 1 1 0 !important;
-  gap: 8px !important;
-  justify-content: flex-start !important;
-  margin: 0 !important;
-  min-width: 0 !important;
-  order: 1 !important;
-  white-space: nowrap !important;
-}
-
-/* Left balancing spacer when page-sizes dropdown is not rendered */
-:is(#main-content, body) .e-grid .e-gridpager.e-pager:not(:has(.e-pagesizes:not(.e-hide)))::before {
-  content: "" !important;
-  display: block !important;
-  flex: 1 1 0 !important;
-  order: 1 !important;
-}
-
-/* 2. Center section: Pagination UI (first/prev navigation, page numbers, next/last) */
-:is(#main-content, body) .e-grid .e-gridpager.e-pager .e-pagercontainer {
-  align-items: center !important;
-  border: 0 !important;
-  display: inline-flex !important;
-  flex: 0 0 auto !important;
-  float: none !important;
-  gap: 4px !important;
-  justify-content: center !important;
-  margin: 0 auto !important;
-  order: 2 !important;
-}
-
-/* 3. Right section: Record summary message bar (flex 1 to balance the left controls) */
-:is(#main-content, body) .e-grid .e-gridpager.e-pager .e-parentmsgbar {
-  align-items: center !important;
-  color: #526071 !important;
-  display: inline-flex !important;
-  flex: 1 1 0 !important;
-  font-size: 0.85rem !important;
-  justify-content: flex-end !important;
-  margin: 0 !important;
-  order: 3 !important;
-  padding: 0 !important;
-  text-align: right !important;
-  white-space: nowrap !important;
-}
-
-/* Right balancing spacer when parentmsgbar is not rendered */
-:is(#main-content, body) .e-grid .e-gridpager.e-pager:not(:has(.e-parentmsgbar:not(.e-hide)))::after {
-  content: "" !important;
-  display: block !important;
-  flex: 1 1 0 !important;
-  order: 3 !important;
-}
-
-/* Numeric container and page numbers */
-:is(#main-content, body) .e-grid .e-gridpager.e-pager .e-numericcontainer {
-  align-items: center !important;
-  display: inline-flex !important;
-  gap: 4px !important;
-}
-
-:is(#main-content, body) .e-grid .e-gridpager.e-pager .e-pagercontainer > div,
-:is(#main-content, body) .e-grid .e-gridpager.e-pager .e-numericcontainer > div {
-  align-items: center !important;
-  display: inline-flex !important;
-}
-
-:is(#main-content, body) .e-grid .e-gridpager.e-pager .e-pagercontainer :is(.e-link, .e-icons) {
-  align-items: center !important;
-  border-radius: 6px !important;
-  color: #17223b !important;
-  cursor: pointer !important;
-  display: inline-flex !important;
-  font-size: 0.85rem !important;
-  height: 32px !important;
-  justify-content: center !important;
-  line-height: 1 !important;
-  margin: 0 !important;
-  min-width: 32px !important;
-  padding: 0 6px !important;
-  text-decoration: none !important;
-  transition: background-color 150ms ease, color 150ms ease;
-}
-
-:is(#main-content, body) .e-grid .e-gridpager.e-pager .e-pagercontainer :is(.e-link, .e-icons):hover:not(.e-disable):not(.e-active) {
-  background: #f1f3f8 !important;
-  color: #542488 !important;
-}
-
-:is(#main-content, body) .e-grid .e-gridpager.e-pager .e-currentitem,
-:is(#main-content, body) .e-grid .e-gridpager.e-pager .e-currentitem.e-active {
-  background: var(--color-purple, #542488) !important;
-  color: #ffffff !important;
-  font-weight: 600 !important;
-}
-
-:is(#main-content, body) .e-grid .e-gridpager.e-pager .e-disable {
-  color: #cbd4e1 !important;
-  cursor: default !important;
-  opacity: 0.4 !important;
-  pointer-events: none !important;
-}
-
-:is(#main-content, body) .e-grid .e-gridpager.e-pager .e-numericitem[style*="display: none"] {
-  display: none !important;
-}
-
-/* Page size dropdown styling */
-:is(#main-content, body) .e-grid .e-gridpager.e-pager .e-pagerdropdown {
-  align-items: center !important;
-  box-sizing: border-box !important;
-  display: inline-flex !important;
-  height: 36px !important;
-  margin: 0 !important;
-  min-width: 76px !important;
-  width: 76px !important;
-}
-
-:is(#main-content, body) .e-grid .e-gridpager.e-pager .e-pagerdropdown .e-input-group.e-ddl {
-  align-items: center !important;
-  background: #ffffff !important;
-  border: 1px solid #d9dfe9 !important;
-  border-radius: 6px !important;
-  box-sizing: border-box !important;
-  display: inline-flex !important;
-  height: 36px !important;
-  margin: 0 !important;
-  min-height: 36px !important;
-  min-width: 76px !important;
-  width: 76px !important;
-}
-
-:is(#main-content, body) .e-grid .e-gridpager.e-pager .e-pagerdropdown .e-input-group.e-ddl > input.e-input {
-  border: 0 !important;
-  box-sizing: border-box !important;
-  flex: 1 1 auto !important;
-  font-size: 0.85rem !important;
-  height: 34px !important;
-  min-height: 0 !important;
-  min-width: 0 !important;
-  padding: 0 4px 0 10px !important;
-  width: auto !important;
-}
-
-:is(#main-content, body) .e-grid .e-gridpager.e-pager .e-pagerdropdown .e-input-group.e-ddl > .e-input-group-icon {
-  flex: 0 0 28px !important;
-  height: 34px !important;
-  min-height: 0 !important;
-  width: 28px !important;
-}
-
-:is(#main-content, body) .e-grid .e-gridpager.e-pager .e-pagerconstant,
-:is(#main-content, body) .e-grid .e-gridpager.e-pager .e-constant {
-  color: #526071 !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  font-size: 0.85rem !important;
-  margin: 0 0 0 6px !important;
-  overflow: visible !important;
-  white-space: nowrap !important;
-  width: auto !important;
-}
-
-/* Narrow & mobile responsive stacking */
-@media (max-width: 768px) {
-  :is(#main-content, body) .e-grid .e-gridpager.e-pager {
-    align-items: center !important;
-    flex-direction: column !important;
-    gap: 8px !important;
-    justify-content: center !important;
-    padding: 12px 8px !important;
-  }
-
-  :is(#main-content, body) .e-grid .e-gridpager.e-pager::before,
-  :is(#main-content, body) .e-grid .e-gridpager.e-pager::after {
-    display: none !important;
-  }
-
-  :is(#main-content, body) .e-grid .e-gridpager.e-pager .e-pagercontainer {
-    margin: 0 auto !important;
-    order: 1 !important;
-  }
-
-  :is(#main-content, body) .e-grid .e-gridpager.e-pager .e-pagesizes {
-    flex: 0 0 auto !important;
-    justify-content: center !important;
-    order: 2 !important;
-  }
-
-  :is(#main-content, body) .e-grid .e-gridpager.e-pager .e-parentmsgbar {
-    flex: 0 0 auto !important;
-    justify-content: center !important;
-    order: 3 !important;
-    text-align: center !important;
-  }
 }
 
 /* Keep the library's keyboard navigation and filtering; scroll the option list. */
@@ -6235,7 +5539,7 @@ app-teams .table-responsive {
   min-height: 44px;
 }
 
-:where(#main-content.platform-page, body:has(#main-content.platform-page) .e-dialog) :is(.e-input-group, .e-float-input):not(.e-pagerdropdown)>input.e-input:not([type='hidden']):not(.e-numeric-hidden) {
+:where(#main-content.platform-page, body:has(#main-content.platform-page) .e-dialog) :is(.e-input-group, .e-float-input)>input.e-input:not([type='hidden']):not(.e-numeric-hidden) {
   flex: 1 1 auto;
   width: 0 !important;
   min-width: 0;
@@ -6477,42 +5781,10 @@ app-channel-download-notice {
 }
 
 .nonprofit-onboarding-form .onboarding-continue {
-  display: flex !important;
-  width: 100% !important;
-  min-height: 44px;
-  align-items: center !important;
-  justify-content: center !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   gap: 10px;
-  line-height: 1;
-  text-align: center !important;
-}
-
-.web-source-page .nonprofit-onboarding-form .onboarding-continue > span:not(.onboarding-progress-spinner) {
-  display: block;
-  flex: 0 1 auto;
-  text-align: center !important;
-}
-
-.nonprofit-info-workspace > .container-new {
-  max-width: 760px;
-  margin-inline: auto;
-}
-
-.nonprofit-info-workspace > .container-new > .row {
-  justify-content: center;
-}
-
-.nonprofit-info-workspace :is(.nonprofit-introduction, .nonprofit-form-column) {
-  flex: 0 0 100%;
-  max-width: 100%;
-}
-
-.nonprofit-onboarding-form .nonprofit-onboarding-status {
-  display: flex;
-  justify-content: center;
-  width: 100%;
-  margin: 0 0 16px;
-  text-align: center;
 }
 
 .onboarding-progress-spinner {
@@ -6575,43 +5847,42 @@ app-channel-download-notice {
 }
 
 /* Onboarding completion: balanced channel cards and clearly grouped next actions. */
-#main-content .onboarding-complete {
+.onboarding-complete {
   max-width: 1200px;
   margin: 0 auto;
   padding: 32px 24px 48px;
   color: #07142f;
 }
 
-#main-content .onboarding-complete-header {
+.onboarding-complete-header {
   text-align: center;
   margin-bottom: 32px;
 }
 
-#main-content .onboarding-complete-header img {
+.onboarding-complete-header img {
   object-fit: contain;
-  margin-inline: auto;
 }
 
-#main-content .onboarding-complete .onboarding-complete-header h1 {
+.onboarding-complete .onboarding-complete-header h1 {
   font-size: clamp(26px, 3vw, 36px);
   line-height: 1.2;
   margin: 12px 0;
 }
 
-#main-content .onboarding-complete p {
+.onboarding-complete p {
   font-size: 16px;
   line-height: 1.6;
   color: #526071;
   margin: 8px 0 0;
 }
 
-#main-content .onboarding-complete-cards {
+.onboarding-complete-cards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 24px;
 }
 
-#main-content .onboarding-complete-card {
+.onboarding-complete-card {
   min-width: 0;
   padding: 28px 24px;
   background: #fff;
@@ -6620,7 +5891,7 @@ app-channel-download-notice {
   text-align: center;
 }
 
-#main-content .onboarding-complete-card img {
+.onboarding-complete-card img {
   width: 100%;
   max-width: 220px;
   height: 160px;
@@ -6628,14 +5899,14 @@ app-channel-download-notice {
   margin-bottom: 20px;
 }
 
-#main-content .onboarding-complete h2 {
+.onboarding-complete h2 {
   font-size: 22px;
   line-height: 1.3;
   margin: 0;
   font-weight: 600;
 }
 
-#main-content .onboarding-complete-actions {
+.onboarding-complete-actions {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
   gap: 32px;
@@ -6646,19 +5917,19 @@ app-channel-download-notice {
   border-radius: 12px;
 }
 
-#main-content .onboarding-complete-navigation,
-#main-content .onboarding-complete-downloads {
+.onboarding-complete-navigation,
+.onboarding-complete-downloads {
   min-width: 0;
 }
 
-#main-content .onboarding-complete-buttons {
+.onboarding-complete-buttons {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
   margin-top: 20px;
 }
 
-#main-content .onboarding-complete .onboarding-action.e-btn {
+.onboarding-complete .onboarding-action.e-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -6676,25 +5947,25 @@ app-channel-download-notice {
   box-shadow: none;
 }
 
-#main-content .onboarding-complete .onboarding-action-primary.e-btn {
+.onboarding-complete .onboarding-action-primary.e-btn {
   background: #542488;
   color: #fff;
 }
 
-#main-content .onboarding-complete .onboarding-action.e-btn:hover:not(:disabled) {
+.onboarding-complete .onboarding-action.e-btn:hover:not(:disabled) {
   background: #f1eafa;
 }
 
-#main-content .onboarding-complete .onboarding-action-primary.e-btn:hover:not(:disabled) {
+.onboarding-complete .onboarding-action-primary.e-btn:hover:not(:disabled) {
   background: #43206b;
 }
 
-#main-content .onboarding-complete .onboarding-action.e-btn:focus-visible {
+.onboarding-complete .onboarding-action.e-btn:focus-visible {
   outline: 3px solid #8858bd;
   outline-offset: 3px;
 }
 
-#main-content .onboarding-complete .onboarding-action.e-btn:disabled {
+.onboarding-complete .onboarding-action.e-btn:disabled {
   opacity: .55;
   cursor: not-allowed;
 }
@@ -6704,21 +5975,21 @@ app-channel-download-notice {
 }
 
 @media (max-width: 767px) {
-  #main-content .onboarding-complete {
+  .onboarding-complete {
     padding: 24px 16px 32px;
   }
 
-  #main-content .onboarding-complete-cards,
-  #main-content .onboarding-complete-actions {
+  .onboarding-complete-cards,
+  .onboarding-complete-actions {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  #main-content .onboarding-complete-actions {
+  .onboarding-complete-actions {
     padding: 24px 20px;
     gap: 28px;
   }
 
-  #main-content .onboarding-complete-buttons .onboarding-action {
+  .onboarding-complete-buttons .onboarding-action {
     width: 100%;
   }
 }
@@ -8104,7 +7375,7 @@ app-outreach-donor-selector {
   padding: 12px;
 }
 
-.ai-prize-dialog .platform-image-picker {
+.ai-prize-dialog .auction-image-picker {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -8115,7 +7386,7 @@ app-outreach-donor-selector {
   background: transparent;
 }
 
-.ai-prize-dialog .platform-image-picker img.uploadFileImgStoreLogo {
+.ai-prize-dialog .auction-image-picker img.uploadFileImgStoreLogo {
   width: 100%;
   max-width: 100%;
   height: 264px;
@@ -8123,7 +7394,7 @@ app-outreach-donor-selector {
   object-fit: contain;
 }
 
-.ai-prize-dialog .platform-image-picker:focus-visible {
+.ai-prize-dialog .auction-image-picker:focus-visible {
   outline: 2px solid #542488;
   outline-offset: 3px;
 }
@@ -8940,62 +8211,15 @@ input[role="switch"]:checked,
 }
 
 .platform-purpose-voice textarea {
-  padding-inline-end: 64px !important;
-}
-
-.platform-purpose-voice:has(> app-speech-to-text .speech-recording) textarea {
-  padding-inline-end: 224px !important;
-}
-
-.nonprofit-purpose-voice .e-input-group.e-multi-line-input {
-  display: block !important;
-  height: auto !important;
-  min-height: 66px;
-  overflow: visible !important;
-}
-
-.nonprofit-purpose-voice .e-input-group.e-multi-line-input textarea.e-input {
-  display: block;
-  box-sizing: border-box;
-  width: 100% !important;
-  min-height: 64px !important;
-  overflow-y: auto !important;
-  resize: vertical !important;
-}
-
-.nonprofit-purpose-voice:has(> app-speech-to-text :is(p, small)) {
-  margin-bottom: 28px;
-}
-
-.nonprofit-purpose-voice>app-speech-to-text p,
-.nonprofit-purpose-voice>app-speech-to-text small {
-  position: absolute;
-  inset-block-start: calc(100% + 20px);
-  inset-inline-end: 0;
-  z-index: 2;
-  box-sizing: border-box;
-  width: max-content;
-  max-width: min(360px, calc(100vw - 32px));
-  margin: 0;
-  padding: 4px 8px;
-  border: 1px solid #e3d9ed;
-  border-radius: 4px;
-  background: #fff;
-  color: #542488;
-  line-height: 1.4;
-  text-align: end;
-  white-space: normal;
-  overflow-wrap: anywhere;
+  padding-bottom: 64px !important;
 }
 
 .platform-purpose-voice>app-speech-to-text {
   display: block;
-  position: absolute;
-  inset-inline-end: 12px;
-  bottom: 12px;
-  margin: 0;
-  padding: 0;
-  min-height: 40px;
+  position: relative;
+  margin-top: -52px;
+  padding: 0 12px 12px;
+  min-height: 52px;
   text-align: right;
   pointer-events: none;
 }
@@ -9019,25 +8243,9 @@ app-speech-to-text .speech-recording {
   margin-inline-end: 0;
 }
 
-:is(#main-content .signup-form, .signup-code-dialog, .email-verification-card) input.e-input::placeholder {
-  color: #64748b;
-  font-size: inherit;
-  font-style: normal;
-  line-height: 20px;
-  opacity: 1;
-  transform: none;
-}
-
 app-speech-to-text .speech-recording {
   width: fit-content;
   max-width: 100%;
-}
-
-@media (max-width: 480px) {
-  .platform-purpose-voice:has(> app-speech-to-text .speech-recording) textarea {
-    padding-inline-end: 64px !important;
-    padding-block-end: 64px !important;
-  }
 }
 
 /* Shared Campaign giving editor: recommendation and saved campaign settings. */
@@ -12219,14 +11427,8 @@ body .platform-filter-reset.e-btn:hover:not(:disabled) {
 
 .store-pod-pricing {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  min-width: 0;
   gap: var(--platform-field-gap, 16px);
 }
-
-.store-pricing-table { max-width: 100%; overflow-x: auto; }
-.store-pricing-table table { width: 100%; min-width: 440px; }
-.store-pricing-table th:not(:first-child), .store-pricing-table td:not(:first-child) { text-align: right; }
 
 .store-pod-pricing h4 {
   margin: 0;
@@ -12403,7 +11605,16 @@ body .platform-filter-reset.e-btn:hover:not(:disabled) {
   }
 }
 
+.store-editor-actionbar .store-editor-cancel.e-btn:not(:disabled):not(.e-disabled) {
+  background: #c62828 !important;
+  border-color: #c62828 !important;
+  color: #fff !important;
+}
 
+.store-editor-actionbar .store-editor-cancel.e-btn:hover:not(:disabled):not(.e-disabled) {
+  background: #a82020 !important;
+  border-color: #a82020 !important;
+}
 
 .store-editor-actionbar .store-editor-save-draft.e-btn:not(:disabled):not(.e-disabled) {
   background: var(--color-purple, #542488) !important;
@@ -12666,7 +11877,7 @@ app-management-banner .web-guide-me img {
   margin: 16px 0;
 }
 
-.account-dashboard-kpi {
+.account-dashboard-kpi.e-btn {
   display: flex;
   align-items: center;
   gap: 16px;
@@ -13713,34 +12924,34 @@ app-management-banner .web-guide-me img {
 }
 
 /* Semantic workflow actions, including dialogs mounted outside the page shell. */
-body :is(button, a).platform-action-forward {
+body .e-btn.platform-action-forward {
   background: var(--color-green, #087947) !important;
   border-color: var(--color-green, #087947) !important;
   color: #fff !important;
 }
 
-body :is(button, a).platform-action-stop {
+body .e-btn.platform-action-stop {
   background: #c62828 !important;
   border-color: #c62828 !important;
   color: #fff !important;
 }
 
-body :is(button, a).platform-action-forward:not(.platform-surface-action):hover:not(:disabled):not(.e-disabled) {
+body .e-btn.platform-action-forward:hover:not(:disabled):not(.e-disabled) {
   background: #066238 !important;
   border-color: #066238 !important;
 }
 
-body :is(button, a).platform-action-stop:not(.platform-surface-action):hover:not(:disabled):not(.e-disabled) {
+body .e-btn.platform-action-stop:hover:not(:disabled):not(.e-disabled) {
   background: #a61f1f !important;
   border-color: #a61f1f !important;
 }
 
-body :is(button, a):is(.platform-action-forward, .platform-action-stop, .platform-action-back, .platform-action-primary, .platform-action-secondary):focus-visible {
+body .e-btn:is(.platform-action-forward, .platform-action-stop):focus-visible {
   outline: 3px solid #542488;
   outline-offset: 3px;
 }
 
-body :is(button, a):is(.platform-action-forward, .platform-action-stop, .platform-action-back, .platform-action-primary, .platform-action-secondary):is(:disabled, .e-disabled) {
+body .e-btn:is(.platform-action-forward, .platform-action-stop):is(:disabled, .e-disabled) {
   opacity: 0.5;
 }
 
@@ -15186,11 +14397,6 @@ app-marketing-email-editor,
   font-size: 16px;
 }
 
-.platform-page-actions.platform-action-toolbar .platform-toolbar-icon-button > i {
-  font-size: 16px;
-  line-height: 1;
-}
-
 @media (max-width: 600px) {
   .platform-page-actions.platform-action-toolbar> :is(.e-btn, .ga-back-button) {
     width: 100%;
@@ -15496,1949 +14702,17 @@ app-crm-workspace-navigation>.e-tab>.e-content {
   margin-bottom: var(--platform-field-gap, 16px);
 }
 
-/* Event-owned ticket bundle fields use shared spacing and responsive controls. */
-.raffle-admin-page .raffle-bundle-intro { margin: 0 0 24px; color: #475569; }
-.raffle-admin-page .raffle-bundle-fields {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.3fr) 68px auto;
-  align-items: start;
-  gap: var(--platform-field-gap, 16px);
-  margin-bottom: 24px;
-  width: 100%;
-}
-.raffle-admin-page .raffle-bundle-fields > div { width: 100%; min-width: 0; padding: 0; }
-.raffle-admin-page .raffle-bundle-fields label { display: block; margin-bottom: var(--platform-label-gap, 6px); }
-.raffle-admin-page .raffle-bundle-pricing { display: block; margin-top: 8px; color: #64748b; font-size: 12px; }
-.raffle-admin-page .raffle-bundle-pricing strong { color: #087e4b; font-weight: 600; }
-.raffle-admin-page .raffle-bundle-sale ejs-switch { margin-top: 12px; }
-.raffle-admin-page .raffle-bundle-delete { margin-top: 28px; min-height: 44px; white-space: nowrap; }
-.raffle-admin-page .raffle-bundle-add { min-height: 40px; }
-@media (max-width: 767px) {
-  .raffle-admin-page .raffle-bundle-fields { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .raffle-admin-page .raffle-bundle-name { grid-column: 1 / -1; }
-  .raffle-admin-page .raffle-bundle-sale { display: flex; align-items: center; gap: 12px; min-height: 40px; }
-  .raffle-admin-page .raffle-bundle-sale label { margin: 0; }
-  .raffle-admin-page .raffle-bundle-sale ejs-switch { margin: 0; }
-  .raffle-admin-page .raffle-bundle-delete { margin: 0; justify-self: end; min-height: 40px; }
-}
-
-.raffle-admin-page .raffle-wheel-box img.raffle-wheel-spinning {
-  animation: raffle-drawing-spin 1.5s linear infinite;
-}
-@keyframes raffle-drawing-spin {
-  to { transform: rotate(360deg); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .raffle-admin-page .raffle-wheel-box img.raffle-wheel-spinning { animation: none; }
-}
-
-/* Keep mobile admin fields and navigation inside the phone viewport. */
-@media (max-width: 575px) {
-  .account-workspace-header .account-navigation {
-    flex-wrap: wrap;
-    gap: 12px;
-    min-width: 0;
-  }
-  app-promo-code-editor .row > .form-group,
-  .platform-information-section .row > .form-group {
-    flex: 0 0 100%;
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-  }
-}
-
-/* Give every workspace tab the same icon box and label scale. */
-#main-content.platform-page :is(.web-campaign-menu-item, .home-config-tab-button) > :is(img, i.bi) {
-  flex: 0 0 36px;
-  width: 36px;
-  height: 36px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  object-fit: contain;
-  font-size: 28px;
-  line-height: 1;
-}
-#main-content.platform-page :is(.web-campaign-menu-item, .home-config-tab-button) > :is(span, strong) {
-  font-size: 16px;
-  line-height: 1.25;
-}
-#main-content.platform-page .raffle-bundle-delete.e-btn {
-  color: #b42318;
-  border: 1px solid #b42318;
-  background: #fff;
-  box-shadow: none;
-}
-#main-content.platform-page .raffle-bundle-delete.e-btn:hover:not(:disabled),
-#main-content.platform-page .raffle-bundle-delete.e-btn:focus-visible:not(:disabled) {
-  color: #b42318;
-  background: #fff1f0;
-  border-color: #b42318;
-}
-#main-content.platform-page .raffle-bundle-delete.e-btn:focus-visible {
-  outline: 2px solid #b42318;
-  outline-offset: 2px;
-}
-#main-content.platform-page .raffle-bundle-delete.e-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-/* Operations supplies the page banner for embedded CRM workspaces. */
-.crm-scoped-workspace .crm-admin-page > .features-hero-section {
-  display: none;
-}
-
-/* Pipeline title meets the panel edge; the inner table header stays square. */
-#main-content .business-dashboard .bd-pipeline-panel {
-  padding-top: 0 !important;
-  border-radius: 8px;
-}
-#main-content .business-dashboard .bd-pipeline-panel > .platform-section-title-bar {
-  border-radius: 7px 7px 0 0;
-}
-#main-content .business-dashboard .bd-pipeline-panel .e-grid,
-#main-content .business-dashboard .bd-pipeline-panel .e-grid :is(.e-gridheader, .e-headercontent, .e-headercell) {
-  border-top-left-radius: 0 !important;
-  border-top-right-radius: 0 !important;
-}
-/* Keep each address control and its validation message together. */
-.platform-address-fields {
+/* Bundle setup keeps names and currency inputs readable at every editor width. */
+.raffle-bundle-fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--platform-field-gap, 16px);
 }
-.platform-address-fields > label {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  gap: var(--platform-label-gap, 6px);
-}
-.platform-address-fields > .platform-address-wide {
-  grid-column: 1 / -1;
-}
-@media (max-width: 575px) {
-  .platform-address-fields {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-/* Intake consent and payment settings must remain readable above the save row. */
-.platform-intake-editor .personalization-theme-actions {
-  position: static;
-}
-
-/* Local fundraising evidence review inside the existing outreach workspace. */
-.learning-review { margin-top: var(--platform-field-gap, 16px); min-width: 0; }
-.learning-review-body { background: var(--platform-panel-background); padding: 16px; overflow-wrap: anywhere; }
-.learning-review-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: var(--platform-field-gap, 16px); }
-.learning-review-facts dd { margin: 6px 0 0; font-weight: 600; }
-.learning-review-fields { display: grid; gap: var(--platform-label-gap, 6px); }
-.learning-review-decisions { border: 0; padding: 0; margin: 0 0 var(--platform-field-gap, 16px); display: grid; gap: var(--platform-field-gap, 16px); }
-.learning-review-decisions legend { margin-bottom: var(--platform-label-gap, 6px); font-size: var(--platform-section-label-size, 16px); }
-.learning-review .platform-page-actions { flex-wrap: wrap; margin-top: var(--platform-field-gap, 16px); }
-
-/* Growth optimization measurement dashboard */
-.measurement-dashboard-content { padding-block: 24px; }
-.measurement-dashboard-filters, .measurement-dashboard-cards {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--platform-field-gap, 24px);
-  margin-block: 20px;
-}
-.measurement-dashboard-filters { padding: 20px; align-items: end; }
-.measurement-dashboard-filters label, .measurement-dashboard-breakdown > label { display: block; margin-bottom: 6px; }
-.measurement-dashboard-cards > article, .measurement-dashboard-breakdown { padding: 20px; }
-.measurement-dashboard-cards strong { font-size: 1.6rem; }
-.measurement-dashboard-breakdown { margin-block: 20px; min-width: 0; }
-.measurement-dashboard-breakdown .e-grid { margin-top: 16px; }
-@media (max-width: 700px) {
-  .measurement-dashboard-filters, .measurement-dashboard-cards { grid-template-columns: minmax(0, 1fr); }
-}
-
-/* SMS insights share the platform form, panel, grid and action conventions. */
-.platform-sms-insights { min-width: 0; width: 100%; }
-.platform-sms-insights-filters, .platform-sms-insight-metrics {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
-  gap: var(--platform-field-gap, 16px); margin-block: 16px;
-}
-.platform-sms-insights-filters > div, .platform-sms-tracking-campaign { min-width: 0; }
-.platform-sms-insights-filters label, .platform-sms-tracking-campaign label { display: block; margin-bottom: var(--platform-label-gap, 6px); }
-.platform-sms-insight-metrics article { padding: var(--platform-section-body-padding, 16px); }
-.platform-sms-insight-metrics h3 { font-size: 16px; margin: 0 0 8px; }
-.platform-sms-insight-metrics strong { font-size: 24px; color: #542488; overflow-wrap: anywhere; }
-.platform-sms-insight-metrics p, .platform-sms-insights-note { font-size: 14px; margin-block: 8px; }
-.platform-sms-insight-details { display: grid; grid-template-columns: minmax(110px, 1fr) minmax(0, 2fr); gap: 12px; }
-.platform-sms-insight-details dd, .platform-sms-insight-id { overflow-wrap: anywhere; }
-.platform-sms-tracking-campaign { margin-bottom: var(--platform-field-gap, 16px); }
-.platform-sms-insights .e-grid { margin-block: 16px; }
-@media (max-width: 600px) {
-  .platform-sms-insight-details { grid-template-columns: 1fr; gap: 6px; }
-  .platform-sms-insights .platform-dialog-actions { flex-wrap: wrap; }
-}
-
-/* Shared email editor, embedded by workflow wrappers. */
-.email-builder { min-width: 0; }
-.email-builder-toolbar { display: flex; flex-wrap: wrap; gap: 16px; margin-block: 16px; }
-.email-template-save { display: grid; grid-template-columns: minmax(0, 220px) max-content; gap: 0 16px; align-items: start; }
-.email-template-save > label { grid-column: 1 / -1; margin: 0; }
-.email-template-save-field { min-width: 0; }
-.email-template-save > button { grid-column: 2; grid-row: 2; }
-.email-template-save ejs-textbox { display: flex; }
-.email-template-save .e-input-group { margin-bottom: 0 !important; }
-body #main-content .email-template-save > button.e-btn,
-.email-template-save .e-input-group { height: 44px; min-height: 44px; box-sizing: border-box; }
-@media (max-width: 480px) {
-  .email-template-save { grid-template-columns: minmax(0, 1fr); }
-  .email-template-save > button { grid-column: 1; grid-row: 3; justify-self: start; margin-top: 8px; }
-}
-.email-builder-workspace { display: grid; grid-template-columns: 200px minmax(0, 1fr) 240px; gap: 16px; margin-block: 16px; }
-.email-builder-workspace aside { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-.email-builder label { display: flex; flex-direction: column; gap: 6px; }
-.email-builder-canvas { background: var(--platform-panel-background, white); width: 100%; max-width: 600px; margin-inline: auto; min-width: 0; font-family: Arial, Helvetica, sans-serif; }
-.email-builder-mobile { max-width: 360px; }
-.email-builder-block { border: 2px solid transparent; cursor: pointer; overflow-wrap: anywhere; white-space: pre-wrap; }
-.email-builder-selected, .email-builder-block:focus-visible { border-color: #542488; outline: 2px solid #542488; outline-offset: 2px; }
-.email-builder-block img { display: block; width: 100%; height: auto; }
-.email-builder-button-preview { display: inline-block; padding: 12px 24px; font-weight: bold; }
-.email-builder-spacer { height: 16px; }
-@media (max-width: 1100px) { .email-builder-workspace { grid-template-columns: 1fr; } .email-builder-workspace aside:first-child { flex-direction: row; flex-wrap: wrap; } }
-
-.email-template-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; }
-.email-template-card { border: 1px solid #d9dfe9; border-radius: 6px; background: var(--platform-panel-background, white); overflow: hidden; min-width: 0; }
-.email-template-thumbnail { min-height: 100px; padding: 24px; display: flex; flex-direction: column; align-items: center; gap: 16px; color: #542488; background: var(--platform-page-background); text-align: center; }
-.email-template-card-content { padding: 16px; overflow-wrap: anywhere; }
-.email-template-list { grid-template-columns: 1fr; }
-.email-template-list .email-template-card { display: grid; grid-template-columns: 150px minmax(0, 1fr); }
-.email-template-preview { width: 100%; min-height: 65vh; border: 0; background: white; }
-@media (max-width: 600px) { .email-template-list .email-template-card { grid-template-columns: 1fr; } }
-
-.email-builder-palette { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.email-builder-palette button { white-space: normal; min-height: 56px; }
-
-.email-builder-columns { display: flex; width: 100%; }
-.email-builder-column { min-width: 0; flex-grow: 1; border: 1px dashed #d9dfe9; }
-.email-builder-columns-mobile { flex-direction: column; }
-.email-builder-columns-mobile .email-builder-column { flex-basis: auto !important; }
-
-/* Password requirements shared by account access forms. */
-app-password-requirements { display: block; }
-.platform-password-requirements { margin-top: 8px; font-size: 13px; color: #52617a; }
-.platform-password-requirements p { margin: 0 0 6px; font-weight: 600; }
-.platform-password-requirements ul { list-style: none; padding: 0; margin: 0; }
-.platform-password-requirements li { display: flex; align-items: flex-start; gap: 8px; margin: 5px 0; line-height: 1.5; }
-.platform-password-requirements .rule-met { color: #087947; }
-
-/* Shared email proposal review and authorized resource image selection. */
-.email-ai-proposal-copy { white-space: pre-wrap; overflow-wrap: anywhere; }
-.email-media-preview { position: relative; }
-.email-media-preview img { display: block; width: 100%; max-height: 180px; object-fit: contain; }
-
-.email-media-library-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--platform-field-gap, 16px); margin-top: 16px; }
-.email-media-library-grid article { padding: 16px; overflow-wrap: anywhere; }
-.email-media-library-grid img { display: block; width: 100%; height: 140px; object-fit: contain; }
-.email-media-library-grid button { margin: 0 16px 16px 0; }
-
-/* Shared visual email workspace. Fullscreen is opted into by the authorized workflow. */
-.email-builder-fullscreen { position: fixed; inset: 0; z-index: 1000; background: #fff; display: flex; flex-direction: column; overflow: auto; color: #211438; }
-.email-builder-brand { display: flex; align-items: center; gap: 32px; padding: 12px 24px; border-bottom: 1px solid #e4e2ec; }
-.email-builder-brand img { width: 174px; height: 34px; object-fit: contain; }
-.email-builder-topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; flex-wrap: wrap; gap: 16px; padding: 14px 20px; border-bottom: 1px solid #e4e2ec; background: white; }
-.email-builder-title { font-size: 20px; }
-.email-builder-badge { padding: 4px 14px; border-radius: 20px; background: #eeeef3; }
-.email-builder-top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-left: auto; }
-.email-builder .email-builder-ai { background: #eee2ff; color: #542488; }
-.email-builder-fullscreen .email-builder-workspace { grid-template-columns: 290px minmax(0, 1fr) 310px; flex: 1; min-height: 0; gap: 0; margin: 0; }
-.email-builder-fullscreen .email-builder-workspace aside { padding: 24px 20px; overflow-y: auto; border-right: 1px solid #e4e2ec; }
-.email-builder h2 { font-size: 20px; margin: 0; }
-.email-builder-library p { color: #615b70; font-size: 13px; }
-.email-builder-library strong { border-top: 1px solid #e4e2ec; padding-top: 18px; }
-.email-builder-fullscreen .email-builder-palette { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.email-builder-palette button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 12px 5px; border-radius: 8px; min-height: 80px; font-size: 12px; background: white; }
-.email-builder-palette i { font-size: 24px; color: #542488; }
-.email-builder-stage { min-width: 0; overflow: auto; background: var(--platform-page-background, #f5f7fb); padding: 16px 30px 40px; }
-.email-builder-devices { display: flex; justify-content: center; gap: 8px; margin-bottom: 28px; }
-.email-builder [aria-pressed="true"].e-btn { background: #eee2ff; color: #542488; }
-.email-builder-fullscreen .email-builder-canvas { min-height: 550px; box-shadow: 0 2px 8px #21143812; border: 1px solid #e4e2ec; border-radius: 6px; padding: 8px; }
-.email-builder-canvas > p { text-align: center; padding: 80px 24px; color: #615b70; }
-.email-builder-block { position: relative; }
-.email-builder-block-actions { display: flex; justify-content: flex-end; gap: 4px; position: absolute; right: 0; top: -24px; z-index: 2; background: #7934d6; border-radius: 5px; color: white; white-space: normal; }
-.email-builder-block-actions .e-btn { background: transparent; color: white; padding: 4px 8px; }
-.email-builder-properties { background: white; }
-.email-builder-property-tabs { display: flex; border-bottom: 1px solid #e4e2ec; }
-.email-builder-property-tabs button { flex: 1; border: 0; border-radius: 0; }
-.email-builder-property-tabs button[aria-pressed="true"] { border-bottom: 3px solid #7934d6; }
-.email-builder-property-fields { display: flex; flex-direction: column; gap: 16px; }
-.email-builder-property-fields[hidden] { display: none; }
-.email-builder-preview-text { padding: 12px 20px; }
-.email-builder-render-note { padding: 0 20px; font-size: 12px; color: #615b70; }
-.email-builder-preview .email-builder-library, .email-builder-preview .email-builder-properties { display: none !important; }
-.email-builder-preview .email-builder-workspace { grid-template-columns: 1fr; }
-.email-builder-preview .email-builder-block { pointer-events: none; border-color: transparent; outline: none; }
-@media (max-width: 1100px) {
-  .email-builder-fullscreen .email-builder-workspace { grid-template-columns: 220px minmax(0, 1fr) 250px; }
-  .email-builder-fullscreen .email-builder-workspace aside:first-child { flex-direction: column; flex-wrap: nowrap; }
-  .email-builder-fullscreen .email-builder-palette { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .email-builder-stage { padding: 16px; }
-}
-@media (max-width: 760px) {
-  .email-builder-fullscreen .email-builder-workspace { display: flex; flex-direction: column; overflow: visible; }
-  .email-builder-fullscreen .email-builder-library { max-height: 260px; flex-shrink: 0; }
-  .email-builder-fullscreen .email-builder-palette { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .email-builder-brand { gap: 16px; padding: 12px; font-size: 12px; }
-  .email-builder-brand img { width: 120px; }
-  .email-builder-fullscreen .email-builder-canvas { min-height: 360px; }
-  .email-builder-top-actions { margin-left: 0; }
-}
-
-.email-builder-fullscreen .email-builder-workspace { grid-template-columns: 76px 290px minmax(0, 1fr) 310px; }
-.email-builder-rail { display: flex; flex-direction: column; gap: 16px; padding: 14px 6px; border-right: 1px solid #e4e2ec; }
-.email-builder-rail .e-btn { display: flex; flex-direction: column; gap: 8px; align-items: center; border: 0; padding: 12px 3px; }
-.email-builder-rail i { font-size: 23px; }
-.email-builder .e-btn { text-transform: none; box-shadow: none; border: 1px solid #ddd9e5; }
-.email-builder .email-builder-save.e-btn { background: #6922cf; color: white; border-color: #6922cf; border-radius: 6px; }
-.email-builder-preview .email-builder-workspace { grid-template-columns: 1fr; }
-.email-builder-properties .email-builder-preview-text { padding: 12px 0; border-top: 1px solid #e4e2ec; }
-.email-builder-properties .email-builder-render-note { padding: 0; }
-@media (max-width: 1100px) { .email-builder-fullscreen .email-builder-workspace { grid-template-columns: 60px 200px minmax(0, 1fr) 240px; } .email-builder-preview .email-builder-workspace { grid-template-columns: 1fr; } }
-@media (max-width: 760px) { .email-builder-rail { flex-direction: row; } }
-
-.email-builder-selected { outline: none; border-radius: 5px; border-color: #7934d6; }
-.email-builder-block-actions .e-btn { border: 0; color: white; }
-@media (max-width: 760px) {
-  .email-builder-fullscreen > .email-builder-workspace { flex: none; }
-  .email-builder-fullscreen .email-builder-stage,
-  .email-builder-fullscreen .email-builder-properties { flex-shrink: 0; overflow: visible; }
-  .email-builder-fullscreen .email-builder-stage { min-height: 450px; }
-}
-
-.email-template-create-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.email-template-create-choices .e-btn { white-space: normal; text-align: left; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 20px; min-height: 150px; background: white; border: 1px solid #d9dfe9; border-radius: 8px; text-transform: none; }
-.email-template-create-choices i { font-size: 24px; color: #542488; }
-.email-template-create-choices span { font-size: 14px; font-weight: normal; line-height: 1.5; }
-.email-template-format { display: inline-block; border-radius: 14px; background: #eee5f7; color: #542488; padding: 4px 10px; font-size: 13px; }
-@media (max-width: 600px) { .email-template-create-choices { grid-template-columns: 1fr; } }
-
-/* Payment actions stay inside their metric card at narrow viewport widths. */
-.my-account-page .account-metric-payment .e-btn {
-  max-width: 100%;
-  margin-top: var(--platform-field-gap, 16px);
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-
-/* Shared action rows supply their own spacing below the banner. */
-body .individual-actions > .ga-back-button {
-  margin-top: 0 !important;
-}
-
-
-.donation-wallet-table .e-btn.individual-status-pill {
-  border: 0;
-  box-shadow: none;
-}
-
-
-/* Dashboard module buttons preserve the title casing used by module links. */
-#main-content .management-operations-block button.Option-small-title {
-  text-transform: none;
-}
-
-/* Save confirmations remain visible when an editor returns to its list. */
-.platform-save-notice-region {
-  position: fixed;
-  z-index: 10001;
-  bottom: 24px;
-  right: 24px;
-  width: min(480px, calc(100vw - 32px));
-  pointer-events: none;
-}
-.platform-save-notice {
-  display: flex;
-  align-items: center;
-  gap: var(--platform-field-gap, 16px);
-  padding: 16px;
-  border: 1px solid #23834b;
-  border-radius: 8px;
-  background: #f0fff5;
-  color: #14532d;
-  box-shadow: 0 4px 20px #0002;
-  pointer-events: auto;
-}
-.platform-save-notice span { min-width: 0; overflow-wrap: anywhere; }
-.platform-save-notice button { flex-shrink: 0; }
-.platform-save-notice-error { background: #fff4f4; color: #8c1d18; border-color: #b42318; }
-@media (max-width: 600px) {
-  .platform-save-notice-region { right: 16px; bottom: 16px; }
-}
-
-.platform-save-notice-pending {
-  background: #f3efff;
-  color: #542488;
-  border-color: #8064a4;
-}
-
-/* Give values and placeholders room inside the single control frame.
-   Search and floating-label controls retain their specialized layout. */
-.e-input-group.e-control-wrapper:not(.e-float-input):not(.e-colorpicker-wrapper):not(.e-multi-select-wrapper) > :is(input.e-input, textarea.e-input):not([type='hidden']):not(.e-numeric-hidden):not(.e-search) {
-  box-sizing: border-box;
-  padding-inline: 12px;
-}
-.e-input-group.e-control-wrapper.e-multi-line-input > textarea.e-input {
-  padding-block: 10px;
-}
-
-/* Align icons beside wrapped labels without changing tab navigation. */
-:is(#main-content .e-tab, .platform-horizontal-tabs.e-tab) > .e-tab-header .e-text-wrap {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  white-space: normal;
-}
-:is(#main-content .e-tab, .platform-horizontal-tabs.e-tab) > .e-tab-header .e-tab-text {
-  min-width: 0;
-  white-space: normal;
-  line-height: 1.35;
-  font-size: 14px;
-  text-align: left;
-}
-:is(#main-content .e-tab, .platform-horizontal-tabs.e-tab) > .e-tab-header .e-tab-icon {
-  flex: 0 0 20px;
-  width: 20px;
-  margin: 0 !important;
-  font-size: 18px;
-  line-height: 1;
-  text-align: center;
-}
-.personalization-theme-tabs > .e-tab-header .e-toolbar-item {
-  min-width: 0;
-  vertical-align: top;
-}
-.contact-layout .inquiry-form ejs-textbox {
-  display: block;
-  min-width: 0;
+.raffle-bundle-fields > div {
   width: 100%;
-}
-
-/* Public inquiry and partner forms use the same comfortable control height. */
-:is(.inquiry-form, app-become-partner) .e-input-group.e-control-wrapper:not(.e-multi-line-input) {
-  min-height: 44px;
-  align-items: center;
-  display: flex;
-}
-:is(.inquiry-form, app-become-partner) .e-input-group.e-control-wrapper > input.e-input {
   min-width: 0;
-  font-size: 14px;
-}
-
-/* Keep partner fields in two usable columns, then one full-width mobile column. */
-#partner-application .card {
   padding: 0;
 }
-#partner-application form.card-body > .row {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  margin: 0;
-}
-#partner-application form.card-body > .row > :is(.col-md-6, .col-12) {
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  padding: 0;
-  margin: 0;
-}
-#partner-application form.card-body > .row > .col-12 {
-  grid-column: 1 / -1;
-}
 @media (max-width: 767px) {
-  #partner-application form.card-body {
-    padding: 20px !important;
-  }
-  #partner-application form.card-body > .row {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-#partner-application :is(ejs-textbox, ejs-numerictextbox, ejs-dropdownlist) {
-  display: block;
-  width: 100%;
-  min-width: 0;
-}
-#partner-application :is(ejs-textbox, ejs-numerictextbox, ejs-dropdownlist) > .e-input-group {
-  width: 100%;
-}
-
-/* Sidebar labels share a fixed icon column, including multi-line labels. */
-#main-content :is(.home-config-tab-button, .web-campaign-menu-item) {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start !important;
-  gap: 12px;
-}
-#main-content :is(.home-config-tab-button, .web-campaign-menu-item) > :is(span, strong) {
-  min-width: 0;
-  white-space: normal;
-  text-align: left;
-}
-
-@media (max-width: 575px) {
-  .personalization-theme-tabs > .e-tab-header .e-tab-wrap {
-    justify-content: flex-start;
-  }
-}
-
-/* Keep resource actions separate when they wrap at narrow widths. */
-.resource-hub-hero .hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-}
-.resource-back-link {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 8px;
-}
-.platform-password-requirements li > i {
-  flex: 0 0 16px;
-  width: 16px;
-  line-height: inherit;
-}
-.platform-password-requirements .password-rule-text {
-  min-width: 0;
-  flex: 1;
-  white-space: normal;
-}
-
-/* Keep signup steps readable and compact across onboarding pages. */
-#main-content .onboarding-panel {
-  padding-block: 24px !important;
-}
-
-#main-content .onboarding-panel .introtitleText {
-  display: block;
-  font-size: 18px;
-  font-weight: 600;
-  line-height: 1.5;
-}
-
-#main-content .onboarding-panel .flowsteps-process {
-  justify-content: center;
-  gap: 16px;
-  padding: 0;
-  list-style: none;
-}
-
-#main-content .onboarding-panel button.custom-btn.e-btn {
-  min-height: 44px;
-  border-radius: 24px;
-  padding-inline: 24px !important;
-}
-
-#organization_type_popup .e-list-item:not(.e-disabled),
-#organization_type_popup .e-list-item:not(.e-disabled) * {
-  cursor: pointer;
-}
-
-@media (max-width: 767px) {
-  #main-content .platform-onboarding-banner {
-    min-height: 136px;
-    padding-block: 24px;
-  }
-
-  #main-content .onboarding-panel .flowsteps-process {
-    flex-direction: column;
-  }
-
-  #main-content .onboarding-panel .flowsteps-process li:has(.line-divider-setup) {
-    display: none;
-  }
-}
-
-/* Reserve a stable workspace while Stripe returns and account setup is checked. */
-#main-content .onboarding-verification-state {
-  display: grid;
-  place-items: center;
-  min-height: calc(100svh - 80px);
-  padding: 32px 16px;
-  box-sizing: border-box;
-  background: var(--platform-page-background, #f5f7fb);
-}
-
-#main-content .onboarding-verification-message {
-  width: min(100%, 520px);
-  padding: 32px 24px;
-  box-sizing: border-box;
-  text-align: center;
-}
-
-#main-content .onboarding-verification-message h1 {
-  margin: 20px 0 12px;
-  font-size: clamp(24px, 3vw, 32px);
-  line-height: 1.3;
-}
-
-#main-content .onboarding-verification-message p {
-  margin: 0 0 16px;
-  line-height: 1.6;
-}
-
-.onboarding-verification-spinner {
-  display: inline-block;
-  width: 36px;
-  height: 36px;
-  border: 3px solid #e5e0ed;
-  border-top-color: #542488;
-  border-radius: 50%;
-  animation: onboarding-verification-spin 1s linear infinite;
-}
-
-@keyframes onboarding-verification-spin {
-  to { transform: rotate(360deg); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .onboarding-verification-spinner { animation: none; }
-}
-
-#main-content .onboarding-complete {
-  width: 100%;
-  box-sizing: border-box;
-}
-
-#main-content .onboarding-complete-card {
-  display: grid;
-  grid-template-rows: 180px auto 1fr;
-  align-content: start;
-  justify-items: center;
-}
-
-#main-content .onboarding-complete-buttons {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: stretch;
-}
-
-#main-content .onboarding-complete .onboarding-action.e-btn {
-  width: 100%;
-  min-width: 0;
-}
-
-#main-content .onboarding-complete .onboarding-action i {
-  flex: 0 0 auto;
-}
-
-#onboarding-download-status {
-  min-height: 24px;
-  margin-top: 12px;
-}
-
-@media (max-width: 767px) {
-  #main-content .onboarding-complete-buttons {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-/* Guide Me stays readable and tappable alongside each module's own illustration. */
-body .platform-guide-trigger,
-body .platform-guide-trigger.e-btn {
-  gap: 8px;
-  min-height: 44px;
-  padding: 8px 10px;
-  font-size: 16px;
-  line-height: 1.5;
-}
-
-body .platform-guide-trigger .bi-camera-video-fill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 20px;
-  width: 20px;
-  font-size: 20px;
-  line-height: 1;
-}
-
-#main-content .features-hero-section .button-video-icon-box {
-  width: 140px;
-  max-width: 100%;
-  gap: 8px;
-}
-
-#main-content .features-hero-section .button-video-icon-box > :is(.topFeatures-icon-images, .management-banner-symbol) {
-  box-sizing: border-box;
-  width: 104px !important;
-  min-width: 104px;
-  max-width: 104px;
-  height: 96px;
-  padding: 16px;
-  margin: 0;
-  object-fit: contain;
-  font-size: 48px;
-}
-
-@media (max-width: 767px) {
-  #main-content app-management-banner .features-hero-section .row,
-  #main-content .operations-admin-page .features-hero-section .row {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) !important;
-    gap: 20px;
-  }
-
-  #main-content app-management-banner .features-hero-section .row > div,
-  #main-content .operations-admin-page .features-hero-section .row > div {
-    width: 100% !important;
-    min-width: 0;
-    padding-inline: 0;
-  }
-
-  #main-content app-management-banner .fetaures-side-hero-image,
-  #main-content .operations-admin-page .fetaures-side-hero-image {
-    width: 100%;
-    justify-content: flex-start !important;
-  }
-
-  #main-content app-management-banner .features-hero-section .button-video-icon-box {
-    flex: 0 0 140px;
-    width: 140px !important;
-    max-width: 100%;
-  }
-}
-
-/* Signup codes use one clear dialog layout for promotion and referral entry. */
-body .e-dialog.signup-code-popup {
-  max-width: calc(100vw - 32px);
-  border: 1px solid #ded7e8;
-  border-radius: 12px;
-  overflow: hidden;
-}
-
-body .signup-code-popup .e-dlg-header-content {
-  background: #542488;
-  padding: 20px 24px;
-}
-
-body .signup-code-popup .e-dlg-header,
-body .signup-code-popup .e-dlg-closeicon-btn .e-icons {
-  color: #fff;
-}
-
-body .signup-code-popup .e-dlg-header {
-  font-size: 22px;
-  font-weight: 600;
-  line-height: 1.3;
-}
-
-body .signup-code-popup .e-dlg-content {
-  padding: 24px !important;
-  background: #fff;
-}
-
-body .signup-code-popup .signup-code-help {
-  margin: 0 0 24px;
-  color: #526071;
-  font-size: 15px;
-  line-height: 1.6;
-}
-
-body .signup-code-popup label {
-  display: block;
-  margin-bottom: 6px;
-  font-size: 16px;
-  font-weight: 600;
-}
-
-body .signup-code-popup .e-input-group {
-  min-height: 44px;
-  width: 100%;
-}
-
-body .signup-code-popup .code-dialog-actions {
-  display: flex;
-  gap: 12px;
-  justify-content: flex-end;
-  padding-top: 20px;
-  margin-top: 24px;
-  border-top: 1px solid #e5e7eb;
-}
-
-body .signup-code-popup .code-dialog-actions .e-btn {
-  min-height: 44px;
-  min-width: 96px;
-  border-radius: 6px;
-}
-
-@media (max-width: 480px) {
-  body .signup-code-popup .e-dlg-content { padding: 20px !important; }
-  body .signup-code-popup .code-dialog-actions .e-btn { flex: 1; }
-}
-
-/* Reporting keeps a single, flat filter panel. */
-
-
-
-
-
-
-#main-content.platform-page .reporting-sidebar {
-  background: transparent !important;
-  border: 0 !important;
-  box-shadow: none !important;
-}
-#main-content.platform-page .reporting-sidebar .web-campaign-menu-item {
-  background: transparent !important;
-  border: 0 !important;
-}
-#main-content.platform-page .reporting-sidebar .web-campaign-menu-item.active {
-  background: #fff !important;
-  color: #05091d !important;
-}
-#main-content.platform-page .reporting-detail-content {
-  padding: 0;
-  border: 0;
-  min-width: 0;
-}
-#main-content.platform-page .reporting-filter {
-  background: #fff;
-  border: 1px solid #aeb2ba;
-  border-radius: 8px;
-  box-shadow: none;
-}
-#main-content.platform-page .reporting-filter .reporting-apply-btn {
-  width: auto;
-  min-height: 42px;
-  padding-inline: 18px;
-}
-@media (max-width: 767px) {
-  #main-content.platform-page .reporting-filter .reporting-apply-btn {
-    width: 100%;
-  }
-
-}
-
-/* Reserve the full Apply button width; let date ranges shrink inside the filter outline. */
-@media (min-width: 768px) {
-  #main-content.platform-page .reporting-filter > .row {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0.55fr) max-content;
-    gap: var(--platform-field-gap, 16px);
-    width: 100% !important;
-    margin: 0 !important;
-  }
-  #main-content.platform-page .reporting-filter > .row > div {
-    width: auto !important;
-    min-width: 0;
-    padding-inline: 0 !important;
-  }
-  #main-content.platform-page .reporting-filter > .row > div:first-child {
-    grid-column: 1 / -1;
-  }
-}
-#main-content.platform-page .reporting-filter .e-daterange-hidden {
-  display: none !important;
-}
-@media (min-width: 768px) {
-  #main-content.platform-page .reporting-filter > .row {
-    column-gap: var(--platform-field-gap, 16px) !important;
-  }
-}
-
-/* Web Reporting chart cards: newstyle.css section-tab-block and report-inner-chart-text. */
-#main-content.platform-page .reporting-admin-page :is(.reporting-chart, .reporting-dashboard-section) {
-  box-sizing: border-box;
-  min-width: 0;
-  margin-bottom: 20px;
-  padding: 20px !important;
-  background: var(--platform-panel-background, #fff);
-  border: 1px solid #aeb2ba;
-  border-radius: 10px;
-  box-shadow: none;
-}
-#main-content.platform-page .reporting-admin-page :is(.reporting-chart, .reporting-dashboard-section) > h2 {
-  color: #131926;
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 1.4;
-  margin: 0 0 16px;
-}
-#main-content.platform-page .reporting-admin-page :is(ejs-chart, ejs-accumulationchart) {
-  display: block;
-  min-width: 0;
-  max-width: 100%;
-}
-#main-content.platform-page .reporting-chart-summaries {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-  gap: 16px;
-  margin-bottom: 15px;
-}
-#main-content.platform-page .reporting-admin-page .report-inner-chart-text {
-  min-width: 0;
-  padding: 10px;
-  background: #f8fbfc;
-  color: #07115f;
-}
-#main-content.platform-page .reporting-admin-page .chart-innerTitle {
-  font-size: 13px;
-  font-weight: 700;
-  color: #4e7d98;
-  margin: 0 0 8px;
-}
-#main-content.platform-page .reporting-admin-page .list-type-chart {
-  padding: 0;
-  margin: 0;
-}
-#main-content.platform-page .reporting-admin-page .value-show-chart {
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 6px 12px;
-  padding-bottom: 10px;
-  margin-bottom: 10px;
-  border-bottom: 1px dashed #aeb2ba;
-  font-size: 11px;
-}
-#main-content.platform-page .reporting-admin-page .value-show-chart:last-child {
-  padding-bottom: 0;
-  margin-bottom: 0;
-  border-bottom: 0;
-}
-#main-content.platform-page .reporting-admin-page .value-show-chart dt {
-  font-weight: 400;
-}
-#main-content.platform-page .reporting-admin-page .value-show-chart dd {
-  margin: 0;
-  font-weight: 700;
-  overflow-wrap: anywhere;
-}
-#main-content.platform-page .reporting-admin-page .reporting-metric {
-  padding: 20px;
-  height: 100%;
-  background: #f8fbfc;
-  border-radius: 8px;
-}
-#main-content.platform-page .reporting-admin-page .reporting-metric strong {
-  font-size: 28px;
-  color: #502488;
-}
-#main-content.platform-page .reporting-admin-page .reporting-metric h3 {
-  font-size: 16px;
-  margin-top: 12px;
-}
-@media (max-width: 600px) {
-  #main-content.platform-page .reporting-chart-summaries { grid-template-columns: 1fr; }
-  #main-content.platform-page .reporting-admin-page :is(.reporting-chart, .reporting-dashboard-section) {
-    padding: 16px !important;
-  }
-}
-
-#main-content.platform-page .reporting-admin-page .reporting-dashboard-grid {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0;
-}
-
-/* Reporting downloads reuse the shared Excel action across every report. */
-#main-content .reporting-admin-page .excel-btn {
-  min-height: 44px;
-  border-radius: 6px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  text-transform: uppercase;
-}
-
-#main-content .reporting-admin-page .table-top-btns > app-search {
-  flex: 1 1 240px;
-  width: auto;
-  max-width: 480px;
-}
-
-@media (max-width: 600px) {
-  #main-content .reporting-admin-page .excel-btn,
-  #main-content .reporting-admin-page .table-top-btns > app-search {
-    width: 100%;
-    max-width: none;
-    flex-basis: 100%;
-  }
-}
-
-#main-content .reporting-admin-page .table-top-btns > .excel-btn {
-  align-self: flex-start;
-}
-
-/* CRM engagement: Web's grouped rates and campaign conversion panel. */
-.reporting-admin-page .reporting-engagement-panel {
-  border: 1px solid #aaa;
-  border-radius: 10px;
-  padding: 24px;
-  margin-bottom: 20px;
-  background: #fff;
-}
-.reporting-admin-page .reporting-engagement-panel h2 { font-size: 20px; margin: 0 0 16px; }
-.reporting-admin-page .reporting-engagement-date-filter { display: flex; align-items: end; gap: 16px; margin-bottom: 24px; }
-.reporting-admin-page .reporting-engagement-date-filter > div { width: 240px; max-width: 100%; }
-.reporting-admin-page .reporting-engagement-panel label { display: block; margin-bottom: 6px; }
-.reporting-admin-page .reporting-engagement-groups,
-.reporting-admin-page .reporting-engagement-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.reporting-admin-page .reporting-engagement-group { background: #fafafa; border: 1px solid #dfdfdf; border-radius: 8px; padding: 16px; }
-.reporting-admin-page .reporting-engagement-group > h3 { font-size: 16px; margin: 0 0 12px; }
-.reporting-admin-page .reporting-engagement-metric { border-radius: 8px; padding: 16px 8px; text-align: center; min-width: 0; }
-.reporting-admin-page .reporting-engagement-metric i { font-size: 20px; }
-.reporting-admin-page .reporting-engagement-metric p { font-size: 24px; font-weight: 600; margin: 8px 0; }
-.reporting-admin-page .reporting-engagement-metric h3 { font-size: 14px; color: inherit; margin: 0; }
-.reporting-admin-page .reporting-engagement-metric.greenOne { background: #75d7a329; color: #00bf6f; }
-.reporting-admin-page .reporting-engagement-metric.pinkOne { background: #ffbfc436; color: #fb4d5f; }
-.reporting-admin-page .reporting-engagement-metric.blueOne { background: #75aad729; color: #4e7d98; }
-.reporting-admin-page .reporting-engagement-metric.voiletOne { background: #50248814; color: #502488; }
-.reporting-admin-page .reporting-engagement-conversion { background: #f8f9fa; padding: 16px; margin-top: 20px; border-radius: 4px; }
-.reporting-admin-page .reporting-engagement-campaign { margin-bottom: 20px; }
-@media (max-width: 767px) {
-  .reporting-admin-page .reporting-engagement-groups { grid-template-columns: minmax(0, 1fr); }
-  .reporting-admin-page .reporting-engagement-panel { padding: 16px; }
-  .reporting-admin-page .reporting-engagement-date-filter { flex-wrap: wrap; }
-}
-
-.reporting-admin-page .reporting-engagement-date-filter .e-input-group { margin-bottom: 0; }
-
-.reporting-admin-page .reporting-engagement-date-filter > button:not(:disabled) {
-  background: #542488;
-  border-color: #542488;
-  color: #fff;
-}
-
-/* Web reporting summary cards, shared by Platform Fees and Promo Codes. */
-.reporting-admin-page .reporting-summary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
-.reporting-admin-page .reporting-summary-card { text-align: center; padding: 20px; border-radius: 10px; }
-.reporting-admin-page .reporting-summary-card.green { background: #0db95d1c; color: #00bf6f; }
-.reporting-admin-page .reporting-summary-card.blue { background: #4e7d981c; color: #4e7d98; }
-.reporting-admin-page .reporting-summary-card > i { display: block; font-size: 49px; }
-.reporting-admin-page .reporting-summary-card > strong { display: block; font-size: 25px; margin: 8px 0; font-weight: 600; }
-.reporting-admin-page .reporting-summary-card h3 { color: #111; font-size: 16px; margin: 0 0 8px; }
-.reporting-admin-page .reporting-summary-card p { color: #333; font-size: 14px; margin: 0; }
-@media (max-width: 767px) {
-  .reporting-admin-page .reporting-summary-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-}
-
-#main-content .reporting-admin-page .reporting-summary-card > strong { color: inherit; }
-#main-content .reporting-admin-page .reporting-filter button:not(:disabled) { background: #542488; border-color: #542488; color: #fff; }
-@media (min-width: 768px) {
-  #main-content.platform-page .reporting-filter.reporting-date-only > .row { grid-template-columns: minmax(0, 280px) max-content; }
-}
-
-.reporting-admin-page .reporting-dashboard-actions {
-  display: flex;
-  justify-content: flex-end;
-  margin-bottom: 16px;
-}
-
-/* Additional donation reporting uses the shared panel, spacing, buttons and grid. */
-#main-content .additional-information-report {
-  background: var(--platform-panel-background, #fff);
-  border: 1px solid #d9dfe9;
-  border-radius: 10px;
-  padding: var(--platform-section-body-padding, 16px);
-  margin-bottom: 20px;
-  min-width: 0;
-}
-.additional-report-header { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
-.additional-report-header > i { color: #542488; font-size: 24px; }
-#main-content .additional-report-header h2 { font-size: 20px; margin: 0 0 6px; }
-.additional-report-header p, .additional-report-help, .additional-report-footer { color: #596579; font-size: 14px; }
-.additional-information-report p { margin: 0; }
-.additional-report-campaign { max-width: 480px; margin-bottom: 16px; }
-.additional-report-campaign label { display: block; margin-bottom: 6px; }
-.additional-report-status { padding: 12px 16px; background: #f5f7fb; border-radius: 6px; margin-bottom: 16px; }
-.additional-report-status strong { display: block; margin-bottom: 6px; }
-.additional-report-status p + p { margin-top: 6px; }
-.additional-report-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
-#main-content .additional-report-actions .e-btn { min-height: 44px; border-radius: 6px; white-space: normal; }
-#main-content .additional-report-primary:not(:disabled) { background: #542488; border-color: #542488; color: #fff; }
-#main-content .additional-report-primary:not(:disabled):hover { background: #432069; }
-.additional-information-report .additional-report-help { margin-top: 8px; }
-.additional-report-footer { display: flex; align-items: flex-start; gap: 8px; border-top: 1px solid #e5e8ed; margin-top: 16px; padding-top: 12px; }
-.additional-report-footer + .table-responsive { margin-top: 16px; }
-.additional-report-error { border-left: 3px solid #b42318; color: #912018; background: #fff1f0; padding: 12px; margin-bottom: 16px; }
-.additional-report-error p + p { margin-top: 6px; }
-.additional-report-progress { height: 4px; overflow: hidden; background: #e8e1f0; border-radius: 4px; margin: -4px 0 16px; }
-.additional-report-progress span { display: block; width: 35%; height: 100%; background: #542488; animation: additional-report-progress 1.3s ease-in-out infinite; }
-@keyframes additional-report-progress { from { transform: translateX(-100%); } to { transform: translateX(386%); } }
-@media (prefers-reduced-motion: reduce) { .additional-report-progress span { animation: none; width: 100%; opacity: .6; } }
-@media (max-width: 600px) {
-  .additional-report-actions { flex-direction: column; align-items: stretch; }
-  .additional-report-actions .e-btn, .additional-report-campaign { width: 100%; max-width: none; }
-  .additional-report-header > div { min-width: 0; }
-}
-
-/* Donor identification in the additional-information report. */
-.additional-report-donor { min-width: 0; display: grid; gap: 4px; padding: 6px 0; }
-.additional-report-donor strong, .additional-report-donor a { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.additional-report-donor strong { font-weight: 600; }
-.additional-report-donor a { font-size: 12px; color: #667085; }
-.additional-report-search { margin-top: 16px; }
-.additional-report-badge { display: inline-block; padding: 4px 9px; border-radius: 12px; background: #eee7f6; color: #542488; font-size: 12px; font-weight: 600; white-space: normal; }
-.additional-report-context { border-bottom: 1px solid #d9dfe9; margin-bottom: 16px; padding-bottom: 12px; overflow-wrap: anywhere; }
-.additional-report-context code { user-select: all; overflow-wrap: anywhere; }
-.additional-report-mobile-actions { display: none; }
-@media (max-width: 600px) {
-  .additional-report-mobile-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
-  .additional-information-report .e-grid .e-rowcell { white-space: normal; }
-}
-
-.additional-report-donor a.additional-report-primary-email { font-weight: 600; font-size: 14px; color: #542488; }
-
-/* The Operations organization view mounts the shared reporting workspace. */
-.reporting-embedded .reporting-main { padding-top: 0; }
-.reporting-embedded .reporting-workspace { width: 100%; max-width: none; padding-inline: 0; }
-/* Guided email assistant: shared editor surface, organization emails retain their own branding. */
-.email-builder-assistant { display: block; min-width: 0; width: 370px; max-width: 100%; overflow: auto; background: #fff; border-left: 1px solid #ddd; }
-.email-ai-panel { padding: 16px; display: flex; flex-direction: column; gap: 16px; color: #222; }
-.email-ai-panel h2 { font-size: 18px; margin: 0; color: #542488; }
-.email-ai-panel h3 { font-size: 17px; margin: 0; }
-.email-ai-panel p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-.email-ai-header, .email-ai-tabs, .email-ai-style { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.email-ai-header { justify-content: space-between; }
-.email-ai-goals, .email-ai-quick-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.email-ai-panel button.e-btn { white-space: normal; text-transform: none; min-height: 44px; line-height: 1.4; }
-.email-ai-goals button.e-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 100px; background: #fff; border: 1px solid #ddd; }
-.email-ai-goals i { font-size: 24px; color: #542488; }
-.email-ai-panel [aria-pressed="true"] { background: #f3edfc !important; border-color: #542488 !important; color: #542488 !important; }
-.email-ai-fields { display: flex; flex-direction: column; gap: 16px; }
-.email-ai-panel label { display: flex; flex-direction: column; gap: 6px; font-weight: 500; }
-.email-ai-primary { width: 100%; }
-.email-ai-note, .email-ai-progress { font-size: 13px; color: #555; }
-.email-ai-error, .email-ai-comparison { padding: 16px; border: 1px solid #ddd; border-radius: 6px; display: flex; flex-direction: column; gap: 12px; }
-.email-ai-error { border-color: #b42318; }
-.email-ai-preview { width: 100%; min-height: 480px; border: 1px solid #ddd; background: #fff; }
-.email-ai-panel button:focus-visible { outline: 3px solid #542488; outline-offset: 3px; }
-@media (max-width: 1100px) {
-  .email-builder-assistant { position: fixed; right: 0; top: 0; bottom: 0; width: min(440px, 100vw); z-index: 10010; box-shadow: -8px 0 24px #0002; }
-}
-@media (max-width: 600px) {
-  .email-builder-assistant { width: 100%; }
-}
-
-.email-create-dialog .email-template-create-choices { margin-top: 16px; }
-.email-template-create-choices .email-create-recommended { grid-column: 1 / -1; background: #f6f0fc; border-color: #8546b5; min-height: 150px; }
-.email-create-card-title { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; width: 100%; }
-.email-create-card-title strong { font-size: 20px; }
-.email-create-badge { background: #542488; color: white; border-radius: 20px; padding: 4px 10px; }
-.email-template-create-choices .email-create-arrow { align-self: flex-end; font-size: 16px; }
-.email-template-create-choices button:hover { border-color: #542488; box-shadow: 0 2px 8px #54248818; }
-.email-template-create-choices button:focus-visible { outline: 3px solid #542488; outline-offset: 3px; }
-.email-create-footer { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; border-top: 1px solid #ddd; padding-top: 16px; }
-.email-create-classic { text-decoration: underline; color: #542488 !important; }
-.email-ai-steps { list-style: none; display: flex; justify-content: space-between; gap: 12px; padding: 0; margin: 0; font-size: 13px; }
-.email-ai-steps li { padding-bottom: 8px; border-bottom: 2px solid #ddd; }
-.email-ai-steps [aria-current="step"] { color: #542488; font-weight: 700; border-color: #542488; }
-.email-ai-goals span { font-size: 13px; font-weight: 400; }
-.email-ai-guided-dialog .email-ai-panel { max-width: 780px; margin: auto; }
-.email-ai-guided-dialog .email-ai-header { display: none; }
-.email-ai-guided-dialog .email-ai-goals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.email-ai-preview-mobile { max-width: 375px; margin-inline: auto; }
-.email-builder-properties[hidden] { display: none !important; }
-.email-builder-assistant { width: 100%; }
-@media (max-width: 600px) { .email-ai-guided-dialog .email-ai-goals { grid-template-columns: 1fr; } }
-
-.email-preset-thumbnail { background: #fafafa; border: 1px solid #ddd; padding: 16px; height: 160px; overflow: hidden; font-size: 11px; line-height: 1.4; }
-.email-preset-thumbnail p:first-child { font-weight: bold; font-size: 16px; }
-
-/* AI email workflow: shared modal and embedded editor assistant. */
-.email-ai-guided-dialog .email-ai-panel { max-width: none; padding: 20px 12px 0; }
-.email-ai-panel .email-ai-modes { padding: 4px; border: 1px solid #d9dfe9; border-radius: 8px; width: fit-content; }
-.email-ai-modes button { border: 0; box-shadow: none; }
-.email-ai-steps { gap: 0; align-items: center; }
-.email-ai-steps li { flex: 1; border: 0; padding: 0; position: relative; }
-.email-ai-steps li:not(:last-child)::after { content: ''; position: absolute; height: 1px; background: #d9dfe9; top: 50%; left: 75%; right: 0; }
-.email-ai-steps button.e-btn { background: white; border: 0; box-shadow: none; display: flex; align-items: center; gap: 8px; text-align: left; padding: 8px; }
-.email-ai-step-number { border: 1px solid #c7cbd3; border-radius: 50%; width: 30px; height: 30px; display: grid; place-items: center; flex-shrink: 0; }
-.email-ai-steps [aria-current="step"] .email-ai-step-number { background: #542488; border-color: #542488; color: white; }
-.email-ai-guided-dialog .email-ai-goals { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.email-ai-goals button.e-btn { position: relative; align-items: flex-start; text-align: left; border-radius: 8px; padding: 20px; min-height: 155px; box-shadow: 0 2px 5px #1b163308; }
-.email-ai-goals button:hover { border-color: #542488; }
-.email-ai-goals .email-ai-goal-check { position: absolute; top: 10px; right: 10px; color: white; background: #542488; border-radius: 50%; width: 22px; height: 22px; text-align: center; }
-.email-ai-context { border: 1px solid #d9dfe9; background: #faf9fc; border-radius: 8px; padding: 16px; display: grid; gap: 10px; }
-.email-ai-footer { position: sticky; bottom: 0; background: white; border-top: 1px solid #d9dfe9; padding: 16px 0; display: flex; gap: 12px; align-items: center; z-index: 1; }
-.email-ai-footer .email-ai-primary { margin-left: auto; width: auto; min-width: 180px; background: #542488; border-color: #542488; color: white; }
-@media (max-width: 900px) { .email-ai-guided-dialog .email-ai-goals { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 600px) {
-  .email-ai-guided-dialog .email-ai-goals { grid-template-columns: 1fr; }
-  .email-ai-steps button.e-btn { flex-direction: column; font-size: 12px; text-align: center; gap: 4px; }
-  .email-ai-steps li:not(:last-child)::after { display: none; }
-  .email-ai-modes, .email-ai-modes button { width: 100%; }
-  .email-ai-footer { flex-wrap: wrap; }
-  .email-ai-footer .email-ai-primary { width: 100%; }
-}
-
-/* Decorative workflow icons inherit the action's foreground on every surface. */
-body :is(.platform-action-back, .platform-action-stop) > .bi { color: inherit; margin-inline-end: 0.5em; }
-
-/* Shared secondary action palette; selected tabs and toggles retain their selected treatment. */
-body :is(button, a).platform-action-secondary:not(.platform-journey-choice):not(.platform-surface-action):not([aria-pressed="true"]):not([aria-selected="true"]):not(.selected):not(.active):not(.e-active):not(.is-selected):not([aria-current]) {
-  background: #fff !important; border-color: #d9dfe9 !important; color: #242438 !important;
-}
-
-/* These recommendation-card controls are icon-only edit actions, not secondary text buttons. */
-:is(#main-content, body) .ai-assistant-page .ai-event-edit-main.e-btn {
-  display: inline-flex !important;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  min-width: 30px;
-  height: 30px;
-  padding: 0;
-  border: 1px solid #147b55 !important;
-  border-radius: 50%;
-  background: #147b55 !important;
-  color: #fff !important;
-  line-height: 1;
-}
-
-:is(#main-content, body) .ai-assistant-page .ai-event-edit-main.e-btn:not(:disabled):not(.e-disabled):hover {
-  border-color: #106747 !important;
-  background: #106747 !important;
-}
-
-:is(#main-content, body) .ai-assistant-page .ai-event-edit-main.e-btn > .bi {
-  margin: 0 !important;
-  color: inherit !important;
-  line-height: 1;
-}
-
-body :is(button, a).platform-action-secondary:not(.platform-journey-choice):not(.platform-surface-action):hover:not(:disabled):not(.e-disabled):not([aria-pressed="true"]):not([aria-selected="true"]):not(.selected):not(.active):not(.e-active):not(.is-selected):not([aria-current]) {
-  background: #f3edfc !important; border-color: #542488 !important; color: #542488 !important;
-}
-body :is(button, a):is(.platform-action-forward, .platform-action-stop, .platform-action-back, .platform-action-primary) :is(.bi, .e-btn-icon) { color: inherit !important; }
-#main-content :is(button, a):is(.platform-action-forward, .platform-action-stop, .platform-action-back, .platform-action-primary) :is(.bi, .e-btn-icon) { color: inherit !important; }
-body :is(button, a):is(.platform-action-forward, .platform-action-stop, .platform-action-back, .platform-action-primary, .platform-action-secondary) > i.bi { margin-inline-end: 0.5em; }
-
-/* The microphone is an icon-only action; inherited label spacing offsets its glyph. */
-body app-speech-to-text .speech-mic-button.e-btn {
-  display: inline-flex !important;
-  align-items: center;
-  justify-content: center;
-  line-height: 1;
-}
-
-body app-speech-to-text .speech-mic-button.e-btn > .bi {
-  margin: 0 !important;
-  line-height: 1;
-}
-
-/* The completion exit is a full action button, not an unpadded text link. */
-:is(#main-content, body) app-campaign-published .campaign-live-experience button.e-btn.campaign-live-text-button {
-  display: inline-flex !important;
-  align-items: center;
-  justify-content: center;
-  min-height: 42px;
-  padding: 10px 18px !important;
-  border: 1px solid var(--live-purple, #542488) !important;
-  border-radius: 9px;
-  background: var(--live-purple, #542488) !important;
-  color: #fff !important;
-  font-weight: 700;
-  gap: 4px !important;
-  line-height: 1.25;
-  white-space: nowrap;
-}
-
-:is(#main-content, body) app-campaign-published .campaign-live-text-button.e-btn > :is(.e-btn-icon, .bi) {
-  margin: 0 !important;
-}
-
-:is(#main-content, body) app-campaign-published .campaign-live-text-button.e-btn:not(:disabled):not(.e-disabled):hover {
-  border-color: #3e1a71 !important;
-  background: #3e1a71 !important;
-}
-
-@media (max-width: 600px) {
-  :is(#main-content, body) app-campaign-published .campaign-live-text-button.e-btn {
-    width: 100%;
-  }
-}
-
-/* Journey choices use quiet card surfaces, distinct from workflow submit actions. */
-body .email-create-dialog .email-template-create-choices {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-body .platform-journey-choice.platform-action-secondary {
-  background: #fff !important;
-  border: 2px solid #edf1f7 !important;
-  border-radius: 18px;
-  color: #201f2b !important;
-  box-shadow: none;
-  padding: 16px;
-  min-width: 0;
-  min-height: 210px;
-  transition: background-color 160ms, border-color 160ms, box-shadow 160ms;
-}
-body .platform-journey-choice.platform-action-secondary:hover:not(:disabled):not(.e-disabled) {
-  background: #faf9ff !important;
-  border-color: #542488 !important;
-  color: #201f2b !important;
-  box-shadow: 0 12px 24px #5b4ff714;
-}
-body .platform-journey-choice:focus-visible {
-  outline: 3px solid #542488;
-  outline-offset: 3px;
-}
-.email-template-create-choices .email-create-recommended { grid-column: auto; }
-.email-template-create-choices .email-create-card-title { gap: 6px; }
-.email-template-create-choices strong,
-.email-template-create-choices .email-create-card-title strong { font-size: 16px; font-weight: 600; }
-.email-template-create-choices .platform-journey-choice > span:not(.email-create-card-title) { color: #667085; }
-.email-template-create-choices .email-create-badge {
-  background: #f0e7fa;
-  color: #542488;
-  font-size: 11px;
-  padding: 2px 8px;
-}
-.email-template-create-choices .platform-journey-choice > i:not(.email-create-arrow) { font-size: 30px; margin-inline-end: 0; }
-.email-template-create-choices .email-create-arrow { margin-top: auto; }
-@media (max-width: 700px) {
-  body .email-create-dialog .email-template-create-choices { grid-template-columns: 1fr; }
-  body .email-create-dialog .platform-journey-choice { min-height: 170px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  body .platform-journey-choice { transition: none; }
-}
-
-/* Give generated email copy enough room to read and edit in the review step. */
-.email-ai-panel .email-ai-body-editor textarea.e-input {
-  min-height: clamp(320px, 50vh, 560px);
-  line-height: 1.6;
-  resize: vertical;
-  overflow-y: auto;
-}
-@media (max-width: 600px) {
-  .email-ai-panel .email-ai-body-editor textarea.e-input {
-    min-height: 280px;
-  }
-}
-
-/* Original email starter collection previews. */
-.email-preset-thumbnail[data-design] { border-radius: 8px; background: #fff; padding: 0 16px 16px; color: #242438; }
-.email-preset-thumbnail[data-design] p:first-child { background: #542488; color: #fff; margin: 0 -16px 12px; padding: 12px 16px; font-size: 10px; letter-spacing: .06em; }
-.email-preset-thumbnail[data-design] p:nth-child(2) { font-size: 21px; line-height: 1.2; font-weight: 700; }
-.email-preset-thumbnail[data-design="letter"], .email-preset-thumbnail[data-design="editorial"] { background: #fcf8f0; }
-.email-preset-thumbnail[data-design="letter"] p:nth-child(2), .email-preset-thumbnail[data-design="editorial"] p:nth-child(2) { font-family: Georgia, serif; }
-.email-preset-thumbnail[data-design="invitation"] { background: #eaf6ef; text-align: center; }
-.email-preset-thumbnail[data-design="invitation"] p:first-child, .email-preset-thumbnail[data-design="letter"] p:first-child { background: #087947; }
-.email-preset-thumbnail[data-design="welcome"] { background: #f3edfc; }
-.email-preset-thumbnail[data-design="spotlight"] p:nth-child(2) { color: #542488; text-align: center; }
-
-/* Compact table actions show colored icons directly on their row surface. */
-body :is(#main-content, .e-grid, table) :is(button, a).platform-grid-icon-action {
-  background: transparent !important;
-  border-color: transparent !important;
-  box-shadow: none !important;
-  color: #087947 !important;
-}
-body :is(#main-content, .e-grid, table) :is(button, a).platform-grid-icon-action.platform-action-stop {
-  color: #c62828 !important;
-}
-body :is(#main-content, .e-grid, table) .platform-grid-icon-action :is(.bi, .e-btn-icon) {
-  color: inherit !important;
-  margin: 0 !important;
-}
-body :is(button, a).platform-grid-icon-action:focus-visible {
-  outline: 2px solid #542488;
-  outline-offset: 2px;
-}
-body :is(button, a).platform-grid-icon-action:hover:not(:disabled):not(.e-disabled) {
-  text-decoration: none;
-  filter: brightness(.8);
-}
-
-/* Shared CRM design library: preview HTML is produced by the outbound document renderer. */
-.email-design-library .email-design-filters { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 16px; margin: 20px 0; }
-.email-design-library .email-design-filters label { display: grid; gap: 6px; }
-.email-design-library .email-template-cards { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 20px; }
-.email-design-library .email-template-card { overflow: hidden; border: 1px solid #d9dfe9; border-radius: 12px; background: white; }
-.email-design-library .email-template-card-content { padding: 16px; }
-.email-design-library .email-design-category { color: #52636b; font-size: 12px; }
-.email-design-thumbnail { height: 280px; overflow: hidden; background: #f5f7fb; position: relative; pointer-events: none; }
-.email-design-thumbnail iframe { width: 222.222%; height: 720px; border: 0; transform: scale(.45); transform-origin: top left; }
-.email-design-card-actions, .email-preview-devices { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0; }
-.crm-email-preview.email-preview-mobile, .email-template-preview.email-preview-mobile { width: min(375px,100%); display: block; margin: auto; }
-@media (max-width: 1000px) { .email-design-library .email-template-cards { grid-template-columns: repeat(2,minmax(0,1fr)); } }
-@media (max-width: 620px) { .email-design-library .email-template-cards, .email-design-library .email-design-filters { grid-template-columns: 1fr; } }
-
-/* Recommendation tools retain their hit area without decorative button circles. */
-:is(#main-content, body) .ai-campaign-recommendation button.platform-icon-action.e-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 36px;
-  width: 36px;
-  min-width: 36px;
-  height: 36px;
-  padding: 0;
-  border: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  color: var(--color-green, #087947) !important;
-  font-size: 16px;
-  line-height: 1;
-}
-:is(#main-content, body) .ai-campaign-recommendation button.platform-icon-action.platform-action-stop {
-  color: #c62828 !important;
-}
-:is(#main-content, body) .ai-campaign-recommendation button.platform-icon-action.e-btn > i.bi {
-  display: inline-flex;
-  margin: 0 !important;
-  color: inherit !important;
-  line-height: 1;
-}
-:is(#main-content, body) .ai-campaign-recommendation button.platform-icon-action.e-btn > i.bi::before {
-  display: block;
-  vertical-align: 0;
-  line-height: 1;
-}
-:is(#main-content, body) .ai-campaign-recommendation button.platform-icon-action:hover:not(:disabled):not(.e-disabled) {
-  filter: brightness(.8);
-}
-:is(#main-content, body) .ai-campaign-recommendation button.platform-icon-action:focus-visible {
-  outline: 2px solid #542488;
-  outline-offset: 2px;
-}
-:is(#main-content, body) .ai-campaign-recommendation button.platform-icon-action:is(:disabled, .e-disabled) {
-  opacity: .55;
-}
-/* Shared template library for nonprofit, platform and CRM Support contexts. */
-.unified-template-library .email-template-cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 20px; }
-.unified-template-library .email-template-card { display: flex; flex-direction: column; height: 100%; }
-.unified-template-library .email-template-thumbnail { aspect-ratio: 4 / 3; min-height: 0; padding: 0; overflow: hidden; position: relative; justify-content: center; }
-.unified-template-library .email-template-thumbnail iframe { width: 300%; height: 300%; position: absolute; inset: 0 auto auto 0; transform: scale(.333333); transform-origin: top left; border: 0; pointer-events: none; background: var(--platform-panel-background); }
-.unified-template-library .email-template-card-content { display: flex; flex: 1; flex-direction: column; min-width: 0; gap: 12px; }
-.unified-template-library .email-template-card-content h3, .unified-template-library .email-template-card-content p { margin: 0; }
-.unified-template-library .template-description { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.unified-template-library .template-category, .unified-template-library .template-protection-note { font-size: var(--platform-note-size, 14px); }
-.unified-template-library .template-card-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: auto; width: 100%; }
-.unified-template-library .template-card-actions .e-btn { width: 100%; min-width: 0; min-height: 44px; padding: 8px 4px; display: inline-flex; justify-content: center; align-items: center; gap: 6px; white-space: nowrap; }
-.unified-template-library .email-template-list { grid-template-columns: 1fr; }
-.unified-template-library .email-template-list .email-template-card { display: grid; grid-template-columns: 140px minmax(0, 1fr); }
-.unified-template-library .email-template-list .template-card-actions { max-width: 360px; align-self: flex-end; }
-.unified-template-library .email-builder-toolbar { flex-wrap: wrap; }
-.unified-template-library .email-builder-toolbar .e-control-wrapper.e-textbox { flex: 1 1 240px; min-width: 0; }
-@media (max-width: 600px) {
-  .unified-template-library .email-template-list .email-template-card { grid-template-columns: 1fr; }
-  .unified-template-library .email-template-list .template-card-actions { max-width: none; }
-}
-
-.unified-template-library .email-builder-toolbar .e-btn[aria-pressed="true"] { background: var(--platform-tab-background, var(--platform-page-background)); color: var(--platform-tab-accent); border-color: var(--platform-tab-accent); }
-.unified-template-library > .e-tab { margin-bottom: var(--platform-tab-content-gap); }
-
-/* One wide search field with compact, accessible view toggles. */
-.unified-template-library .template-library-search-row { display: grid; grid-template-columns: minmax(0, 1fr) 44px 44px; gap: 8px; align-items: center; border-top: 1px solid var(--platform-control-border, #d9dfe9); padding-top: 16px; }
-.unified-template-library .template-library-search-row > ejs-textbox { width: 100%; min-width: 0; }
-.unified-template-library .template-view-toggle.e-btn { width: 44px; min-width: 44px; height: 44px; padding: 0; display: inline-flex; justify-content: center; align-items: center; }
-.unified-template-library .template-view-toggle.e-btn .e-btn-icon { margin: 0; }
-
-/* Actions on cards/grids inherit the surface while retaining semantic foregrounds. */
-body .e-btn.platform-surface-action {
-  background: transparent !important;
-  border-color: transparent !important;
-  box-shadow: none !important;
-  color: var(--platform-text-color, #374151) !important;
-}
-body .e-btn.platform-surface-action.platform-action-forward { color: var(--color-green, #087947) !important; }
-body .e-btn.platform-surface-action.platform-action-stop { color: #c62828 !important; }
-body .e-btn.platform-surface-action .e-btn-icon { color: inherit !important; }
-body .e-btn.platform-surface-action:focus-visible { outline: 3px solid #542488; outline-offset: 3px; }
-body .e-btn.platform-surface-action:hover:not(:disabled):not(.e-disabled) { text-decoration: underline; }
-body .e-btn.platform-surface-action:is(:disabled, .e-disabled) { opacity: .55; }
-
-.unified-template-library .template-card-actions.template-card-copy-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-
-.email-builder-topbar .email-builder-name { min-width: 180px; max-width: 360px; flex: 1 1 240px; }
-
-/* Imported designs share the existing editor controls and action semantics. */
-.email-html-import .e-dlg-content { display: flex; flex-direction: column; gap: var(--platform-field-gap, 16px); }
-.email-html-import label { display: flex; flex-direction: column; gap: var(--platform-label-gap, 6px); }
-.email-html-import textarea.e-textbox { min-height: 240px; font-family: monospace; }
-.email-html-import iframe { width: 100%; height: 480px; border: 1px solid #d9dfe9; background: var(--platform-panel-background); margin-inline: auto; }
-.email-html-import iframe.email-import-mobile { max-width: 375px; }
-.email-html-import .e-footer-content { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--platform-field-gap, 16px); }
-
-.email-html-import iframe { flex-shrink: 0; min-height: 360px; }
-
-/* Send Email uses the shared gallery, editors and semantic workflow actions. */
-.email-compose-steps { display:flex; flex-wrap:wrap; gap:var(--platform-field-gap,16px); margin:16px 0; }
-.email-compose-steps [aria-current="step"] { font-weight:700; color:var(--color-purple,#542488); border-bottom:3px solid currentColor; }
-.email-compose-selection { display:flex; flex-wrap:wrap; align-items:center; gap:var(--platform-field-gap,16px); padding:16px; border:1px solid #d9dfe9; border-radius:6px; margin:16px 0; }
-.email-compose-selection > div { flex:1; min-width:180px; }
-.email-template-picker .email-template-cards { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); }
-.email-template-picker .email-template-card { min-width:0; }
-.email-template-picker .email-template-thumbnail img { width:100%; height:100%; object-fit:contain; }
-.email-template-picker .template-card-actions { margin-top:auto; }
-.email-compose-review-summary { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--platform-field-gap,16px); }
-@media(max-width:1200px) { .email-template-picker .email-template-cards { grid-template-columns:repeat(3,minmax(0,1fr)); } }
-@media(max-width:900px) { .email-template-picker .email-template-cards { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-@media(max-width:620px) { .email-template-picker .email-template-cards, .email-compose-review-summary { grid-template-columns:minmax(0,1fr); } }
-
-.email-compose-selected-thumbnail { width: 73px; height: 83px; object-fit: contain; flex: 0 0 auto; }
-.email-compose-details > label:not(:first-child) { margin-top: var(--platform-field-gap); }
-.crm-send-email-panel #send-html-source { min-height: 360px; font-family: monospace; }
-/* Picker adds a category field to the shared library toolbar. */
-.email-template-picker .template-library-search-row { grid-template-columns: minmax(0, 1fr) minmax(180px, 240px) 44px 44px; }
-.email-template-picker .template-library-search-row > ejs-dropdownlist { width: 100%; min-width: 0; }
-.email-template-picker .template-card-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.email-template-picker .email-template-cards.email-template-list { grid-template-columns: minmax(0, 1fr); }
-.email-template-picker, .email-template-picker > .e-tab { min-width: 0; max-width: 100%; }
-@media (max-width: 620px) {
-  .email-template-picker .template-library-search-row { grid-template-columns: minmax(0, 1fr) 44px 44px; }
-  .email-template-picker .template-library-search-row > ejs-textbox { grid-column: 1 / -1; }
-}
-
-/* Shared email resource validation: actionable at every editor width. */
-.email-builder-resource-issues { border: 2px solid #c62828; border-radius: 6px; padding: 16px; margin: 16px 0; background: #fff; }
-.email-builder-resource-issues h2 { font-size: 18px; color: #a51f1f; }
-.email-builder-resource-issue { padding: 16px; margin-top: 12px; border: 1px solid #d9dfe9; border-radius: 4px; }
-.email-builder-resource-active { border-color: #542488; box-shadow: inset 4px 0 #542488; }
-.email-builder-resource-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; }
-.email-builder .email-builder-block.email-builder-resource-missing { outline: 3px solid #c62828; outline-offset: -3px; }
-.email-builder-resource-badge { color: #a51f1f; background: #fff1f1; padding: 8px; font: 600 14px Arial, sans-serif; text-align: left; }
-.email-builder-resource-issue label { display: block; max-width: 100%; }
-@media (max-width: 600px) { .email-builder-resource-actions > button { width: 100%; white-space: normal; } }
-
-/* Interval amounts use the same fields and spacing in campaign and General Fund editors. */
-.platform-interval-editor { container-type: inline-size; min-width: 0; }
-.platform-interval-tools, .platform-interval-amount-actions, .platform-interval-amount-options {
-  display: flex; flex-wrap: wrap; align-items: center; gap: var(--platform-field-gap, 16px);
-}
-.platform-interval-tools { margin-block: 16px; }
-.platform-interval-amount-card {
-  display: grid; grid-template-columns: minmax(140px, 1fr) minmax(180px, 2fr) minmax(150px, 1fr) auto;
-  align-items: center; gap: var(--platform-field-gap, 16px); padding-block: 16px;
-  border-bottom: 1px solid #d9dfe9; min-width: 0;
-}
-.platform-interval-amount-card label { display: grid; gap: var(--platform-label-gap, 6px); min-width: 0; }
-@container (max-width: 850px) {
-  .platform-interval-amount-card { grid-template-columns: minmax(0, 1fr); }
-}
-
-/* Keep amount fields readable inside the editor beside its donor preview. */
-.platform-interval-editor .platform-intake-amount-table { min-width: 780px; }
-.platform-interval-editor .platform-intake-amount-table th:first-child { width: 180px; }
-.platform-interval-editor .platform-intake-amount-table th:nth-child(2) { width: 160px; }
-.platform-interval-editor .platform-intake-amount-table th:nth-child(3) { width: 280px; }
-.platform-interval-editor .platform-intake-amount-table th:last-child { width: 120px; }
-.platform-interval-editor .platform-intake-amount-table label { display: block; overflow-wrap: normal; word-break: normal; }
-.platform-interval-editor .platform-intake-amount-actions { flex-wrap: nowrap; }
-
-/* Communications overview layout; controls retain shared platform styling. */
-.crm-email-communications .profile-settings { font-family: var(--font-family); }
-.crm-email-communications .crm-workspace-intro {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--platform-field-gap, 16px);
-  margin-block: 16px;
-}
-.crm-email-communications .crm-workspace-intro > p,
-#main-content.platform-page .crm-email-communications .crm-workspace-intro > .crm-toolbar { margin: 0; }
-.crm-email-communications .crm-communication-summary,
-.crm-email-communications .crm-communication-filters {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--platform-field-gap, 16px);
-  margin-block: 16px;
-}
-.crm-email-communications .crm-communication-metric { min-width: 0; padding: 16px 20px; }
-.crm-email-communications .crm-communication-metric p { margin: 0 0 8px; font-size: 14px; }
-.crm-email-communications .crm-communication-metric strong { display: block; font-size: 28px; line-height: 1.2; }
-.crm-email-communications .crm-communication-filter { min-width: 0; }
-.crm-email-communications .crm-communication-filter > label { display: block; margin-bottom: var(--platform-label-gap, 6px); }
-.crm-email-communications .crm-communication-empty { padding: 32px 20px; text-align: center; }
-@media (max-width: 767px) {
-  .crm-email-communications .crm-communication-summary,
-  .crm-email-communications .crm-communication-filters { grid-template-columns: minmax(0, 1fr); }
-  .crm-email-communications .crm-workspace-intro,
-  .crm-email-communications .crm-workspace-intro > .crm-toolbar { width: 100%; }
-}
-
-/* Guided creation reuses the existing composer, platform panels and actions. */
-.crm-send-email-panel .email-creation-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--platform-field-gap, 16px); margin-block: 24px; }
-.crm-send-email-panel .email-creation-option.e-btn {
-  display: flex; flex-direction: column; align-items: stretch; gap: 12px; padding: 24px;
-  white-space: normal; text-align: left; text-transform: none; height: auto; min-height: 210px;
-}
-.crm-send-email-panel .email-creation-option > strong { font-size: 18px; }
-.crm-send-email-panel .email-creation-option > span:not(.email-creation-option-heading) { font-weight: 400; line-height: 1.6; }
-.crm-send-email-panel .email-creation-option-heading { display: flex; justify-content: space-between; font-size: 22px; }
-.crm-send-email-panel .email-creation-option.e-btn[aria-pressed="true"] { border-color: var(--color-purple, #542488) !important; outline: 2px solid var(--color-purple, #542488); outline-offset: -2px; }
-.crm-send-email-panel .email-compose-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.crm-send-email-panel .email-compose-steps > button { white-space: normal; text-transform: none; min-height: 56px; }
-.crm-send-email-panel .email-compose-step-number { margin-right: 8px; }
-.crm-send-email-panel .email-compose-drafts { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px; margin-block: 24px; }
-.crm-send-email-panel .email-compose-drafts p { margin: 6px 0 0; }
-.email-compose-draft-item { padding: 16px; margin-block: 16px; }
-.email-compose-mobile-progress { display: none; }
-.crm-send-email-panel > .email-compose-details { margin-bottom: 24px; }
-@media (max-width: 620px) {
-  .crm-send-email-panel .email-creation-options { grid-template-columns: minmax(0, 1fr); }
-  .crm-send-email-panel .email-compose-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .email-compose-mobile-progress { display: block; }
-  .crm-send-email-panel .email-compose-drafts { align-items: stretch; flex-direction: column; }
-}
-
-.crm-send-email-panel .email-creation-option.e-btn { justify-content: flex-start; box-shadow: none; }
-.crm-send-email-panel .email-creation-option.e-btn[aria-pressed="true"] { background: var(--color-purple-light, #f3edf9) !important; }
-
-.email-compose-draft-item { background: var(--platform-panel-background, #fff); }
-.crm-email-compose .crm-send-email-panel > h2:focus-visible { outline: 2px solid var(--color-purple, #542488); outline-offset: 4px; }
-@media (max-width: 620px) {
-  .crm-email-compose .button-video-icon-box > app-crm-guide { width: 100%; display: flex; justify-content: flex-end; }
-}
-@media (max-width: 620px) {
-  .crm-email-compose .button-video-icon-box > app-crm-guide > button { flex-shrink: 0; }
-}
-
-/* Group mode extends the shared contact picker; selection stays compact. */
-.platform-group-selection-summary { display: flex; flex-wrap: wrap; gap: 12px; margin-block: 16px; }
-.platform-group-selection-field.e-btn { width: 100%; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 16px; text-transform: none; text-align: left; }
-.platform-group-selection-field > span:not(.e-btn-icon) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.platform-group-selection-dialog .platform-group-selection-content { display: flex; flex-direction: column; gap: 12px; min-height: 0; height: 100%; }
-.platform-group-selection-dialog.e-dialog { max-height: min(85dvh, 800px); }
-.platform-group-selection-dialog .e-dlg-content { overflow: hidden; display: flex; flex-direction: column; min-height: 0; }
-.platform-group-selection-dialog .platform-contact-table-scroll { overflow-y: auto; flex: 1 1 340px; min-height: 80px; }
-.platform-group-selection-dialog .platform-group-selection-content > :not(.platform-contact-table-scroll) { flex-shrink: 0; }
-.platform-group-selection-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 16px; border-bottom: 1px solid var(--color-border, #d9dfe9); min-height: 44px; }
-.platform-group-selection-row .e-checkbox-wrapper { min-width: 0; }
-.platform-group-selection-row .e-label { white-space: normal; overflow-wrap: anywhere; }
-.platform-group-member-count { flex: 0 0 auto; text-align: right; font-variant-numeric: tabular-nums; }
-.platform-group-selection-empty { padding: 20px; }
-.platform-group-selection-dialog .platform-contact-selection-toolbar ejs-dropdownlist { width: 170px; }
-.platform-audience-modes { display: grid; gap: 16px; margin-block: 16px; }
-.platform-audience-modes p { margin: 6px 0 0 28px; }
-@media (max-width: 620px) {
-  .platform-group-selection-dialog.e-dialog { max-height: calc(100dvh - 16px); max-width: calc(100vw - 16px); }
-  .platform-group-selection-dialog .e-dlg-content { padding: 12px; }
-  .platform-group-selection-dialog .platform-contact-selection-toolbar { gap: 8px; }
-  .platform-group-selection-dialog .platform-contact-selection-footer { gap: 8px; }
-}
-
-/* Existing email composer: optional test delivery and mutually exclusive delivery choices. */
-.email-test-panel { margin-block: 20px; border: 1px solid var(--color-border, #d9dfe9); border-radius: 8px; }
-.email-test-toggle.e-btn { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; text-transform: none; min-height: 44px; }
-.email-test-toggle > span:last-child { margin-left: auto; }
-#email-test-content { padding: 16px; }
-#email-test-content[hidden] { display: none; }
-.email-test-controls { display: flex; align-items: stretch; gap: 12px; }
-.email-test-controls > ejs-textbox { flex: 1; min-width: 280px; }
-.email-test-controls .e-input-group { height: 44px; margin: 0; }
-.email-test-controls > .e-btn { flex: 0 0 auto; height: 44px; width: auto; }
-#email-test-validation:empty { display: none; }
-.email-delivery-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-block: 16px; }
-.email-delivery-card { display: flex; align-items: flex-start; gap: 10px; padding: 16px; border: 1px solid var(--color-border, #d9dfe9); border-radius: 8px; cursor: pointer; background: white; }
-.email-delivery-card input { accent-color: var(--color-purple); margin-top: 4px; flex-shrink: 0; }
-.email-delivery-card > span { min-width: 0; }
-.email-delivery-card strong, .email-delivery-card > span > span { display: block; }
-.email-delivery-card > span > span { margin-top: 6px; font-weight: normal; }
-.email-delivery-card > i { font-size: 20px; }
-.email-delivery-card.is-selected { border-color: var(--color-purple); background: var(--color-purple-light, #f3edf9); }
-.email-delivery-card.is-selected > i { color: var(--color-purple); }
-.email-delivery-card:hover { border-color: var(--color-purple); }
-.email-delivery-card:focus-within { outline: 2px solid var(--color-purple); outline-offset: 3px; }
-.email-delivery-card:has(input:disabled) { cursor: default; opacity: .7; }
-.email-schedule-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.email-schedule-fields > div { min-width: 0; }
-@media (max-width: 767px) {
-  .email-delivery-choices, .email-schedule-fields { grid-template-columns: 1fr; }
-  .email-delivery-card { padding: 12px; }
-  .email-test-controls { flex-direction: column; }
-  .email-test-controls > ejs-textbox { min-width: 0; width: 100%; }
-  .email-test-controls > .e-btn { width: 100%; }
-}
-
-.email-schedule-fields label { display: block; margin: 0 0 8px; line-height: 1.5; }
-
-.email-draft-picker-dialog.e-dialog { max-height: calc(100dvh - 32px); max-width: calc(100vw - 24px); }
-.email-draft-picker-dialog .e-dlg-content { overflow-y: auto; min-height: 0; }
-.email-draft-picker-dialog .e-footer-content { flex-shrink: 0; }
-.email-compose-draft-item > .e-btn { margin: 4px 8px 4px 0; }
-
-.email-creation-workspace.is-generating,
-.email-creation-workspace.is-generating * { cursor: wait !important; }
-.email-creation-workspace.is-generating .allow-cancel,
-.email-creation-workspace.is-generating .allow-cancel * { cursor: pointer !important; }
-.email-ai-error { align-items: flex-start; }
-.email-ai-error p { margin: 0; }
-.email-ai-panel .onboarding-progress-spinner { display: inline-block; flex-shrink: 0; }
-
-/* Shared CRM email review hierarchy; existing action colors remain authoritative. */
-.crm-send-email-panel { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
-.email-workflow-header { display:flex; justify-content:space-between; align-items:flex-start; gap:20px; }
-.email-workflow-header h2 { font-size:28px; margin:0 0 8px; }
-.email-workflow-header > p { white-space:nowrap; }
-.crm-send-email-panel .email-compose-steps { gap:0; }
-.crm-send-email-panel .email-compose-steps > button { position:relative; border:0!important; box-shadow:none!important; background:transparent!important; color:var(--color-purple)!important; min-height:64px; padding:8px; }
-.crm-send-email-panel .email-compose-steps > button:disabled { color:var(--platform-text-muted, #657086)!important; }
-.crm-send-email-panel .email-compose-steps > button:not(:last-child)::after { content:''; position:absolute; right:0; top:50%; height:1px; width:16px; background:var(--color-border, #d9dfe9); }
-.crm-send-email-panel .email-compose-step-number { display:inline-grid; place-items:center; width:28px; height:28px; border:1px solid currentColor; border-radius:50%; }
-.crm-send-email-panel .email-compose-steps .is-complete .email-compose-step-number { background:var(--color-green); border-color:var(--color-green); color:white; }
-.crm-send-email-panel .email-compose-steps [aria-current=step] .email-compose-step-number { background:var(--color-purple); color:white; }
-.email-review-card { padding:20px; border:1px solid var(--color-border, #d9dfe9); border-radius:8px; background:var(--platform-panel-background,white); margin-block:16px; overflow-wrap:anywhere; }
-.email-review-card > header { display:flex; justify-content:space-between; align-items:center; gap:12px; }
-.email-review-card h3 { font-size:18px; margin:0 0 12px; }
-.email-review-subject { font-size:20px; font-weight:600; }
-.email-review-metadata, .email-review-counts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
-.email-review-metadata dd { margin:4px 0; }
-.email-review-metadata dt { font-weight:400; }
-.email-review-counts strong { display:block; font-size:26px; }
-.crm-send-email-panel .email-delivery-choices { grid-template-columns:repeat(3,minmax(0,1fr)); }
-.email-review-card summary { cursor:pointer; font-weight:600; }
-.email-review-card summary span { display:block; font-weight:400; margin-top:6px; }
-.email-schedule-summary { padding:16px; background:var(--platform-page-background); border-radius:8px; }
-.email-schedule-summary strong { display:block; margin-top:6px; }
-.crm-send-email-panel .crm-send-email-actions { position:sticky; bottom:0; z-index:10; display:flex; gap:12px; align-items:center; padding:16px 90px calc(16px + env(safe-area-inset-bottom)) 16px; background:var(--platform-panel-background,white); border-top:1px solid var(--color-border,#d9dfe9); }
-.crm-send-email-panel .crm-send-email-actions > :first-child { margin-right:auto; }
-@media(max-width:620px) {
- .email-workflow-header { display:block; }
- .crm-send-email-panel .email-compose-steps { display:none; }
- .email-review-metadata,.email-review-counts,.crm-send-email-panel .email-delivery-choices { grid-template-columns:1fr; }
- .email-review-card { padding:16px; }
- .crm-send-email-panel .crm-send-email-actions { flex-wrap:wrap; padding-right:80px; }
- .email-workflow-header h2 { font-size:24px; }
-}
-
-/* Shared fundraiser summary, used in configuration and final review. */
-.email-featured-summary { display: flex; gap: var(--platform-field-gap, 16px); align-items: flex-start; margin-block: 16px; padding: 16px; border: 1px solid #d9dfe9; border-radius: 8px; background: var(--platform-panel-background, white); }
-.email-featured-summary img { width: 72px; height: 72px; object-fit: cover; flex: 0 0 72px; border-radius: 4px; }
-.email-featured-summary > div { min-width: 0; overflow-wrap: anywhere; }
-.email-featured-summary progress { max-width: 100%; accent-color: var(--color-green); }
-.email-featured-resource details { margin-block: 16px; }
-.email-featured-resource summary { cursor: pointer; padding-block: 12px; }
-.email-featured-resource details > p, .email-featured-resource details > button { margin-block: 12px; }
-@media (max-width: 480px) { .email-featured-summary { flex-wrap: wrap; } }
-.email-featured-resource button.e-btn { max-width: 100%; white-space: normal; height: auto; min-height: 36px; }
-.email-featured-resource .platform-search-row { display: flex; gap: var(--platform-field-gap, 16px); align-items: flex-start; margin-bottom: 16px; }
-.email-featured-resource .platform-search-row ejs-textbox { flex: 1; min-width: 0; }
-@media (max-width: 600px) { .email-featured-resource .platform-search-row { flex-direction: column; } .email-featured-resource .platform-search-row ejs-textbox { width: 100%; } }
-/* Full-value text belongs below the preview input, never in a second flex column. */
-:where(#main-content.platform-page) .email-builder-preview-text:has(> .platform-control-full-value) { flex-wrap: nowrap; }
-.email-builder-preview-text > .platform-control-full-value { flex: 0 1 auto; }
-
-/* Previous-email library reuses the composer and shared action styles. */
-.email-reuse-library .platform-search-row { display: flex; gap: var(--platform-field-gap, 16px); margin-block: 16px; }
-.email-reuse-library .platform-search-row ejs-textbox { flex: 1; min-width: 0; }
-.email-reuse-panels { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--platform-field-gap, 16px); }
-.email-reuse-list, .email-reuse-preview { min-width: 0; }
-.email-reuse-row.e-btn { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; width: 100%; height: auto; padding: 16px; text-align: left; white-space: normal; overflow-wrap: anywhere; text-transform: none; margin-bottom: 12px; }
-.email-reuse-row.e-btn.is-selected { border-color: var(--color-purple) !important; background: var(--color-purple-light, #f3edf9) !important; }
-.email-reuse-row span { font-weight: normal; }
-.email-reuse-preview iframe { width: 100%; min-height: 480px; }
-@media (max-width: 767px) { .email-reuse-panels { grid-template-columns: minmax(0, 1fr); } .email-reuse-library .platform-search-row { flex-direction: column; } }
-
-.email-editor-example { display: flex; flex-direction: column; gap: 12px; min-height: 210px; padding: 16px; border: 1px solid var(--color-border, #d9dfe9); background: var(--platform-panel-background, white); border-radius: 4px; font-weight: normal; }
-.email-editor-example-tools { border-bottom: 1px solid var(--color-border, #d9dfe9); padding-bottom: 8px; }
-.email-editor-example-brand, .email-editor-example-image, .email-editor-example-action { text-align: center; }
-.email-editor-example-image { padding: 20px; background: var(--platform-page-background); }
-.email-editor-example-action { border: 1px solid var(--color-border, #d9dfe9); padding: 8px; }
-
-/* A bounded grid owns scrolling so headers, horizontal scrollbar and pager
-   stay reachable while rows scroll. */
-#main-content .table-shield-box.platform-grid-scroll-frame {
-  max-height: none;
-  overflow: visible;
-  scrollbar-gutter: auto;
-}
-
-#main-content .platform-grid-scroll-frame .e-grid .e-content {
-  overflow-x: scroll !important;
-  scrollbar-width: auto;
-}
-
-#main-content .platform-grid-scroll-frame .web-grid-actions {
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-#main-content .platform-grid-scroll-frame .web-grid-actions button {
-  flex: 0 0 32px;
-  width: 32px;
-  min-width: 32px;
-  height: 32px;
-  padding: 0;
-}
-
-#main-content .platform-grid-scroll-frame .web-grid-actions .e-btn-icon {
-  margin: 0;
-}
-
-/* Delivery choices reuse the platform radio and form styles. */
-.email-delivery-card-content { flex: 1; min-width: 0; }
-.email-delivery-card-content > p { margin: 6px 0 0; font-weight: normal; }
-.email-delivery-card .e-radio-wrapper { width: 100%; }
-.email-delivery-card .e-radio-wrapper label { white-space: normal; }
-.email-delivery-card.is-disabled { cursor: default; opacity: .7; }
-.email-test-controls { gap: var(--platform-field-gap, 16px); flex-wrap: wrap; }
-.email-test-controls > ejs-textbox { flex: 1 1 280px; min-width: min(280px, 100%); }
-.email-test-controls > .e-btn { min-height: 44px; white-space: nowrap; }
-@media (max-width: 767px) {
-  .crm-send-email-panel .email-delivery-choices { grid-template-columns: 1fr; }
-  .email-test-controls > ejs-textbox { flex-basis: auto; }
-}
-
-.email-delivery-card .e-radio-wrapper .e-label { font-weight: 600; }
-@media (max-width: 620px) {
-  .crm-send-email-panel .crm-send-email-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); }
-  .crm-send-email-panel .crm-send-email-actions > :first-child { margin-right: 0; }
-  .crm-send-email-panel .crm-send-email-actions > .e-btn { width: 100%; min-height: 44px; }
-  .crm-send-email-panel .crm-send-email-actions > button[type="submit"] { grid-column: 1 / -1; }
-}
-
-/* Consolidated email composition uses the existing form and editor state. */
-.crm-send-email-panel .email-composition-section { width:100%; margin-block:16px; padding:16px; border:1px solid var(--color-border, #d9dfe9); border-radius:6px; background:var(--platform-panel-background); }
-.email-composition-section > header { display:flex; justify-content:space-between; align-items:center; gap:12px; }
-.email-composition-section > header h3 { margin:0; }
-.email-composition-section [hidden] { display:none!important; }
-.email-format-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-block:12px; }
-.email-format-option { display:flex; flex-direction:column; gap:8px; padding:12px; border:1px solid var(--color-border, #d9dfe9); border-radius:6px; cursor:pointer; }
-.email-format-option.is-selected { border-color:var(--color-purple); }
-.email-format-option:focus-within { outline:2px solid var(--color-purple); outline-offset:2px; }
-@media(max-width:767px) { .email-format-options { grid-template-columns:1fr; } .crm-send-email-panel .email-composition-section { padding:12px; } }
-
-/* One shared visibility control for every password entry. */
-app-password-field {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  min-width: 0;
-}
-
-app-password-field > ejs-textbox {
-  flex: 1 1 0;
-  min-width: 0;
-}
-
-app-password-field > .platform-password-toggle.e-btn {
-  flex: 0 0 44px;
-  width: 44px;
-  min-height: 44px;
-  padding: 0;
-  color: var(--color-purple, #542488);
-  background: transparent;
-  box-shadow: none;
-}
-
-app-password-field input::-ms-reveal {
-  display: none;
-}
-
-/* Keep CRM popup content clear of the title bar and the dialog theme's padding reset. */
-.e-dialog.platform-dialog-accent-header .e-dlg-header-content + .e-dlg-content {
-  padding-top: var(--platform-content-padding, 16px);
-}
-
-/* Shared CRM popup footer spacing, including Syncfusion confirmation dialogs. */
-.e-dialog.platform-dialog-accent-header .e-footer-content {
-  padding-top: 20px;
-}
-
-/* CRM errors stay readable beside fields and action controls. */
-.crm-field-error { display: block; margin-top: var(--platform-label-gap, 6px); color: #c62828; }
-.crm-action-error { padding: 12px 16px; margin-top: var(--platform-field-gap, 16px); border-left: 3px solid #c62828; background: #fff1f1; color: #a51d1d; overflow-wrap: anywhere; }
-[data-crm-error-scope] [role="alert"], .platform-dialog-accent-header [role="alert"], .crm-field-error, .crm-action-error { scroll-margin-block: 96px 24px; }
-
-.crm-inline-error { color: #c62828; }
-
-/* Merchandise cards use the shared platform surface and spacing. */
-.store-item-redesign .store-catalog-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
-  gap: var(--platform-field-gap, 16px);
-  margin-block: 16px;
-}
-.store-item-redesign .store-catalog-card.e-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 8px;
-  height: 100%;
-  padding: 16px;
-  white-space: normal;
-  text-align: left;
-  text-transform: none;
-  background: var(--platform-panel-background, white);
-  border: 1px solid #d9dfe9;
-  border-radius: 6px;
-}
-.store-item-redesign .store-catalog-card img {
-  width: 100%;
-  aspect-ratio: 1;
-  object-fit: contain;
-}
-.store-item-redesign .store-catalog-card.selected,
-.store-item-redesign .store-catalog-card:hover { border-color: var(--color-purple, #542488); }
-.store-item-redesign .store-catalog-card:focus-visible {
-  outline: 3px solid var(--color-purple, #542488);
-  outline-offset: 3px;
-}
-.store-item-redesign .store-catalog-search { display: flex; align-items: center; gap: 12px; }
-.store-item-redesign .store-catalog-search ejs-textbox { flex: 1; min-width: 0; }
-.store-item-redesign .store-catalog-skeleton { min-height: 180px; border-radius: 6px; background: #edf0f5; }
-.store-item-redesign .store-catalog-variants {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--platform-field-gap, 16px);
-  max-height: 320px;
-  overflow-y: auto;
-  padding: 4px;
-}
-.store-item-redesign .store-catalog-variants .e-btn { min-height: 44px; white-space: normal; }
-.store-item-redesign .store-fulfillment-card[aria-checked="true"]::after {
-  content: '\2713  Selected';
-  color: var(--color-purple, #542488);
-  font-weight: 600;
-}
-
-@media (max-width: 575px) {
-  .store-item-redesign .features-hero-section .button-video-icon-box {
-    align-items: flex-end !important;
-    flex-wrap: nowrap !important;
-    height: auto;
-    max-width: 100%;
-  }
-  .store-item-redesign .features-hero-section .fetaures-side-hero-image {
-    transform: none;
-    right: 0;
-    max-width: 100%;
-  }
-}
-/* Compact, shared merchandise discovery surfaces. */
-.store-merchandise-discovery .store-catalog-actions,
-.store-merchandise-discovery nav {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--platform-field-gap, 16px);
-  margin-block: 16px;
-}
-.store-merchandise-discovery .store-catalog-actions h4 { margin: 0; margin-right: auto; }
-.store-merchandise-discovery .store-category-tree { list-style: none; margin: 0; padding: 0; }
-.store-merchandise-discovery .store-category-tree .store-category-tree { padding-left: 16px; }
-.store-merchandise-discovery .store-category-row {
-  display: flex;
-  width: 100%;
-  min-height: 44px;
-  gap: 16px;
-  align-items: center;
-  text-align: left;
-  white-space: normal;
-  border: 1px solid #d9dfe9;
-  margin-block: 4px;
-}
-.store-merchandise-discovery .store-category-row > span:first-of-type { flex: 1; }
-.store-merchandise-discovery .store-featured-categories { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.store-merchandise-discovery .store-featured-categories img { height: 112px; object-fit: contain; }
-.store-merchandise-discovery .store-catalog-card { min-width: 0; white-space: normal; }
-@media (max-width: 600px) {
-  .store-merchandise-discovery .store-featured-categories { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .store-merchandise-discovery .store-category-tree .store-category-tree { padding-left: 8px; }
-  .store-merchandise-discovery .store-category-row { gap: 8px; }
+  .raffle-bundle-fields { grid-template-columns: minmax(0, 1fr); }
 }

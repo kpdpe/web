@@ -1,15 +1,8 @@
-import { appEnvironment, emailBuilderEnabledForOrganization } from '../../core/config/app-environment';
-import { EmailBuilderComponent } from '../../shared/email-builder/email-builder.component';
-import { EmailDocument, EmailResourceOption, validateEmail } from '../../shared/email-builder/email-document';
-import { EmailResourceCatalogService } from '../../shared/email-builder/email-resource-catalog.service';
-import { canConvertPlainEmail, plainEmailDocument, journeyEmailSavePayload } from '../../shared/email-builder/email-journey-draft';
-import { firstValueFrom } from 'rxjs';
 import { organizationIdFor } from '../../core/auth/auth-session.service';
 import { confirmAction } from '../../shared/ui/confirm-action';
 import { EventService, EventRecord, objectFromApi } from '../event/event.service';
 import {
   Component,
-  Injector,
   Input,
   Output,
   EventEmitter,
@@ -35,10 +28,6 @@ type Item = Record<string, any> & {
   working?: any;
   locked?: any;
   asset_id?: any;
-  editor_json?: any;
-  editor_revision?: any;
-  editor_pending?: any;
-  editor_converted_plain_text?: any;
   approved?: any;
   title?: any;
   subject?: any;
@@ -54,7 +43,6 @@ type Item = Record<string, any> & {
 @Component({
   selector: 'app-outreach-assets',
   imports: [
-    EmailBuilderComponent,
     CurrencyPipe,
     FormsModule,
     ButtonModule,
@@ -72,7 +60,6 @@ export class OutreachAssetsComponent implements OnChanges {
   @Input() busy = false;
   @Input() scheduled = false;
   @Output() schedule = new EventEmitter<Item>();
-  private readonly injector = inject(Injector);
   private readonly campaigns = inject(CampaignService);
   private readonly events = inject(EventService);
   private readonly sessions = inject(AuthSessionService);
@@ -88,58 +75,6 @@ export class OutreachAssetsComponent implements OnChanges {
   editing: Item | null = null;
   editValue: Item = {};
   editError = '';
-  editDocument: EmailDocument | null = null;
-  editDocumentError = '';
-  private convertedPlainText = false;
-  editorResources: EmailResourceOption[] = [];
-  editorResourcesLoading = false;
-  editorResourcesError = '';
-  private readonly resourceRequests = new Set<string>();
-  private readonly resourceLoaded = new Set<string>();
-  get mediaEnabled(): boolean {
-    const session = this.sessions.session();
-    return !!session && appEnvironment.emailMediaOrganizations?.includes(organizationIdFor(session)) === true;
-  }
-  get editorEnabled(): boolean {
-    const session = this.sessions.session();
-    return !!session && emailBuilderEnabledForOrganization(organizationIdFor(session));
-  }
-  get canConvertEmail(): boolean { return this.editValue.key === 'emails' && !this.editing?.editor_json && canConvertPlainEmail(this.editValue.content); }
-  async startVisualEmail(): Promise<void> {
-    if (!this.editorEnabled || this.busy || this.locked || !this.canConvertEmail) return;
-    if (!await confirmAction('Convert this plain-text email to editable blocks? The original body will be retained.')) return;
-    this.editDocument = plainEmailDocument(this.editValue.content);
-    this.convertedPlainText = true;
-  }
-  async loadEditorResources(kind: string): Promise<void> {
-    const session = this.sessions.session(); if (!session) return;
-    const organization = organizationIdFor(session); const key = organization + ':' + kind;
-    if (this.resourceRequests.has(key) || this.resourceLoaded.has(key)) return;
-    this.resourceRequests.add(key); this.editorResourcesLoading = true; this.editorResourcesError = '';
-    try {
-      const options = await firstValueFrom(this.injector.get(EmailResourceCatalogService).load(organization, kind).pipe(takeUntilDestroyed(this.destroy)));
-      const current = this.sessions.session();
-      if (!current || organizationIdFor(current) !== organization) return;
-      this.editorResources = [...this.editorResources.filter(row => row.kind !== kind), ...options];
-      this.resourceLoaded.add(key);
-    } catch { this.editorResourcesError = 'Resources could not be loaded. Select the block again to retry.'; }
-    finally { this.resourceRequests.delete(key); this.editorResourcesLoading = this.resourceRequests.size > 0; }
-  }
-  private saveEditorDraft(): void {
-    if (!this.editing || !this.editDocument || !this.editorEnabled) return;
-    const action = (this.working.actions || []).find((item: Item) => item.action_type === 'edit_outreach_assets');
-    if (!action) { this.editError = 'Reopen the latest outreach review to save this draft.'; return; }
-    try {
-      const payload = journeyEmailSavePayload(this.editing, this.editValue, this.editDocument, this.convertedPlainText);
-      // Retain a recovery copy without claiming a successful server save or advancing revision.
-      Object.assign(this.editing, { editor_json: payload['editor_json'], subject: payload['subject'], editor_pending: true,
-        editor_converted_plain_text: this.convertedPlainText, week_number: payload['week_number'] });
-      this.task(this.editing).day_number = payload['day_number'];
-      this.persist();
-      this.editing = null;
-      this.schedule.emit({ ...action, label: 'Save email draft', payload: { ...action.payload, ...payload } });
-    } catch (error) { this.editError = error instanceof Error ? error.message : 'Unable to prepare the email draft.'; }
-  }
   imageFailed = false;
   channels = [
     { key: 'emails', title: 'CRM Email Assets', icon: 'bi-envelope' },
@@ -154,7 +89,6 @@ export class OutreachAssetsComponent implements OnChanges {
     }
     if (this.loaded === this.data) return;
     this.loaded = this.data;
-    this.editorResources = []; this.resourceLoaded.clear(); this.editorResourcesError = '';
     const result = this.data['result'] || this.data;
     this.original = this.clone(result);
     this.working = this.clone(result);
@@ -342,15 +276,6 @@ export class OutreachAssetsComponent implements OnChanges {
     if (this.locked) return;
     this.editing = item;
     this.editError = '';
-    this.editDocument = null; this.editDocumentError = '';
-    this.convertedPlainText = item.editor_converted_plain_text === true;
-    if (key === 'emails' && item.editor_json) {
-      try {
-        const document = JSON.parse(String(item.editor_json)) as EmailDocument;
-        const error = validateEmail(document); if (error) throw new Error(error);
-        this.editDocument = document;
-      } catch { this.editDocumentError = 'This structured draft cannot be opened by this editor version. Original content is preserved.'; }
-    }
     this.editValue = {
       key,
       subject: item.subject || '',
@@ -361,8 +286,6 @@ export class OutreachAssetsComponent implements OnChanges {
   }
   saveEdit(): void {
     if (!this.editing || this.locked || this.busy) return;
-    if (this.editDocumentError) { this.editError = this.editDocumentError; return; }
-    if (this.editDocument) { this.saveEditorDraft(); return; }
     const v = this.editValue;
     if (
       !v.content.trim() ||
@@ -388,8 +311,6 @@ export class OutreachAssetsComponent implements OnChanges {
     this.persist();
   }
   get validation(): string {
-    if (this.items('emails').some(item => item.editor_json))
-      return 'Structured email drafts are saved for review. Scheduling is unavailable until their delivery integration is enabled.';
     if (this.selectedCount('social_posts'))
       return 'Social scheduling is not yet implemented in this workflow. Disable social posts to schedule emails.';
     if (!this.count) return 'Select at least one outreach asset before scheduling.';

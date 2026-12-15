@@ -47,29 +47,25 @@
             <a
               ejs-button
               routerLink="/dashboard"
-              class="ga-back-button btn custom-btn lightBtn py-2 me-lg-3 me-md-3 me-sm-3 me-0 mb-3 platform-action-back"
-               iconCss="bi bi-arrow-left">Go Back</a>
+              class="ga-back-button btn custom-btn lightBtn py-2 me-lg-3 me-md-3 me-sm-3 me-0 mb-3"
+              >Go Back</a
+            >
             @if (showRafflePageLink()) {
               <a
                 ejs-button
                 [href]="organizationRaffleUrl()"
                 target="_blank"
                 rel="noopener"
-                class="btn custom-btn addstoreBtn py-2 mb-3 platform-action-primary"
-                 iconCss="bi bi-ticket-perforated">Go To Raffle Page</a>
+                class="btn custom-btn addstoreBtn py-2 mb-3"
+                >Go To Raffle Page</a
+              >
             }
           </div>
         </div>
       </div>
 
-      @if (successMessage()) {
-        <p class="home-config-status success" role="status" aria-live="polite">
-          {{ successMessage() }}
-        </p>
-      }
-
       @if (statusMessage()) {
-        <p class="home-config-status" [ngClass]="statusType()" role="status" aria-live="polite">
+        <p class="home-config-status" [ngClass]="statusType()">
           {{ statusMessage() }}
         </p>
       }
@@ -87,7 +83,7 @@
               <button
                 ejs-button
                 type="button"
-                class="web-campaign-menu-item platform-action-secondary"
+                class="web-campaign-menu-item"
                 [ngClass]="{ active: activeTab() === item.id }"
                 (click)="goToTab(item)"
               >
@@ -156,22 +152,25 @@
                         <a
                           ejs-button
                           [routerLink]="supportRoute('/raffle/add')"
-                          class="btn custom-btn addstoreBtn py-2 ms-lg-3 ms-md-3 ms-sm-3 ms-0 mb-3 platform-action-forward"
-                           iconCss="bi bi-plus-lg">Add Raffle</a>
+                          class="btn custom-btn addstoreBtn py-2 ms-lg-3 ms-md-3 ms-sm-3 ms-0 mb-3"
+                          >Add Raffle</a
+                        >
                       }
                       @if (activeTab() === 'prizes') {
                         <a
                           ejs-button
                           [routerLink]="supportRoute(['/raffle', selectedRaffleId(), 'prizes', 'add'])"
-                          class="btn custom-btn addstoreBtn py-2 ms-lg-3 ms-md-3 ms-sm-3 ms-0 mb-3 platform-action-forward"
-                           iconCss="bi bi-plus-lg">Add Raffle Prize</a>
+                          class="btn custom-btn addstoreBtn py-2 ms-lg-3 ms-md-3 ms-sm-3 ms-0 mb-3"
+                          >Add Raffle Prize</a
+                        >
                       }
                       @if (activeTab() === 'promocodes') {
                         <a
                           ejs-button
                           [routerLink]="supportRoute('/raffle/promocodes/add')"
-                          class="btn custom-btn addstoreBtn py-2 ms-lg-3 ms-md-3 ms-sm-3 ms-0 mb-3 platform-action-forward"
-                           iconCss="bi bi-plus-lg">Add Raffle Promo Code</a>
+                          class="btn custom-btn addstoreBtn py-2 ms-lg-3 ms-md-3 ms-sm-3 ms-0 mb-3"
+                          >Add Raffle Promo Code</a
+                        >
                       }
                     </div>
                     @if (activeTab() === 'raffles') {
@@ -179,7 +178,7 @@
                         <ejs-grid
                           #platformDateGrid1
                           [sortSettings]="{
-                            columns: [{ field: 'event_datetime', direction: 'Descending' }],
+                            columns: [{ field: 'event_datetime_str', direction: 'Descending' }],
                           }"
                           #grid
                           class="campaign-sync-grid table table-striped table-bordered"
@@ -209,44 +208,28 @@
                             ></e-column>
                             <e-column
                               [sortComparer]="
-                                compareGridDates(platformDateGrid1, 'event_datetime')
+                                compareGridDates(platformDateGrid1, 'event_datetime_str')
                               "
-                              field="event_datetime"
-                              headerText="Start Date / Time"
-                              width="190"
-                              type="dateTime"
+                              field="event_datetime_str"
+                              headerText="Raffle Date / Time"
+                              width="180"
                               clipMode="EllipsisWithTooltip"
                               textAlign="Left"
                               headerTextAlign="Left"
-                            >
-                              <ng-template #template let-data>
-                                {{ data.event_datetime_str }}
-                              </ng-template>
-                            </e-column>
+                            ></e-column>
                             <e-column
-                              [sortComparer]="
-                                compareGridDates(platformDateGrid1, 'drawing_datetime')
-                              "
-                              field="drawing_datetime"
-                              headerText="End Date / Time"
-                              width="190"
-                              type="dateTime"
-                              clipMode="EllipsisWithTooltip"
-                              textAlign="Left"
-                              headerTextAlign="Left"
+                              headerText="Action"
+                              width="180"
+                              textAlign="Center"
+                              headerTextAlign="Center"
                             >
-                              <ng-template #template let-data>
-                                {{ data.drawing_datetime_str }}
-                              </ng-template>
-                            </e-column>
-                            <e-column headerText="Action" width="160" textAlign="Center" headerTextAlign="Center">
                               <ng-template #template let-data>
                                 <div class="campaign-row-actions web-grid-actions">
                                   <a
                                     title="Edit Raffle"
                                     aria-label="Edit Raffle"
                                     [routerLink]="supportRoute(['/raffle/edit', raffleId(data)])"
-                                     class="platform-grid-icon-action"><i class="bi bi-pencil-square" aria-hidden="true"></i
+                                    ><i class="bi bi-pencil-square" aria-hidden="true"></i
                                   ></a>
                                   <a
                                     title="Prizes"
@@ -264,7 +247,7 @@
                                     title="Delete Raffle"
                                     aria-label="Delete Raffle"
                                     (click)="deleteRaffle(data)"
-                                   class="platform-grid-icon-action platform-action-stop">
+                                  >
                                     <i class="bi bi-trash2" aria-hidden="true"></i>
                                   </button>
                                 </div>
@@ -349,7 +332,7 @@
                                       'edit',
                                       prizeId(data),
                                     ])"
-                                     class="platform-grid-icon-action"><i class="bi bi-pencil-square" aria-hidden="true"></i
+                                    ><i class="bi bi-pencil-square" aria-hidden="true"></i
                                   ></a>
                                   <button
                                     ejs-button
@@ -357,7 +340,7 @@
                                     title="Delete Raffle Prize"
                                     aria-label="Delete Raffle Prize"
                                     (click)="deletePrize(data)"
-                                   class="platform-grid-icon-action platform-action-stop">
+                                  >
                                     <i class="bi bi-trash2" aria-hidden="true"></i>
                                   </button>
                                 </div>
@@ -373,7 +356,6 @@
                           <div class="raffle-wheel-box">
                             <img
                               src="/assets/management-console/raffel.webp"
-                              [class.raffle-wheel-spinning]="wheelSpinning()"
                               alt=""
                               aria-hidden="true"
                             />
@@ -381,9 +363,9 @@
                               ejs-button
                               type="button"
                               class="btn custom-btn greenBtn py-2"
-                              [disabled]="drawing()"
+                              [disabled]="!selectedPrizeId() || drawing()"
                               (click)="wheelSpinning() ? drawPrize() : startWheel()"
-                             [iconCss]="wheelSpinning() ? 'bi bi-stop-circle' : 'bi bi-play-circle'" [class.platform-action-stop]="wheelSpinning()" [class.platform-action-forward]="!wheelSpinning()">
+                            >
                               {{
                                 drawing()
                                   ? 'Drawing…'
@@ -411,7 +393,8 @@
                                   'detail',
                                   winner.raffle_drawing_id,
                                 ])"
-                                 iconCss="bi bi-eye" class="platform-action-secondary">Winner Details</a>
+                                >Winner Details</a
+                              >
                             </div>
                           }
                           <div class="table-responsive table-shield-box">
@@ -544,7 +527,7 @@
                                     'detail',
                                     winnerId(data),
                                   ])"
-                                   class="platform-grid-icon-action"><i class="bi bi-pencil-square" aria-hidden="true"></i
+                                  ><i class="bi bi-pencil-square" aria-hidden="true"></i
                                 ></a>
                               </ng-template>
                             </e-column>
@@ -567,7 +550,7 @@
                         <ejs-grid
                           #platformDateGrid2
                           [sortSettings]="{
-                            columns: [{ field: 'date', direction: 'Descending' }],
+                            columns: [{ field: 'date_str', direction: 'Descending' }],
                           }"
                           #grid
                           class="campaign-sync-grid table table-striped table-bordered"
@@ -582,17 +565,16 @@
                             <e-column
                               field="order_number"
                               headerText="Order Number"
-                              width="140"
+                              width="160"
                               clipMode="EllipsisWithTooltip"
                               textAlign="Left"
                               headerTextAlign="Left"
                             ></e-column>
                             <e-column
-                              [sortComparer]="compareGridDates(platformDateGrid2, 'date')"
-                              field="date"
+                              [sortComparer]="compareGridDates(platformDateGrid2, 'date_str')"
+                              field="date_str"
                               headerText="Date"
-                              width="150"
-                              type="dateTime"
+                              width="130"
                               clipMode="EllipsisWithTooltip"
                               textAlign="Left"
                               headerTextAlign="Left"
@@ -606,7 +588,7 @@
                               headerTextAlign="Left"
                             ></e-column>
                             <e-column
-                              field="contact_info.email"
+                              field="email"
                               headerText="Email"
                               width="220"
                               clipMode="EllipsisWithTooltip"

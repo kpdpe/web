@@ -1,4 +1,4 @@
-import { PodProduct, PodArtwork, PodPublication, PodPublishRequest, PodDiscovery, PodPreview, PodQuote, podProduct, podPublication } from './store-pod-publishing';
+import { PodProduct, PodArtwork, PodPublication, PodPublishRequest, podProduct, podPublication } from './store-pod-publishing';
 import { PrintOnDemandProduct, PrintOnDemandFulfillment, PrintOnDemandOptions } from './store-print-on-demand';
 import { registrationFieldsFromResponse } from '../../shared/registration-additional-info/registration-field-request';
 import {
@@ -32,7 +32,6 @@ export interface Storefront {
 }
 
 export interface StoreEditorDraft {
-  fulfillmentListings?: { inventory?: StoreListingDraft; pod?: StoreListingDraft };
   version: number;
   itemId: string;
   form: { name: string; description: string; price: number; image_url: string; has_attributes: boolean; manage_inventory: boolean; required_shipping_address: boolean };
@@ -40,25 +39,11 @@ export interface StoreEditorDraft {
   inventory: Record<string, number>;
   podEnabled: boolean;
   localFulfillmentSettings?: { has_attributes: boolean; manage_inventory: boolean; required_shipping_address: boolean };
-  pod: { templateId: string; variantId: string; variantIds?: string[]; artwork: string; state?: string; postalCode?: string } | null;
+  pod: { templateId: string; variantId: string; artwork: string } | null;
   uploadedImage: string;
   uploadedImageType?: string;
   deletedImage: boolean;
   generatedImageUri: string;
-}
-
-export interface StoreListingDraft {
-  name: string;
-  description: string;
-  price: number;
-  image_url: string;
-  previewUrl: string;
-  uploadedImage: string;
-  uploadedImageType: string;
-  deletedImage: boolean;
-  generatedImageUri: string;
-  manualImage: boolean;
-  dirtyFields: string[];
 }
 
 export interface StoreItem {
@@ -87,14 +72,7 @@ export interface StoreItem {
   readonly status?: string;
 }
 
-export function isSystemStoreAttribute(attribute: StoreAttribute): boolean {
-  return attribute.default === true ||
-    attribute.account_id?.trim() === '00000000-0000-0000-0000-000000000000';
-}
-
 export interface StoreAttribute {
-  readonly account_id?: string;
-  readonly default?: boolean;
   readonly storefront_item_attribute_id?: string;
   readonly attribute_id?: string;
   readonly id?: string;
@@ -306,28 +284,10 @@ export class StoreService {
   }
 
   getPodCatalog(): Observable<PodProduct[]> {
-    return this.getPodDiscovery().pipe(map(response => response.products));
-  }
-
-  getPodDiscovery(query: Record<string, string | number> = {}): Observable<PodDiscovery> {
-    const parameters = new URLSearchParams(Object.entries(query).map(([key, value]) => [key, String(value)]));
-    return this.api.get<PodDiscovery>(`/store/print-on-demand/catalog${parameters.size ? '?' + parameters.toString() : ''}`).pipe(map(response => {
+    return this.api.get<{ products: unknown[] }>('/store/print-on-demand/catalog').pipe(map(response => {
       if (!Array.isArray(response?.products)) throw new Error('The merchandise catalog is unavailable.');
-      return { products: response.products.map(podProduct), categories: response.categories ?? [], stale: response.stale === true,
-        total: response.total, has_more: response.has_more };
+      return response.products.map(podProduct);
     }));
-  }
-
-  createPodPreview(body: object): Observable<PodPreview> {
-    return this.api.post<PodPreview, object>('/store/print-on-demand/previews', body);
-  }
-
-  getPodPreview(id: string): Observable<PodPreview> {
-    return this.api.get<PodPreview>(`/store/print-on-demand/previews/${encodeURIComponent(id)}`);
-  }
-
-  getPodQuote(body: object): Observable<PodQuote> {
-    return this.api.post<PodQuote, object>('/store/print-on-demand/pricing', body);
   }
 
   getPodProduct(templateId: string): Observable<PodProduct> {

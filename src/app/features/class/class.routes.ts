@@ -30,12 +30,6 @@ export const routes: Routes = [
     data: { classTab: 'enrollment' },
   },
   {
-    path: 'attendees/:classid',
-    canActivate: [authGuard],
-    loadComponent: () => import('./class-attendees.page').then((m) => m.ClassAttendeesPage),
-    title: 'Class Attendees | GiveAnywhere',
-  },
-  {
     path: 'orders',
     canActivate: [authGuard],
     loadComponent: () => import('./class-management.page').then((m) => m.ClassManagementPage),

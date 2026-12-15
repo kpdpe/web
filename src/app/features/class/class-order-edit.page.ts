@@ -45,9 +45,6 @@ export class ClassOrderEditPage implements OnInit {
       rowNumber: index + 1,
     })),
   );
-  readonly orderNumber = computed(
-    () => stringValue(this.order().order_number),
-  );
   private readonly fb = inject(FormBuilder);
   private readonly sessions = inject(AuthSessionService);
   private readonly classService = inject(ClassService);
@@ -99,10 +96,7 @@ export class ClassOrderEditPage implements OnInit {
   }
 
   statusState(): string {
-    const status = stringValue(this.order().status_state).trim();
-    return status
-      ? `${status.charAt(0).toUpperCase()}${status.slice(1).toLowerCase()}`
-      : '';
+    return stringValue(this.order().status_state);
   }
 
   totalAmount(): number {
@@ -137,7 +131,7 @@ export class ClassOrderEditPage implements OnInit {
         this.order.set(order);
         this.form.patchValue({
           email: stringValue(order.email),
-          notes: stringValue(order.notes).trim(),
+          notes: stringValue(order.notes),
         });
       },
       error: () => this.statusMessage.set('Unable to load class order.'),

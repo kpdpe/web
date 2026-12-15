@@ -1,4 +1,3 @@
-import { isSystemStoreAttribute } from './store.service';
 import { channelSupportNavigation } from '../../core/auth/channel-support-navigation';
 import { CAMPAIGN_EDITOR_CONTEXT } from '../../core/auth/campaign-editor-context';
 import { CampaignSupportBannerComponent } from '../../core/auth/campaign-support-banner.component';
@@ -6,6 +5,7 @@ import { showControlError } from '../../shared/forms/control-state';
 import { saveChannelRequest } from '../../shared/forms/channel-editor';
 import { sessionMatches } from '../../core/auth/auth-session.service';
 import { stringValue } from '../../shared/forms/value-conversion';
+
 import { StoreNavigationComponent } from './store-navigation.component';
 import { StoreGuideComponent } from './store-guide.component';
 import { organizationIdFor } from '../../core/auth/auth-session.service';
@@ -19,7 +19,6 @@ import { ButtonModule, SwitchModule } from '@syncfusion/ej2-angular-buttons';
 import { NumericTextBoxModule, TextBoxModule } from '@syncfusion/ej2-angular-inputs';
 import { AuthSessionService } from '../../core/auth/auth-session.service';
 import { objectFromApi, StoreAttribute, StoreAttributeField, StoreService } from './store.service';
-import { errorMessage } from '../../core/api/api-error';
 
 interface MutableAttributeField {
   label: string;
@@ -143,8 +142,7 @@ export class StoreAttributeEditPage implements OnInit {
       this.setStatus('error', 'No organization context is available.');
       return;
     }
-    const fields = this.fields().filter(field => field.label.trim() || field.description.trim());
-    if (fields.some((field) => !field.label.trim() || !field.description.trim())) {
+    if (this.fields().some((field) => !field.label.trim() || !field.description.trim())) {
       this.setStatus('error', 'Every attribute field requires a label and description.');
       return;
     }
@@ -153,7 +151,7 @@ export class StoreAttributeEditPage implements OnInit {
       storefront_item_attribute_id: this.attributeId || undefined,
       name: value.name,
       description: value.description,
-      attribute_fields: fields.map((field) => ({
+      attribute_fields: this.fields().map((field) => ({
         label: field.label,
         name: field.label,
         description: field.description,
@@ -177,10 +175,10 @@ export class StoreAttributeEditPage implements OnInit {
           'success',
           this.attributeId ? 'Attribute updated successfully.' : 'Attribute saved successfully.',
         );
-        void this.router.navigate(this.supportRoute(['/store/attributes']), { state: { attributeSaved: this.attributeId ? 'updated' : 'created' } });
+        void this.router.navigate(this.supportRoute(['/store/attributes']));
       },
       error: (error: unknown) =>
-        this.setStatus('error', errorMessage(error, 'Unable to save attribute.', true)),
+        this.setStatus('error', errorMessage(error, 'Unable to save attribute.')),
       current: () =>
         requestSession !== null && sessionMatches(requestSession, this.sessions.session()),
     });
@@ -201,10 +199,6 @@ export class StoreAttributeEditPage implements OnInit {
             'attribute',
             'storeItemAttribute',
           );
-          if (isSystemStoreAttribute(attribute)) {
-            this.setStatus('error', 'System attributes cannot be edited.');
-            return;
-          }
           if (!attribute.name) {
             this.setStatus('error', 'Details were not returned. Please return to the list.');
             return;
@@ -237,7 +231,7 @@ export class StoreAttributeEditPage implements OnInit {
           this.setStatus('info', '');
         },
         error: (error: unknown) =>
-          this.setStatus('error', errorMessage(error, 'Unable to load attribute.', true)),
+          this.setStatus('error', errorMessage(error, 'Unable to load attribute.')),
       });
   }
 
@@ -250,6 +244,16 @@ export class StoreAttributeEditPage implements OnInit {
     this.statusType.set(type);
     this.statusMessage.set(message);
   }
+}
+
+function errorMessage(error: unknown, fallback: string): string {
+  if (typeof error === 'object' && error !== null) {
+    const record = error as Record<string, unknown>;
+    if (record['message']) {
+      return stringValue(record['message']);
+    }
+  }
+  return fallback;
 }
 
 function isSyncfusionValueEvent(event: Event | { value?: unknown }): event is { value?: unknown } {

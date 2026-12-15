@@ -11,7 +11,6 @@ import { FilePickerComponent } from '../ui/file-picker.component';
 })
 export class ImageFieldComponent {
   @ViewChild('selectFile') private picker?: FilePickerComponent;
-
   @Input() accept = '.jpg,.jpeg,.bmp,.gif,.png';
   @Input() uploadText = '';
   @Input() helperText = '';
@@ -29,37 +28,20 @@ export class ImageFieldComponent {
     return this.wrapperClass;
   }
 
-  get pickerHidden(): boolean {
-    return !!this.previewUrl;
-  }
-
   clear(): void {
     this.picker?.clear();
   }
-
   openPicker(): void {
-    if (this.disabled || this.pickerHidden) return;
-
-    this.picker?.click();
+    if (!this.disabled) this.picker?.click();
   }
-
   preventDrop(event: DragEvent): void {
-    if (this.allowDrop) {
-      event.preventDefault();
-    }
+    if (this.allowDrop) event.preventDefault();
   }
-
   drop(event: DragEvent): void {
     if (!this.allowDrop) return;
-
     event.preventDefault();
-
-    if (this.disabled || this.pickerHidden) return;
-
+    if (this.disabled) return;
     const file = event.dataTransfer?.files[0];
-
-    if (file) {
-      this.selected.emit(file);
-    }
+    if (file) this.selected.emit(file);
   }
 }

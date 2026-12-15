@@ -13,9 +13,7 @@
               <ol class="breadcrumb breadcrumb-header">
                 <li class="breadcrumb-item"><a routerLink="/dashboard">Management Console</a></li>
                 <li class="breadcrumb-item">
-                  <a [routerLink]="listPath()" [queryParams]="listQuery()"
-                    >Staff Members Management</a
-                  >
+                  <a routerLink="/staffmember">Staff Members Management</a>
                 </li>
                 <li class="breadcrumb-item active" aria-current="page">
                   {{ staffId() ? 'Edit Staff Member' : 'Add Staff Member' }}
@@ -51,17 +49,13 @@
           <div class="table-top-btns d-flex justify-content-end flex-wrap">
             <a
               ejs-button
-              [routerLink]="listPath()"
-              [queryParams]="listQuery()"
-              class="ga-back-button btn custom-btn lightBtn py-2 me-lg-3 me-md-3 me-sm-3 me-0 mb-3 platform-action-back"
-               iconCss="bi bi-arrow-left">Go Back</a>
-            <a
-              ejs-button
-              [href]="organizationHomeUrl()"
-              target="_blank"
-              rel="noopener"
-              class="btn custom-btn addstoreBtn py-2 mb-3 platform-action-primary"
-               iconCss="bi bi-house">Go To Home Page</a>
+              routerLink="/staffmember"
+              class="ga-back-button btn custom-btn lightBtn py-2 me-lg-3 me-md-3 me-sm-3 me-0 mb-3"
+              >Go Back</a
+            >
+            <a ejs-button [href]="organizationHomeUrl()" target="_blank" rel="noopener" class="btn custom-btn addstoreBtn py-2 mb-3"
+              >Go To Home Page</a
+            >
           </div>
         </div>
       </div>
@@ -77,9 +71,8 @@
           <button
             ejs-button
             type="button"
-            class="web-campaign-menu-item active platform-action-secondary"
-            [routerLink]="listPath()"
-            [queryParams]="listQuery()"
+            class="web-campaign-menu-item active"
+            routerLink="/staffmember"
           >
             <img src="/assets/management-console/staff-member.webp" alt="" aria-hidden="true" />
             <span>Staff Members</span>
@@ -88,18 +81,6 @@
         <div class="tab-content flex-auto profileSetting-list-Content">
           <div class="profile-settings">
             <h2 class="platform-section-title-bar">Staff Member Details</h2>
-            @if (platformMode) {
-              <p role="status">
-                Organization:
-                {{
-                  organizationLoading()
-                    ? 'Loading…'
-                    : targetOrganization()?.name ||
-                      targetOrganization()?.organization_id ||
-                      'Unavailable'
-                }}
-              </p>
-            }
             <form
               class="crm-data-imp-box bg-light p-3 border-solid staffmember-edit-form"
               [formGroup]="form"
@@ -256,19 +237,14 @@
                   <button
                     ejs-button
                     type="submit"
-                    [disabled]="
-                      saving() || !targetAllowed() || (platformMode && !targetOrganization())
-                    "
-                    class="btn custom-btn addstoreBtn py-2 platform-action-forward"
-                   iconCss="bi bi-save">
+                    [disabled]="saving() || !targetAllowed()"
+                    class="btn custom-btn addstoreBtn py-2"
+                  >
                     {{ saving() ? 'Saving�' : 'Save Staff Member' }}
                   </button>
-                  <a
-                    ejs-button
-                    [routerLink]="listPath()"
-                    [queryParams]="listQuery()"
-                    class="btn custom-btn lightBtn py-2 platform-action-stop"
-                     iconCss="bi bi-x-lg">Cancel</a>
+                  <a ejs-button routerLink="/staffmember" class="btn custom-btn lightBtn py-2"
+                    >Cancel</a
+                  >
                 </div>
               </div>
             </form>

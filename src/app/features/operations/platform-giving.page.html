@@ -10,7 +10,7 @@
   />
   <section class="terms-sections-list"><article class="container-new">
   <div class="platform-page-actions">
-    <a routerLink="/dashboard" class="ga-back-button btn custom-btn lightBtn platform-action-back"><i class="bi bi-arrow-left" aria-hidden="true"></i> Go Back</a>
+    <a routerLink="/dashboard" class="ga-back-button btn custom-btn lightBtn">Go Back</a>
   </div>
   @if (!state.allowed()) {
     <p role="alert">Platform Operations access is required.</p>
@@ -78,7 +78,7 @@
         [value]="direction()"
         (change)="direction.set($event.value); apply()"
       />
-      <button ejs-button type="button" (click)="apply()" [disabled]="state.loading()" iconCss="bi bi-funnel" class="platform-action-forward">
+      <button ejs-button type="button" (click)="apply()" [disabled]="state.loading()">
         Apply Filters
       </button>
     }
@@ -93,7 +93,7 @@
     }
     @if (state.error() && state.view() !== 0) {
       <p class="alert alert-danger" role="alert">{{ state.error() }}</p>
-      <button ejs-button (click)="state.load()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">Retry list</button>
+      <button ejs-button (click)="state.load()">Retry list</button>
     }
 
     @if (state.view() === 0) {
@@ -108,7 +108,7 @@
         <div><label for="giving-overview-dates">Recorded dates (UTC)</label>
           <ejs-daterangepicker id="giving-overview-dates" placeholder="All time" [value]="state.dateRange()" (change)="state.dateRange.set($event.value || null)" />
         </div>
-        <button ejs-button type="button" class="btn custom-btn lightBtn platform-action-secondary" (click)="refreshOverview()" [disabled]="donationLoading() || pledgeLoading()" iconCss="bi bi-arrow-clockwise">Refresh Overview</button>
+        <button ejs-button type="button" class="btn custom-btn lightBtn" (click)="refreshOverview()" [disabled]="donationLoading() || pledgeLoading()">Refresh Overview</button>
       </div>
       <app-giving-overview
         [donations]="donationOverview()"
@@ -144,7 +144,7 @@
               iconCss="bi bi-download"
               [disabled]="!gridRows().length"
               (click)="export()"
-             class="platform-action-secondary">
+            >
               Export Current Page
             </button>
           </div>
@@ -167,8 +167,9 @@
                 textAlign="Left"
                 headerTextAlign="Left"
                 ><ng-template #template let-row
-                  ><button ejs-button type="button" cssClass="e-flat platform-action-secondary" (click)="open(row)" iconCss="bi bi-eye">
-                    {{ row.donor_name || row.donor_email || 'View record' }}</button><small>{{ row.record_id }}</small></ng-template
+                  ><button ejs-button type="button" cssClass="e-flat" (click)="open(row)">
+                    {{ row.donor_name || row.donor_email || 'View record' }}</button
+                  ><small>{{ row.record_id }}</small></ng-template
                 ></e-column
               >
               <e-column
@@ -261,12 +262,13 @@
             </e-columns>
           </ejs-grid>
           <div class="platform-channel-grid-actions">
-            <button ejs-button [disabled]="page() === 1 || state.loading()" (click)="nextPage(-1)" iconCss="bi bi-arrow-left" class="platform-action-back">
-              Previous</button><button
+            <button ejs-button [disabled]="page() === 1 || state.loading()" (click)="nextPage(-1)">
+              Previous</button
+            ><button
               ejs-button
               [disabled]="page() * 20 >= total() || state.loading()"
               (click)="nextPage(1)"
-             iconCss="bi bi-arrow-right" class="platform-action-forward">
+            >
               Next
             </button>
           </div>
@@ -279,7 +281,8 @@
           } @else {
             <div class="platform-channel-section-body">
               <p>Select a donation or pledge to review its details.</p>
-              <button ejs-button type="button" (click)="selectView(1)" iconCss="bi bi-heart" class="platform-action-primary">Browse Donations</button><button ejs-button type="button" (click)="selectView(2)" iconCss="bi bi-heart" class="platform-action-primary">Browse Pledges</button>
+              <button ejs-button type="button" (click)="selectView(1)">Browse Donations</button
+              ><button ejs-button type="button" (click)="selectView(2)">Browse Pledges</button>
             </div>
           }
         </section>
@@ -303,9 +306,9 @@
             <button
               ejs-button
               type="button"
-              class="platform-filter-reset platform-action-primary"
+              class="platform-filter-reset"
               (click)="state.selectView(4)"
-             iconCss="bi bi-eye">
+            >
               Open Full Details
             </button>
           }

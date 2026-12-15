@@ -1,29 +1,31 @@
 import { appEnvironment } from '../../core/config/app-environment';
-import { forkJoin } from 'rxjs';
 import { channelSupportNavigation } from '../../core/auth/channel-support-navigation';
 import { CAMPAIGN_EDITOR_CONTEXT } from '../../core/auth/campaign-editor-context';
 import { CampaignSupportBannerComponent } from '../../core/auth/campaign-support-banner.component';
 import { organizationIdForExternalPage } from '../../core/auth/auth-session.service';
-import { validationErrorMessage } from '../../core/api/api-error';
 import { loadRecords } from '../../shared/ui/load-records';
 import { promoCodeRows } from '../../shared/promo-codes/promo-code-list';
 import { searchGrid } from '../../shared/search/grid-search';
-import { stringValue, numberValue } from '../../shared/forms/value-conversion';
-import { CLASS_MENU_ITEMS, CLASS_MENU_SECTIONS, ClassMenuItem, ClassTab } from '../../shared/class-navigation/class-navigation';
+import { stringValue } from '../../shared/forms/value-conversion';
+import {
+  CLASS_MENU_ITEMS,
+  CLASS_MENU_SECTIONS,
+  ClassMenuItem,
+  ClassTab,
+} from '../../shared/class-navigation/class-navigation';
 import { ClassNavigationComponent } from '../../shared/class-navigation/class-navigation.component';
 import { PromoCodeGridComponent } from '../../shared/promo-code-grid/promo-code-grid.component';
 import { ModuleGuideComponent } from '../../shared/ui/module-guide.component';
 import { compareGridDates } from '../../shared/ui/grid-date-sort';
 import { PLATFORM_ICONS } from '../../shared/ui/platform-icons';
-import { classEndDateTimeText, classStartDateTimeText } from './class-date-time';
 
 import { ClassPromoCodeUsageComponent } from '../../shared/promo-codes/class-promo-code-usage.component';
 
 import { AccountWorkspaceHeaderComponent } from '../../shared/layout/account-workspace-header.component';
 import { confirmAction } from '../../shared/ui/confirm-action';
 import { TextBoxModule } from '@syncfusion/ej2-angular-inputs';
-import { Location, NgClass } from '@angular/common';
-import { Component, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
+import { NgClass } from '@angular/common';
+import { Component, OnInit, ViewChild, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ButtonModule } from '@syncfusion/ej2-angular-buttons';
@@ -39,7 +41,6 @@ import { AuthSessionService } from '../../core/auth/auth-session.service';
 import { TabSectionHeadingComponent } from '../../shared/ui/tab-section-heading/tab-section-heading.component';
 import {
   arrayFromApi,
-  objectFromApi,
   ClassEnrollment,
   ClassOrder,
   ClassPromoCode,
@@ -47,7 +48,6 @@ import {
   ClassService,
   ScheduledPickup,
   TransportationService,
-  dueClassOrders,
 } from './class.service';
 
 @Component({
@@ -75,8 +75,6 @@ export class ClassManagementPage implements OnInit {
   readonly supportContext = inject(CAMPAIGN_EDITOR_CONTEXT, { optional: true });
   readonly supportRoute = channelSupportNavigation();
   readonly compareGridDates = compareGridDates;
-  readonly classStartDateTimeText = classStartDateTimeText;
-  readonly classEndDateTimeText = classEndDateTimeText;
   @ViewChild('grid') private readonly grid?: GridComponent;
   @ViewChild(PromoCodeGridComponent) private promoGrid?: PromoCodeGridComponent;
 
@@ -85,23 +83,21 @@ export class ClassManagementPage implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly fb = inject(FormBuilder);
-  private readonly savedClassAction = this.router.getCurrentNavigation?.()?.extras.state?.['classSaveResult'] ?? (inject(Location).getState() as { classSaveResult?: unknown } | null)?.classSaveResult;
+
   readonly activeTab = signal<ClassTab>('classes');
-  readonly statusMessage = signal(this.savedClassAction === 'updated' ? 'Class updated successfully.' : this.savedClassAction === 'created' ? 'Class created successfully.' : '',);
-  readonly statusType = signal<'info' | 'error' | 'success'>(this.savedClassAction === 'updated' || this.savedClassAction === 'created' ? 'success' : 'info',);
+  readonly statusMessage = signal('');
+  readonly statusType = signal<'info' | 'error' | 'success'>('info');
   readonly classes = signal<readonly ClassRecord[]>([]);
   readonly enrollments = signal<readonly ClassEnrollment[]>([]);
   readonly orders = signal<readonly ClassOrder[]>([]);
-  readonly dueOrders = computed(() => dueClassOrders(this.orders()));
-  readonly sendingCompleteOrderEmail = signal(false);
   readonly promoCodes = signal<readonly ClassPromoCode[]>([]);
   readonly selectedPromoCode = signal('');
   readonly promoUsageIcon = PLATFORM_ICONS.revenueImpact;
   readonly transportationServices = signal<readonly TransportationService[]>([]);
   readonly classSessions = signal<readonly Record<string, unknown>[]>([]);
-  readonly pickupDateMessage = signal('Select a class to see available pickup dates.');
-  private pickupDateRequest = 0;
   readonly scheduledPickups = signal<readonly ScheduledPickup[]>([]);
+  readonly attendees = signal<readonly Record<string, unknown>[]>([]);
+  readonly attendeeTitle = signal('Attendees');
   readonly pageSettings = { pageSize: 20, pageSizes: [10, 20, 50] };
   readonly classFields = { text: 'name', value: 'class_id' };
   readonly sessionFields = {
@@ -110,7 +106,7 @@ export class ClassManagementPage implements OnInit {
   };
   readonly pickupFilter = this.fb.nonNullable.group({
     classId: [''],
-    sessionId: [{ value: '', disabled: true }],
+    sessionId: [''],
   });
   private externalOrganizationId = '';
   readonly menuSections = CLASS_MENU_SECTIONS;
@@ -152,13 +148,6 @@ export class ClassManagementPage implements OnInit {
     return this.menuItems.find((item) => item.id === this.activeTab())?.label ?? 'Classes';
   }
 
-  displayStatus(value: unknown): string {
-    const status = stringValue(value).trim();
-    return status
-      ? `${status.charAt(0).toUpperCase()}${status.slice(1).toLowerCase()}`
-      : '';
-  }
-
   classId(row: ClassRecord | ClassEnrollment): string {
     return stringValue(row.class_id ?? (row as ClassRecord).id);
   }
@@ -183,45 +172,20 @@ export class ClassManagementPage implements OnInit {
     return stringValue(row.active_class_id ?? this.pickupFilter.controls.sessionId.value);
   }
 
-  loadClassSessions(selectedClassId = this.pickupFilter.controls.classId.value): void {
-    this.pickupFilter.controls.classId.setValue(selectedClassId ?? '', { emitEvent: false });
+  loadClassSessions(): void {
     const organizationId = this.organizationId();
     const classId = this.pickupFilter.controls.classId.value;
-    const request = ++this.pickupDateRequest;
-    const current = () => request === this.pickupDateRequest &&
-      organizationId === this.organizationId() && classId === this.pickupFilter.controls.classId.value;
     this.pickupFilter.controls.sessionId.setValue('');
-    this.pickupFilter.controls.sessionId.disable();
     this.classSessions.set([]);
-    this.scheduledPickups.set([]);
-    this.setStatus('', 'info');
-    this.pickupDateMessage.set('Select a class to see available pickup dates.');
     if (!organizationId || !classId) return;
-    this.pickupDateMessage.set('Loading dates with enrollment…');
-    forkJoin({
-      sessions: this.classService.getClassSessions(organizationId, classId),
-      enrollment: this.classService.getOrganizationClassEnrollment(organizationId),
-    }).subscribe({
-      next: ({ sessions, enrollment }) => {
-        if (!current()) return;
-        const enrolledDates = new Set(enrollment
-          .filter(row => row.class_id === classId && Number(row.signup_count) > 0)
-          .map(row => Date.parse(row.class_date_time ?? ''))
-          .filter(Number.isFinite));
-        const dates = arrayFromApi<Record<string, unknown>>(sessions, 'sessions', 'class_sessions')
-          .filter(row => row['active_class_id'] &&
-            (!row['class_id'] || row['class_id'] === classId) &&
-            enrolledDates.has(Date.parse(stringValue(row['class_date_time']))))
-          .map(row => ({ ...row, class_date_time_str: row['class_date_time_str'] || row['class_date_time'] }));
-        this.classSessions.set(dates);
-        this.pickupDateMessage.set(dates.length ? '' :
-          'No pickup schedule is available for this class. There are no dates with enrollment.');
-        if (dates.length) this.pickupFilter.controls.sessionId.enable();
-      },
-      error: () => {
-        if (!current()) return;
-        this.pickupDateMessage.set('Unable to load pickup dates. Select the class again to retry.');
-      },
+    loadRecords({
+      request: () => this.classService.getClassSessions(organizationId, classId),
+      rows: this.classSessions,
+      map: (response) =>
+        arrayFromApi<Record<string, unknown>>(response, 'sessions', 'class_sessions'),
+      failure: 'Unable to load class sessions.',
+      status: (type, message) => this.setStatus(message, type),
+      current: () => organizationId === this.organizationId(),
     });
   }
 
@@ -235,43 +199,32 @@ export class ClassManagementPage implements OnInit {
     }
     this.classService.getScheduledPickups(organizationId, classId, sessionId).subscribe({
       next: (response) => {
-        if (organizationId !== this.organizationId() ||
-          classId !== this.pickupFilter.controls.classId.value ||
-          sessionId !== this.pickupFilter.controls.sessionId.value) return;
         this.scheduledPickups.set(
           arrayFromApi<ScheduledPickup>(
             response,
             'pickup_schedule',
             'scheduledPickeupList',
             'scheduled_pickups',
-            'pickups',
-          ).map((pickup) => ({
-            ...pickup,
-            contact_information_name: pickup.contact_information?.name ?? pickup.contact_information_name ?? '',
-            contact_information_email: pickup.contact_information?.email ?? pickup.contact_information_email ?? '',
-            transportation_contact_info_name: pickup.transportation_contact_info?.name ?? pickup.transportation_contact_info_name ?? '',
-            transportation_contact_info_email: pickup.transportation_contact_info?.email ?? pickup.transportation_contact_info_email ?? '',
-            transportation_contact_info_phone: pickup.transportation_contact_info?.phone ?? pickup.transportation_contact_info_phone ?? '',
-          })),
+          ),
         );
-        this.setStatus(this.scheduledPickups().length ? '' :
-          'No pickup schedule is available for this class on the selected date.', 'info');
+        this.setStatus('', 'info');
       },
       error: () => this.setStatus('Unable to load scheduled pickups.', 'error'),
     });
   }
 
-  openAttendees(row: ClassEnrollment): void {
+  loadAttendees(row: ClassEnrollment): void {
     const organizationId = this.organizationId();
     const id = this.classId(row);
-    if (!organizationId || !id) {
-      this.setStatus('Unable to open attendees for this class.', 'error');
-      return;
-    }
-    void this.router.navigate(this.supportRoute(['/class/attendees', id]), {
-      state: {
-        className: stringValue(row.class_name ?? row.name),
-      },
+    if (!organizationId || !id) return;
+    this.attendeeTitle.set(`Attendees - ${row.class_name ?? row.name ?? 'Class'}`);
+    loadRecords({
+      request: () => this.classService.getClassAttendees(organizationId, id, {}),
+      rows: this.attendees,
+      map: (response) => arrayFromApi<Record<string, unknown>>(response, 'attendees', 'data'),
+      failure: 'Unable to load attendees.',
+      status: (type, message) => this.setStatus(message, type),
+      current: () => organizationId === this.organizationId(),
     });
   }
 
@@ -311,53 +264,6 @@ export class ClassManagementPage implements OnInit {
         this.loadTransportation();
       },
       error: () => this.setStatus('Unable to delete service provider.', 'error'),
-    });
-  }
-
-  /**
-   * GIVE-2980: send the Complete Order Email to every order with an amount
-   * due. The button is enabled only when at least one such order exists, and
-   * the admin confirms before any email goes out. The backend sends at most
-   * one reminder per person and reports how many emails it sent.
-   */
-  async sendCompleteOrderEmails(): Promise<void> {
-    const organizationId = this.organizationId();
-    const due = this.dueOrders();
-    if (!organizationId || due.length === 0) {
-      this.setStatus('No orders have an amount due.', 'info');
-      return;
-    }
-    const orderWord = due.length === 1 ? 'order' : 'orders';
-    if (!(await confirmAction(
-      `Send the Complete Order Email to ${due.length} ${orderWord} with an amount due? Each person receives only one reminder.`,
-    ))) return;
-    this.sendingCompleteOrderEmail.set(true);
-    this.classService.sendCompleteOrderEmails(organizationId).subscribe({
-      next: (response) => {
-        this.sendingCompleteOrderEmail.set(false);
-        const payload = objectFromApi<{
-          sent_count?: unknown;
-          skipped_count?: unknown;
-          result?: { sent_count?: unknown; skipped_count?: unknown };
-        }>(response);
-        const rawSent = payload.sent_count ?? payload.result?.sent_count;
-        const rawSkipped = payload.skipped_count ?? payload.result?.skipped_count;
-        // Only fall back to the due count when the backend did not report
-        // a count at all. A reported 0 is a real result (every due order
-        // was already reminded or skipped) and must be shown as 0.
-        const count = rawSent === undefined || rawSent === null ? due.length : numberValue(rawSent);
-        const skipped = rawSkipped === undefined || rawSkipped === null ? null : numberValue(rawSkipped);
-        const skippedNote = skipped !== null && skipped > 0 ? ` (${skipped} skipped)` : '';
-        this.setStatus(
-          `Complete Order Email sent to ${count} ${count === 1 ? 'order' : 'orders'}${skippedNote}.`,
-          'success',
-        );
-        this.loadOrders();
-      },
-      error: (error: unknown) => {
-        this.sendingCompleteOrderEmail.set(false);
-        this.setStatus(validationErrorMessage(error, 'Unable to send Complete Order Email.'), 'error');
-      },
     });
   }
 

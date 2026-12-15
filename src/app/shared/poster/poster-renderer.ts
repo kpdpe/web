@@ -1,11 +1,10 @@
-import { renderFundraisingPoster } from './fundraising-poster-renderer';
+import { GENERAL_FUND_LOGO } from './general-fund-poster';
 import { toDataURL } from 'qrcode';
 import { jsPDF } from 'jspdf';
 import { PosterDocument, PosterSettings, POSTER_FORMATS, posterAsset } from './poster-model';
 
 /** Per-editor cache: private/signed assets never survive a tenant or editor change. */
 export class PosterRenderer {
-  private readonly continuationPages = new WeakMap<HTMLCanvasElement, HTMLCanvasElement[]>();
   private readonly images = new Map<string, Promise<HTMLImageElement | null>>();
   private readonly qr = new Map<string, Promise<string>>();
   clear(): void { this.images.clear(); this.qr.clear(); }
@@ -28,16 +27,8 @@ export class PosterRenderer {
     }
     return this.images.get(url)!;
   }
-  async render(doc: PosterDocument, settings: PosterSettings): Promise<{ canvas: HTMLCanvasElement; pages?: HTMLCanvasElement[]; warnings: string[] }> {
-    if (doc.generalFund || (doc.fundraising && POSTER_FORMATS[settings.format].mm)) {
-      const result = await renderFundraisingPoster(doc, settings, url => this.image(url), async url => {
-        if (!this.qr.has(url)) this.qr.set(url, toDataURL(url, { width: 800, margin: 4, errorCorrectionLevel: 'M', color: { dark: '#000000', light: '#ffffff' } }));
-        try { return await this.image(await this.qr.get(url)!); }
-        catch { this.qr.delete(url); throw new Error('Unable to generate the donation QR code. Please retry.'); }
-      });
-      this.continuationPages.set(result.canvas, result.pages);
-      return result;
-    }
+  async render(doc: PosterDocument, settings: PosterSettings): Promise<{ canvas: HTMLCanvasElement; warnings: string[] }> {
+    if (doc.generalFund) return this.renderGeneralFund(doc, settings);
     if (!doc.title.trim()) throw new Error('Enter a poster headline before downloading.');
     const format = POSTER_FORMATS[settings.format];
     const canvas = document.createElement('canvas');
@@ -143,15 +134,101 @@ export class PosterRenderer {
     if (settings.showBranding) line('Powered by GiveAnywhere', 15, 'normal', '#555555');
     return { canvas, warnings };
   }
+  /** General Fund-only template. Existing channel render paths remain unchanged. */
+  private async renderGeneralFund(doc: PosterDocument, settings: PosterSettings): Promise<{ canvas: HTMLCanvasElement; warnings: string[] }> {
+    const identity = doc.generalFund!;
+    if (!doc.title.trim() || !doc.description.trim()) throw new Error('Enter a headline and complete mission summary.');
+    if (doc.description.trim().split(/\s+/).length > 85) throw new Error('Keep the mission summary under 85 words so it remains readable. Use complete sentences.');
+    const format = POSTER_FORMATS[settings.format];
+    const canvas = document.createElement('canvas');
+    canvas.width = format.width; canvas.height = format.height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Your browser cannot render posters.');
+    await document.fonts?.ready;
+    const scale = canvas.width / 1080, width = 1080, height = canvas.height / scale;
+    const margin = 54, usable = width - margin * 2;
+    ctx.scale(scale, scale); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, width, height);
+    ctx.textBaseline = 'top'; ctx.textAlign = 'left';
+    const accent = settings.style === 'minimal' ? '#222222' : '#087947';
+    const warnings = [...identity.warnings];
+    const wrap = (value: string, size: number, maxWidth = usable, weight = 'normal') => {
+      ctx.font = `${weight} ${size}px Arial, sans-serif`;
+      const rows: string[] = [];
+      for (const paragraph of value.split('\n')) {
+        let row = '';
+        for (const word of paragraph.split(/\s+/).filter(Boolean)) {
+          if (ctx.measureText(word).width > maxWidth) throw new Error('A word or URL is too long to fit. Use a saved short donation link.');
+          if (row && ctx.measureText(row + ' ' + word).width > maxWidth) { rows.push(row); row = ''; }
+          row += (row ? ' ' : '') + word;
+        }
+        if (row) rows.push(row);
+      }
+      return rows;
+    };
+    let y = margin;
+    const text = (value: string, size: number, weight = 'normal', color = '#202925', x = margin, maxWidth = usable) => {
+      const rows = wrap(value, size, maxWidth, weight);
+      ctx.fillStyle = color;
+      for (const row of rows) { ctx.fillText(row, x, y); y += size * 1.32; }
+    };
+    const contain = (image: HTMLImageElement, x: number, top: number, w: number, h: number) => {
+      const ratio = Math.min(w / image.naturalWidth, h / image.naturalHeight);
+      const iw = image.naturalWidth * ratio, ih = image.naturalHeight * ratio;
+      ctx.drawImage(image, x + (w - iw) / 2, top + (h - ih) / 2, iw, ih);
+    };
+    if (settings.showOrganizationLogo !== false && doc.logo) {
+      const logo = await this.image(posterAsset(doc.logo));
+      if (logo) { contain(logo, margin, y, 150, 58); y += 72; }
+      else warnings.push('Organization logo unavailable.');
+    }
+    text(doc.organization, 34, 'bold'); y += 14;
+    text('GENERAL FUND', 18, 'bold', accent); y += 9;
+    text(doc.title, 42, 'bold'); y += 22;
+    if (settings.showImage && settings.style !== 'minimal') {
+      const imageUrl = doc.image.startsWith('data:image/') ? doc.image : posterAsset(doc.image);
+      const photo = await this.image(imageUrl) || await this.image(posterAsset(doc.defaultImage));
+      if (photo) {
+        const imageHeight = height * .20;
+        ctx.save(); ctx.filter = `${settings.grayscale ? 'grayscale(1)' : ''} ${settings.inkSaver ? 'brightness(1.12) contrast(.88)' : ''}`.trim() || 'none';
+        contain(photo, margin, y, usable, imageHeight); ctx.restore(); y += imageHeight + 24;
+      } else warnings.push('Image and default unavailable; using a text-only layout.');
+    }
+    text('OUR MISSION', 18, 'bold', accent); y += 9;
+    text(doc.description, 25); y += 20;
+    const separator = () => { ctx.strokeStyle = '#cbd5cf'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(margin, y); ctx.lineTo(width - margin, y); ctx.stroke(); y += 18; };
+    separator(); text('ORGANIZATION INFORMATION', 18, 'bold', accent); y += 8;
+    text('Legal name: ' + (identity.legalName || 'Not provided'), 21);
+    text('EIN: ' + (identity.ein || 'Not provided'), 21);
+    text('Address: ' + (identity.address || 'Not provided'), 21);
+    if (settings.showWebsite !== false && identity.website) text('Website: ' + identity.website, 21);
+    const footerY = height - margin - 68;
+    const qrTop = footerY - 242;
+    if (y > qrTop - 20) throw new Error('This content does not fit one page. Shorten the headline or mission, or hide the image. No text has been clipped.');
+    y = qrTop - 18; separator();
+    if (settings.showQr && doc.published && doc.url) {
+      if (!this.qr.has(doc.url)) this.qr.set(doc.url, toDataURL(doc.url, { width: 800, margin: 4, errorCorrectionLevel: 'M', color: { dark: '#000000', light: '#ffffff' } }));
+      const qr = await this.image(await this.qr.get(doc.url)!);
+      if (!qr) throw new Error('Unable to render the donation QR code.');
+      // 210/1080 * 8.5 = 1.65 inches on Letter, including the quiet zone.
+      ctx.save(); ctx.imageSmoothingEnabled = false; contain(qr, margin, qrTop, 210, 210); ctx.restore();
+      y = qrTop + 25; text('SCAN TO GIVE', 32, 'bold', accent, margin + 242, usable - 242);
+      y += 12; text('Support our mission with a secure online donation.', 24, 'normal', '#202925', margin + 242, usable - 242);
+      y += 15; text(doc.url, 18, 'normal', '#202925', margin + 242, usable - 242);
+      if (y > footerY - 8) throw new Error('The donation URL is too long for the footer. Use the saved short link.');
+    }
+    const logo = await this.image(GENERAL_FUND_LOGO);
+    if (!logo) throw new Error('The official GiveAnywhere logo is unavailable. Please retry.');
+    ctx.save(); if (settings.style === 'minimal') ctx.filter = 'grayscale(1)';
+    contain(logo, margin, footerY, 205, 60); ctx.restore();
+    y = footerY + 15; text('Simplifying Fundraising, Amplifying Impact.', 19, 'normal', '#4b5650', margin + 245, usable - 245);
+    return { canvas, warnings };
+  }
+
   async export(canvas: HTMLCanvasElement, settings: PosterSettings): Promise<Blob> {
     const format = POSTER_FORMATS[settings.format];
     if (format.mm) {
       const pdf = new jsPDF({ unit: 'mm', format: [...format.mm], orientation: 'portrait', compress: true });
-      const pages = this.continuationPages.get(canvas) || [canvas];
-      pages.forEach((page, index) => {
-        if (index) pdf.addPage([...format.mm!], 'portrait');
-        pdf.addImage(page.toDataURL('image/png'), 'PNG', 0, 0, format.mm![0], format.mm![1]);
-      });
+      pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, format.mm[0], format.mm[1]);
       return pdf.output('blob');
     }
     return new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('PNG export failed. Please retry.')), 'image/png'));

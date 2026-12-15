@@ -84,7 +84,7 @@ describe('Management console organization context', () => {
       providers: [
         { provide: Router, useValue: { navigate } },
         { provide: AuthSessionService, useValue: { session } },
-        { provide: ReportingService, useValue: { runSql, getOrganizationProfile: () => of({geo_info:{time_zone_name:'America/Los_Angeles'}}) } },
+        { provide: ReportingService, useValue: { runSql } },
         { provide: CrmService, useValue: { getContacts } },
         { provide: MyAccountService, useValue: { getSubscription } },
         {

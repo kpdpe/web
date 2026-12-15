@@ -4,7 +4,7 @@
 @if (error()) {
   <p role="alert">{{ error() }}</p>
   @if (!team()) {
-    <button ejs-button type="button" (click)="load()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">Retry</button>
+    <button ejs-button type="button" (click)="load()">Retry</button>
   }
 }
 @if (message()) {

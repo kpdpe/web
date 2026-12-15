@@ -50,8 +50,9 @@
       <div class="platform-page-actions"><a
                         ejs-button
                         [routerLink]="eventRoute(backRoute())"
-                        class="ga-back-button btn custom-btn lightBtn py-2 me-lg-3 me-md-3 me-sm-3 me-0 mb-3 align-self-center platform-action-back"
-                         iconCss="bi bi-arrow-left">Go Back</a></div>
+                        class="ga-back-button btn custom-btn lightBtn py-2 me-lg-3 me-md-3 me-sm-3 me-0 mb-3 align-self-center"
+                        >Go Back</a
+                      ></div>
       <div
         class="d-flex align-items-start flex-lg-nowrap flex-md-nowrap flex-sm-wrap flex-wrap w-100 accounts-tabs"
       >
@@ -61,7 +62,7 @@
           aria-label="Event sections"
         >
           <div class="web-menu-section-heading">Event</div>
-          <button ejs-button type="button" class="web-campaign-menu-item platform-action-secondary" [routerLink]="eventRoute('/event')">
+          <button ejs-button type="button" class="web-campaign-menu-item" [routerLink]="eventRoute('/event')">
             <img
               src="/assets/images/new-ui-image/event-sideimage.png"
               alt=""
@@ -72,7 +73,7 @@
           <button
             ejs-button
             type="button"
-            class="web-campaign-menu-item platform-action-secondary"
+            class="web-campaign-menu-item"
             [class.active]="mode === 'attribute'"
             [routerLink]="eventRoute('/event/attributes')"
           >
@@ -85,7 +86,7 @@
           <button
             ejs-button
             type="button"
-            class="web-campaign-menu-item platform-action-secondary"
+            class="web-campaign-menu-item"
             [class.active]="mode === 'pricecategory'"
             [routerLink]="eventRoute('/event/pricecategory')"
           >
@@ -98,7 +99,7 @@
           <button
             ejs-button
             type="button"
-            class="web-campaign-menu-item platform-action-secondary"
+            class="web-campaign-menu-item"
             [routerLink]="eventRoute('/event/promocodes')"
           >
             <img src="/assets/images/new-ui-image/coupon.png" alt="" aria-hidden="true" /><span
@@ -219,14 +220,18 @@
                         </div>
                         <div class="form-group mb-2 col-lg-6 col-md-6 col-sm-12 col-12">
                           <label class="form-lable-update">Status</label>
-                          <ejs-textbox formControlName="status_state" [readonly]="true" placeholder="Status"></ejs-textbox>
+                          <ejs-dropdownlist
+                            formControlName="status_state"
+                            [dataSource]="statuses"
+                            placeholder="Select Status"
+                            popupHeight="300px"
+                            [zIndex]="1100"
+                            [allowFiltering]="true"
+                          ></ejs-dropdownlist>
                         </div>
                         <div class="form-group mb-2 col-lg-6 col-md-6 col-sm-12 col-12">
                           <label class="form-lable-update">Email</label>
-                          <ejs-textbox formControlName="email" placeholder="Email" [ngClass]="{ 'is-invalid': showFieldError('email') }"></ejs-textbox>
-                          @if (showFieldError('email')) {
-                            <small class="e-error">Enter a valid email address</small>
-                          }
+                          <ejs-textbox formControlName="email" placeholder="Email"></ejs-textbox>
                         </div>
                         <div class="form-group mb-2 col-12">
                           <label class="form-lable-update">Notes</label>
@@ -244,18 +249,18 @@
                         <button
                           ejs-button
                           type="button"
-                          class="btn custom-btn greenBtn py-2 me-2 platform-action-forward"
+                          class="btn custom-btn greenBtn py-2 me-2"
                           [disabled]="saving()"
                           (click)="save()"
-                         iconCss="bi bi-save">
+                        >
                           Save {{ saveLabel() }}
                         </button>
                         <button
                           ejs-button
                           type="button"
-                          class="btn custom-btn pinkBtn py-2 platform-action-stop"
+                          class="btn custom-btn pinkBtn py-2"
                           [routerLink]="eventRoute(backRoute())"
-                         iconCss="bi bi-x-lg">
+                        >
                           Cancel
                         </button>
                       </div>

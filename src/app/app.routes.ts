@@ -105,18 +105,7 @@ export const routes: Routes = [
       import('./features/email-redirect/email-redirect.page').then((m) => m.EmailRedirectPage),
     title: 'Opening your link | GiveAnywhere',
   },
-  {
-    path: '',
-    pathMatch: 'full',
-    redirectTo: ({ queryParams, fragment }) => {
-      const sessions = inject(AuthSessionService);
-      // The dashboard guard applies the existing account-type and onboarding routing.
-      return inject(Router).createUrlTree([sessions.isAuthenticated() ? '/dashboard' : '/home'], {
-        queryParams,
-        fragment: fragment ?? undefined,
-      });
-    },
-  },
+  { path: '', pathMatch: 'full', redirectTo: 'home' },
   {
     path: 'home',
     loadComponent: () => import('./features/home/home.page').then((m) => m.HomePage),

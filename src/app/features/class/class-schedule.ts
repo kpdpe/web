@@ -1,4 +1,3 @@
-import { parseDate } from '../../shared/forms/value-conversion';
 export interface ClassSchedule {
   readonly frequency?: string;
   readonly interval?: number;
@@ -30,7 +29,7 @@ export function monthlyRepeatOption(schedule: ClassSchedule): string {
 }
 /** Calendar dates in this API use midnight UTC as a date-only container. */
 export function classCalendarDate(value: Date | null): string | null {
-  return value && parseDate(value)
+  return value && Number.isFinite(value.getTime())
     ? new Date(Date.UTC(value.getFullYear(), value.getMonth(), value.getDate())).toISOString()
     : null;
 }
@@ -64,7 +63,6 @@ export function buildClassSchedule(
 
 /** Decode date-only API containers without shifting their calendar day to the device zone. */
 export function parseClassCalendarDate(value: unknown): Date | null {
-  if (!parseDate(value)) return null;
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value ?? ''));
   if (!match) return null;
   const year = Number(match[1]);

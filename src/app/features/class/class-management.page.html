@@ -47,15 +47,17 @@
             <a
               ejs-button
               routerLink="/dashboard"
-              class="ga-back-button btn custom-btn lightBtn py-2 me-lg-3 me-md-3 me-sm-3 me-0 mb-3 platform-action-back"
-               iconCss="bi bi-arrow-left">Go Back</a>
+              class="ga-back-button btn custom-btn lightBtn py-2 me-lg-3 me-md-3 me-sm-3 me-0 mb-3"
+              >Go Back</a
+            >
             <a
               ejs-button
               [href]="organizationClassUrl()"
               target="_blank"
               rel="noopener"
-              class="btn custom-btn addstoreBtn py-2 mb-3 platform-action-primary"
-               iconCss="bi bi-mortarboard">Go To Class Page</a>
+              class="btn custom-btn addstoreBtn py-2 mb-3"
+              >Go To Class Page</a
+            >
           </div>
         </div>
       </div>
@@ -90,7 +92,7 @@
                           [dataSource]="classes()"
                           formControlName="classId"
                           placeholder="Select Class"
-                          (change)="loadClassSessions($event.value)"
+                          (change)="loadClassSessions()"
                           popupHeight="300px"
                           [zIndex]="1100"
                           [allowFiltering]="true"
@@ -102,8 +104,6 @@
                           [fields]="sessionFields"
                           [dataSource]="classSessions()"
                           formControlName="sessionId"
-                          [enabled]="pickupFilter.controls.sessionId.enabled"
-                          (change)="scheduledPickups.set([])"
                           placeholder="Select Date"
                           popupHeight="300px"
                           [zIndex]="1100"
@@ -114,20 +114,13 @@
                         <button
                           ejs-button
                           type="submit"
-                          class="btn custom-btn addstoreBtn py-2 class-filter-apply platform-action-forward"
-                          [disabled]="pickupFilter.controls.sessionId.disabled || !pickupFilter.controls.sessionId.value"
-                         iconCss="bi bi-check2-circle">
+                          class="btn custom-btn addstoreBtn py-2 class-filter-apply"
+                        >
                           Apply
                         </button>
                       </div>
                     </div>
                   </form>
-                  @if (pickupDateMessage()) {
-                    <p class="home-config-status" role="status" aria-live="polite">
-                      <i class="bi bi-info-circle" aria-hidden="true"></i>
-                      {{ pickupDateMessage() }}
-                    </p>
-                  }
                 }
 
                 <div class="tabel-data table-preview-box bg-transparent mt-3 px-2">
@@ -150,29 +143,33 @@
                         <a
                           ejs-button
                           [routerLink]="supportRoute('/class/add')"
-                          class="btn custom-btn addstoreBtn py-2 ms-lg-3 ms-md-3 ms-sm-3 ms-0 mb-3 platform-action-forward"
-                           iconCss="bi bi-plus-lg">Add Class</a>
+                          class="btn custom-btn addstoreBtn py-2 ms-lg-3 ms-md-3 ms-sm-3 ms-0 mb-3"
+                          >Add Class</a
+                        >
                       }
                       @if (activeTab() === 'promocodes') {
                         <a
                           ejs-button
                           [routerLink]="supportRoute('/class/promocodes/add')"
-                          class="btn custom-btn addstoreBtn py-2 ms-lg-3 ms-md-3 ms-sm-3 ms-0 mb-3 platform-action-forward"
-                           iconCss="bi bi-plus-lg">Add Promo Code</a>
+                          class="btn custom-btn addstoreBtn py-2 ms-lg-3 ms-md-3 ms-sm-3 ms-0 mb-3"
+                          >Add Promo Code</a
+                        >
                       }
                       @if (activeTab() === 'transportation') {
                         <a
                           ejs-button
                           [routerLink]="supportRoute('/class/transportation-service/add')"
-                          class="btn custom-btn addstoreBtn py-2 ms-lg-3 ms-md-3 ms-sm-3 ms-0 mb-3 platform-action-forward"
-                           iconCss="bi bi-plus-lg">Add Service Provider</a>
+                          class="btn custom-btn addstoreBtn py-2 ms-lg-3 ms-md-3 ms-sm-3 ms-0 mb-3"
+                          >Add Service Provider</a
+                        >
                       }
                       @if (activeTab() === 'scheduledpickups') {
                         <a
                           ejs-button
                           [routerLink]="supportRoute('/class/transportation-service')"
-                          class="btn custom-btn lightBtn py-2 ms-lg-3 ms-md-3 ms-sm-3 ms-0 mb-3 platform-action-primary"
-                           iconCss="bi bi-people">Manage Service Providers</a>
+                          class="btn custom-btn lightBtn py-2 ms-lg-3 ms-md-3 ms-sm-3 ms-0 mb-3"
+                          >Manage Service Providers</a
+                        >
                       }
                     </div>
                   }
@@ -182,7 +179,7 @@
                       <ejs-grid
                         #platformDateGrid1
                         [sortSettings]="{
-                          columns: [{ field: 'start_date', direction: 'Descending' }],
+                          columns: [{ field: 'class_datetime_str', direction: 'Descending' }],
                         }"
                         #grid
                         class="campaign-sync-grid table table-striped table-bordered"
@@ -211,31 +208,16 @@
                             headerTextAlign="Left"
                           ></e-column>
                           <e-column
-                            [sortComparer]="compareGridDates(platformDateGrid1, 'start_date')"
-                            field="start_date"
-                            headerText="Start Date Time"
+                            [sortComparer]="
+                              compareGridDates(platformDateGrid1, 'class_datetime_str')
+                            "
+                            field="class_datetime_str"
+                            headerText="Class Date Time"
                             width="210"
                             clipMode="EllipsisWithTooltip"
                             textAlign="Left"
                             headerTextAlign="Left"
-                          >
-                            <ng-template #template let-data>
-                              {{ classStartDateTimeText(data) }}
-                            </ng-template>
-                          </e-column>
-                          <e-column
-                            [sortComparer]="compareGridDates(platformDateGrid1, 'end_date')"
-                            field="end_date"
-                            headerText="End Date Time"
-                            width="210"
-                            clipMode="EllipsisWithTooltip"
-                            textAlign="Left"
-                            headerTextAlign="Left"
-                          >
-                            <ng-template #template let-data>
-                              {{ classEndDateTimeText(data) }}
-                            </ng-template>
-                          </e-column>
+                          ></e-column>
                           <e-column
                             headerText="Action"
                             width="150"
@@ -248,7 +230,7 @@
                                   title="Edit Class"
                                   aria-label="Edit Class"
                                   [routerLink]="supportRoute(['/class/edit', classId(data)])"
-                                   class="platform-grid-icon-action"><i class="bi bi-pencil-square" aria-hidden="true"></i
+                                  ><i class="bi bi-pencil-square" aria-hidden="true"></i
                                 ></a>
                                 <button
                                   ejs-button
@@ -256,7 +238,7 @@
                                   title="Delete Class"
                                   aria-label="Delete Class"
                                   (click)="deleteClass(data)"
-                                 class="platform-grid-icon-action platform-action-stop">
+                                >
                                   <i class="bi bi-trash2" aria-hidden="true"></i>
                                 </button>
                               </div>
@@ -279,8 +261,6 @@
                         [dataSource]="enrollments()"
                         [allowSorting]="true"
                         [allowPaging]="true"
-                        [allowFiltering]="true"
-                        [filterSettings]="{ type: 'Menu' }"
                         [pageSettings]="pageSettings"
                         [allowSelection]="false"
                         [enableHover]="false"
@@ -289,7 +269,6 @@
                           <e-column
                             field="class_name"
                             headerText="Class Name"
-                            [allowFiltering]="false"
                             width="240"
                             clipMode="EllipsisWithTooltip"
                             textAlign="Left"
@@ -301,7 +280,6 @@
                             "
                             field="class_date_time_str"
                             headerText="Class Date Time"
-                            [allowFiltering]="false"
                             width="210"
                             clipMode="EllipsisWithTooltip"
                             textAlign="Left"
@@ -317,14 +295,12 @@
                           <e-column
                             field="available_capacity"
                             headerText="Available Capacity"
-                            [allowFiltering]="false"
                             width="170"
                             textAlign="Left"
                             headerTextAlign="Left"
                           ></e-column>
                           <e-column
                             headerText="Action"
-                            [allowFiltering]="false"
                             width="150"
                             textAlign="Center"
                             headerTextAlign="Center"
@@ -333,10 +309,10 @@
                               <button
                                 ejs-button
                                 type="button"
-                                class="platform-grid-icon-action btn btn-apply editbtn p-0 platform-action-secondary"
+                                class="btn btn-apply editbtn p-0"
                                 title="Check Attendees"
                                 aria-label="Check Attendees"
-                                (click)="openAttendees(data)"
+                                (click)="loadAttendees(data)"
                               >
                                 <i class="bi bi-pencil-square" aria-hidden="true"></i>
                               </button>
@@ -347,24 +323,65 @@
                     </div>
                   }
 
+                  @if (attendees().length) {
+                    <section class="class-attendee-panel">
+                      <div class="table-top-btns d-flex justify-content-between flex-wrap">
+                        <a ejs-button class="btn lightBtnText boldtext py-2 me-auto mb-3 px-0">{{
+                          attendeeTitle()
+                        }}</a>
+                        <button
+                          ejs-button
+                          type="button"
+                          class="btn custom-btn lightBtn py-2 mb-3"
+                          (click)="attendees.set([])"
+                        >
+                          Close
+                        </button>
+                      </div>
+                      <ejs-grid
+                        #platformDateGrid3
+                        [sortSettings]="{
+                          columns: [{ field: 'create_date', direction: 'Descending' }],
+                        }"
+                        class="campaign-sync-grid table table-striped table-bordered"
+                        [dataSource]="attendees()"
+                        [allowSorting]="true"
+                        [allowPaging]="true"
+                        [pageSettings]="pageSettings"
+                        [allowSelection]="false"
+                        [enableHover]="false"
+                      >
+                        <e-columns>
+                          <e-column
+                            [sortComparer]="compareGridDates(platformDateGrid3, 'create_date')"
+                            field="create_date"
+                            headerText="Date"
+                            width="160"
+                            clipMode="EllipsisWithTooltip"
+                            textAlign="Left"
+                            headerTextAlign="Left"
+                          ></e-column>
+                          <e-column
+                            field="email"
+                            headerText="Email"
+                            width="260"
+                            clipMode="EllipsisWithTooltip"
+                            textAlign="Left"
+                            headerTextAlign="Left"
+                          ></e-column>
+                          <e-column
+                            field="quantity"
+                            headerText="# Attendees"
+                            width="160"
+                            textAlign="Right"
+                            headerTextAlign="Right"
+                          ></e-column>
+                        </e-columns>
+                      </ejs-grid>
+                    </section>
+                  }
+
                   @if (activeTab() === 'orders') {
-                    <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
-                      <button
-                        ejs-button
-                        type="button"
-                        class="btn custom-btn addstoreBtn py-2 platform-action-forward"
-                        iconCss="bi bi-envelope"
-                        [disabled]="dueOrders().length === 0 || sendingCompleteOrderEmail()"
-                        (click)="sendCompleteOrderEmails()"
-                      >{{ sendingCompleteOrderEmail() ? 'Sending…' : 'Send Complete Order Email' }}</button>
-                      <span class="text-muted">
-                        @if (dueOrders().length > 0) {
-                          {{ dueOrders().length }} {{ dueOrders().length === 1 ? 'order has' : 'orders have' }} an amount due.
-                        } @else {
-                          No orders have an amount due.
-                        }
-                      </span>
-                    </div>
                     <div class="table-responsive table-shield-box">
                       <ejs-grid
                         #grid
@@ -378,9 +395,9 @@
                       >
                         <e-columns>
                           <e-column
-                            field="order_number"
-                            headerText="Order Number"
-                            width="150"
+                            field="signup_order_id"
+                            headerText="Order Id"
+                            width="130"
                             clipMode="EllipsisWithTooltip"
                             textAlign="Left"
                             headerTextAlign="Left"
@@ -388,14 +405,11 @@
                           <e-column
                             field="status_state"
                             headerText="Status"
-                            width="130"
+                            width="140"
                             clipMode="EllipsisWithTooltip"
                             textAlign="Left"
-                            headerTextAlign="Left">
-                            <ng-template #template let-data>
-                              {{ displayStatus(data.status_state) }}
-                            </ng-template>
-                          </e-column>
+                            headerTextAlign="Left"
+                          ></e-column>
                           <e-column
                             field="email"
                             headerText="Email"
@@ -423,7 +437,7 @@
                                 title="Edit Class Order"
                                 aria-label="Edit Class Order"
                                 [routerLink]="supportRoute(['/class/orderedit', orderId(data)])"
-                                 class="platform-grid-icon-action"><i class="bi bi-pencil-square" aria-hidden="true"></i
+                                ><i class="bi bi-pencil-square" aria-hidden="true"></i
                               ></a>
                             </ng-template>
                           </e-column>
@@ -503,7 +517,7 @@
                                     '/class/transportation-service/edit',
                                     transportationId(data),
                                   ])"
-                                   class="platform-grid-icon-action"><i class="bi bi-pencil-square" aria-hidden="true"></i
+                                  ><i class="bi bi-pencil-square" aria-hidden="true"></i
                                 ></a>
                                 <button
                                   ejs-button
@@ -511,7 +525,7 @@
                                   title="Delete Service Provider"
                                   aria-label="Delete Service Provider"
                                   (click)="deleteTransportation(data)"
-                                 class="platform-grid-icon-action platform-action-stop">
+                                >
                                   <i class="bi bi-trash2" aria-hidden="true"></i>
                                 </button>
                               </div>
@@ -581,12 +595,8 @@
                             width="160"
                             clipMode="EllipsisWithTooltip"
                             textAlign="Left"
-                            headerTextAlign="Left">
-
-                            <ng-template #template let-data>
-                              {{ displayStatus(data.status_state) }}
-                            </ng-template>
-                          </e-column>
+                            headerTextAlign="Left"
+                          ></e-column>
                           <e-column
                             headerText="Action"
                             width="120"
@@ -603,7 +613,7 @@
                                   pickupSessionId(data),
                                   pickupId(data),
                                 ])"
-                                 class="platform-grid-icon-action"><i class="bi bi-pencil-square" aria-hidden="true"></i
+                                ><i class="bi bi-pencil-square" aria-hidden="true"></i
                               ></a>
                             </ng-template>
                           </e-column>

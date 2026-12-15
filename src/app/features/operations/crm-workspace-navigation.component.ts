@@ -40,7 +40,7 @@ export class CrmWorkspaceNavigationComponent {
   get index(): number { return Math.max(0, this.tabs.findIndex(tab => tab.key === this.active())); }
   navigate(organization: string, key = this.active()): void {
     const tab = this.tabs.find(item => item.key === key) ?? this.tabs[0];
-    if (!organization || tab.key === 'overview') {
+    if (!organization || tab.key === 'contacts' || tab.key === 'overview') {
       void this.router.navigate(['/operations/crm'], { queryParams: { view: tab.key, organization: organization || null } });
     } else {
       void this.router.navigate(['/operations/crm', organization, tab.path]);

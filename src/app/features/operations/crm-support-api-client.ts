@@ -16,7 +16,7 @@ export class CrmSupportApiClient extends ApiClientService {
   private delegate<T>(method: string, path: string, body: object | null): Observable<T> {
     const mutationId = crypto.randomUUID();
     return defer(() => {
-      if (!this.support.available) return throwError(() => new Error('This CRM workspace has closed.'));
+      if (!this.support.available) return throwError(() => new Error('This CRM support workspace has closed.'));
       return this.transport.post<T>(`${appEnvironment.apiBaseUrl}/operations/campaigns`, {
         operation: 'crm-editor', organization_id: this.support.organizationId,
         mutation_id: mutationId, method, path: '/' + path.replace(/^\//, ''), body,

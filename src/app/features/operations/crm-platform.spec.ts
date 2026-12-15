@@ -71,13 +71,6 @@ describe('platform CRM request lifecycle', () => {
     const fixture=TestBed.createComponent(CrmSupportPage); fixture.detectChanges();
     return {fixture, component:fixture.componentInstance, service, pending, detail, allowed};
   };
-  it('opens the organization workspace when an organization is chosen from Contacts', () => {
-    const {fixture,component}=setup();
-    component.view.set(1);
-    component.chooseOrganization(organization);
-    expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith(['/operations/crm', organization, 'contacts']);
-    fixture.destroy();
-  });
   it('clears data and cancels requests when authorization is removed', () => {
     const {fixture,component,pending,allowed}=setup();
     pending.next(page()); expect(component.inventory()?.total).toBe(1);

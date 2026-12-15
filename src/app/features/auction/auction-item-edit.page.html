@@ -34,8 +34,9 @@
       <div class="platform-page-actions"><a
                     ejs-button
                     [routerLink]="supportRoute(['/auction', auctionId, 'auctionitem'])"
-                    class="ga-back-button btn custom-btn lightBtn py-2 mb-3 align-self-center platform-action-back"
-                     iconCss="bi bi-arrow-left">Go Back</a></div>
+                    class="ga-back-button btn custom-btn lightBtn py-2 mb-3 align-self-center"
+                    >Go Back</a
+                  ></div>
       <div
         class="d-flex align-items-start flex-lg-nowrap flex-md-nowrap flex-sm-wrap flex-wrap w-100 accounts-tabs"
       >
@@ -46,7 +47,7 @@
           <button
             ejs-button
             type="button"
-            class="web-campaign-menu-item platform-action-secondary"
+            class="web-campaign-menu-item"
             [routerLink]="supportRoute(['/auction/edit', auctionId])"
           >
             <img
@@ -59,7 +60,7 @@
           <button
             ejs-button
             type="button"
-            class="web-campaign-menu-item active platform-action-secondary"
+            class="web-campaign-menu-item active"
             [routerLink]="supportRoute(['/auction', auctionId, 'auctionitem'])"
           >
             <img src="/assets/images/new-ui-image/items.png" alt="" aria-hidden="true" /><span
@@ -70,7 +71,7 @@
           <button
             ejs-button
             type="button"
-            class="web-campaign-menu-item platform-action-secondary"
+            class="web-campaign-menu-item"
             [routerLink]="supportRoute(['/auction/winners', auctionId])"
           >
             <img src="/assets/images/new-ui-image/winners.png" alt="" aria-hidden="true" /><span
@@ -81,7 +82,7 @@
           <button
             ejs-button
             type="button"
-            class="web-campaign-menu-item platform-action-secondary"
+            class="web-campaign-menu-item"
             [routerLink]="supportRoute(['/auction', auctionId, 'downloads'])"
           >
             <img
@@ -143,11 +144,7 @@
                           [strictMode]="true"
                           [step]="15"
                           placeholder="Select Event Start Date Time"
-                          [ngClass]="{ 'is-invalid': showFieldError('start_datetime') }"
                         ></ejs-datetimepicker>
-                        @if (showFieldError('start_datetime')) {
-                          <small class="e-error">Start Date Time is required</small>
-                        }
                       </div>
                       <div class="form-group mb-2 col-sm-6">
                         <label class="form-lable-update">End Date Time</label>
@@ -156,11 +153,7 @@
                           [strictMode]="true"
                           [step]="15"
                           placeholder="Select Event End Date Time"
-                          [ngClass]="{ 'is-invalid': showFieldError('end_datetime') }"
                         ></ejs-datetimepicker>
-                        @if (showFieldError('end_datetime')) {
-                          <small class="e-error">End Date Time is required</small>
-                        }
                       </div>
                       <app-image-field
                         #selectFile
@@ -168,13 +161,9 @@
                         label="Item Image"
                         imageAlt="Auction item image"
                         [previewUrl]="previewUrl()"
-                        [class.is-invalid]="showFieldError('imageSet')"
                         (selected)="clickUpload($event)"
                         (removed)="removeImage($event)"
                       />
-                      @if (showFieldError('imageSet')) {
-                        <small class="e-error">Item Image is required</small>
-                      }
                       <div class="form-group mb-2 col-sm-12 auction-item-description">
                         <label class="form-lable-update">Item Description</label>
                         <ejs-textbox
@@ -243,11 +232,7 @@
                           decimals="2"
                           min="0"
                           placeholder="Item starting price"
-                          [ngClass]="{ 'is-invalid': showFieldError('start_price') }"
                         ></ejs-numerictextbox>
-                        @if (showFieldError('start_price')) {
-                          <small class="e-error">Item Starting Price is required</small>
-                        }
                       </div>
                       <div class="form-group mb-2 col-sm-6">
                         <label class="form-lable-update">Current Price</label>
@@ -303,18 +288,18 @@
                     <button
                       ejs-button
                       type="button"
-                      class="btn custom-btn greenBtn py-2 me-2 platform-action-forward"
+                      class="btn custom-btn greenBtn py-2 me-2"
                       [disabled]="saving() || loadingItem() || (!!itemId && !bidSummaryReady())"
                       (click)="saveAuctionItem()"
-                     iconCss="bi bi-save">
+                    >
                       Save Auction Item
                     </button>
                     <button
                       ejs-button
                       type="button"
-                      class="btn custom-btn pinkBtn py-2 platform-action-stop"
+                      class="btn custom-btn pinkBtn py-2"
                       [routerLink]="supportRoute(['/auction', auctionId, 'auctionitem'])"
-                     iconCss="bi bi-x-lg">
+                    >
                       Cancel
                     </button>
                   </div>

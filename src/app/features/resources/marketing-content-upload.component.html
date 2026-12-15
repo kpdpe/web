@@ -78,13 +78,14 @@
         cssClass="btn custom-btn platform-action-stop"
         [disabled]="busy()"
         (click)="cancelled.emit()"
-       iconCss="bi bi-x-lg">
-        Cancel</button><button
+      >
+        Cancel</button
+      ><button
         ejs-button
         cssClass="btn custom-btn platform-action-forward"
         [disabled]="busy() || !draft.title.trim() || !draft.html_document_id"
         (click)="save()"
-       iconCss="bi bi-save">
+      >
         {{ busy() ? 'Working…' : landingPage() ? 'Save page draft' : 'Save email design' }}
       </button>
     </div>

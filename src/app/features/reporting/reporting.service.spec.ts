@@ -66,54 +66,6 @@ describe('Reporting execution contract', () => {
     expect(api.get).not.toHaveBeenCalled();
   });
 
-
-  it.each([400, 404])('waits for a sample result cache entry after HTTP %s', (status) => {
-    vi.useFakeTimers();
-    const received = vi.fn();
-    const failed = vi.fn();
-    service.runSql('SELECT 1', true).subscribe({ next: received, error: failed });
-    const baseUrl = appEnvironment.sampleReporting!.apiBaseUrl;
-    http.expectOne(baseUrl + '/data/sql/trigger').flush('sample-key');
-    const resultUrl = baseUrl + '/data/sql/sample-key/result';
-    http.expectOne(resultUrl).flush(
-      { Status: status, Message: 'Command result was not found.' },
-      { status, statusText: 'Result pending' },
-    );
-    expect(failed).not.toHaveBeenCalled();
-    vi.advanceTimersByTime(1000);
-    http.expectOne(resultUrl).flush({ execution_status: 'completed', data_set: [{ total: 42 }] });
-    expect(received).toHaveBeenCalledWith({ execution_status: 'completed', data_set: [{ total: 42 }] });
-    expect(failed).not.toHaveBeenCalled();
-  });
-
-  it('does not retry an unrelated bad request', () => {
-    const failed = vi.fn();
-    service.runSql('SELECT 1', true).subscribe({ error: failed });
-    const baseUrl = appEnvironment.sampleReporting!.apiBaseUrl;
-    http.expectOne(baseUrl + '/data/sql/trigger').flush('sample-key');
-    http.expectOne(baseUrl + '/data/sql/sample-key/result').flush(
-      { Message: 'Invalid query.' }, { status: 400, statusText: 'Bad Request' },
-    );
-    expect(failed).toHaveBeenCalledOnce();
-  });
-
-
-  it('combines every sample batch without truncating report rows', () => {
-    const received = vi.fn();
-    service.runSqlPaged('SELECT * FROM transactionreport;', true).subscribe(received);
-    const baseUrl = appEnvironment.sampleReporting!.apiBaseUrl;
-    const first = http.expectOne(baseUrl + '/data/sql/trigger');
-    expect(first.request.body.sql_statement).toContain('LIMIT 50 OFFSET 0');
-    first.flush('page-one');
-    const rows = Array.from({ length: 50 }, (_, id) => ({ id }));
-    http.expectOne(baseUrl + '/data/sql/page-one/result').flush({ execution_status: 'completed', data_set: rows });
-    const second = http.expectOne(baseUrl + '/data/sql/trigger');
-    expect(second.request.body.sql_statement).toContain('LIMIT 50 OFFSET 50');
-    second.flush('page-two');
-    http.expectOne(baseUrl + '/data/sql/page-two/result').flush({ execution_status: 'completed', data_set: [{ id: 50 }] });
-    expect(received).toHaveBeenCalledExactlyOnceWith({ execution_status: 'completed', data_set: [...rows, { id: 50 }] });
-  });
-
   it('delays polling and cancels the next poll when unsubscribed', () => {
     vi.useFakeTimers();
     api.post.mockReturnValue(of('key'));

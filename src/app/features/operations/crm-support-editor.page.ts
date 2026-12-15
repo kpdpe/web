@@ -18,10 +18,6 @@ import { StoreService } from '../store/store.service';
 import { AuctionService } from '../auction/auction.service';
 import { RaffleService } from '../raffle/raffle.service';
 import { CrmSupportApiClient } from './crm-support-api-client';
-import { ClassService } from '../class/class.service';
-import { HomePageConfigurationService } from '../home-page-configuration/home-page-configuration.service';
-import { EmailResourceCatalogService } from '../../shared/email-builder/email-resource-catalog.service';
-import { EmailAiProposalService } from '../../shared/email-builder/email-ai-proposal.service';
 import { CrmSupportService } from './crm-support.service';
 
 @Component({
@@ -82,14 +78,14 @@ export class CrmSupportEditorPage {
               const injector = Injector.create({ parent: this.parent, providers: [
                 { provide: CRM_SUPPORT_CONTEXT, useValue: scope },
                 { provide: ApiClientService, useValue: new CrmSupportApiClient(this.http, scope) },
-                CrmService, CrmOutreachService, CampaignService, EventService, StoreService, AuctionService, RaffleService, ClassService, HomePageConfigurationService, EmailResourceCatalogService, EmailAiProposalService,
+                CrmService, CrmOutreachService, CampaignService, EventService, StoreService, AuctionService, RaffleService,
               ] });
               release = () => injector.destroy();
               this.editor.set({ scope, injector, component });
               this.loading.set(false);
             } catch { if (active) { this.loading.set(false); this.error.set('Unable to open the verified CRM workspace. Please retry.'); } }
           },
-          error: () => { this.loading.set(false); this.error.set('Unable to verify CRM access. Return to organization search and retry.'); },
+          error: () => { this.loading.set(false); this.error.set('Unable to verify CRM support access. Return to organization search and retry.'); },
         });
         onCleanup(() => { active = false; request.unsubscribe(); scope?.close(); this.editor.set(null); release?.(); });
       });

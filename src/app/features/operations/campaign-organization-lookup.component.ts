@@ -18,7 +18,6 @@ export class CampaignOrganizationLookupComponent {
   @ViewChild(ComboBoxComponent) private combo?: ComboBoxComponent;
   openSelector(): void { this.combo?.focusIn(); this.combo?.showPopup(); }
   readonly compact = input(false);
-  readonly singleOrganization = input(false);
   readonly allowAll = input(false);
   readonly organizationId = input('');
   readonly organizationName = input('');
@@ -26,14 +25,13 @@ export class CampaignOrganizationLookupComponent {
   private filterEvent?: FilteringEventArgs;
   // Keep the bound selection stable while asynchronous matches update the popup.
   readonly allOption = { organization_id: '', label: 'All authorized organizations' };
-  readonly allOptions = computed(() => this.singleOrganization() ? [] : [this.allOption]);
-  readonly options = computed(() => [...this.allOptions(), ...(this.organizationId() ? [{
+  readonly options = computed(() => [this.allOption, ...(this.organizationId() ? [{
     organization_id: this.organizationId(), label: this.organizationName() || this.organizationId(),
   }] : [])]);
   filterOrganizations(event: FilteringEventArgs): void {
     event.preventDefaultAction = true;
     this.filterEvent = event;
-    event.updateData?.(this.allOptions());
+    event.updateData?.([this.allOption]);
     this.query = event.text;
     this.find();
   }
@@ -68,7 +66,7 @@ export class CampaignOrganizationLookupComponent {
             if (!Array.isArray(result?.items)) { this.error.set('Organization lookup returned an incomplete response. Please retry.'); }
             else {
               this.results.set(result.items);
-              if (this.compact()) this.filterEvent?.updateData?.([...this.allOptions(), ...result.items.map(row => ({
+              if (this.compact()) this.filterEvent?.updateData?.([this.allOption, ...result.items.map(row => ({
                 ...row, label: row.name + ' · ' + row.organization_id,
               }))]);
             }

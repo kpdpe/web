@@ -123,7 +123,7 @@ export class ResourceEditorPage {
     },
     {
       kind: 'html',
-      title: 'HTML',
+      title: 'Newsletter HTML',
       help: 'HTML or HTM · Up to 20 MiB including embedded images.',
       extensions: '.html,.htm',
       buttonLabel: 'Upload HTML',

@@ -1,4 +1,3 @@
-import { apiDate } from '../../shared/forms/api-date';
 import { Directive, OnInit, inject, signal } from '@angular/core';
 import { FormControl, Validators } from '@angular/forms';
 import { Observable, finalize } from 'rxjs';
@@ -13,7 +12,7 @@ export function referralRows(value: unknown, key: string): ReferralRow[] {
   return arrayFromApi<ReferralRow>(value, key).map(row => {
     const result = { ...row };
     for (const field of ['create_date', 'earned_date', 'available_date', 'paid_date', 'post_date', 'redeemed_date']) {
-      if (result[field]) { const date = apiDate(result[field]); result[field] = isNaN(date.getTime()) ? null : date; }
+      if (result[field]) { const date = new Date(String(result[field])); result[field] = isNaN(date.getTime()) ? null : date; }
     }
     for (const field of ['amount', 'gross_transaction_amount', 'platform_fee_amount', 'commission_rate', 'commission_amount']) {
       if (result[field] != null) result[field] = Number(result[field]);
@@ -157,7 +156,7 @@ export class ReferralDashboardModel implements OnInit {
   }
   errorMessages(): string[] { return Object.values(this.errors()); }
   amount(value: unknown): number { return Number(value || 0); }
-  date(value: unknown): Date | null { const date = apiDate(value); return isNaN(date.getTime()) ? null : date; }
+  date(value: unknown): Date | null { const date = new Date(String(value)); return isNaN(date.getTime()) ? null : date; }
   programAttributes(): [string, unknown][] {
     return Object.entries((this.program()?.['program_attributes'] || {}) as ReferralRow)
       .filter(([, value]) => value != null && typeof value !== 'object')

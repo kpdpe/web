@@ -6,7 +6,7 @@
   <div class="campaign-giving-models" role="group" aria-label="Giving model">
     @for (option of models; track option.value) {
       <button ejs-button type="button" [class.is-selected]="model === option.value"
-        [attr.aria-pressed]="model === option.value" [disabled]="busy" (click)="modelChange.emit(option.value)" class="platform-action-secondary">
+        [attr.aria-pressed]="model === option.value" [disabled]="busy" (click)="modelChange.emit(option.value)">
         @if (model === option.value) { <i class="bi bi-check-circle-fill" aria-hidden="true"></i> }
         {{ option.label }}
       </button>

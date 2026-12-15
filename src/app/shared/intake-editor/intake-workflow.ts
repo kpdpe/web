@@ -1,12 +1,9 @@
 import { WritableSignal } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import { Observable, finalize, switchMap } from 'rxjs';
-import { validationErrorMessage } from '../../core/api/api-error';
 import { IntakeBankAccount } from '../ui/intake-bank-account.component';
 import { confirmAction } from '../ui/confirm-action';
 import { recordValue } from '../forms/value-conversion';
-import { intervalConfigurationsMatch } from './donation-intervals';
-import type { RegistrationField } from '../registration-additional-info/registration-additional-info.component';
 import {
   IntakeContext,
   IntakeForm,
@@ -31,62 +28,6 @@ export interface IntakeWorkflow {
   readonly reset: (campaignId: string) => Observable<unknown>;
   readonly normalize: (settings: Record<string, unknown>) => Record<string, unknown>;
   loadVersion: number;
-}
-
-const restrictedQuestionMessage =
-  'Do not request sensitive credentials, medical information, government identifiers, or marketing consent through custom questions.';
-const medicalInformationPatterns: readonly RegExp[] = [
-  /\b(?:medical|health(?:care)?|wellness|clinical)\b/i,
-  /\b(?:mental|psychiatr\w*|psycholog\w*|counsel\w*|anxiety|depression|bipolar|ptsd|adhd|autis\w*)\b/i,
-  /\b(?:diagnos\w*|illness\w*|disease\w*|symptom\w*|condition\w*|infection\w*|injur\w*|cancer|hiv|aids)\b/i,
-  /\b(?:medication\w*|medicine\w*|meds?|prescription\w*|allerg\w*|treatment\w*|treated|treating|therap\w*|surger\w*|surgic\w*|hospital\w*|physician\w*|doctor\w*)\b/i,
-  /\b(?:disabilit\w*|pregnan\w*|vaccin\w*|immuniz\w*|chronic|patient|weight|height|bmi)\b/i,
-  /\bblood\s+(?:type|pressure)\b/i,
-  /\b(?:drug|substance|alcohol|tobacco)\s+use\b/i,
-];
-
-/**
- * Mirrors GOVERNMENT_ID_REQUEST_PATTERNS in
- * registration-additional-info.component.ts, which blocks these at question
- * creation. The Save and Preview gate checks the same phrases so a question
- * already in a draft (created before that check, or edited) is still blocked.
- */
-const governmentIdRequestPatterns: readonly RegExp[] = [
-  /\bgovernment[\s-]*id/,
-  /\bgovt\.?[\s-]*id/,
-  /\bgov[\s-]*id\b/,
-  /\bgovernment[\s-]*identifier/,
-  /\bgovernment[\s-]*issued/,
-  /\bgovernment[\s-]*identification/,
-  /\bnational[\s-]*id\b/,
-  /\bsocial[\s-]*security/,
-  /\bssn\b/,
-  /\bdriver'?s[\s-]*licen[cs]e/,
-  /\bdriving[\s-]*licen[cs]e/,
-  /\bpassport/,
-  /\bstate[\s-]*id\b/,
-];
-
-function hasRestrictedQuestion(fields: readonly RegistrationField[]): boolean {
-  return fields.some((field) => {
-    if (field['enabled'] === false) return false;
-    const optionLabels = Array.isArray(field.list_items)
-      ? field.list_items.map((item) => item.list_item_text)
-      : [];
-    const prompt = [
-      field.label,
-      field['help_text'],
-      field['placeholder'],
-      ...optionLabels,
-    ]
-      .filter((value): value is string => typeof value === 'string')
-      .join(' ');
-    const normalized = prompt.toLowerCase().replace(/[’‘]/g, "'");
-    return (
-      medicalInformationPatterns.some((pattern) => pattern.test(prompt)) ||
-      governmentIdRequestPatterns.some((pattern) => pattern.test(normalized))
-    );
-  });
 }
 
 export function patchIntakeSettings(
@@ -127,15 +68,6 @@ export function saveIntakeSettings(workflow: IntakeWorkflow): void {
     );
     return;
   }
-  if (workflow.saving()) return;
-  const intakeValues = workflow.form.getRawValue();
-  if (
-    intakeValues.additionalInformationEnabled &&
-    hasRestrictedQuestion(intakeValues.additionalInformationFields)
-  ) {
-    workflow.status('error', restrictedQuestionMessage);
-    return;
-  }
   if (hasInvalidIntakeOptions(workflow.form)) {
     workflow.status(
       'error',
@@ -143,6 +75,7 @@ export function saveIntakeSettings(workflow: IntakeWorkflow): void {
     );
     return;
   }
+  if (workflow.saving()) return;
   const campaignId = workflow.campaignId();
   if (!campaignId || workflow.form.invalid) {
     workflow.form.markAllAsTouched();
@@ -163,52 +96,23 @@ export function saveIntakeSettings(workflow: IntakeWorkflow): void {
     .subscribe({
       next: (response) => {
         if (!current()) return;
-        const requestedFrequencies = submitted['recurring_frequencies'];
         const settings = workflow.normalize(response ?? {});
-        const savedFrequencies = settings['recurring_frequencies'];
-        if (Array.isArray(requestedFrequencies) && Array.isArray(savedFrequencies) &&
-            (requestedFrequencies.length !== savedFrequencies.length ||
-              requestedFrequencies.some(frequency => !savedFrequencies.includes(frequency)))) {
-          workflow.status('error', 'The server did not confirm the selected giving options. Your edits are preserved. Reload and retry.');
-          return;
-        }
-        if (Array.isArray(requestedFrequencies) && !Array.isArray(savedFrequencies)) {
-          settings['recurring_frequencies'] = requestedFrequencies;
-        }
-        if (submitted['interval_configurations'] !== undefined &&
-            !intervalConfigurationsMatch(submitted['interval_configurations'], settings['interval_configurations'])) {
-          workflow.status('error', 'The server did not confirm the interval-specific amounts. Your edits are preserved. Reload the current application and retry.');
-          return;
-        }
-        if (workflow.context === 'campaign' &&
-            (settings['optimization'] === true) !== submitted['optimization']) {
-          workflow.status('error', 'The server did not confirm the measurement setting. Your draft is preserved. Reload and retry.');
-          return;
-        }
         const requested = recordValue(submitted['additional_information']);
         const returned = recordValue(settings['additional_information']);
-        const expectedFields = requested?.['fields'] as Array<{ datafield_id: string; enabled?: boolean }> ?? [];
-        const savedFields = Array.isArray(returned?.['fields']) ? returned['fields'] as Array<{ datafield_id: string; enabled?: boolean }> : [];
+        const expectedFields = requested?.['fields'] as Array<{ datafield_id: string }> ?? [];
+        const savedFields = Array.isArray(returned?.['fields']) ? returned['fields'] as Array<{ datafield_id: string }> : [];
         const matches = expectedFields.length === savedFields.length &&
-          expectedFields.every(field => savedFields.some(saved =>
-            saved.datafield_id === field.datafield_id &&
-            (saved.enabled !== false) === (field.enabled !== false)));
-        const enabledMatches = (requested?.['enabled'] === true) === (returned?.['enabled'] === true);
-        if (!matches || !enabledMatches) {
-          workflow.status('error', 'The server did not confirm all requested questions and their Show settings. Your draft is preserved. Please retry Save and Preview; the donor preview has not been updated.');
+          expectedFields.every(field => savedFields.some(saved => saved.datafield_id === field.datafield_id));
+        if (!matches || (requested?.['enabled'] === true && returned?.['enabled'] !== true)) {
+          workflow.status('error', 'The server did not return all requested questions. Your draft is preserved. Please retry Save and Preview; the donor preview has not been updated.');
           return;
         }
         patchIntakeSettings(workflow, settings);
         workflow.previewRevision.update((revision) => revision + 1);
         workflow.status('success', 'Intake page settings updated.');
       },
-      error: (error) => {
-        if (current()) {
-          workflow.status(
-            'error',
-            validationErrorMessage(error, 'Unable to update intake settings.'),
-          );
-        }
+      error: () => {
+        if (current()) workflow.status('error', 'Unable to update intake settings.');
       },
     });
 }

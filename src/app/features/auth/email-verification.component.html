@@ -21,14 +21,11 @@
               'aria-label': 'Verification code',
               'aria-describedby': 'verification-help verification-status',
               autocomplete: 'one-time-code',
-              inputmode: 'numeric',
-              maxlength: '6',
-              pattern: '[0-9]{6}',
             }"
           />
-          <p id="verification-help" class="email-verification-help">Enter the six-digit code from your most recent email.</p>
+          <p id="verification-help" class="email-verification-help">Use the code from your most recent email.</p>
           @if (form.controls.code.touched && form.controls.code.invalid) {
-            <p class="e-error" role="alert">Enter the six-digit verification code from your email.</p>
+            <p class="e-error" role="alert">A verification code is required.</p>
           }
         </div>
         @if (errorMessage()) {
@@ -37,14 +34,14 @@
         <button
           ejs-button
           type="submit"
-          class="email-verification-submit platform-action-secondary"
+          class="email-verification-submit"
           [disabled]="busy() || form.invalid"
-         iconCss="bi bi-shield-check">
+        >
           {{ busy() ? 'Please wait…' : 'Verify email' }}
         </button>
         <div class="email-verification-resend">
           <span>Didn't receive a code?</span>
-          <button ejs-button type="button" class="email-verification-resend-button platform-action-secondary" [disabled]="busy()" (click)="resend()" iconCss="bi bi-send">
+          <button ejs-button type="button" class="email-verification-resend-button" [disabled]="busy()" (click)="resend()">
             Resend code
           </button>
         </div>

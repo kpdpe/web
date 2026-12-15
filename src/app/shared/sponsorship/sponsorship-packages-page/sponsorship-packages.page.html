@@ -11,13 +11,13 @@
     <article class="container-new">
       <div class="package-page-actions">
         @if (packageEditor.editing()) {
-          <button ejs-button type="button" class="ga-back-button btn custom-btn lightBtn package-back-button platform-action-back"
-            [disabled]="packageEditor.busy()" (click)="packageEditor.cancel()" iconCss="bi bi-arrow-left">
+          <button ejs-button type="button" class="ga-back-button btn custom-btn lightBtn package-back-button"
+            [disabled]="packageEditor.busy()" (click)="packageEditor.cancel()">
             Go Back
           </button>
         } @else {
           <a ejs-button [routerLink]="moduleType === 'auction' ? '/auction' : moduleType === 'raffle' ? '/raffle' : '/event'"
-            class="ga-back-button btn custom-btn lightBtn package-back-button platform-action-back" iconCss="bi bi-arrow-left">Go Back</a>
+            class="ga-back-button btn custom-btn lightBtn package-back-button">Go Back</a>
         }
       </div>
       <div
@@ -30,7 +30,7 @@
           <div class="web-menu-section-heading">
             {{ moduleType === 'auction' ? 'Auction' : moduleType === 'raffle' ? 'Raffle' : 'Event' }}
           </div>
-          <a ejs-button routerLink="/event" class="web-campaign-menu-item platform-action-secondary">
+          <a ejs-button routerLink="/event" class="web-campaign-menu-item">
             <img src="/assets/images/new-ui-image/event-sideimage.png" alt="" aria-hidden="true" />
             <span>
               {{ moduleType === 'auction' ? 'Auctions' : moduleType === 'raffle' ? 'Raffles' : 'Events' }}
@@ -39,22 +39,23 @@
           <a
             ejs-button
             [routerLink]="sponsorshipRoute"
-            class="web-campaign-menu-item active platform-action-secondary"
+            class="web-campaign-menu-item active"
             aria-current="page"
             ><i class="bi bi-heart-fill event-packages-tab-icon" aria-hidden="true"></i
-            ><span>Sponsorships</span></a>
+            ><span>Sponsorships</span></a
+          >
           <div class="web-menu-section-heading">Ticketing</div>
           @if (eventId()) {
             <a
               ejs-button
               [routerLink]="['/event', eventId(), 'tickettypes']"
-              class="web-campaign-menu-item platform-action-secondary"
+              class="web-campaign-menu-item"
             >
               <img src="/assets/images/new-ui-image/ticket-types.png" alt="" aria-hidden="true" />
               <span>Ticket Types</span>
             </a>
           }
-          <a ejs-button routerLink="/event/attributes" class="web-campaign-menu-item platform-action-secondary">
+          <a ejs-button routerLink="/event/attributes" class="web-campaign-menu-item">
             <img
               src="/assets/images/new-ui-image/ticket-attr-image.png"
               alt=""
@@ -62,11 +63,11 @@
             />
             <span>Attributes</span>
           </a>
-          <a ejs-button routerLink="/event/pricecategory" class="web-campaign-menu-item platform-action-secondary">
+          <a ejs-button routerLink="/event/pricecategory" class="web-campaign-menu-item">
             <img src="/assets/images/new-ui-image/price-cat-image.png" alt="" aria-hidden="true" />
             <span>Price Categories</span>
           </a>
-          <a ejs-button routerLink="/event/promocodes" class="web-campaign-menu-item platform-action-secondary">
+          <a ejs-button routerLink="/event/promocodes" class="web-campaign-menu-item">
             <img src="/assets/images/new-ui-image/coupon.png" alt="" aria-hidden="true" />
             <span>Promo Codes</span>
           </a>

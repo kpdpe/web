@@ -14,7 +14,7 @@ import { ChannelDownloadNoticeComponent } from '../../shared/downloads/channel-d
 import { downloadValue } from '../../shared/downloads/download-response';
 import { DownloadFallbackComponent } from '../../shared/downloads/download-fallback.component';
 import { DownloadCardComponent } from '../../shared/downloads/download-card.component';
-import { errorMessage, validationErrorMessage } from '../../core/api/api-error';
+import { errorMessage } from '../../core/api/api-error';
 import { RegistrationAdditionalInfoComponent } from '../../shared/registration-additional-info/registration-additional-info.component';
 import { HomePageConfigurationService } from '../home-page-configuration/home-page-configuration.service';
 import { GridModule, PageService, SortService } from '@syncfusion/ej2-angular-grids';
@@ -77,7 +77,7 @@ import { arrayFromApi, StoreItem, objectFromApi, Storefront, StoreService } from
 export class StoreEditPage implements OnInit {
   readonly supportContext = inject(CAMPAIGN_EDITOR_CONTEXT, { optional: true });
   readonly supportRoute = channelSupportNavigation();
-  readonly guidedExpert = signal(!!this.supportContext?.creationChannel);
+  readonly guidedExpert = signal(false);
   readonly downloadFallbackUrl = signal('');
 
   @ViewChild('selectFile') private readonly selectFile?: ImageFieldComponent;
@@ -264,10 +264,10 @@ export class StoreEditPage implements OnInit {
           'success',
           this.storeId ? 'Store updated successfully.' : 'Store saved successfully.',
         );
-        void this.router.navigate(this.supportRoute(['/store']), { queryParams: this.supportContext?.creationChannel ? { organization: this.supportContext.value.organization.organization_id } : {} });
+        void this.router.navigate(this.supportRoute(['/store']));
       },
       error: (error: unknown) => {
-        this.setStatus('error', validationErrorMessage(error, 'Unable to save store.'));
+        this.setStatus('error', errorMessage(error, 'Unable to save store.'));
       },
       current: () =>
         requestSession !== null && sessionMatches(requestSession, this.sessions.session()),

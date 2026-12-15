@@ -1,11 +1,3 @@
-// Exercise navigation without loading Syncfusion rendering modules.
-vi.mock('@syncfusion/ej2-angular-buttons', () => new Proxy({}, {has:()=>true,get:(_t,n)=>n==='then'?undefined:class {}}));
-vi.mock('@syncfusion/ej2-angular-inputs', () => new Proxy({}, {has:()=>true,get:(_t,n)=>n==='then'?undefined:class {}}));
-vi.mock('@syncfusion/ej2-angular-grids', () => new Proxy({}, {has:()=>true,get:(_t,n)=>n==='then'?undefined:class {}}));
-vi.mock('@syncfusion/ej2-angular-navigations', () => new Proxy({}, {has:()=>true,get:(_t,n)=>n==='then'?undefined:class {}}));
-vi.mock('@syncfusion/ej2-angular-calendars', () => new Proxy({}, {has:()=>true,get:(_t,n)=>n==='then'?undefined:class {}}));
-vi.mock('@syncfusion/ej2-angular-dropdowns', () => new Proxy({}, {has:()=>true,get:(_t,n)=>n==='then'?undefined:class {}}));
-vi.mock('@syncfusion/ej2-angular-charts', () => new Proxy({}, {has:()=>true,get:(_t,n)=>n==='then'?undefined:class {}}));
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { CrmSupportService } from './crm-support.service';
@@ -42,14 +34,9 @@ describe('CRM workspace scope navigation', () => {
     component.navigate('org-a', 'overview');
     expect(calls[0]).toEqual([['/operations/crm'], { queryParams: { view: 'overview', organization: 'org-a' } }]);
   });
-  it('keeps the platform contacts directory when no organization is selected', () => {
-    const component = TestBed.runInInjectionContext(() => new CrmWorkspaceNavigationComponent());
-    component.navigate('', 'contacts');
-    expect(calls[0]).toEqual([['/operations/crm'], { queryParams: { view: 'contacts', organization: null } }]);
-  });
-  it('opens the selected organization contacts workspace', () => {
+  it('filters the contacts directory by the selected organization', () => {
     const component = TestBed.runInInjectionContext(() => new CrmWorkspaceNavigationComponent());
     component.navigate('org-a', 'contacts');
-    expect(calls[0]).toEqual([['/operations/crm', 'org-a', 'contacts']]);
+    expect(calls[0]).toEqual([['/operations/crm'], { queryParams: { view: 'contacts', organization: 'org-a' } }]);
   });
 });

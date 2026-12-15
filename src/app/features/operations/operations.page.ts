@@ -1,4 +1,3 @@
-import { OrganizationReportingComponent } from './organization-reporting.component';
 import { SpotlightListComponent } from './spotlight-list.component';
 import { CommissionDashboardComponent } from './commission-dashboard.component';
 import { ReferralProgramComponent } from './referral-program.component';
@@ -69,7 +68,6 @@ interface SummaryCard {
   selector: 'app-operations',
   providers: [PageService, SortService],
   imports: [
-    OrganizationReportingComponent,
     AccountWorkspaceHeaderComponent,
     TextBoxModule,
     TabModule,
@@ -100,14 +98,6 @@ export class OperationsPage implements OnInit, OnDestroy {
   private readonly fb = inject(FormBuilder);
   private insightRequest?: Subscription;
 
-  readonly additionalInsights = signal(false);
-  readonly reportOrganization = signal('');
-  setReportOrganization(id: string): void {
-    this.insightRequest?.unsubscribe();
-    this.insightRows.set([]);
-    this.reportOrganization.set(id);
-    if (this.additionalInsights()) this.loadInsightData();
-  }
   readonly pageSettings = { pageSize: 20, pageSizes: [20, 50, 100, 200] };
   readonly parentTabs: readonly MenuItem<ParentTab>[] = [
     {
@@ -458,10 +448,10 @@ export class OperationsPage implements OnInit, OnDestroy {
   }
 
   loadInsightData(): void {
-    if (this.parentTab() === 'platform' || (this.parentTab() === 'organization' && !this.additionalInsights())) return;
+    if (this.parentTab() === 'platform') return;
     this.insightRequest?.unsubscribe();
     this.insightRows.set([]);
-    if (this.parentTab() === 'organization' && !this.reportOrganization()) {
+    if (this.parentTab() === 'organization' && !organizationIdFor(this.session.session())) {
       this.loading.set(false);
       this.errorMessage.set('No organization context is available.');
       return;
@@ -489,7 +479,7 @@ export class OperationsPage implements OnInit, OnDestroy {
   }
 
   private queryFor(tab: InnerTab): string {
-    const organizationId = sql(this.reportOrganization());
+    const organizationId = sql(organizationIdFor(this.session.session()));
     const [start, end] = this.filterForm.controls.dateRange.value ?? [];
     const dateClause = `transactiondate >= '${sql(dateOnly(start))}' and transactiondate < '${sql(dateOnly(end))}'`;
     if (tab.includes('individual')) {

@@ -1,4 +1,3 @@
-import { rafflePromoRequest } from './raffle-promo-request';
 import { ChannelSupportNavigationComponent } from '../../core/auth/channel-support-navigation.component';
 import { channelSupportNavigation } from '../../core/auth/channel-support-navigation';
 import { CAMPAIGN_EDITOR_CONTEXT } from '../../core/auth/campaign-editor-context';
@@ -51,7 +50,7 @@ export class RafflePromoCodeEditPage implements OnInit {
   readonly raffleFields = { text: 'name', value: 'event_id' };
   promoCodeId = '';
 
-  readonly promoCodeForm = createPromoCodeForm(this.fb, true);
+  readonly promoCodeForm = createPromoCodeForm(this.fb);
 
   ngOnInit(): void {
     this.promoCodeId = stringValue(this.route.snapshot.paramMap.get('promo_code_id'));
@@ -63,7 +62,6 @@ export class RafflePromoCodeEditPage implements OnInit {
 
   private readonly promoWorkflow: PromoCodeWorkflow = {
     category: 'raffle',
-    buildRequest: () => rafflePromoRequest(this.promoCodeForm.getRawValue(), this.sessions.session()?.accountId ?? '', this.organizationId(), this.promoCodeId, this.raffles()),
     form: this.promoCodeForm,
     saving: this.saving,
     ready: () => true,

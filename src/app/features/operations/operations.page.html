@@ -60,11 +60,6 @@
               </e-tabitems>
             </ejs-tab>
           }
-          @if (parentTab() === 'organization') {
-            <app-organization-reporting (organizationChanged)="setReportOrganization($event)" />
-            <button ejs-button type="button" [attr.aria-expanded]="additionalInsights()" (click)="additionalInsights.set(!additionalInsights()); loadInsightData()" iconCss="bi bi-bar-chart-line" class="platform-action-secondary">Additional Operations reports</button>
-          }
-          @if (parentTab() !== 'organization' || additionalInsights()) {
           <div class="tab-content hasparentTabs">
             <div class="tab-insidecontent">
               @if (parentTab() === 'organization') {
@@ -101,7 +96,7 @@
                         <button
                           ejs-button
                           type="button"
-                          class="web-campaign-menu-item platform-action-secondary"
+                          class="web-campaign-menu-item"
                           [ngClass]="{ active: isSideActive(item.id) }"
                           (click)="selectSide(item.id)"
                         >
@@ -124,7 +119,7 @@
                       <button
                         ejs-button
                         type="button"
-                        class="web-campaign-menu-item platform-action-secondary"
+                        class="web-campaign-menu-item"
                         [ngClass]="{ active: isSideActive(item.id) }"
                         (click)="selectSide(item.id)"
                       >
@@ -189,9 +184,9 @@
                           <button
                             ejs-button
                             type="submit"
-                            class="btn custom-btn addstoreBtn py-2 operations-apply-btn platform-action-forward"
+                            class="btn custom-btn addstoreBtn py-2 operations-apply-btn"
                             [disabled]="loading()"
-                           iconCss="bi bi-check2-circle">
+                          >
                             Apply
                           </button>
                         </div>
@@ -262,7 +257,6 @@
               </div>
             </div>
           </div>
-          }
         </div>
       </div>
     </article>

@@ -50,7 +50,6 @@ export interface EventAddress {
 }
 
 export interface EventAttribute {
-  readonly default?: boolean;
   readonly ticket_attribute_id?: string;
   readonly id?: string;
   readonly name?: string;
@@ -68,7 +67,6 @@ export interface EventTicketType {
   readonly description?: string;
   readonly ticket_attribute_id?: string;
   readonly ticket_attribute?: EventAttribute;
-  readonly admission_format?: string;
   readonly price?: number;
   readonly max_capacity?: number;
   readonly min_allowed?: number;

@@ -50,27 +50,6 @@ describe('CRM contact persistence',()=>{
    expect(page.contactChoicesError()).toBe('');
    expect(page.contactOptions()).toHaveLength(1);
  });
- it('retries failed group membership without losing edits or clearing existing members', () => {
-   snapshot.paramMap=convertToParamMap({contact_group_id:'group-1'});
-   page.form.patchValue({name:'Edited group',contacts:['existing-member']});
-   page.reloadGroupMembers();
-   page.reloadGroupMembers();
-   req('GET','organization/org-1/crm/contactgroups/group-1/contacts').flush({}, {status:500,statusText:'Failed'});
-   expect(page.groupMembersLoaded()).toBe(false);
-   expect(page.groupMembersLoading()).toBe(false);
-   expect(page.groupMembersError()).toContain('Retry');
-   expect(page.form.controls.contacts.value).toEqual(['existing-member']);
-   page.reloadGroupMembers();
-   expect(page.groupMembersError()).toBe('');
-   req('GET','organization/org-1/crm/contactgroups/group-1/contacts').flush([{contact_id:'saved-member'}]);
-   expect(page.groupMembersLoaded()).toBe(true);
-   expect(page.form.controls.contacts.value).toEqual(['saved-member']);
-   expect(page.form.controls.name.value).toBe('Edited group');
-   page.form.controls.contacts.setValue(['unsaved-selection']);
-   page.reloadGroupMembers();
-   http.expectNone(()=>true);
-   expect(page.form.controls.contacts.value).toEqual(['unsaved-selection']);
- });
  it('does not submit changes before saved details have loaded', () => {
    page.recordLoading.set(true);
    page.save();

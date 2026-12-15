@@ -1,4 +1,5 @@
 import { CRM_SUPPORT_CONTEXT } from '../../core/auth/crm-support-context';
+import { MarketingNavigationComponent } from '../marketing/marketing-navigation.component';
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ButtonModule } from '@syncfusion/ej2-angular-buttons';
@@ -6,9 +7,8 @@ import { AccountWorkspaceHeaderComponent } from '../../shared/layout/account-wor
 import { SmsCampaignsComponent } from './sms-campaigns.component';
 
 @Component({
-  host: { 'data-crm-error-scope': '' },
   selector: 'app-sms-send-page',
-  imports: [RouterLink, ButtonModule, AccountWorkspaceHeaderComponent, SmsCampaignsComponent],
+  imports: [MarketingNavigationComponent,RouterLink, ButtonModule, AccountWorkspaceHeaderComponent, SmsCampaignsComponent],
   templateUrl: './sms-send.page.html',
   styleUrl: './sms-send.page.css',
 })

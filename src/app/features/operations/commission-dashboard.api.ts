@@ -1,4 +1,3 @@
-import { apiDate, apiTimestamp } from '../../shared/forms/api-date';
 import { PlatformCommission, CommissionStatus } from './commission-dashboard.model';
 
 export interface CommissionPolicy {
@@ -33,7 +32,7 @@ export function normalizeCommissionPage(page: PlatformCommissionPage): Commissio
     !Array.isArray(page.policies) ||
     typeof page.next_cursor !== 'string' ||
     page.lookback_days !== 180 ||
-    !Number.isFinite(apiTimestamp(page.as_of))
+    !Number.isFinite(Date.parse(page.as_of))
   ) {
     throw new Error('Invalid platform commission response.');
   }
@@ -48,9 +47,9 @@ export function normalizeCommissionPage(page: PlatformCommissionPage): Commissio
   };
   const date = (value: unknown): Date | null => {
     if (value == null) return null;
-    if (typeof value !== 'string' || !Number.isFinite(apiTimestamp(value)))
+    if (typeof value !== 'string' || !Number.isFinite(Date.parse(value)))
       throw new Error('Invalid commission date.');
-    return apiDate(value);
+    return new Date(value);
   };
   const statuses: CommissionStatus[] = [
     'Pending',
@@ -99,5 +98,5 @@ export function normalizeCommissionPage(page: PlatformCommissionPage): Commissio
   } catch {
     timeZone = '';
   }
-  return { rows, policies: page.policies, asOf: apiDate(page.as_of), timeZone };
+  return { rows, policies: page.policies, asOf: new Date(page.as_of), timeZone };
 }

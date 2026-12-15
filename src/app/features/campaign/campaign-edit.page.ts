@@ -1,5 +1,6 @@
 import { CAMPAIGN_EDITOR_CONTEXT } from '../../core/auth/campaign-editor-context';
 import { CampaignSupportBannerComponent } from '../../core/auth/campaign-support-banner.component';
+import { PosterEditorComponent } from '../../shared/poster/poster-editor.component';
 import { GuidedDetailsRequired, guidedDetailFields } from '../../shared/ui/guided-required-details';
 import { GuidedRequiredDetailsComponent } from '../../shared/ui/guided-required-details.component';
 import { CampaignRecommendationCardComponent } from './campaign-recommendation-card.component';
@@ -27,7 +28,7 @@ import {
   patchIntakeSettings,
 } from '../../shared/intake-editor/intake-workflow';
 import { toggleUpdateEditor } from '../../shared/teams/campaign-admin-forms';
-import { parseDate, recordValue } from '../../shared/forms/value-conversion';
+import { recordValue } from '../../shared/forms/value-conversion';
 import { stringValue } from '../../shared/forms/value-conversion';
 
 import { DownloadFallbackComponent } from '../../shared/downloads/download-fallback.component';
@@ -114,7 +115,6 @@ import { AuthSessionService } from '../../core/auth/auth-session.service';
 import { TabSectionHeadingComponent } from '../../shared/ui/tab-section-heading/tab-section-heading.component';
 import {
   Campaign,
-  CampaignCallToActionButtons,
   CampaignDetails,
   CampaignService,
   CampaignTeam,
@@ -131,7 +131,7 @@ interface CampaignTab {
 
 @Component({
   selector: 'app-campaign-edit-page',
-  imports: [CampaignSupportBannerComponent, CampaignRecommendationCardComponent, DialogModule,CampaignPublishedComponent,
+  imports: [CampaignSupportBannerComponent,PosterEditorComponent, CampaignRecommendationCardComponent, DialogModule,CampaignPublishedComponent,
     DownloadFallbackComponent,
     DownloadsComponent,
     TeamsComponent,
@@ -238,7 +238,7 @@ export class CampaignEditPage implements OnInit {
   private savedGivingIntake: Record<string, unknown> | null = null;
   private campaignGivingLoaded = false;
   private givingEdited = false;
-  private givingModelEstablished = false;
+  private hasSavedGivingModel = false;
   private hasSavedDonationTiers = false;
   recommendedGivingModel = '';
   get givingModel(): GivingModel {
@@ -386,16 +386,6 @@ export class CampaignEditPage implements OnInit {
   readonly downloadSnippet = signal<DownloadSnippet | null>(null);
   readonly session = this.sessions.session;
   readonly organizationId = computed(() => this.supportContext?.value.organization.organization_id ?? organizationIdFor(this.sessions.session()));
-  campaignPageUrl(): string {
-    const campaignId = this.campaignId().trim();
-    const organizationId = this.organizationId().trim();
-    if (!campaignId || !organizationId) return '';
-
-    const page = this.session()?.accountType.toLowerCase() === 'individual' ? 'individualhome' : 'home';
-    const query = new URLSearchParams({ organizationid: organizationId, qrcode_id: campaignId });
-    const campaignSiteUrl = appEnvironment.campaignSiteUrl.replace(/\/$/, '');
-    return `${campaignSiteUrl}/${page}?${query.toString()}`;
-  }
   readonly pageSettings = { pageSize: 20, pageSizes: [10, 20, 50] };
   readonly selectFields = { text: 'Contribution', value: 'Contribution' };
   readonly outsideContributionSources = [
@@ -531,7 +521,6 @@ export class CampaignEditPage implements OnInit {
   }
 
   ngOnInit(): void {
-    if (this.supportContext?.creationChannel) this.setCampaignMode(true);
     const session = this.session();
     if (session) {
       (this.supportContext ? this.campaignService.getOrganizationEditorProfile(this.organizationId()) : this.accounts.getProfile(session)).pipe(takeUntilDestroyed(this.downloadDestroyRef)).subscribe({
@@ -797,10 +786,6 @@ export class CampaignEditPage implements OnInit {
 
   uploadImage(file: File): void {
     if (!file) return;
-    if (this.imagePreview()) {
-      this.setStatus('info', 'Delete the current campaign image before uploading a replacement.');
-      return;
-    }
     this.imageRevision++;
     const reader = new FileReader();
     reader.onload = () => {
@@ -813,14 +798,6 @@ export class CampaignEditPage implements OnInit {
       });
     };
     reader.readAsDataURL(file);
-  }
-
-  openImagePicker(): void {
-    if (this.imagePreview()) {
-      this.setStatus('info', 'Delete the current campaign image before uploading a replacement.');
-      return;
-    }
-    this.fileInput?.click();
   }
 
   removeImage(event?: Event): void {
@@ -941,8 +918,7 @@ export class CampaignEditPage implements OnInit {
     normalize: (settings) => {
       const intake = recordFromResponse(settings, 'intake_settings');
       this.savedGivingIntake = intake;
-      if (this.intakeLoaded()) this.givingModelEstablished = true;
-      else this.restoreGivingFromIntake();
+      this.restoreGivingFromIntake();
       return intake;
     },
   };
@@ -1064,22 +1040,11 @@ export class CampaignEditPage implements OnInit {
       : [];
     const oneTime = frequencies.includes('onetime');
     const recurring = frequencies.some(value => value && value !== 'onetime');
-    if (!this.givingModelEstablished && (oneTime || recurring)) {
+    if (!this.hasSavedGivingModel && (oneTime || recurring)) {
       this.generatedGivingModel = oneTime && recurring ? 'both' : oneTime ? 'one_time' : 'recurring';
       this.campaignForm.patchValue({ give_now: oneTime, recurring_donation: recurring });
-      this.givingModelEstablished = true;
     }
     const amounts = settings['predefined_amounts'];
-    const intervalConfigurations = settings['interval_configurations'];
-    if (!this.hasSavedDonationTiers && Array.isArray(intervalConfigurations)) {
-      const enabled = Array.isArray(settings['recurring_frequencies']) ? settings['recurring_frequencies'] : [];
-      this.generatedDonationTiers = intervalConfigurations
-        .filter(configuration => enabled.includes(configuration.interval))
-        .flatMap(configuration => (configuration.amounts ?? []).map((amount: Record<string, unknown>) => ({
-          ...amount, amount: Number(amount['amount']), frequency: configuration.interval,
-        })));
-      return;
-    }
     if (!this.hasSavedDonationTiers && Array.isArray(amounts)) {
       // Intake amounts apply to each enabled frequency; preserve their descriptions.
       const groups = this.givingModel === 'both' ? ['onetime', 'monthly']
@@ -1136,12 +1101,9 @@ export class CampaignEditPage implements OnInit {
             downloadScope
           : '',
     );
-    const savedGivingModel = campaign.giving_model;
-    const hasExplicitGivingModel = isGivingModel(savedGivingModel);
-    const givingModelFromButtons = campaign.call_to_action_buttons ? modelFromCallToActionButtons(campaign.call_to_action_buttons) : null;
-    this.givingModelEstablished = hasExplicitGivingModel || givingModelFromButtons !== null;
+    this.hasSavedGivingModel = ['one_time', 'recurring', 'both'].includes(campaign.giving_model ?? '');
     this.hasSavedDonationTiers = !!campaign.donation_tiers?.length;
-    this.generatedGivingModel = hasExplicitGivingModel ? savedGivingModel : givingModelFromButtons;
+    this.generatedGivingModel = campaign.giving_model ?? null;
     this.generatedDonationTiers = campaign.donation_tiers ?? [];
     const buttons = campaign.call_to_action_buttons ?? defaultCallToActionButtons();
     this.campaignForm.patchValue({
@@ -1231,16 +1193,6 @@ export class CampaignEditPage implements OnInit {
       );
       return;
     }
-    if (this.supportContext?.creationChannel) {
-      this.setStatus('success', 'Campaign created successfully.');
-      void this.router.navigate([this.managementPath], { queryParams: { organization: this.organizationId() } });
-      return;
-    }
-    if (wasEditing) {
-      this.setStatus('success', 'Campaign updated successfully.');
-      void this.router.navigate([this.managementPath]);
-      return;
-    }
     const campaignUrl = channelShareLink(response) || stringValue(response['campaign_url']);
     if (campaignId && !this.campaignId()) this.campaignId.set(campaignId);
     if (campaignUrl) this.publicCampaignUrl.set(campaignUrl);
@@ -1288,8 +1240,8 @@ export class CampaignEditPage implements OnInit {
       name: stringValue(value.name).trim(),
       tagline: stringValue(value.tagline).trim(),
       description: stringValue(value.description).trim(),
-      start_date: value.has_target_timeframe ? formatForApi(value.start_date) : null,
-      end_date: value.has_target_timeframe ? formatForApi(value.end_date) : null,
+      start_date: value.has_target_timeframe ? formatForApi(value.start_date) : '1-1-0001',
+      end_date: value.has_target_timeframe ? formatForApi(value.end_date) : '1-1-0001',
       goal_amount: value.has_target_goal ? Number(value.goal_amount ?? 0) : 0,
       image: image.image ?? '',
       image_uri: image.image_uri ?? '',
@@ -1297,7 +1249,7 @@ export class CampaignEditPage implements OnInit {
       has_target_timeframe: Boolean(value.has_target_timeframe),
       has_target_goal: Boolean(value.has_target_goal),
       show_details: Boolean(value.show_details),
-      show_campaign: this.isEditMode() ? Boolean(value.show_campaign) : this.expertModeToggle() ? publish || Boolean(value.show_campaign) : publish,
+      show_campaign: this.isEditMode() || this.expertModeToggle() ? publish || Boolean(value.show_campaign) : publish,
       social_media_sharing: Boolean(value.social_media_sharing),
       video_url: stringValue(value.video_url),
       call_to_action_buttons: {
@@ -1382,17 +1334,6 @@ function defaultCallToActionButtons() {
   };
 }
 
-function modelFromCallToActionButtons(buttons: CampaignCallToActionButtons): GivingModel | null {
-  if (buttons.give_now === true && buttons.recurring_donation === true) return 'both';
-  if (buttons.give_now === true && buttons.recurring_donation === false) return 'one_time';
-  if (buttons.give_now === false && buttons.recurring_donation === true) return 'recurring';
-  return null;
-}
-
-function isGivingModel(value: string | null | undefined): value is GivingModel {
-  return value === 'one_time' || value === 'recurring' || value === 'both';
-}
-
 function isCampaignTabId(value: unknown): value is CampaignTabId {
   return (
     value === 'information' ||
@@ -1424,15 +1365,15 @@ function publicCampaignUrlFor(
   );
 }
 
-function formatForApi(value: unknown): string | null {
-  if (!value) return null;
-  const date = inputDateValue(value);
-  if (!date) return null;
+function formatForApi(value: unknown): string {
+  if (!value) return '1-1-0001';
+  const date = new Date(String(value));
+  if (Number.isNaN(date.getTime())) return '1-1-0001';
   return `${date.getMonth() + 1}/${date.getDate()}/${date.getFullYear()}`;
 }
 
 function inputDateValue(value: unknown): Date | null {
-  if (!parseDate(value)) return null;
+  if (!value) return null;
   const parts = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value));
   const date = parts
     ? new Date(Number(parts[1]), Number(parts[2]) - 1, Number(parts[3]))

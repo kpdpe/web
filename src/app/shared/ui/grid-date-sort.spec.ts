@@ -59,9 +59,3 @@ describe("platform date ordering through Syncfusion columns", () => {
     expect(gridDateTimestamp(new Date("invalid"))).toBeNull();
   });
 });
-
-it('sorts backend UTC dates with and without offsets identically', () => {
-  expect(gridDateTimestamp('2026-11-11T20:18:04')).toBe(gridDateTimestamp('2026-11-11T20:18:04Z'));
-  const compare = compareGridDates({ sortSettings: { columns: [{ field: 'date', direction: 'Ascending' }] } }, 'date');
-  expect(compare('2026-11-11T20:18:04', '2026-11-11T20:18:05Z')).toBeLessThan(0);
-});

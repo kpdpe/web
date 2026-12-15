@@ -1,4 +1,3 @@
-import { SaveNoticeService } from '../../shared/ui/save-notice.service';
 import { EventSupportNavigationComponent } from './event-support-navigation.component';
 import { CampaignSupportBannerComponent } from '../../core/auth/campaign-support-banner.component';
 import { CAMPAIGN_EDITOR_CONTEXT } from '../../core/auth/campaign-editor-context';
@@ -9,13 +8,11 @@ import { loadRecords } from '../../shared/ui/load-records';
 import { deleteRecord } from '../../shared/ui/delete-record';
 import { visibleMenuSections } from '../../shared/layout/menu-sections';
 import { searchGrid } from '../../shared/search/grid-search';
-import { stringValue, trimmedStringValue } from '../../shared/forms/value-conversion';
-import { eventAttributeNameKey } from './event-attribute-options';
+import { stringValue } from '../../shared/forms/value-conversion';
 import { PromoCodeGridComponent } from '../../shared/promo-code-grid/promo-code-grid.component';
 import { SponsorshipOrdersComponent } from '../../shared/sponsorship/sponsorship-orders.component';
 import { compareGridDates } from '../../shared/ui/grid-date-sort';
 import { eventDateSortValue } from './event-date-sort';
-import { findEventForPublicPage, eventPublicPageUrl } from './event-public-page-link';
 import { formatEventTime, organizationTimeZone } from './event-time-zone';
 import { MyAccountService } from '../my-account/my-account.service';
 import { PLATFORM_ICONS } from '../../shared/ui/platform-icons';
@@ -30,7 +27,6 @@ import { TextBoxModule } from '@syncfusion/ej2-angular-inputs';
 import { NgClass } from '@angular/common';
 import { Component, OnInit, ViewChild, inject, signal } from '@angular/core';
 import { Router, RouterLink, ActivatedRoute } from '@angular/router';
-import { catchError, forkJoin, map, of } from 'rxjs';
 import { ButtonModule } from '@syncfusion/ej2-angular-buttons';
 import {
   GridComponent,
@@ -100,13 +96,12 @@ export class EventManagementPage implements OnInit {
   private readonly eventService = inject(EventService);
   private readonly accounts = inject(MyAccountService);
   readonly timeZone = signal('UTC');
-  readonly timeZoneWarning = signal('');
+  readonly timeZoneNotice = signal('Loading organization time zone; times currently shown in UTC.');
   readonly formatEventTime = formatEventTime;
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
   readonly activeTab = signal<EventTab>('events');
-  private readonly saveNotice = inject(SaveNoticeService);
   readonly statusMessage = signal('');
   readonly statusType = signal<'info' | 'error' | 'success'>('info');
   readonly events = signal<readonly EventRecord[]>([]);
@@ -180,12 +175,14 @@ export class EventManagementPage implements OnInit {
         next: (profile) => {
           const zone = organizationTimeZone(profile);
           this.timeZone.set(zone || 'UTC');
-          this.timeZoneWarning.set(
-            zone ? '' : 'Organization time zone is unavailable. Times are shown explicitly in UTC.',
+          this.timeZoneNotice.set(
+            zone
+              ? `Times shown in ${zone}.`
+              : 'Organization time zone is unavailable. Times are shown explicitly in UTC.',
           );
         },
         error: () =>
-          this.timeZoneWarning.set(
+          this.timeZoneNotice.set(
             'Organization time zone could not be loaded. Times are shown explicitly in UTC.',
           ),
       });
@@ -243,18 +240,11 @@ export class EventManagementPage implements OnInit {
   }
 
   showEventPageLink(): boolean {
-    return Boolean(findEventForPublicPage(this.events(), this.selectedEventId()));
+    return this.events().some((event) => event.open === true || Boolean(event.qrcode_id));
   }
 
   organizationEventUrl(): string {
-    const event = findEventForPublicPage(this.events(), this.selectedEventId());
-    if (!event) return '';
-
-    return eventPublicPageUrl(
-      appEnvironment.campaignSiteUrl,
-      this.organizationId(),
-      this.eventId(event),
-    );
+    return `${appEnvironment.campaignSiteUrl}/event?organizationid=${encodeURIComponent(this.organizationId())}`;
   }
 
   eventId(event: EventRecord | EventTicketType): string {
@@ -387,9 +377,7 @@ export class EventManagementPage implements OnInit {
       this.setStatus('error', 'No organization context is available.');
       return;
     }
-    if (this.activeTab() === 'events') {
-      this.setStatus('info', 'Loading events...');
-    }
+    this.setStatus('info', 'Loading events...');
     this.eventService.getOrganizationEvents(organizationId).subscribe({
       next: (response) => {
         if (response && typeof response === 'object' && 'errorType' in response) {
@@ -419,7 +407,6 @@ export class EventManagementPage implements OnInit {
 
   private loadAttributes(): void {
     const organizationId = this.organizationId();
-    this.setStatus('info', 'Loading event attributes...');
     loadRecords({
       request: () => this.eventService.getOrganizationEventAttributes(organizationId),
       rows: this.attributes,
@@ -433,83 +420,19 @@ export class EventManagementPage implements OnInit {
   }
 
   private loadTicketTypes(eventId: string): void {
-    this.setStatus('info', 'Loading ticket types...');
-    const organizationId = this.organizationId();
-    const attributes$ = this.attributes().length
-      ? of(this.attributes())
-      : organizationId
-        ? this.eventService.getOrganizationEventAttributes(organizationId).pipe(
-            map((response) =>
-              arrayFromApi<EventAttribute>(
-                response,
-                'attributesList',
-                'ticketAttributes',
-                'attributes',
-              ),
-            ),
-            catchError(() => of([] as readonly EventAttribute[])),
-          )
-        : of([] as readonly EventAttribute[]);
-
     loadRecords({
-      request: () =>
-        forkJoin({
-          ticketTypes: this.eventService.getOrganizationEventTicketTypes(eventId),
-          attributes: attributes$,
-        }),
+      request: () => this.eventService.getOrganizationEventTicketTypes(eventId),
       rows: this.ticketTypes,
-      map: (response: unknown) => {
-        const { ticketTypes, attributes } = response as {
-          ticketTypes: unknown;
-          attributes: readonly EventAttribute[];
-        };
-        if (attributes.length && !this.attributes().length) {
-          this.attributes.set(attributes);
-        }
-        return arrayFromApi<EventTicketType>(
-          ticketTypes,
+      map: (response) =>
+        arrayFromApi<EventTicketType>(
+          response,
           'ticketTypesList',
           'tickettypes',
           'ticketTypes',
-        ).map((ticketType) => {
-          const attributeId = trimmedStringValue(
-            ticketType.ticket_attribute_id ?? ticketType.ticket_attribute?.ticket_attribute_id,
-          );
-          const matchedById = attributeId
-            ? attributes.find(
-                (attribute) =>
-                  trimmedStringValue(attribute.ticket_attribute_id ?? attribute.id) === attributeId,
-              )
-            : undefined;
-          const admissionFormat = trimmedStringValue(ticketType.admission_format);
-          const name =
-            trimmedStringValue(ticketType.name) ||
-            trimmedStringValue(ticketType.ticket_attribute?.name) ||
-            trimmedStringValue(matchedById?.name) ||
-            admissionFormat ||
-            (attributeId === '00000000-0000-0000-0000-000000000000' ? 'General Admission' : '');
-          const matchedByName =
-            !matchedById && name
-              ? attributes.find(
-                  (attribute) =>
-                    trimmedStringValue(attribute.name) &&
-                    eventAttributeNameKey(trimmedStringValue(attribute.name)) ===
-                      eventAttributeNameKey(name),
-                )
-              : undefined;
-          const matchedAttribute = matchedById ?? matchedByName;
-          const description =
-            trimmedStringValue(ticketType.description) ||
-            trimmedStringValue(ticketType.ticket_attribute?.description) ||
-            trimmedStringValue(matchedAttribute?.description);
-          return {
-            ...ticketType,
-            name,
-            description,
-            availableText: ticketType.available ? 'Active' : 'Inactive',
-          };
-        });
-      },
+        ).map((ticketType) => ({
+          ...ticketType,
+          availableText: ticketType.available ? 'Active' : 'Inactive',
+        })),
       status: (type, message) => this.setStatus(type, message),
       message: () => (this.ticketTypes().length ? '' : 'No records to display'),
       failure: 'Unable to load ticket types.',
@@ -518,7 +441,6 @@ export class EventManagementPage implements OnInit {
 
   private loadPriceCategories(): void {
     const organizationId = this.organizationId();
-    this.setStatus('info', 'Loading price categories...');
     loadRecords({
       request: () => this.eventService.getOrganizationEventPriceCategories(organizationId),
       rows: this.priceCategories,
@@ -538,7 +460,6 @@ export class EventManagementPage implements OnInit {
 
   private loadPromoCodes(): void {
     const organizationId = this.organizationId();
-    this.setStatus('info', 'Loading promo codes...');
     loadRecords({
       request: () => this.eventService.getOrganizationPromoCodes(organizationId),
       rows: this.promoCodes,
@@ -552,7 +473,6 @@ export class EventManagementPage implements OnInit {
 
   private loadOrders(): void {
     const organizationId = this.organizationId();
-    this.setStatus('info', 'Loading event orders...');
     loadRecords({
       request: () => this.eventService.getOrganizationEventOrders(organizationId),
       rows: this.orders,
@@ -580,17 +500,6 @@ export class EventManagementPage implements OnInit {
   private setStatus(type: 'info' | 'error' | 'success', message: string): void {
     this.statusType.set(type);
     this.statusMessage.set(message);
-    this.saveNotice.show(type, message);
-  }
-
-  priceText(ticketType: EventTicketType): string {
-    const categories = ticketType.price_categories ?? [];
-    if (ticketType.has_price_categories && categories.length) {
-      return categories
-                  .map((category) => `${category.name ?? ''} ($${Number(category.price ?? 0).toFixed(2)})`)
-                  .join(', ');
-    }
-    return `$${Number(ticketType.price ?? 0).toFixed(2)}`;
   }
 }
 

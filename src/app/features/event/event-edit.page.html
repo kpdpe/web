@@ -23,11 +23,11 @@
               <button
                 ejs-button
                 type="button"
-                class="ga-back-button btn custom-btn lightBtn py-2 mb-3 platform-action-back"
+                class="ga-back-button btn custom-btn lightBtn py-2 mb-3"
                 (click)="
                   packageEditor?.editing() ? packageEditor?.cancel() : showPackages.set(false)
                 "
-               iconCss="bi bi-arrow-left">
+              >
                 Go Back
               </button>
             }
@@ -35,15 +35,17 @@
               <a
                 ejs-button
                 [routerLink]="eventRoute(managementPath)"
-                class="ga-back-button btn custom-btn lightBtn py-2 me-lg-3 me-md-3 me-sm-3 me-0 mb-3 align-self-center platform-action-back"
-                 iconCss="bi bi-arrow-left">Go Back</a>
+                class="ga-back-button btn custom-btn lightBtn py-2 me-lg-3 me-md-3 me-sm-3 me-0 mb-3 align-self-center"
+                >Go Back</a
+              >
             }
             @if (eventId && !showPackages()) {
               <a
                 ejs-button
                 [routerLink]="eventRoute(['/event', eventId, 'tickettypes'])"
-                class="btn custom-btn addstoreBtn py-2 mb-3 align-self-center platform-action-secondary"
-                 iconCss="bi bi-ticket-perforated">Ticket Types</a>
+                class="btn custom-btn addstoreBtn py-2 mb-3 align-self-center"
+                >Ticket Types</a
+              >
             }
           </div>
         </div>
@@ -62,7 +64,7 @@
       <div
         class="d-flex align-items-start flex-lg-nowrap flex-md-nowrap flex-sm-wrap flex-wrap w-100 accounts-tabs"
       >
-        @if (supportContext?.value.record) { <aside app-event-support-navigation></aside> } @else if (!supportContext?.creationChannel) {
+        @if (supportContext) { <aside app-event-support-navigation></aside> } @else {
 <aside
           class="nav flex-lg-column flex-md-column flex-sm-row flex-row nav-pills me-0 w-auto sub-menu-list p-0 web-campaign-submenu event-sidebar"
           aria-label="Event sections"
@@ -71,7 +73,7 @@
           <button
             ejs-button
             type="button"
-            class="web-campaign-menu-item platform-action-secondary"
+            class="web-campaign-menu-item"
             [class.active]="!showPackages() && !showDownloads()"
             (click)="showDownloads.set(false); showPackages.set(false)"
           >
@@ -84,7 +86,7 @@
           <button
             ejs-button
             type="button"
-            class="web-campaign-menu-item platform-action-secondary"
+            class="web-campaign-menu-item"
             [class.active]="showPackages()"
             title="Manage sponsorship packages"
             (click)="showDownloads.set(false); showPackages.set(true)"
@@ -97,7 +99,7 @@
             <button
               ejs-button
               type="button"
-              class="web-campaign-menu-item platform-action-secondary"
+              class="web-campaign-menu-item"
               [routerLink]="eventRoute(['/event', eventId, 'tickettypes'])"
             >
               <img
@@ -110,7 +112,7 @@
           <button
             ejs-button
             type="button"
-            class="web-campaign-menu-item platform-action-secondary"
+            class="web-campaign-menu-item"
             [routerLink]="eventRoute('/event/attributes')"
           >
             <img
@@ -122,7 +124,7 @@
           <button
             ejs-button
             type="button"
-            class="web-campaign-menu-item platform-action-secondary"
+            class="web-campaign-menu-item"
             [routerLink]="eventRoute('/event/pricecategory')"
           >
             <img
@@ -134,7 +136,7 @@
           <button
             ejs-button
             type="button"
-            class="web-campaign-menu-item platform-action-secondary"
+            class="web-campaign-menu-item"
             [routerLink]="eventRoute('/event/promocodes')"
           >
             <img src="/assets/images/new-ui-image/coupon.png" alt="" aria-hidden="true" /><span
@@ -142,9 +144,9 @@
             >
           </button>
           <app-event-order-navigation [eventId]="eventId" />
-          @if (eventId) {
+        @if (eventId) {
             <div class="web-menu-section-heading">Resources</div>
-            <button ejs-button type="button" class="web-campaign-menu-item platform-action-secondary"
+            <button ejs-button type="button" class="web-campaign-menu-item"
               [class.active]="showDownloads()" [attr.aria-current]="showDownloads() ? 'page' : null"
               (click)="showPackages.set(false); showDownloads.set(true)">
               <img src="/assets/images/new-ui-image/downloads-buttons.png" alt="" /><span>Downloads</span>
@@ -162,7 +164,7 @@
                 <app-channel-downloads channel="event" [downloadId]="eventId"
                   [assetUrl]="downloadAssetUrl()" [open]="downloadOpen()" />
               }
-              @if (!eventId && !supportContext?.creationChannel && !showPackages() && !showDownloads()) {
+              @if (!eventId && !showPackages() && !showDownloads()) {
                 <div [class.web-campaign-create-page]="!expertMode.value">
                   @if (!publishedEvent()) { <h2 class="platform-section-title-bar">Information</h2> }
                   <app-guided-creation-shell channel="event" [expert]="expertMode" [purpose]="eventPurpose"
@@ -211,7 +213,7 @@
                                 [chooseDefault]="!eventId"
                               />
                             </div>
-                            <div class="form-group mb-2 col-sm-12">
+<div class="form-group mb-2 col-sm-12">
                               <label class="form-lable-update">Name</label>
                               <ejs-textbox
                                 formControlName="name"
@@ -229,11 +231,7 @@
                                 formControlName="event_start_date"
                                 [strictMode]="true"
                                 placeholder="Select Start Date"
-                                [ngClass]="{ 'is-invalid': showFieldError('event_start_date') }"
                               ></ejs-datepicker>
-                              @if (showFieldError('event_start_date')) {
-                                <small class="e-error" role="alert">Start Date is required</small>
-                              }
                             </div>
                             <div class="form-group mb-2 col-sm-6">
                               <label class="form-lable-update">Start Time</label>
@@ -241,11 +239,7 @@
                                 formControlName="event_start_time"
                                 placeholder="Select Start Time"
                                 [step]="15"
-                                [ngClass]="{ 'is-invalid': showFieldError('event_start_time') }"
                               ></ejs-timepicker>
-                              @if (showFieldError('event_start_time')) {
-                                <small class="e-error" role="alert">Start Time is required</small>
-                              }
                             </div>
                             <div class="form-group mb-2 col-sm-6">
                               <label class="form-lable-update">End Date</label>
@@ -253,11 +247,7 @@
                                 formControlName="event_end_date"
                                 [strictMode]="true"
                                 placeholder="Select End Date"
-                                [ngClass]="{ 'is-invalid': showFieldError('event_end_date') }"
                               ></ejs-datepicker>
-                              @if (showFieldError('event_end_date')) {
-                                <small class="e-error" role="alert">End Date is required</small>
-                              }
                             </div>
                             <div class="form-group mb-2 col-sm-6">
                               <label class="form-lable-update">End Time</label>
@@ -265,53 +255,47 @@
                                 formControlName="event_end_time"
                                 placeholder="Select End Time"
                                 [step]="15"
-                                [ngClass]="{ 'is-invalid': showFieldError('event_end_time') }"
                               ></ejs-timepicker>
-                              @if (showFieldError('event_end_time')) {
-                                <small class="e-error" role="alert">End Time is required</small>
-                              }
                             </div>
-                            @if (eventId) {
-                              <div class="form-group col-12">
-                                <label for="event-recurrence">Recurrence</label>
-                                <ejs-dropdownlist
-                                  id="event-recurrence"
-                                  [dataSource]="['onetime', 'daily', 'weekly', 'monthly']"
-                                  formControlName="recurrence"
-                                  popupHeight="300px"
-                                  [zIndex]="1100"
-                                  [allowFiltering]="true"
-                                />
-                                @if (eventForm.controls.recurrence.value !== 'onetime') {
-                                  @if (eventForm.controls.recurrence.value === 'monthly') {
-                                    <label for="event-interval">Repeat every number of months</label
-                                    ><ejs-numerictextbox
-                                      id="event-interval"
-                                      formControlName="recurring_interval"
-                                      [min]="1"
-                                      [decimals]="0"
-                                      format="n0"
-                                    />
-                                  } @else {
-                                    <label for="event-days">Days of the week</label
-                                    ><ejs-multiselect
-                                      id="event-days"
-                                      [dataSource]="weekDays"
-                                      [fields]="{ text: 'name', value: 'value' }"
-                                      formControlName="days_in_week"
-                                      popupHeight="300px"
-                                      [zIndex]="1100"
-                                      [allowFiltering]="true"
-                                    />
-                                  }
-                                  <label for="event-repeat-end">Repeat until (optional)</label
-                                  ><ejs-datepicker
-                                    id="event-repeat-end"
-                                    formControlName="recurring_end_datetime"
+                            <div class="form-group col-12">
+                              <label for="event-recurrence">Recurrence</label
+                              ><ejs-dropdownlist
+                                id="event-recurrence"
+                                [dataSource]="['onetime', 'daily', 'weekly', 'monthly']"
+                                formControlName="recurrence"
+                                popupHeight="300px"
+                                [zIndex]="1100"
+                                [allowFiltering]="true"
+                              />
+                              @if (eventForm.controls.recurrence.value !== 'onetime') {
+                                @if (eventForm.controls.recurrence.value === 'monthly') {
+                                  <label for="event-interval">Repeat every number of months</label
+                                  ><ejs-numerictextbox
+                                    id="event-interval"
+                                    formControlName="recurring_interval"
+                                    [min]="1"
+                                    [decimals]="0"
+                                    format="n0"
+                                  />
+                                } @else {
+                                  <label for="event-days">Days of the week</label
+                                  ><ejs-multiselect
+                                    id="event-days"
+                                    [dataSource]="weekDays"
+                                    [fields]="{ text: 'name', value: 'value' }"
+                                    formControlName="days_in_week"
+                                    popupHeight="300px"
+                                    [zIndex]="1100"
+                                    [allowFiltering]="true"
                                   />
                                 }
-                              </div>
-                            }
+                                <label for="event-repeat-end">Repeat until (optional)</label
+                                ><ejs-datepicker
+                                  id="event-repeat-end"
+                                  formControlName="recurring_end_datetime"
+                                />
+                              }
+                            </div>
                           </div>
                           <div class="form-group mb-2 col-sm-12 platform-information-description">
                             <label class="form-lable-update">Description</label>
@@ -345,22 +329,28 @@
                                   placeholder="Paste Your Youtube Video Link"
                                 ></ejs-textbox>
                               </div>
-                              @if (eventId) {
-                                <div class="form-group mb-2 col-sm-12 d-flex align-items-center justify-content-between">
-                                  <label class="form-lable-update mb-0">Make available on Web Page</label>
-                                  <ejs-switch formControlName="open"></ejs-switch>
-                                </div>
-                                <div class="form-group mb-2 col-sm-12 d-flex align-items-center justify-content-between">
-                                  <label class="form-lable-update mb-0">Additional Information Required</label>
-                                  <ejs-switch formControlName="required_additional_info"></ejs-switch>
-                                </div>
-                              }                              
+                              <div
+                                class="form-group mb-2 col-sm-12 d-flex align-items-center justify-content-between"
+                              >
+                                <label class="form-lable-update mb-0"
+                                  >Make available on Web Page</label
+                                >
+                                <ejs-switch formControlName="open"></ejs-switch>
+                              </div>
+                              <div
+                                class="form-group mb-2 col-sm-12 d-flex align-items-center justify-content-between"
+                              >
+                                <label class="form-lable-update mb-0"
+                                  >Additional Information Required</label
+                                >
+                                <ejs-switch formControlName="required_additional_info"></ejs-switch>
+                              </div>
                             </div>
                           </section>
                           <app-location-fields [form]="eventForm" />
                         </div>
                       </div>
-                      <app-registration-additional-info
+                                  <app-registration-additional-info
                         [hidden]="!eventForm.controls.required_additional_info.value"
                         [enabled]="eventForm.controls.required_additional_info.value"
                         source="event"
@@ -372,18 +362,18 @@
                         <button
                           ejs-button
                           type="button"
-                          class="btn custom-btn greenBtn py-2 me-2 platform-action-forward"
+                          class="btn custom-btn greenBtn py-2 me-2"
                           [disabled]="saving()"
                           (click)="saveEvent()"
-                         iconCss="bi bi-save">
+                        >
                           Save Event
                         </button>
                         <button
                           ejs-button
                           type="button"
-                          class="btn custom-btn pinkBtn py-2 platform-action-stop"
+                          class="btn custom-btn pinkBtn py-2"
                           [routerLink]="eventRoute(managementPath)"
-                         iconCss="bi bi-x-lg">
+                        >
                           Cancel
                         </button>
                       </div>

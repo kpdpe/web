@@ -8,20 +8,20 @@
         iconCss="bi bi-download"
         [disabled]="!ready() || !rows().length"
         (click)="exportCsv()"
-       class="platform-action-secondary">
+      >
         Export
       </button>
       <button
         ejs-button
         type="button"
-        cssClass="e-primary platform-action-secondary"
+        cssClass="e-primary"
         iconCss="bi bi-credit-card"
         [disabled]="!ready()"
         (click)="dialog.set('payouts')"
       >
         Review Payouts
       </button>
-      <button ejs-button type="button" iconCss="bi bi-gear" (click)="dialog.set('policy')" class="platform-action-primary">
+      <button ejs-button type="button" iconCss="bi bi-gear" (click)="dialog.set('policy')">
         Manage Policy
       </button>
     </div>
@@ -59,8 +59,9 @@
       }
     </div>
     <div class="commission-buttons">
-      <button ejs-button type="button" [disabled]="loading()" (click)="load()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">
-        Refresh Live Data</button><button ejs-button type="button" (click)="toggleSample()" iconCss="bi bi-eye" class="platform-action-secondary">
+      <button ejs-button type="button" [disabled]="loading()" (click)="load()">
+        Refresh Live Data</button
+      ><button ejs-button type="button" (click)="toggleSample()">
         {{ sampleMode() ? 'Exit Preview' : 'Preview Sample Data' }}
       </button>
     </div>
@@ -141,10 +142,10 @@
         <button
           ejs-button
           type="button"
-          cssClass="e-primary platform-action-secondary"
+          cssClass="e-primary"
           [disabled]="!ready()"
           (click)="resetFilters()"
-         iconCss="bi bi-eraser">
+        >
           Reset
         </button>
       </div>
@@ -161,7 +162,7 @@
               ? 'Failed payouts'
               : 'Nearing release'
         }}</span
-      ><button ejs-button type="button" (click)="setFilter('attention', null)" iconCss="bi bi-eraser" class="platform-action-secondary">
+      ><button ejs-button type="button" (click)="setFilter('attention', null)">
         Clear attention filter
       </button>
     </div>
@@ -303,7 +304,7 @@
             [disabled]="!ready() || !action.count"
             [attr.aria-pressed]="filters().attention === action.key"
             (click)="filterAttention(action.key)"
-           class="platform-action-secondary">
+          >
             <span [class]="'commission-action-count ' + action.tone">{{
               ready() ? action.count : '—'
             }}</span
@@ -413,7 +414,7 @@
             ><button
               ejs-button
               type="button"
-              cssClass="e-flat platform-action-secondary"
+              cssClass="e-flat"
               iconCss="bi bi-three-dots"
               [attr.aria-label]="'View commission ' + row.id + ' for ' + row.referrer"
               (click)="details(row)"
@@ -439,10 +440,10 @@
         <button
           ejs-button
           type="button"
-          cssClass="e-flat platform-action-secondary"
+          cssClass="e-flat"
           [disabled]="!ready()"
           (click)="showAllPartners.set(!showAllPartners())"
-         iconCss="bi bi-people">
+        >
           {{ showAllPartners() ? 'Show Top 3' : 'View All' }}
         </button>
       </div>
@@ -498,7 +499,7 @@
     </section>
     <section class="commission-surface platform-panel">
       <h3>Referral Commission Policy</h3>
-      <button ejs-button type="button" class="commission-policy platform-action-secondary" (click)="dialog.set('policy')">
+      <button ejs-button type="button" class="commission-policy" (click)="dialog.set('policy')">
         <i class="bi bi-file-earmark-text" aria-hidden="true"></i
         ><span
           ><strong>{{
@@ -570,9 +571,9 @@
           <button
             ejs-button
             type="button"
-            cssClass="e-primary platform-action-primary"
+            cssClass="e-primary"
             (click)="dialog.set(null); managePrograms.emit()"
-           iconCss="bi bi-tag">
+          >
             Manage Referral Programs
           </button>
         }

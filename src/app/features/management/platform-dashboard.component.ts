@@ -1,4 +1,3 @@
-import type { AxisModel } from '@syncfusion/ej2-charts';
 import { REPORTING_PERIODS, setReportingPeriod } from '../../shared/ui/summary-format';
 import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
@@ -8,6 +7,7 @@ import { ChangeEventArgs, DropDownListModule } from '@syncfusion/ej2-angular-dro
 import {
   AccumulationChartModule,
   AccumulationTooltipService,
+  AxisModel,
   CategoryService,
   ChartModule,
   LegendService,

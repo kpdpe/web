@@ -1,7 +1,0 @@
-{
-  "extends": "./tsconfig.spec.json",
-  "include": [
-    "src/**/*.d.ts",
-    "src/app/shared/email-deliverability/email-health.component.spec.ts"
-  ]
-}

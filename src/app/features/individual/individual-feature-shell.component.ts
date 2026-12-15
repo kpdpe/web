@@ -1,11 +1,11 @@
 import { IndividualDashboardNavigationComponent } from './individual-dashboard-navigation.component';
 import { Component, Input, inject } from '@angular/core';
-import { ManagementBannerComponent } from '../../shared/layout/management-banner.component';
+import { RouterLink } from '@angular/router';
 import { AuthSessionService } from '../../core/auth/auth-session.service';
 
 @Component({
   selector: 'app-individual-feature-shell',
-  imports: [ManagementBannerComponent, IndividualDashboardNavigationComponent],
+  imports: [RouterLink, IndividualDashboardNavigationComponent],
   templateUrl: './individual-feature-shell.component.html',
   styleUrl: './individual-feature-shell.component.css',
 })

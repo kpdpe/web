@@ -101,13 +101,8 @@ vi.mock(
 function setup(
   subscription = "grow",
   navigationState?: Record<string, unknown>,
-  organization?: string,
 ) {
   const reporting = {
-    runSqlPaged(query: string, sample: boolean): Observable<SqlReportResponse> {
-      return this.runSql(query, sample);
-    },
-    getOrganizationProfile: vi.fn(() => of({geo_info:{time_zone_name:"UTC"}})),
     getCampaigns: vi.fn(() =>
       of([{ qrcode_id: "campaign-one", campaign: "Campaign One" }]),
     ),
@@ -170,11 +165,6 @@ function setup(
     ],
   });
   const page = TestBed.runInInjectionContext(() => new ReportingPage());
-  if (organization !== undefined) {
-    vi.spyOn(page, "embedded").mockReturnValue(true);
-    vi.spyOn(page, "operationsContext").mockReturnValue(true);
-    vi.spyOn(page, "reportOrganizationId").mockReturnValue(organization);
-  }
   page.ngOnInit();
   return { page, reporting };
 }
@@ -242,7 +232,6 @@ describe("Donor report payment filters", () => {
       ["/reports/donorsummary"],
       {
         state: {
-          sampleData: false,
           campaign: ["campaign-one"],
           dateRange: page.appliedFinancialRange(),
         },
@@ -292,8 +281,6 @@ describe("Donor report payment filters", () => {
       ["/reports/campaignsummary"],
       {
         state: {
-          dashboardMode: 0,
-          sampleData: false,
           campaign: ["campaign-one"],
           dateRange: page.filterForm.controls.dateRange.value,
         },
@@ -367,7 +354,6 @@ describe("Donor report payment filters", () => {
     expect(page.participationOverviewGroups().map((group) => group.key)).toEqual([
       "selected", "campaign-5", "campaign-4", "campaign-3", "campaign-2",
     ]);
-    expect(page.participationChart()[0].displayLabel).toBe("Same name: $380.00");
     expect(page.participationRows()).toHaveLength(14);
     page.selectParticipationPoint({ pointIndex: 0 });
     expect(page.selectedParticipationGroup()).toBe("selected");
@@ -378,7 +364,6 @@ describe("Donor report payment filters", () => {
     expect(page.participationRows()).toHaveLength(8);
     expect(page.participationRows().every((row) => row["campaignId"] === "selected")).toBe(true);
     page.selectedParticipationGroup.set(null);
-    expect(page.participationChart()[0].displayLabel).toBe("Same name: $380.00");
     expect(page.participationRows()).toHaveLength(14);
     page.selectParticipationPoint({ pointIndex: 1 });
     expect(page.selectedParticipationGroup()).toBe("campaign-5");
@@ -587,7 +572,7 @@ describe("Donor report payment filters", () => {
     expect(query).toContain("organizationid = 'organization-one'");
     expect(query).toContain("campaignId in ('campaign-one')");
     expect(query).toContain("CASE WHEN scheduletype = 'pledge'");
-    expect(query).toContain("transactiondate >=");
+    expect(query).toContain("CAST (transactiondate As DATE)");
   });
 
   it("filters channels locally and resets filters between operational sections", () => {
@@ -814,153 +799,5 @@ describe("Donor report payment filters", () => {
       fileName: "Donor Summary.xlsx",
       includeHiddenColumn: true,
     });
-  });
-});
-
-
-it('renders the same donor date for unzoned UTC and explicit UTC timestamps', () => {
-  const { page, reporting } = setup();
-  reporting.runSql.mockReturnValue(of({ data_set: [
-    { transactiondate: '2026-01-01T01:30:00', giveamount: 5 },
-    { transactiondate: '2026-01-01T01:30:00Z', giveamount: 5 },
-    { transactiondate: '2026-01-01', giveamount: 5 },
-  ] }));
-  page.applyFilters();
-  const rows = page.rows();
-  expect(rows[0]['transactionDateStr']).toBe(rows[1]['transactionDateStr']);
-  expect(rows[0]['transactionDateStr']).toBe('1/1/2026');
-  expect(rows[2]['transactionDateStr']).toBe('1/1/2026');
-  expect(rows.reduce((sum, row) => sum + Number(row['amount']), 0)).toBe(15);
-});
-
-it('uses organization dates and DST-aware UTC filter boundaries', () => {
-  const {page, reporting} = setup();
-  page.timeZone.set('America/Los_Angeles');
-  page.filterForm.controls.dateRange.setValue([new Date(2026, 2, 8), new Date(2026, 2, 8)]);
-  reporting.runSql.mockReturnValue(of({data_set:[{transactiondate:'2026-03-09T01:30:00',giveamount:5}]}));
-  page.applyFilters();
-  expect(reporting.runSql.mock.calls.at(-1)?.[0]).toContain("transactiondate >= '2026-03-08T08:00:00.000Z' AND transactiondate < '2026-03-09T07:00:00.000Z'");
-  expect(page.rows()[0]['transactionDateStr']).toBe('3/8/2026');
-});
-
-describe('Reporting data-source navigation', () => {
-  it('restores sample mode before loading a report', () => {
-    const { page, reporting } = setup('free', { sampleData: true });
-    expect(page.sampleData()).toBe(true);
-    expect(reporting.runSql.mock.calls.every((call) => call[1] === true)).toBe(true);
-    expect(reporting.runSql.mock.calls.at(-1)?.[0]).toContain(appEnvironment.sampleReporting!.organizationId);
-  });
-
-  it('preserves the selected mode when moving between reporting pages', () => {
-    const { page } = setup();
-    page.setSampleData(true);
-    page.goToTab(page.reportMenu[0]);
-    expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith(
-      page.reportMenu[0].route,
-      expect.objectContaining({ state: expect.objectContaining({ sampleData: true }) }),
-    );
-    page.setSampleData(false);
-    page.goToTab(page.reportMenu[0]);
-    expect(TestBed.inject(Router).navigate).toHaveBeenLastCalledWith(
-      page.reportMenu[0].route,
-      expect.objectContaining({ state: expect.objectContaining({ sampleData: false }) }),
-    );
-  });
-
-  it('uses the sample endpoint for both new-donor rows and the monthly trend', () => {
-    const { page, reporting } = setup();
-    page.activeTab.set('newdonorlist');
-    reporting.runSql.mockClear();
-    page.setSampleData(true);
-    expect(reporting.runSql).toHaveBeenCalledTimes(2);
-    for (const [query, sample] of reporting.runSql.mock.calls) {
-      expect(sample).toBe(true);
-      expect(query).toContain(appEnvironment.sampleReporting!.organizationId);
-      expect(query).not.toContain('organization-one');
-    }
-  });
-
-  it('loads sample dates independently while retaining live filter validation', () => {
-    const { page, reporting } = setup();
-    page.filterForm.controls.dateRange.setValue([]);
-    reporting.runSql.mockClear();
-    page.setSampleData(true);
-    expect(reporting.runSql).toHaveBeenCalled();
-    expect(page.statusMessage()).toBe('');
-    reporting.runSql.mockClear();
-    page.setSampleData(false);
-    expect(reporting.runSql).not.toHaveBeenCalled();
-    expect(page.statusMessage()).toContain('valid start and end date');
-  });
-});
-
- it('clears hidden payment and channel filters when changing data modes', () => {
-  const { page } = setup();
-  page.selectedPayType.set('cash');
-  page.selectedChannel.set('campaign');
-  page.setSampleData(true);
-  expect(page.selectedPayType()).toBe('all');
-  expect(page.selectedChannel()).toBe('all');
-});
-
-
-describe('Persistent reporting category tabs', () => {
-  it.each([1, 2])('opens dashboard category %s from a financial report with its filters', (mode) => {
-    const { page } = setup();
-    const router = TestBed.inject(Router);
-    page.filterForm.patchValue({ campaigns: ['campaign-one'] });
-    page.selectDashboardMode({ selectedIndex: mode });
-    expect(router.navigate).toHaveBeenCalledWith(['/reports'], {
-      state: {
-        dashboardMode: mode,
-        sampleData: false,
-        campaign: ['campaign-one'],
-        dateRange: page.filterForm.controls.dateRange.value,
-      },
-    });
-  });
-
-  it('does not leave a financial report when the tab control initializes', () => {
-    const { page } = setup();
-    page.selectDashboardMode({ selectedIndex: 0 });
-    expect(TestBed.inject(Router).navigate).not.toHaveBeenCalled();
-    expect(page.activeTab()).toBe('donorsummary');
-  });
-
-  it.each([1, 2])('restores dashboard category %s on the destination route', (mode) => {
-    const { page } = setup('grow', { dashboardMode: mode });
-    TestBed.inject(ActivatedRoute).snapshot.data = { reportTab: 'overview' };
-    page.ngOnInit();
-    expect(page.dashboardMode()).toBe(mode);
-    expect(page.activeTab()).toBe('overview');
-  });
-});
-
-describe('Embedded Operations organization reporting', () => {
-  it('uses the selected organization for profile, campaigns, and live SQL', () => {
-    const {page, reporting} = setup('grow', undefined, 'selected-organization');
-    expect(reporting.getOrganizationProfile).toHaveBeenCalledWith('selected-organization');
-    expect(reporting.getCampaigns).toHaveBeenCalledWith('selected-organization');
-    expect(reporting.runSql.mock.calls.at(-1)?.[0]).toContain('selected-organization');
-    expect(reporting.runSql.mock.calls.at(-1)?.[0]).not.toContain('organization-one');
-    page.ngOnDestroy();
-  });
-  it('keeps report navigation inside Operations and retains the selected scope', () => {
-    const {page, reporting} = setup('grow', undefined, 'selected-organization');
-    page.goToTab(page.reportMenu.find(item => item.id === 'campaignsummary')!);
-    expect(page.activeTab()).toBe('campaignsummary');
-    expect(TestBed.inject(Router).navigate).not.toHaveBeenCalled();
-    expect(reporting.runSql.mock.calls.at(-1)?.[0]).toContain('selected-organization');
-    page.openDonorSummary();
-    expect(page.activeTab()).toBe('donorsummary');
-    expect(TestBed.inject(Router).navigate).not.toHaveBeenCalled();
-    page.ngOnDestroy();
-  });
-  it('does not fall back to the operator account when no organization is selected', () => {
-    const {page,reporting}=setup('grow',undefined,'');
-    expect(reporting.getOrganizationProfile).not.toHaveBeenCalled();
-    expect(reporting.getCampaigns).not.toHaveBeenCalled();
-    expect(reporting.runSql).not.toHaveBeenCalled();
-    page.ngOnDestroy();
   });
 });

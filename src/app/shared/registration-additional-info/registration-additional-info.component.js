@@ -480,7 +480,7 @@ export class RegistrationAdditionalInfoComponent {
                 : this.fields().length + (field ? 0 : 1),
             min_len: this.number(field?.['min_len']),
             max_len: this.number(field?.['max_len']),
-            default_text: String(field?.['default_text'] ?? '').trim(),
+            default_text: String(field?.['default_text'] ?? ''),
             min_number: this.number(field?.['min_number']),
             max_number: this.number(field?.['max_number']),
             default_number: this.number(field?.['default_number']),

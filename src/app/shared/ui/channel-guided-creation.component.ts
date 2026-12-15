@@ -178,6 +178,10 @@ export class ChannelGuidedCreationComponent implements OnInit {
     const values =
       this.channel === 'store' ? this.storeCard?.values : this.recommendationCard?.values;
     if (!session || !values) return;
+    if (this.channel === 'raffle') {
+      const raffleError = this.recommendationCard?.rafflePlanError();
+      if (raffleError) { this.message.set(raffleError); return; }
+    }
     if (!String(values['name'] || '').trim()) {
       this.message.set('Enter a name before publishing.');
       return;

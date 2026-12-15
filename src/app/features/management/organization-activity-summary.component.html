@@ -9,7 +9,7 @@
   <h1>Management <span>Console</span></h1>
   <p>Manage your fundraising, engage your community, and grow your impact — all in one place.</p>
 </section>
-<section class="activity-summary" aria-labelledby="organization-summary-title" [attr.aria-busy]="loading() || contactsLoading()">
+<section class="activity-summary" aria-labelledby="organization-summary-title" [attr.aria-busy]="loading()">
   <header class="summary-header">
     <span class="summary-symbol" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="2" y="16" width="6" height="14" rx="2"/><rect x="13" y="2" width="6" height="28" rx="2"/><rect x="24" y="9" width="6" height="21" rx="2"/></svg></span>
     <div><h2 id="organization-summary-title">Activity Summary</h2><p>{{ platformScope() ? 'Platform-wide activity across all organizations · ' + runway.toUpperCase() : "A quick snapshot of your organization's activity and impact." }}</p></div>
@@ -17,11 +17,7 @@
     @if (canReport && !platformScope()) {<a class="report-link" routerLink="/reports">View All Reports →</a>}
   </header>
   <div class="summary-content">
-    @if (!loading() && timeZoneMissing()) {
-      <p class="text-muted" role="status">Organization time zone is unavailable; dates are shown in UTC.</p>
-    }
     @if (loading()) {<p role="status" class="loading">Loading {{ platformScope() ? 'platform' : 'organization' }} activity…</p>}
-    @if (!loading() && contactsLoading()) {<p role="status" class="loading">Loading contact activity… Financial totals are ready.</p>}
     @if (reportError() || contactError()) {<p role="status">Some activity could not be loaded. Missing totals are shown as —. Reload the page to retry; contact support if the issue continues.</p>}
     <div class="kpi-grid">
       @for (card of cards(); track card.label) {
@@ -37,11 +33,11 @@
               }
             </svg>}
           </span>
-          <div><h3>{{ card.label }}</h3><strong>{{ loading() || (card.key === 'contacts' && contactsLoading()) || !card.allowed || card.unavailable ? '—' : card.percent ? ((card.value | number:'1.2-2') + '%') : card.money ? (card.value | currency:'USD':'symbol':(card.label === 'Fees Saved' ? '1.2-2' : '1.0-0')) : (card.value | number) }}</strong>
-          <small [class.positive]="card.allowed && !card.unavailable && !loading() && !(card.key === 'contacts' && contactsLoading()) && card.change !== null && card.change! >= 0">{{ !card.allowed ? 'Ask your administrator for access' : loading() || (card.key === 'contacts' && contactsLoading()) ? 'Loading…' : card.noTransactionVolume ? 'No transaction data for this period' : card.unavailable ? 'Required report data is missing. Reload or review Reports.' : card.note || comparisonLabel(card.change) }}</small></div>
+          <div><h3>{{ card.label }}</h3><strong>{{ loading() || !card.allowed || card.unavailable ? '—' : card.percent ? ((card.value | number:'1.2-2') + '%') : card.money ? (card.value | currency:'USD':'symbol':(card.label === 'Fees Saved' ? '1.2-2' : '1.0-0')) : (card.value | number) }}</strong>
+          <small [class.positive]="card.allowed && !card.unavailable && !loading() && card.change !== null && card.change! >= 0">{{ !card.allowed ? 'Ask your administrator for access' : loading() ? 'Loading…' : card.noTransactionVolume ? 'No transaction data for this period' : card.unavailable ? 'Required report data is missing. Reload or review Reports.' : card.note || comparisonLabel(card.change) }}</small></div>
         </a>
         @if (card.help) {
-          <button ejs-button type="button" class="kpi-info e-flat e-round platform-action-secondary"
+          <button ejs-button type="button" class="kpi-info e-flat e-round"
             [attr.aria-label]="'About ' + card.label" aria-haspopup="dialog"
             (click)="feeHelp.set(card)">
             <i class="bi bi-info-circle" aria-hidden="true"></i>
@@ -78,14 +74,14 @@
             <ul class="cause-legend" aria-label="Revenue share by channel">@for (channel of summary().channels; track channel.name) {<li><i [style.background]="channel.color" aria-hidden="true"></i><span>{{channel.name}}</span><strong>{{channel.percent | number:'1.0-0'}}%</strong></li>}</ul>
             <h4>Start generating channel revenue</h4>
             <p>No channel revenue for this period.<br />Create an event, open a store, or launch a raffle.</p>
-            <button ejs-button type="button" class="channel-cta platform-action-secondary" (click)="viewRevenueChannels()">View Revenue Channels <span aria-hidden="true">→</span></button>
+            <button ejs-button type="button" class="channel-cta" (click)="viewRevenueChannels()">View Revenue Channels <span aria-hidden="true">→</span></button>
           </div>
         } @else {<div class="empty">{{loading() ? 'Loading channels…' : !canReport ? 'Reporting access is required.' : 'Channel data could not be loaded. Reload the page to retry.'}}</div>}
       </article>
       <article class="detail-card">
         <header><h3><span aria-hidden="true">◷</span> Recent Activity</h3>@if (canReport && !platformScope()) {<a routerLink="/reports">View All →</a>}</header>
-        <ul class="activity-list">@for (entry of summary().recent; track $index) {<li><span class="activity-heart" aria-hidden="true">{{entry.icon}}</span><div><strong>{{entry.title}}</strong><p>{{entry.detail}}</p></div><time [attr.datetime]="entry.date.toISOString()">{{activityDate(entry.date)}}</time></li>}</ul>
-        @if (!summary().recent.length) {<div class="empty">{{loading() || contactsLoading() ? 'Loading activity…' : reportError() || contactError() ? 'Activity data could not be loaded. Reload the page to retry.' : 'No recent activity yet.'}}</div>}
+        <ul class="activity-list">@for (entry of summary().recent; track $index) {<li><span class="activity-heart" aria-hidden="true">{{entry.icon}}</span><div><strong>{{entry.title}}</strong><p>{{entry.detail}}</p></div><time [attr.datetime]="entry.date.toISOString()">{{entry.date | date:'MMM d, h:mm a'}}</time></li>}</ul>
+        @if (!summary().recent.length) {<div class="empty">{{loading() ? 'Loading activity…' : reportError() || contactError() ? 'Activity data could not be loaded. Reload the page to retry.' : 'No recent activity yet.'}}</div>}
       </article>
     </div>
   </div>

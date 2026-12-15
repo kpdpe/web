@@ -6,7 +6,7 @@ import {
 export { organizationTimeZone };
 
 /** DateTimePicker fields are wall-clock values in the organization's zone. */
-export function smsWallClockUtc(
+export function smsScheduledUtc(
   value: Date | null,
   zone: string | null,
 ): string {
@@ -59,7 +59,8 @@ export function smsWallClockUtc(
       "This time is skipped or repeated by a clock change. Choose another delivery time.",
     );
   const instant = [...candidates][0];
-
+  if (instant <= Date.now())
+    throw new Error("Select a future delivery date and time.");
   return new Date(instant).toISOString();
 }
 
@@ -97,10 +98,4 @@ export function smsPickerTime(
     +parts["hour"],
     +parts["minute"],
   );
-}
-
-export function smsScheduledUtc(value: Date | null, zone: string | null): string {
-  const instant = smsWallClockUtc(value, zone);
-  if (Date.parse(instant) <= Date.now()) throw new Error('Select a future delivery date and time.');
-  return instant;
 }

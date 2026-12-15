@@ -6,7 +6,7 @@
   @if (error()) {
     <div class="spotlight-status" role="alert">
       <p>{{ error() }}</p>
-      <button ejs-button type="button" (click)="load()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">Try Again</button>
+      <button ejs-button type="button" (click)="load()">Try Again</button>
     </div>
   }
   @for (section of sections(); track section.category) {

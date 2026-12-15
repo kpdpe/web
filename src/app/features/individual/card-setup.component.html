@@ -32,21 +32,21 @@
     <button
       ejs-button
       type="submit"
-      class="btn custom-btn addstoreBtn py-2 platform-action-forward"
+      class="btn custom-btn addstoreBtn py-2"
       [disabled]="busy() || !ready()"
-     iconCss="bi bi-credit-card">
+    >
       Setup Card
     </button>
     @if (!ready() && !busy()) {
-      <button ejs-button type="button" (click)="initialize()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">Retry</button>
+      <button ejs-button type="button" (click)="initialize()">Retry</button>
     }
     <button
       ejs-button
       type="button"
-      class="btn custom-btn lightBtn py-2 platform-action-stop"
+      class="btn custom-btn lightBtn py-2"
       [disabled]="busy()"
       (click)="cancel()"
-     iconCss="bi bi-x-lg">
+    >
       Cancel
     </button>
   </div>

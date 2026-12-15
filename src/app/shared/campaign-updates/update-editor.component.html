@@ -20,18 +20,18 @@
     <div class="campaign-update-actions">
       <button
         ejs-button
-        class="btn custom-btn greenBtn py-2 me-2 platform-action-forward"
+        class="btn custom-btn greenBtn py-2 me-2"
         type="submit"
         [disabled]="form.invalid || saving"
-       iconCss="bi bi-save">
+      >
         {{ editingId ? 'Update' : 'Save' }}
       </button>
       <button
         ejs-button
-        class="btn custom-btn pinkBtn py-2 platform-action-stop"
+        class="btn custom-btn pinkBtn py-2"
         type="button"
         (click)="cancelRequested.emit()"
-       iconCss="bi bi-x-lg">
+      >
         Cancel
       </button>
     </div>

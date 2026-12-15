@@ -1,4 +1,3 @@
-import { emailBuilderLeaveGuard } from "../../shared/email-builder/email-builder-leave.guard";
 import { Routes } from "@angular/router";
 import { authGuard } from "../../core/auth/auth.guard";
 
@@ -214,7 +213,6 @@ export const routes: Routes = [
   },
   {
     path: "email-templates/add",
-    canDeactivate: [emailBuilderLeaveGuard],
     canActivate: [authGuard],
     loadComponent: () => import("./crm-edit.page").then((m) => m.CrmEditPage),
     title: "Add CRM Email Template | GiveAnywhere",
@@ -222,7 +220,6 @@ export const routes: Routes = [
   },
   {
     path: "email-templates/edit/:emailtemplateid",
-    canDeactivate: [emailBuilderLeaveGuard],
     canActivate: [authGuard],
     loadComponent: () => import("./crm-edit.page").then((m) => m.CrmEditPage),
     title: "Edit CRM Email Template | GiveAnywhere",
@@ -230,7 +227,6 @@ export const routes: Routes = [
   },
   {
     path: "email/create",
-    canDeactivate: [emailBuilderLeaveGuard],
     canActivate: [authGuard],
     loadComponent: () => import("./crm-edit.page").then((m) => m.CrmEditPage),
     title: "Create CRM Email | GiveAnywhere",
@@ -238,7 +234,6 @@ export const routes: Routes = [
   },
   {
     path: "email/edit/:id/:type",
-    canDeactivate: [emailBuilderLeaveGuard],
     canActivate: [authGuard],
     loadComponent: () => import("./crm-edit.page").then((m) => m.CrmEditPage),
     title: "Edit CRM Email | GiveAnywhere",

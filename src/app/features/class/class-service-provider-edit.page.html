@@ -23,8 +23,9 @@
         <a
           ejs-button
           [routerLink]="supportRoute('/class/transportation-service')"
-          class="ga-back-button btn custom-btn lightBtn py-2 mb-3 platform-action-back"
-           iconCss="bi bi-arrow-left">Go Back</a>
+          class="ga-back-button btn custom-btn lightBtn py-2 mb-3"
+          >Go Back</a
+        >
       </div>
       @if (statusMessage()) {
         <p class="home-config-status" [ngClass]="statusType()">
@@ -72,7 +73,7 @@
                 </div>
                 <div class="form-group mb-2 col-lg-4 col-md-4 col-sm-12 address-locality-field">
                   <label class="form-lable-update">State</label>
-                  <ejs-combobox formControlName="state" placeholder="State" [dataSource]="states" [fields]="stateFields" [allowCustom]="true" [allowFiltering]="true" popupHeight="280px" />
+                  <ejs-textbox formControlName="state" placeholder="State"></ejs-textbox>
                 </div>
                 <div
                   class="form-group mb-2 col-lg-4 col-md-4 col-sm-12 address-locality-field address-locality-field--city"
@@ -82,10 +83,7 @@
                 </div>
                 <div class="form-group mb-2 col-lg-4 col-md-4 col-sm-12 address-locality-field">
                   <label class="form-lable-update">Zip Code</label>
-                  <ejs-textbox formControlName="postal_code" placeholder="Zip Code" (input)="onPostalInput($event)" ></ejs-textbox>
-              @if (form.controls.postal_code.touched && form.controls.postal_code.invalid) {
-                <small class="e-error" role="alert">{{ postalError }}</small>
-              }
+                  <ejs-textbox formControlName="postal_code" placeholder="Zip Code"></ejs-textbox>
                 </div>
                 <div
                   class="table-top-btns d-flex justify-content-end flex-lg-nowrap flex-wrap mt-4 col-sm-12"
@@ -93,18 +91,18 @@
                   <button
                     ejs-button
                     type="button"
-                    class="btn custom-btn greenBtn py-2 me-2 platform-action-forward"
+                    class="btn custom-btn greenBtn py-2 me-2"
                     [disabled]="saving()"
                     (click)="save()"
-                   iconCss="bi bi-save">
+                  >
                     Save
                   </button>
                   <button
                     ejs-button
                     type="button"
-                    class="btn custom-btn pinkBtn py-2 platform-action-stop"
+                    class="btn custom-btn pinkBtn py-2"
                     [routerLink]="supportRoute('/class/transportation-service')"
-                   iconCss="bi bi-x-lg">
+                  >
                     Cancel
                   </button>
                 </div>

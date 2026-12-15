@@ -1,5 +1,3 @@
-import { apiDate } from '../../shared/forms/api-date';
-import { calendarDate } from '../../shared/forms/value-conversion';
 import { trimmedStringValue as stringValue } from '../../shared/forms/value-conversion';
 import { assertApiSuccess } from '../../core/api/api-response';
 import { RecurringDonation, nextRecurringDonationDate } from './recurring-donation.model';
@@ -112,7 +110,7 @@ export class IndividualService {
       map((response) =>
         arrayFromApi<IndividualGridRow>(response, 'data_set').map((row) => ({
           ...row,
-          transactionDate: row['transactiondate'] ? apiDate(row['transactiondate']) : null,
+          transactionDate: row['transactiondate'] ? new Date(String(row['transactiondate'])) : null,
           campaignName: row['campaign'],
           amount: Number(row['giveamount'] ?? 0),
           giveMethod: row['givemethod'],
@@ -173,7 +171,7 @@ export class IndividualService {
               if (row['paid_date']) {
                 paidDates.set(
                   `${row['organizationid']}|${row['campaignid']}`,
-                  apiDate(row['paid_date']),
+                  new Date(String(row['paid_date'])),
                 );
               }
             }
@@ -206,7 +204,7 @@ export class IndividualService {
             arrayFromApi<IndividualGridRow>(response, 'pledgeData', 'pledges', 'items').map(
               (row) => ({
                 ...row,
-                due_date: row['due_date'] ? calendarDate(row['due_date']) : null,
+                due_date: row['due_date'] ? new Date(String(row['due_date'])) : null,
               }),
             ),
           ),

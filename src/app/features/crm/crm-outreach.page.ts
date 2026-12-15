@@ -1,7 +1,7 @@
-import { CrmFieldErrorDirective } from '../../shared/forms/crm-field-error.directive';
-import { TabSectionHeadingComponent } from '../../shared/ui/tab-section-heading/tab-section-heading.component';
 import { CRM_SUPPORT_CONTEXT } from '../../core/auth/crm-support-context';
+import { MarketingNavigationComponent } from '../marketing/marketing-navigation.component';
 import { CrmFeedbackComponent } from './crm-feedback.component';
+import { TabSectionHeadingComponent } from '../../shared/ui/tab-section-heading/tab-section-heading.component';
 import { TextSocialComposerComponent } from './text-social-composer.component';
 import { tikTokPublishingModes } from './social-post.model';
 import { TikTokComposerComponent } from './tiktok-composer.component';
@@ -11,7 +11,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DestroyRef } from '@angular/core';
 import { compareGridDates } from '../../shared/ui/grid-date-sort';
 import { organizationIdFor } from '../../core/auth/auth-session.service';
-import { normalizeSocialPost, socialRecord, socialCallbackPlatform, instagramImageUrlError, socialPublicationError } from './social-post.model';
+import { normalizeSocialPost, socialRecord, socialCallbackPlatform } from './social-post.model';
 import { DialogModule } from '@syncfusion/ej2-angular-popups';
 import { AccountWorkspaceHeaderComponent } from '../../shared/layout/account-workspace-header.component';
 import { confirmAction } from '../../shared/ui/confirm-action';
@@ -32,11 +32,10 @@ import { CrmOutreachService } from './crm-outreach.service';
 type OutreachChannel = 'social' | 'sms';
 
 @Component({
-  host: { 'data-crm-error-scope': '' },
   selector: 'app-crm-outreach-page',
-  imports: [CrmFieldErrorDirective,
-    TabSectionHeadingComponent,
+  imports: [MarketingNavigationComponent,
     CrmFeedbackComponent,
+    TabSectionHeadingComponent,
     SmsCampaignsComponent,
     TikTokComposerComponent,
     TextSocialComposerComponent,
@@ -248,17 +247,7 @@ export class CrmOutreachPage implements OnInit {
       case 'published': return 'Post published.';
       case 'partially_published': return 'Some platforms published successfully. Open Status for delivery details.';
       case 'submission_unknown': return 'Publication could not be confirmed. Check the platform before creating another post.';
-      case 'failed': {
-        // Publish responses may omit deliveries; fetch their actionable error details.
-        if (!(post['deliveries'] as unknown[]).length) {
-          try {
-            post = normalizeSocialPost(await firstValueFrom(this.outreach.getSocialPostStatus(organizationId, postId)));
-          } catch {
-            // Retain the saved post even when loading error details fails.
-          }
-        }
-        throw new Error(socialPublicationError(post));
-      }
+      case 'failed': return 'Publication failed. Open Status for delivery details.';
       default: return 'Publication is still processing. Open Status to continue checking and complete publication.';
     }
   }
@@ -311,12 +300,8 @@ export class CrmOutreachPage implements OnInit {
   }
 
   selectChannel(event: SelectEventArgs): void {
-    const routes = {
-      0: this.crmPath('/crm/email-marketing'),
-      1: this.crmPath('/crm/sms'),
-      2: this.crmPath('/crm/socialplatforms'),
-    } as const;
-    const route = routes[event.selectedIndex as keyof typeof routes];
+    const routes = [this.crmPath('/crm/email-marketing'), this.crmPath('/crm/sms'), this.crmPath('/crm/socialplatforms')];
+    const route = routes[event.selectedIndex ?? 0];
     if (route && this.router.url.split('?')[0] !== route) {
       void this.router.navigateByUrl(route);
     }
@@ -396,7 +381,7 @@ export class CrmOutreachPage implements OnInit {
   async disconnect(connection: Record<string, unknown>, platformName: string): Promise<void> {
     const id = this.organizationId();
     const connectionId = crmId(connection, 'social_connection_id', 'id');
-    if (!id || !connectionId || !(await confirmAction(`Disconnect ${platformName}?`, { cssClass: 'platform-dialog-accent-header' }))) return;
+    if (!id || !connectionId || !(await confirmAction(`Disconnect ${platformName}?`))) return;
     this.outreach.disconnectSocialConnection(id, connectionId).subscribe({
       next: () => {
         this.setStatus('info', `${platformName} disconnected.`);
@@ -424,10 +409,8 @@ export class CrmOutreachPage implements OnInit {
     if (!id) return;
     const value = this.socialForm.getRawValue();
     if (value.scheduled) return this.setStatus('error', 'Scheduled delivery is not enabled. Use Publish now.');
-    if (value.platforms.includes('instagram')) {
-      const imageError = instagramImageUrlError(value.image_url || '');
-      if (imageError) return this.setStatus('error', imageError);
-    }
+    if (value.platforms.includes('instagram') && !value.image_url?.trim())
+      return this.setStatus('error', 'Instagram requires a public JPEG image URL.');
 
     if (value.platforms.includes('x')) {
       const postText = (value.content?.trim() ?? '');
@@ -453,11 +436,10 @@ export class CrmOutreachPage implements OnInit {
       platform,
       connection_id: value.meta_connections[platform as 'facebook' | 'instagram' | 'threads'] || '',
       facebook_page_id: platform === 'facebook' ? value.facebook_page_id || '' : '',
-      ...(value.image_url?.trim() ? { image_url: value.image_url.trim() } : {}),
+      image_url: value.image_url?.trim() || '',
     }));
     const payload = {
       ...this.editingMetadata,
-      status: 'draft',
       resource_type: value.resource_type?.trim() || undefined,
       resource_id: value.resource_id?.trim() || undefined,
       outreach_item_id: value.outreach_item_id?.trim() || undefined,
@@ -544,11 +526,11 @@ export class CrmOutreachPage implements OnInit {
   }
 
   async publishExisting(post: Record<string, unknown>): Promise<void> {
-    if (!(await confirmAction('Publish this post now?', { cssClass: 'platform-dialog-accent-header' }))) return;
+    if (!(await confirmAction('Publish this post now?'))) return;
     await this.runPostAction(post, 'publish');
   }
   async cancelSocialPost(post: Record<string, unknown>): Promise<void> {
-    if (!(await confirmAction('Cancel this post?', { cssClass: 'platform-dialog-accent-header' }))) return;
+    if (!(await confirmAction('Cancel this post?'))) return;
     await this.runPostAction(post, 'cancel');
   }
   private async runPostAction(
@@ -585,7 +567,7 @@ export class CrmOutreachPage implements OnInit {
       );
       this.details.set(
         analytics
-          ? { ...objectFromApi(result), ...normalizeSocialPost(result) }
+          ? { ...normalizeSocialPost(result), ...objectFromApi(result) }
           : normalizeSocialPost(result),
       );
       this.detailsTitle.set(analytics ? 'Post Analytics' : 'Post Status & Deliveries');
@@ -679,7 +661,7 @@ export class CrmOutreachPage implements OnInit {
     this.statusMessage.set(message);
   }
   private errorMessage(error: unknown, fallback: string): string {
-    const value = error as { error?: { message?: string; Message?: string }; message?: string };
-    return value?.error?.message?.trim() || value?.error?.Message?.trim() || value?.message || fallback;
+    const value = error as { error?: { message?: string }; message?: string };
+    return value?.error?.message || value?.message || fallback;
   }
 }

@@ -33,16 +33,16 @@
               ejs-button
               type="button"
               (click)="scrollToApplication()"
-              class="btn custom-btn pinkBtn px-5 platform-action-forward"
-             iconCss="bi bi-arrow-right-circle">
+              class="btn custom-btn pinkBtn px-5"
+            >
               Start Your Application
             </button>
 
             <a
               routerLink="/contactus"
               queryParamsHandling="preserve"
-              class="btn custom-btn greenBtn platform-action-secondary"
-            ><i class="bi bi-people" aria-hidden="true"></i>
+              class="btn custom-btn greenBtn"
+            >
               Schedule a Partnership Consultation
             </a>
           </div>
@@ -364,8 +364,8 @@
           ejs-button
           type="button"
           (click)="scrollToApplication()"
-          class="btn custom-btn pinkBtn px-4 platform-action-forward"
-         iconCss="bi bi-arrow-right-circle">
+          class="btn custom-btn pinkBtn px-4"
+        >
           Start Your Application
         </button>
       </div>
@@ -403,7 +403,6 @@
                     [htmlAttributes]="{ 'aria-label': 'First Name' }"
                     type="text"
                     formControlName="first_name"
-                    placeholder="Enter your first name"
                   ></ejs-textbox>
                   @if (
                     contactForm.controls.first_name.touched &&
@@ -419,7 +418,6 @@
                     [htmlAttributes]="{ 'aria-label': 'Last Name' }"
                     type="text"
                     formControlName="last_name"
-                    placeholder="Enter your last name"
                   ></ejs-textbox>
                   @if (
                     contactForm.controls.last_name.touched && contactForm.controls.last_name.invalid
@@ -434,13 +432,9 @@
                     [htmlAttributes]="{ 'aria-label': 'Business Email' }"
                     type="email"
                     formControlName="email"
-                    placeholder="name@example.com"
                   ></ejs-textbox>
-                  @if (contactForm.controls.email.touched && contactForm.controls.email.errors?.['required']) {
-                    <p class="field-error" role="alert">Business Email is required.</p>
-                  }
-                  @if (contactForm.controls.email.touched && contactForm.controls.email.errors?.['pattern']) {
-                    <p class="field-error" role="alert">Please enter a valid email address.</p>
+                  @if (contactForm.controls.email.touched && contactForm.controls.email.invalid) {
+                    <p class="field-error" role="alert">Enter a valid business email.</p>
                   }
                 </div>
                 <div class="col-md-6">
@@ -450,13 +444,9 @@
                     [htmlAttributes]="{ 'aria-label': 'Phone Number' }"
                     type="tel"
                     formControlName="phone"
-                    placeholder="Enter your phone number"
                   ></ejs-textbox>
-                  @if (contactForm.controls.phone.touched && contactForm.controls.phone.errors?.['required']) {
+                  @if (contactForm.controls.phone.touched && contactForm.controls.phone.invalid) {
                     <p class="field-error" role="alert">Phone Number is required.</p>
-                  }
-                  @if (contactForm.controls.phone.touched && contactForm.controls.phone.errors?.['pattern']) {
-                    <p class="field-error" role="alert">Please enter a valid 10-digit phone number.</p>
                   }
                 </div>
                 <div class="col-12">
@@ -466,7 +456,6 @@
                     [htmlAttributes]="{ 'aria-label': 'Job Title' }"
                     type="text"
                     formControlName="job_title"
-                    placeholder="Enter your job title"
                   ></ejs-textbox>
                 </div>
               </div>
@@ -482,7 +471,6 @@
                     [htmlAttributes]="{ 'aria-label': 'Company Name' }"
                     type="text"
                     formControlName="company_name"
-                    placeholder="Enter your company name"
                   ></ejs-textbox>
                 </div>
                 <div class="col-md-6">
@@ -492,7 +480,6 @@
                     [htmlAttributes]="{ 'aria-label': 'Website' }"
                     type="url"
                     formControlName="website"
-                    placeholder="https://example.com"
                   ></ejs-textbox>
                 </div>
                 <div class="col-md-6">
@@ -504,27 +491,24 @@
                     [htmlAttributes]="{ 'aria-label': 'LinkedIn Profile (Optional)' }"
                     type="url"
                     formControlName="linkedin_profile"
-                    placeholder="Enter your LinkedIn profile URL"
                   ></ejs-textbox>
                 </div>
-                <div class="col-md-6">
+                <div class="col-md-3">
                   <label class="form-label" for="country">Country</label>
                   <ejs-textbox
                     id="country"
                     [htmlAttributes]="{ 'aria-label': 'Country' }"
                     type="text"
                     formControlName="country"
-                    placeholder="Enter your country"
                   ></ejs-textbox>
                 </div>
-                <div class="col-md-6">
+                <div class="col-md-3">
                   <label class="form-label" for="state">State / Province</label>
                   <ejs-textbox
                     id="state"
                     [htmlAttributes]="{ 'aria-label': 'State / Province' }"
                     type="text"
                     formControlName="state"
-                    placeholder="Enter your state or province"
                   ></ejs-textbox>
                 </div>
               </div>
@@ -555,7 +539,6 @@
                     [htmlAttributes]="{ 'aria-label': 'Primary Services' }"
                     type="text"
                     formControlName="appname"
-                    placeholder="Describe your primary services"
                   ></ejs-textbox>
                 </div>
                 <div class="col-md-6">
@@ -564,7 +547,6 @@
                     id="runway"
                     [htmlAttributes]="{ 'aria-label': 'Organizations You Serve' }"
                     formControlName="runway"
-                    placeholder="Enter organization count"
                     format="n0"
                     [decimals]="0"
                   ></ejs-numerictextbox>
@@ -575,7 +557,6 @@
                     id="nonprofit_clients"
                     [htmlAttributes]="{ 'aria-label': 'Nonprofit Clients' }"
                     formControlName="nonprofit_clients"
-                    placeholder="Enter nonprofit client count"
                     format="n0"
                     [decimals]="0"
                   ></ejs-numerictextbox>
@@ -591,7 +572,6 @@
                     }"
                     [multiline]="true"
                     formControlName="about_organization"
-                    placeholder="Tell us about your organization and partnership goals."
                   ></ejs-textbox>
                 </div>
               </div>
@@ -671,8 +651,8 @@
                   ejs-button
                   type="submit"
                   [disabled]="submitting()"
-                  class="btn custom-btn greenBtn px-5 platform-action-forward"
-                 iconCss="bi bi-check2-circle">
+                  class="btn custom-btn greenBtn px-5"
+                >
                   {{ submitting() ? 'Submitting…' : 'Submit Application' }}
                 </button>
                 @if (isFormSubmitted()) {
@@ -706,8 +686,8 @@
           <a
             routerLink="/contactus"
             queryParamsHandling="preserve"
-            class="btn custom-btn greenBtn px-4 platform-action-secondary"
-          ><i class="bi bi-people" aria-hidden="true"></i>
+            class="btn custom-btn greenBtn px-4"
+          >
             Schedule a Partnership Consultation
           </a>
         </div>

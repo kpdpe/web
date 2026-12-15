@@ -29,7 +29,7 @@
         <button
           ejs-button
           type="button"
-          class="ai-event-edit-main platform-action-secondary"
+          class="ai-event-edit-main"
           [attr.aria-label]="'Edit campaign details'"
           [title]="'Edit Campaign'"
           (click)="editDetails.emit()"
@@ -88,7 +88,7 @@
           <button
             ejs-button
             type="button"
-            class="ai-event-edit-main platform-action-secondary"
+            class="ai-event-edit-main"
             aria-label="Edit campaign story"
             [disabled]="busy"
             (click)="editDetails.emit()"
@@ -126,7 +126,7 @@
             </div>
             <button ejs-button
               type="button"
-              class="ai-event-edit-main ai-card-add platform-icon-action platform-action-secondary"
+              class="ai-event-edit-main ai-card-add"
               [attr.aria-label]="frequency === 'monthly' ? 'Add monthly giving amount' : 'Add one-time giving amount'"
               [attr.title]="frequency === 'monthly' ? 'Add monthly giving amount' : 'Add one-time giving amount'"
               [disabled]="busy"
@@ -164,15 +164,16 @@
                   aria-label="Edit donation tier"
                   (click)="editTier.emit(tier)"
                   [disabled]="busy"
-                 class="platform-icon-action platform-action-secondary">
-                  <i class="bi bi-pencil-square" aria-hidden="true"></i></button><button
+                >
+                  <i class="bi bi-pencil-square" aria-hidden="true"></i></button
+                ><button
                   ejs-button
                   type="button"
                   title="Delete donation tier"
                   aria-label="Delete donation tier"
                   (click)="deleteTier.emit(tier)"
                   [disabled]="busy"
-                 class="platform-icon-action platform-action-stop">
+                >
                   <i class="bi bi-trash2" aria-hidden="true"></i>
                 </button>
               </div>
@@ -215,7 +216,7 @@
         <button
           ejs-button
           type="button"
-          class="ai-event-edit-main ai-card-add platform-action-forward" aria-label="Add monthly giving" title="Add monthly giving"
+          class="ai-event-edit-main ai-card-add" aria-label="Add monthly giving" title="Add monthly giving"
           (click)="addTier.emit('monthly')"
           [disabled]="busy"
         >

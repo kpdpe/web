@@ -5,35 +5,27 @@
   heroImage="/assets/individual-dashboard/wallet.png"
 >
   <div class="individual-actions">
-    @if (isOrganization) {
-      <a
-        ejs-button
-        [routerLink]="returnToBanking ? '/account/bankingactivities' : '/account/subscription'"
-        class="btn custom-btn addstoreBtn py-2 ga-back-button platform-action-back"
-        iconCss="bi bi-arrow-left"
-      >
-        {{ returnToBanking ? 'Back to Payment Activities' : 'Back to Subscription' }}
-      </a>
-    }
     <a
       ejs-button
       routerLink="/addcard"
       queryParamsHandling="preserve"
-      class="btn custom-btn addstoreBtn py-2 platform-action-forward"
-       iconCss="bi bi-plus-lg">Add Card</a>
+      class="btn custom-btn addstoreBtn py-2"
+      >Add Card</a
+    >
     <a
       ejs-button
       routerLink="/addbank"
       queryParamsHandling="preserve"
-      class="btn custom-btn greenBtn py-2 platform-action-forward"
-       iconCss="bi bi-plus-lg">Add Bank</a>
+      class="btn custom-btn lightBtn py-2"
+      >Add Bank</a
+    >
   </div>
   @if (busy()) {
     <p role="status">Please wait…</p>
   }
   @if (error()) {
     <p role="alert">{{ error() }}</p>
-    <button ejs-button type="button" [disabled]="busy()" (click)="load()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">
+    <button ejs-button type="button" [disabled]="busy()" (click)="load()">
       Retry loading
     </button>
   }
@@ -54,14 +46,21 @@
             headerTextAlign="Left"
           >
             <ng-template #template let-data>
-              <ejs-radiobutton
-                name="wallet-default-payment-source"
-                [value]="paymentSourceKey(data)"
-                [checked]="selectedPaymentSource() === paymentSourceKey(data)"
-                [disabled]="busy() || data.status?.toLowerCase() !== 'ready' || data.payment_source_type === 'paypal_commerce_venmo'"
-                [htmlAttributes]="{ 'aria-label': 'Use ' + data.fundType + ' ending ' + data.account + ' as default payment method' }"
-                (change)="selectDefault(data)"
-              />
+              @if (data.isDefault) {
+                <span>Default</span>
+              } @else if (
+                data.status?.toLowerCase() === "ready" &&
+                data.payment_source_type !== "paypal_commerce_venmo"
+              ) {
+                <button
+                  ejs-button
+                  type="button"
+                  [disabled]="busy()"
+                  (click)="selectDefault(data)"
+                >
+                  Set default
+                </button>
+              }
             </ng-template>
           </e-column>
         }
@@ -98,8 +97,9 @@
               data.payment_source_type === "ach" &&
               data.status?.toLowerCase() === "pending"
             ) {
-              <a ejs-button class="individual-status-pill platform-action-stop" [routerLink]="['/verifybankaccount', data.payment_method_id]"
-                 iconCss="bi bi-shield-check">Verify</a>
+              <a [routerLink]="['/verifybankaccount', data.payment_method_id]"
+                >Verify</a
+              >
             } @else {
               <span class="individual-status-pill">{{ data.status }}</span>
             }
@@ -109,6 +109,3 @@
     </ejs-grid>
   </div>
 </app-individual-feature-shell>
-
-
-

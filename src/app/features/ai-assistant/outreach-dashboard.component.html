@@ -1,8 +1,8 @@
 <main class="outreach-dashboard">
-<a class="back platform-action-back" [routerLink]="['/ai-assistant',conversationId]"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to conversation</a>
-<header class="hero"><div><span class="badge">{{channel()}}</span><h1>Outreach Dashboard</h1><p>{{name()}}</p><small>Executed plan and performance outcomes</small></div><button type="button" class="primary platform-action-secondary" (click)="load()" [disabled]="loading()"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Refresh</button></header>
+<a class="back" [routerLink]="['/ai-assistant',conversationId]">← Back to conversation</a>
+<header class="hero"><div><span class="badge">{{channel()}}</span><h1>Outreach Dashboard</h1><p>{{name()}}</p><small>Executed plan and performance outcomes</small></div><button type="button" class="primary" (click)="load()" [disabled]="loading()">Refresh</button></header>
 @if(loading()){<p role="status" class="panel">Loading outreach information…</p>}
-@else if(error()){<div role="alert" class="panel"><p>{{error()}}</p><button (click)="load()" class="platform-action-secondary"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Retry</button></div>}
+@else if(error()){<div role="alert" class="panel"><p>{{error()}}</p><button (click)="load()">Retry</button></div>}
 @else {
 @if(plans().length>1){<label class="plan-picker">Outreach plan <select [ngModel]="journey()" (ngModelChange)="selectPlan($event)"><option value="">Select a plan</option>@for(id of plans();track id;let i=$index){<option [value]="id">Plan {{i+1}} · {{id.slice(0,8)}}</option>}</select></label>}
 @if(!journey()){<section class="panel"><h2>{{plans().length?'Choose an outreach plan':'No outreach tasks yet'}}</h2><p>{{plans().length?'Select a plan to see only its activities.':'Scheduled activities will appear here after your outreach plan is approved.'}}</p></section>}
@@ -25,7 +25,5 @@
 </details></td><td>{{(row['asset_type'] || 'Task') | titlecase}}</td><td>{{date(row['schedule_date'])}}</td><td><span class="status" [class.complete]="state(row)==='completed'" [class.failed]="state(row)==='failed'">{{state(row) | titlecase}}</span></td></tr>}
 @empty{<tr><td colspan="4">{{rows().length?'No tasks match these filters.':'No scheduled tasks were returned for this plan.'}}</td></tr>}
 </tbody></table></div></section>
-}
-<app-learning-review [scope]="learningScope()" />
-}
+}}
 </main>

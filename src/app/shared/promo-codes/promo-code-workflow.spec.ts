@@ -31,7 +31,7 @@ function setup(category: PromoCategory) {
     service,
     status,
     navigate,
-    buildRequest: category === 'store' ? () => ({ promo_code: { categories: ['category-1'] } }) : undefined,
+    buildRequest: () => ({ promo_code: { categories: ['category-1'] } }),
   };
   workflow.form.patchValue({
     promocode: 'SAVE10',

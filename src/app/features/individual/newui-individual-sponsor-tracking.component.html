@@ -7,8 +7,9 @@
   <div class="platform-page-actions"><a
       ejs-button
       routerLink="/individualdashboard"
-      class="ga-back-button btn custom-btn lightBtn py-2 platform-action-back"
-       iconCss="bi bi-arrow-left">Go Back</a></div>
+      class="ga-back-button btn custom-btn lightBtn py-2"
+      >Go Back</a
+    ></div>
   <div class="individual-actions">
     
   </div>
@@ -20,7 +21,7 @@
         [class.active]="activeTab() === 'motivation'"
         [attr.aria-current]="activeTab() === 'motivation' ? 'page' : null"
         (click)="activeTab.set('motivation')"
-       class="platform-action-secondary">
+      >
         <img src="/assets/images/new-ui-image/general-information.png" alt="" /> My Motivation
       </button>
       <button
@@ -29,7 +30,7 @@
         [class.active]="activeTab() === 'campaigns'"
         [attr.aria-current]="activeTab() === 'campaigns' ? 'page' : null"
         (click)="activeTab.set('campaigns')"
-       class="platform-action-secondary">
+      >
         <img src="/assets/images/new-ui-image/help.png" alt="" /> Campaigns
       </button>
     </nav>
@@ -42,7 +43,7 @@
           <p role="alert">{{ error() }}</p>
         }
         @if (!loaded() && !busy()) {
-          <button ejs-button type="button" (click)="load()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">Retry loading</button>
+          <button ejs-button type="button" (click)="load()">Retry loading</button>
         }
         <form class="platform-panel sponsor-motivation-form" [formGroup]="form" (ngSubmit)="save()">
           <label
@@ -90,13 +91,14 @@
             <button
               ejs-button
               type="submit"
-              class="btn custom-btn greenBtn platform-action-forward"
+              class="btn custom-btn greenBtn"
               [disabled]="!loaded() || busy() || form.invalid"
-             iconCss="bi bi-save">
+            >
               Save
             </button>
-            <a ejs-button routerLink="/individualdashboard" class="btn custom-btn pinkBtn platform-action-stop"
-               iconCss="bi bi-x-lg">Cancel</a>
+            <a ejs-button routerLink="/individualdashboard" class="btn custom-btn pinkBtn"
+              >Cancel</a
+            >
           </div>
         </form>
       } @else {

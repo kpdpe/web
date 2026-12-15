@@ -39,10 +39,7 @@ export function deleteCampaignUpdate(
   updateId: string,
 ): Observable<unknown> {
   return api
-    .requestWithBody<unknown>('DELETE', `/campaign/${encodeURIComponent(campaignId)}/updates/${encodeURIComponent(updateId)}`, {
-      source_id: campaignId,
-      update_id: updateId,
-    })
+    .delete<unknown>(`/campaign/${campaignId}/updates/${updateId}`)
     .pipe(map(assertApiSuccess));
 }
 
@@ -51,7 +48,7 @@ export function getCampaignIntakeSettings(
   campaignId: string,
 ): Observable<Record<string, unknown>> {
   return api
-    .post<Record<string, unknown>, object>(`/campaign/${campaignId}/intakesettings`, { include_disabled_intervals: true })
+    .get<Record<string, unknown>>(`/campaign/${campaignId}/intakesettings`)
     .pipe(map(assertApiSuccess));
 }
 

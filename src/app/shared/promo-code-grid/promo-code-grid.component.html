@@ -50,7 +50,7 @@
             title="Edit Promo Code"
             aria-label="Edit Promo Code"
             [routerLink]="eventRoute(['/' + category + '/promocodes/edit', promoId(data)])"
-             class="platform-grid-icon-action"><i class="bi bi-pencil-square" aria-hidden="true"></i
+            ><i class="bi bi-pencil-square" aria-hidden="true"></i
           ></a>
           @if (category === 'class' && data.code?.trim()) {
             <button
@@ -59,7 +59,7 @@
               title="See Promocode Report"
               aria-label="See Promocode Report"
               (click)="reportRequested.emit(data.code.trim())"
-             class="platform-action-secondary">
+            >
               <img [src]="reportIcon" alt="" aria-hidden="true" class="icon-table-action" />
             </button>
           }
@@ -69,7 +69,7 @@
             title="Delete Promo Code"
             aria-label="Delete Promo Code"
             (click)="deleteRequested.emit(data)"
-           class="platform-grid-icon-action platform-action-stop">
+          >
             <i class="bi bi-trash2" aria-hidden="true"></i>
           </button>
         </div>

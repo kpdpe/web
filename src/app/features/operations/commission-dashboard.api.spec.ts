@@ -110,11 +110,3 @@ describe('Platform commission API', () => {
   });
 });
 
-
-
-it('normalizes unzoned commission timestamps before filtering and display', () => {
-  const snapshot = normalizeCommissionPage({ ...page(), as_of: '2026-10-12T19:00:00', commissions: [{ ...record, earned_at: '2026-10-02T19:00:00' }] });
-  expect(snapshot.asOf.toISOString()).toBe('2026-10-12T19:00:00.000Z');
-  expect(snapshot.rows[0].earnedAt.toISOString()).toBe('2026-10-02T19:00:00.000Z');
-});
-

@@ -1,10 +1,9 @@
 <section class="sms-donor-engagement">
   <div class="platform-section-body">
 
-    @if (error() && view() !== 'compose') {
+    @if (error()) {
       <p role="alert" class="home-config-status error">{{ error() }}</p>
     }
-
 
     @if (notice()) {
       <p role="status" class="home-config-status">{{ notice() }}</p>
@@ -19,15 +18,10 @@
     } @else {
       @if (view() !== 'compose') {
         @if (!support) { <div class="sms-history-actions">
-          <button ejs-button type="button" class="btn custom-btn purpleBtn sms-send-action platform-action-forward" [disabled]="busy()" (click)="switchTab('compose')" iconCss="bi bi-send">Send SMS</button>
+          <button ejs-button type="button" class="btn custom-btn purpleBtn sms-send-action" [disabled]="busy()" (click)="switchTab('compose')">Send SMS</button>
         </div> }
-        @if (!support) {
-          <button ejs-button type="button" class="btn custom-btn platform-secondary-action platform-action-secondary" [disabled]="busy()" (click)="switchTab(view() === 'insights' ? 'sent' : 'insights')" iconCss="bi bi-clock-history">{{ view() === 'insights' ? 'Message history' : 'Tracking insights' }}</button>
-        }
-        @if (view() !== 'insights') {
-          <app-crm-history-tabs label="SMS history" [activeView]="view()" (viewChange)="switchTab($event)" />
-        }
-        <app-tab-section-heading [title]="view() === 'insights' ? 'SMS Tracking Insights' : view() === 'sent' ? 'Sent SMS' : 'Scheduled SMS'" />
+        <app-crm-history-tabs label="SMS history" [activeView]="view()" (viewChange)="switchTab($event)" />
+        <app-tab-section-heading [title]="view() === 'sent' ? 'Sent SMS' : 'Scheduled SMS'" />
       }
 
       @if (view() === 'compose') {
@@ -50,7 +44,6 @@
           <app-sms-triggers [templates]="templates" (savingChange)="busy.set($event)" />
         } @else {
         <div class="platform-sms-composer sms-email-layout">
-          <app-sms-tracking-campaign [value]="trackingCampaignId" (valueChange)="changeTrackingCampaign($event)" [disabled]="busy()" />
           <div class="sms-compose-heading-fields">
             <div>
               <div class="platform-compose-field-heading">
@@ -61,10 +54,10 @@
                 <button
                   ejs-button
                   type="button"
-                  class="btn custom-btn platform-secondary-action btn-sm platform-action-primary"
+                  class="btn custom-btn platform-secondary-action btn-sm"
                   [disabled]="busy()"
                   (click)="switchTab('templates')"
-                 iconCss="bi bi-layout-text-window">
+                >
                   Manage Templates
                 </button>
               </div>
@@ -91,7 +84,7 @@
 
               <label for="sms-compose-body">SMS message</label>
 
-              <ejs-textbox appCrmFieldError
+              <ejs-textbox
                 id="sms-compose-body"
                 [(ngModel)]="body"
                 [multiline]="true"
@@ -112,8 +105,8 @@
                   [enabled]="!busy()"
                   (change)="insertPersonalization($event.value); personalizationPicker.value = null"
                 />
-                <button ejs-button type="button" class="btn custom-btn greenBtn platform-action-forward"
-                  [disabled]="busy() || !body.trim()" (click)="saveTemplateDialog.set(true)" iconCss="bi bi-save">
+                <button ejs-button type="button" class="btn custom-btn greenBtn"
+                  [disabled]="busy() || !body.trim()" (click)="saveTemplateDialog.set(true)">
                   Save as Template
                 </button>
               </div>
@@ -140,13 +133,7 @@
                   (change)="previewContactId.set($event.value || '')"
                 />
 
-                <div class="platform-sms-preview">{{ trackedPreview() || preview() }}</div>
-                @if (trackingCampaignId) {
-                  <button ejs-button type="button" class="btn custom-btn platform-secondary-action platform-action-secondary" [disabled]="busy() || trackingPreviewLoading() || !body.trim()" (click)="previewTracking()" iconCss="bi bi-eye">{{ trackingPreviewLoading() ? 'Calculating…' : 'Preview tracked message' }}</button>
-    @if (trackingPreviewError()) { <p role="alert" class="home-config-status error">{{ trackingPreviewError() }}</p> }
-                  <p>The preview link is a placeholder, not a live donation link. Each sent message receives its own unique link.</p>
-                  @if (trackedCredits() !== null) { <p>Estimated credits including tracked links: {{ trackedCredits() | number }}</p> }
-                }
+                <div class="platform-sms-preview">{{ preview() }}</div>
               </details>
               </div>
             </section>
@@ -155,7 +142,7 @@
               <div class="sms-recipient-selection">
               <label for="sms-audience-type" class="form-lable-update">Recipients</label>
               <p class="crm-email-audience-note">Choose who should receive this SMS.</p>
-              <ejs-dropdownlist appCrmFieldError
+              <ejs-dropdownlist
                 id="sms-audience-type"
                 [dataSource]="smsRecipientTypes"
                 [fields]="{ text: 'label', value: 'value' }"
@@ -169,11 +156,11 @@
               @if (groupsLoading()) { <p role="status">Loading groups…</p> }
               @if (groupsError()) {
                 <p role="alert">{{ groupsError() }}</p>
-                <button ejs-button type="button" class="btn custom-btn lightBtn platform-action-secondary" (click)="changeRecipientType()" iconCss="bi bi-arrow-clockwise">Retry groups</button>
+                <button ejs-button type="button" class="btn custom-btn lightBtn" (click)="changeRecipientType()">Retry groups</button>
               }
               <label for="sms-groups" class="form-lable-update">Contact groups</label>
 
-              <ejs-multiselect appCrmFieldError
+              <ejs-multiselect
                 id="sms-groups"
                 [dataSource]="groups"
                 [fields]="fields"
@@ -198,8 +185,8 @@
                   <p role="status">Calculating SMS recipients…</p>
                 } @else if (audienceError()) {
                   <p>{{ audienceError() }}</p>
-                  <button ejs-button type="button" class="btn custom-btn lightBtn platform-action-secondary"
-                    [disabled]="busy()" (click)="updateAudience()" iconCss="bi bi-arrow-clockwise">Retry count</button>
+                  <button ejs-button type="button" class="btn custom-btn lightBtn"
+                    [disabled]="busy()" (click)="updateAudience()">Retry count</button>
                 } @else if (recipientType === 'all' || selectedGroupIds.length) {
                   @if (recipientType === 'all') {
                     <div class="sms-bulk-preview-card border rounded p-2 mb-2 bg-light">
@@ -208,10 +195,10 @@
                         <button
                           ejs-button
                           type="button"
-                          class="btn custom-btn lightBtn btn-sm platform-action-secondary"
+                          class="btn custom-btn lightBtn btn-sm"
                           [disabled]="busy() || bulkPreviewLoading() || !body.trim()"
                           (click)="fetchBulkPreview()"
-                         iconCss="bi bi-arrow-clockwise">
+                        >
                           {{ bulkPreviewLoading() ? 'Calculating…' : (bulkPreview() ? 'Refresh Server Preview' : 'Preview Bulk Credits') }}
                         </button>
                       </div>
@@ -460,9 +447,9 @@
                             <button
                               ejs-button
                               type="button"
-                              class="btn custom-btn lightBtn btn-sm p-0 text-start fw-semibold platform-action-secondary"
+                              class="btn custom-btn lightBtn btn-sm p-0 text-start fw-semibold"
                               (click)="showHistory(contact)"
-                             iconCss="bi bi-person-lines-fill">
+                            >
                               {{ contactName(contact) }}
                             </button>
 
@@ -482,10 +469,10 @@
                             <button
                               ejs-button
                               type="button"
-                              class="btn custom-btn lightBtn btn-sm platform-action-secondary"
+                              class="btn custom-btn lightBtn btn-sm"
                               [disabled]="busy()"
                               (click)="consent(contact, !!exclusion(contact))"
-                             iconCss="bi bi-eraser">
+                            >
                               {{
                                 exclusion(contact)
                                   ? optedOut(contact)
@@ -560,7 +547,7 @@
                   }})</label
                 >
 
-                <ejs-datetimepicker appCrmFieldError
+                <ejs-datetimepicker
                   id="sms-delivery-time"
                   [(ngModel)]="scheduledAt"
                   [enabled]="!busy()"
@@ -570,11 +557,10 @@
 
             <p class="small text-muted">Only eligible contacts with SMS consent receive messages. Duplicate contacts and phone numbers are counted once.</p>
 
-            @if (error()) { <p role="alert" class="home-config-status error">{{ error() }}</p> }
             <div class="platform-composer-actions">
               <button
                 ejs-button
-                class="btn custom-btn greenBtn platform-action-forward"
+                class="btn custom-btn greenBtn"
                 [disabled]="
                   busy() ||
                   audienceLoading() ||
@@ -586,10 +572,10 @@
                   (schedule && (!timeZone() || !scheduledAt))
                 "
                 (click)="send()"
-               iconCss="bi bi-send">
+              >
                 {{ busy() ? 'Please wait…' : schedule ? 'Schedule SMS' : 'Send SMS' }}
               </button>
-              <button ejs-button type="button" class="btn custom-btn pinkBtn platform-action-stop" [disabled]="busy()" (click)="switchTab('scheduled')" iconCss="bi bi-x-lg">
+              <button ejs-button type="button" class="btn custom-btn pinkBtn" [disabled]="busy()" (click)="switchTab('scheduled')">
                 Cancel
               </button>
 
@@ -598,9 +584,9 @@
                 <button
                   ejs-button
                   type="button"
-                  class="btn custom-btn platform-secondary-action platform-action-primary"
+                  class="btn custom-btn platform-secondary-action"
                   (click)="showCreditTopupDialog.set(true)"
-                 iconCss="bi bi-pencil-square">
+                >
                   Manage Credits
                 </button>
               }
@@ -608,8 +594,6 @@
           </section>
         </div>
         }
-      } @else if (view() === 'insights' && !support) {
-        <app-sms-insights />
       } @else {
         <div class="table-top-btns d-flex justify-content-between flex-wrap gap-3 my-3">
           <label class="campaign-search web-search-box">
@@ -693,7 +677,7 @@
                   <div class="d-flex gap-2 justify-content-center">
                     <button
                       ejs-button
-                      class="btn custom-btn lightBtn platform-action-secondary"
+                      class="btn custom-btn lightBtn"
                       aria-label="View message details"
                       (click)="showDetails(row)"
                     >
@@ -702,7 +686,7 @@
 
                     @if (!support) { <button
                       ejs-button
-                      class="platform-grid-icon-action btn custom-btn lightBtn platform-action-secondary"
+                      class="btn custom-btn lightBtn"
                       aria-label="Edit and reschedule SMS"
                       [disabled]="busy()"
                       (click)="openReschedule(row)"
@@ -712,7 +696,7 @@
 
                     @if (!support) { <button
                       ejs-button
-                      class="platform-grid-icon-action btn custom-btn lightBtn platform-action-stop"
+                      class="btn custom-btn lightBtn"
                       aria-label="Cancel scheduled SMS"
                       [disabled]="busy()"
                       (click)="cancel(row)"
@@ -798,7 +782,7 @@
 
               <e-column headerText="Actions" width="110" textAlign="Center" headerTextAlign="Center"
                 ><ng-template #template let-row
-                  ><button ejs-button class="btn custom-btn lightBtn platform-action-secondary" (click)="showDetails(row)" iconCss="bi bi-eye">
+                  ><button ejs-button class="btn custom-btn lightBtn" (click)="showDetails(row)">
                     Details
                   </button></ng-template
                 ></e-column
@@ -812,23 +796,17 @@
 </section>
 
 @if (detail()) {
-  <ejs-dialog cssClass="platform-dialog-accent-header"
+  <ejs-dialog
     header="SMS Delivery Details"
     [visible]="true"
     [isModal]="true"
     [showCloseIcon]="true"
     width="720px"
-    (close)="closeDetails()"
+    (close)="detail.set(null)"
   >
     <ng-template #content>
       @if (detailLoading()) {
         <p role="status">Loading delivery details…</p>
-      }
-      @if (detailError()) {
-        <p role="alert" class="home-config-status error">{{ detailError() }}</p>
-      }
-      @if (!detail()?.['id']) {
-        <p role="status">Showing available delivery information; this record has no message ID for an additional lookup.</p>
       }
 
       <p>
@@ -838,7 +816,6 @@
       </p>
 
       <p>{{ detail()?.['body'] }}</p>
-      @if (!support && detail()?.['id']) { <app-sms-insights [messageId]="'' + detail()?.['id']" /> }
 
       <details>
         <summary>Full delivery information</summary>
@@ -850,7 +827,7 @@
 }
 
 @if (historyContact(); as contact) {
-  <ejs-dialog cssClass="platform-dialog-accent-header"
+  <ejs-dialog
     [header]="'SMS History — ' + contactName(contact)"
     [visible]="true"
     [isModal]="true"
@@ -914,7 +891,7 @@
 }
 
 @if (rescheduleTarget()) {
-  <ejs-dialog cssClass="platform-dialog-accent-header"
+  <ejs-dialog
     header="Edit / Reschedule SMS"
     [visible]="true"
     [isModal]="true"
@@ -930,7 +907,7 @@
 
       <label for="sms-reschedule-body">Message</label>
 
-      <ejs-textbox appCrmFieldError
+      <ejs-textbox
         id="sms-reschedule-body"
         [(ngModel)]="rescheduleBody"
         [multiline]="true"
@@ -943,19 +920,19 @@
         }})</label
       >
 
-      <ejs-datetimepicker appCrmFieldError id="sms-reschedule-time" [(ngModel)]="rescheduleAt" [enabled]="!busy()" />
+      <ejs-datetimepicker id="sms-reschedule-time" [(ngModel)]="rescheduleAt" [enabled]="!busy()" />
 
       <div class="d-flex justify-content-end gap-2 mt-3">
         @if (!support) { <button
           ejs-button
-          class="btn custom-btn lightBtn platform-action-stop"
+          class="btn custom-btn lightBtn"
           [disabled]="busy()"
           (click)="rescheduleTarget.set(null)"
-         iconCss="bi bi-x-lg">
+        >
           Cancel
         </button> }
 
-        @if (!support) { <button ejs-button class="btn custom-btn platform-action-forward" [disabled]="busy()" (click)="reschedule()" iconCss="bi bi-pencil-square">
+        @if (!support) { <button ejs-button class="btn custom-btn" [disabled]="busy()" (click)="reschedule()">
           Update Schedule
         </button> }
       </div>
@@ -964,7 +941,7 @@
 }
 
 @if (saveTemplateDialog()) {
-  <ejs-dialog cssClass="platform-dialog-accent-header"
+  <ejs-dialog
     header="Save SMS Template"
     [visible]="true"
     [isModal]="true"
@@ -979,9 +956,9 @@
 
       <label for="sms-save-template-name">Template Name</label>
 
-      <ejs-textbox appCrmFieldError id="sms-save-template-name" [(ngModel)]="templateName" />
+      <ejs-textbox id="sms-save-template-name" [(ngModel)]="templateName" />
 
-      <button ejs-button class="btn custom-btn mt-3 platform-action-forward" (click)="saveDraftTemplate()" iconCss="bi bi-save">
+      <button ejs-button class="btn custom-btn mt-3" (click)="saveDraftTemplate()">
         Save Template
       </button>
     </ng-template>
@@ -989,7 +966,7 @@
 }
 
 @if (showSendSummaryDialog() && sendResult()) {
-  <ejs-dialog cssClass="platform-dialog-accent-header"
+  <ejs-dialog
     header="SMS Send Complete"
     [visible]="true"
     [isModal]="true"
@@ -999,7 +976,6 @@
   >
     <ng-template #content>
       <div class="sms-send-complete-summary">
-        @if (lastTrackingId()) { <p>Donation tracking enabled. SMS campaign ID: <span class="platform-sms-insight-id">{{ lastTrackingId() }}</span></p> }
         <p class="text-muted mb-3">
           Accepted requests and estimated usage. Acceptance does not confirm provider or handset
           delivery.
@@ -1066,7 +1042,7 @@
         </div>
 
         <div class="d-flex justify-content-end">
-          <button ejs-button class="btn custom-btn platform-action-forward" (click)="closeSendSummary()" iconCss="bi bi-check2-circle">
+          <button ejs-button class="btn custom-btn" (click)="closeSendSummary()">
             Done
           </button>
         </div>
@@ -1076,7 +1052,7 @@
 }
 
 @if (showCreditTopupDialog()) {
-  <ejs-dialog cssClass="platform-dialog-accent-header"
+  <ejs-dialog
     header="SMS Credits"
     [visible]="true"
     [isModal]="true"

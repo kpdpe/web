@@ -1,23 +1,16 @@
-import { dateValue } from '../forms/value-conversion';
 import { FormBuilder, Validators } from '@angular/forms';
 
 /** Preserve module validation while sharing the editor's controls and defaults. */
-export function createPromoCodeForm(
-  builder: FormBuilder,
-  requireSelectionAndStart = false,
-  activateByDefault = true,
-  initialType = '% Discount',
-  initialRange: number | null = 1,
-) {
+export function createPromoCodeForm(builder: FormBuilder, requireSelectionAndStart = false) {
   return builder.nonNullable.group({
     applicableItems: [[] as string[], requireSelectionAndStart ? Validators.required : []],
     description: ['', Validators.required],
     start_date: [null as Date | null, requireSelectionAndStart ? Validators.required : []],
     end_date: [null as Date | null],
-    activate_code: [activateByDefault],
+    activate_code: [true],
     promocode: ['', Validators.required],
-    type: [initialType, Validators.required],
-    type_value: [initialRange, [Validators.required, Validators.min(0)]],
+    type: ['% Discount', Validators.required],
+    type_value: [1, [Validators.required, Validators.min(0)]],
   });
 }
 
@@ -40,8 +33,8 @@ export function promoCodeRequest(
         }
       : {}),
     description: value.description,
-    start_date: dateValue(value.start_date),
-    end_date: dateValue(value.end_date),
+    start_date: value.start_date,
+    end_date: value.end_date,
     activate_code: value.activate_code,
     status_state: value.activate_code ? 'active' : 'inactive',
     promocode: value.promocode,

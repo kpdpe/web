@@ -26,7 +26,7 @@
               },
               {
                 "glob": "material.css",
-                "input": "node_modules/@syncfusion/ej2-richtexteditor/styles/rich-text-editor",
+                "input": "node_modules/@syncfusion/ej2-richtexteditor/styles",
                 "output": "assets/vendor/syncfusion/richtexteditor"
               }
             ],
@@ -129,8 +129,7 @@
               "buildTarget": "NewWeb:build:production"
             },
             "development": {
-              "buildTarget": "NewWeb:build:development",
-              "proxyConfig": "proxy.dev.cjs"
+              "buildTarget": "NewWeb:build:development"
             }
           },
           "defaultConfiguration": "development"
