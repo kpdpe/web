@@ -114,7 +114,7 @@ export class EventEditPage implements OnInit {
   readonly saving = signal(false);
   readonly previewUrl = signal('');
   eventId = '';
-  // New events cannot start or end in the past (GIVE-3092).
+  // Event dates cannot be in the past, on add or edit (GIVE-3092).
   readonly today = (() => { const now = new Date(); now.setHours(0, 0, 0, 0); return now; })();
   eventType: any = 'ticket';
   readonly weekDays = [
@@ -352,7 +352,7 @@ export class EventEditPage implements OnInit {
         };
         const start = eventDateTime(value.event_start_date, value.event_start_time);
         const end = eventDateTime(value.event_end_date, value.event_end_time);
-        if (!this.eventId) {
+        {
           const startDay = value.event_start_date ? new Date(value.event_start_date) : null;
           const endDay = value.event_end_date ? new Date(value.event_end_date) : null;
           startDay?.setHours(0, 0, 0, 0);

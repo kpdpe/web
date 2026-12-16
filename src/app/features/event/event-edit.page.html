@@ -230,7 +230,7 @@
                               <label class="form-lable-update">Start Date</label>
                               <ejs-datepicker
                                 formControlName="event_start_date"
-                                [min]="eventId ? null : today"
+                                [min]="today"
                                 [strictMode]="true"
                                 placeholder="Select Start Date"
                                 [ngClass]="{ 'is-invalid': showFieldError('event_start_date') }"
@@ -255,7 +255,7 @@
                               <label class="form-lable-update">End Date</label>
                               <ejs-datepicker
                                 formControlName="event_end_date"
-                                [min]="eventId ? null : today"
+                                [min]="today"
                                 [strictMode]="true"
                                 placeholder="Select End Date"
                                 [ngClass]="{ 'is-invalid': showFieldError('event_end_date') }"
