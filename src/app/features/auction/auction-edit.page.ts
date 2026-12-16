@@ -74,6 +74,8 @@ export class AuctionEditPage implements OnInit {
   readonly saving = signal(false);
   readonly previewUrl = signal('');
   auctionId = '';
+  // Auction dates cannot be in the past, on add or edit (GIVE-3093).
+  readonly today = (() => { const now = new Date(); now.setHours(0, 0, 0, 0); return now; })();
   private generatedImageUri = '';
   private base64Image = '';
   private deleteImage = false;
@@ -162,6 +164,18 @@ export class AuctionEditPage implements OnInit {
   }
 
   saveAuction(): void {
+    const { event_datetime, drawing_datetime } = this.auctionForm.getRawValue();
+    const isPastDay = (value: Date | null) => {
+      if (!value) return false;
+      const day = new Date(value);
+      day.setHours(0, 0, 0, 0);
+      return day < this.today;
+    };
+    if (isPastDay(event_datetime) || isPastDay(drawing_datetime)) {
+      this.auctionForm.markAllAsTouched();
+      this.setStatus('error', 'Auction date and draw date cannot be in the past. Choose a current or future date.');
+      return;
+    }
     if (this.auctionForm.invalid) {
       this.auctionForm.markAllAsTouched();
       this.setStatus('error', 'Please complete all required fields.');
