@@ -151,6 +151,8 @@ export class ClassEditPage implements OnInit {
     'Saturday',
   ];
   classId = '';
+  // Class dates cannot be in the past, on add or edit.
+  readonly today = (() => { const now = new Date(); now.setHours(0, 0, 0, 0); return now; })();
   private loadedClass: Partial<ClassRecord> = {};
   private generatedImageUri = '';
   private uploadedImage = '';
@@ -242,6 +244,18 @@ export class ClassEditPage implements OnInit {
   saveClass(): void {
     const requestSession = this.sessions.session();
     if (this.saving()) return;
+    const rawDates = this.classForm.getRawValue();
+    const isPastDay = (value: Date | null) => {
+      if (!value) return false;
+      const day = new Date(value);
+      day.setHours(0, 0, 0, 0);
+      return day < this.today;
+    };
+    if (isPastDay(rawDates.start_date) || isPastDay(rawDates.class_end_date) || isPastDay(rawDates.recurring_end_datetime)) {
+      this.classForm.markAllAsTouched();
+      this.setStatus('Class start, end and recurring end dates cannot be in the past. Choose a current or future date.', 'error');
+      return;
+    }
     if (this.classForm.invalid) {
       this.classForm.markAllAsTouched();
       this.setStatus('Complete the required class fields before saving.', 'error');
