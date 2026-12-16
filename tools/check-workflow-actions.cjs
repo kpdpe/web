@@ -32,6 +32,14 @@ function inspect(directory) {
 }
 
 inspect(path.join(root, 'src/app'));
+// The progress component owns the heading even when the step navigation is hidden.
+for (const page of ['crm/crm-edit', 'operations/marketing-emails']) {
+  const source = fs.readFileSync(path.join(root, 'src/app/features', page + '.page.html'), 'utf8');
+  if ((source.match(/<app-email-workflow-progress\b/g) || []).length !== 1 ||
+      /\bemail-workflow-header\b|Review your message before sending it to your audience|<h[1-6]\b[^>]*>[^<]*Review &(?:amp;)? send/i.test(source)) {
+    errors.push(page + ': use one shared email workflow heading and no page-level copy');
+  }
+}
 for (const relative of ['src/app/shared/ui/confirm-action.ts', 'src/app/features/my-account/my-account.page.ts']) {
   const source = fs.readFileSync(path.join(root, relative), 'utf8');
   for (const match of source.matchAll(/cancelButton:\s*\{([\s\S]*?)click:/g)) {

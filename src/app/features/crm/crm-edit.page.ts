@@ -14,6 +14,7 @@ import { FeaturedResourceConfiguration, restoreFeaturedConfiguration, applyFeatu
 import { organizationScheduleError } from '../../shared/ui/organization-schedule';
 import { EmailAiAssistantComponent, EmailProposalApplication } from '../../shared/email-builder/email-ai-assistant.component';
 import { EmailTemplateLibraryComponent } from '../../shared/email-builder/email-template-library.component';
+import { ImportedEmailEditorComponent } from '../../shared/email-builder/imported-email-editor.component';
 import { EmailHtmlImportComponent, AcceptedEmailImport } from '../../shared/email-builder/email-html-import.component';
 import { assertApiSuccess, isApiRejection } from '../../core/api/api-response';
 import { OperationsAccessService } from '../../core/auth/operations-access.service';
@@ -116,7 +117,7 @@ interface CrmEditMenuItem {
   imports: [EmailContentPreviewComponent, EmailFormatSelectorComponent, EmailRecipientPanelComponent, EmailMessageDetailsComponent, EmailReviewSummaryComponent, EmailWorkflowActionsComponent, EmailStartingPointsComponent, EmailWorkflowProgressComponent, CrmFieldErrorDirective, EmailFundraiserSummaryComponent, EmailAiAssistantComponent,
     EmailPreviewPipe, EmailTemplateLibraryComponent,
     RichTextThemeDirective,
-    EmailBuilderComponent, EmailHtmlImportComponent,
+    EmailBuilderComponent, EmailHtmlImportComponent, ImportedEmailEditorComponent,
     CrmTemplateActionFieldsComponent,
     DecimalPipe,
     CrmFeedbackComponent,
@@ -574,19 +575,36 @@ export class CrmEditPage implements OnInit {
   readonly sendHtmlImportOpen = signal(false);
   readonly saveTemplateFieldsOpen = signal(false);
   readonly sendUsesDesignedEditor = computed(() => !!this.sendDocument() || !!this.sendTemplate()?.['import_source']);
+  readonly canStartSendImport = computed(() => {
+    const capabilities = this.sendDraftCapabilities();
+    return this.sendCreationChoice() === 'template' && this.choosingSendTemplate()
+      && !this.sendTemplate() && !this.sendDraftId() && this.builderEnabled()
+      && capabilities.includes('html-import') && capabilities.includes('blank') && capabilities.includes('blank-designed');
+  });
+
   openSendHtmlImport(): void {
-    if (this.composeBusy() || this.savingSendDraft() || !this.sendUsesDesignedEditor() || !this.sendDraftCapabilities().includes('html-import')) return;
+    if (this.composeBusy() || this.savingSendDraft() || !this.sendDraftCapabilities().includes('html-import')) return;
+    if (!this.sendUsesDesignedEditor() && !this.canStartSendImport()) return;
     this.sendHtmlImportOpen.set(true);
   }
   readonly acceptSendHtmlImport = async (value: AcceptedEmailImport): Promise<boolean> => {
-    if (this.composeBusy() || this.savingSendDraft() || !this.sendUsesDesignedEditor()) return false;
+    if (this.composeBusy() || this.savingSendDraft()) return false;
+    // Wait for acceptance before allocating the designed draft required by import-html.
+    const starting = this.canStartSendImport();
+    if (starting) {
+      await this.createBlankSendEmail(false, 'designed');
+      if (this.composeError() || !this.sendDraftId() || !this.sendDocument()) {
+        throw new Error(this.composeError() || 'Unable to start the designed email. Please retry.');
+      }
+    }
+    if (!this.sendUsesDesignedEditor()) return false;
     this.composeBusy.set(true);
     try {
-      if ((this.sendContent.controls.message.value.trim() || this.sendDocument()?.blocks.length) && !await confirmAction(
+      if (!starting && (this.sendContent.controls.message.value.trim() || this.sendDocument()?.blocks.length) && !await confirmAction(
         'Importing this design will replace the current email content. Your other email settings will be preserved.',
         { title: 'Replace existing email content?', confirm: 'Replace Content', cssClass: 'platform-dialog-accent-header' })) return false;
-      if (!await this.saveSendDraft({ background: true })) throw new Error(this.composeError() || 'Save your draft before importing.');
-      const result = await this.composeRequest({ action: 'import-html', draft_id: this.sendDraftId(), revision: this.sendDraftRevision, session_id: value.sessionId });
+      if (!starting && !await this.saveSendDraft({ background: true })) throw new Error(this.composeError() || 'Save your draft before importing.');
+      const result = await this.composeRequest({ action: 'import-html', draft_id: this.sendDraftId(), revision: this.sendDraftRevision, session_id: value.sessionId, category: value.category });
       const template = result['template'] as Record<string, unknown>;
       if (!template || !result['revision']) throw new Error('The import result was incomplete. Reopen the draft to check its saved content.');
       this.sendDraftRevision = stringValue(result['revision']);
@@ -616,7 +634,7 @@ export class CrmEditPage implements OnInit {
   }
   importPreviewAssets: Record<string, string> = {};
   private importSessionId = '';
-  private withImportPreviewAssets(html: string): string {
+  protected withImportPreviewAssets(html: string): string {
     for (const [placeholder, dataUrl] of Object.entries(this.importPreviewAssets)) html = html.replaceAll(placeholder, dataUrl);
     return html;
   }
@@ -1804,6 +1822,17 @@ export class CrmEditPage implements OnInit {
     return true;
   }
 
+  deliveryAudienceReady(): boolean {
+    if (this.emailMode() === 2) return true;
+    const { email_group_type, email_contact_ids, contact_group_ids } = this.form.controls;
+    const type = email_group_type.value;
+    const selected = type === 'all' || (type === 'individual'
+      ? !!email_contact_ids.value?.length
+      : type === 'managed' && !!contact_group_ids.value?.length);
+    return selected && !this.emailAudienceLoading() && !this.emailAudienceError()
+      && (this.emailAudienceSummary()?.eligible ?? 0) > 0;
+  }
+
   private saveEmailWorkflow(): void {
     if (!this.deliveryTemplateId || this.sendStep() !== 'review' || this.saving()) return;
     const organizationId = this.organizationId();
@@ -1819,16 +1848,7 @@ export class CrmEditPage implements OnInit {
       );
       return;
     }
-    if (
-      this.emailMode() !== 2 &&
-      (this.emailAudienceLoading() || !!this.emailAudienceError() || !this.emailAudienceSummary() || this.emailAudienceSummary()!.eligible === 0)
-    ) {
-      this.setStatus(
-        'error',
-        'Wait for the recipient estimate and select an audience with eligible contacts.',
-      );
-      return;
-    }
+    if (!this.deliveryAudienceReady()) return;
     const value = this.form.getRawValue();
     const sender = this.verifiedEmailSenders().find(
       (sender) => sender['id'] === value.from_email_address_id,
@@ -2680,6 +2700,7 @@ export class CrmEditPage implements OnInit {
   }
 
   readonly sendDraftPickerOpen = signal(false);
+  readonly draftLinkNotice = signal("");
   readonly sendDraftSearch = signal('');
   readonly filteredSendDrafts = computed(() => {
     const search = this.sendDraftSearch().trim().toLowerCase();
@@ -2750,7 +2771,7 @@ export class CrmEditPage implements OnInit {
         clearTimeout(this.sendAutosaveTimer);
         this.sendDraftId.set(''); this.sendDraftRevision = ''; this.sendTemplate.set(null); this.sendDocument.set(null);
         this.sendStep.set('setup'); this.selectedSendCreation.set(''); this.sendCreationChoice.set('choose');
-        void this.router.navigate([], { queryParams: { draft: null }, queryParamsHandling: 'merge', replaceUrl: true });
+        void this.router.navigate([], { queryParams: { draft: null, draftOrg: null }, queryParamsHandling: 'merge', replaceUrl: true });
       }
       this.pendingDeleteSendDraft.set(null); this.composeStatus.set('Draft deleted.');
     } catch (error) { this.deleteSendDraftError.set(errorMessage(error, 'Unable to delete this draft. Please try again.')); }
@@ -3040,7 +3061,7 @@ export class CrmEditPage implements OnInit {
   readonly simpleSendSections = computed(() => allEmailBlocks(this.sendDocument() || blankEmail())
     .filter(block => ['heading', 'text', 'button', 'image'].includes(block.type) && !block.callToAction));
   readonly sendFundraisingSections = computed(() => allEmailBlocks(this.sendDocument() || blankEmail())
-    .filter(block => !!EMAIL_RESOURCE_KINDS[block.type] && !block.callToAction));
+    .filter(block => !!EMAIL_RESOURCE_KINDS[block.type] && (!block.callToAction || block.resourceAction)));
   readonly sendSectionLabel = (type: EmailBlock['type']) => fundraiserSectionLabels[type] || emailBlockLabel(type);
   readonly featuredConfiguration = signal<FeaturedResourceConfiguration>({ featuredId: '', assignments: {} });
   readonly fundraiserCustomization = signal(false);
@@ -3209,7 +3230,7 @@ export class CrmEditPage implements OnInit {
     const document = structuredClone(this.sendDocument());
     if (!document) return;
     for (const block of allEmailBlocks(document)) {
-      if (!block.callToAction && this.sendResourceKind(block) === 'event') {
+      if ((!block.callToAction || block.resourceAction) && this.sendResourceKind(block) === 'event') {
         block.resourceType = 'event';
         block.resourceId = resourceId;
       }
@@ -3226,7 +3247,7 @@ export class CrmEditPage implements OnInit {
     const document = structuredClone(this.sendDocument());
     if (!document) return;
     const block = allEmailBlocks(document).find(item => item.id === id);
-    if (!block || block.callToAction) return;
+    if (!block || (block.callToAction && !block.resourceAction)) return;
     const kind = this.sendResourceKind(block);
     if (!kind || !this.emailResources().some(resource => resource.id === resourceId && resource.kind === kind)) return;
     if (kind === 'campaign') this.featuredConfiguration.update(config => ({ ...config, assignments: { ...config.assignments, [id]: 'override' }, acknowledgedMismatch: '' }));
@@ -3316,7 +3337,7 @@ export class CrmEditPage implements OnInit {
       this.sendDraftCursor.set(stringValue(listing['next_cursor']));
       this.sendDrafts.set(Array.isArray(listing['drafts']) ? listing['drafts'] : []);
       const id = this.route.snapshot.queryParamMap.get('draft');
-      if (id) await this.openSendDraft(id);
+      if (id) await this.openSendDraft(id, true);
     } catch { this.composeError.set('Unable to load email drafts. Retry before saving or continuing.'); }
     finally { this.composeBusy.set(false); }
     const templateId = this.route.snapshot.queryParamMap.get('template');
@@ -3362,7 +3383,7 @@ export class CrmEditPage implements OnInit {
       this.sendStep.set('customize');
       this.form.markAsDirty();
       if (this.sendDraftId())
-        await this.router.navigate([], { relativeTo: this.route, queryParams: { draft: this.sendDraftId(), template: null }, queryParamsHandling: 'merge', replaceUrl: true });
+        await this.router.navigate([], { relativeTo: this.route, queryParams: { draftOrg: this.organizationId(), draft: this.sendDraftId(), template: null }, queryParamsHandling: 'merge', replaceUrl: true });
     } catch (error) { this.composeError.set(errorMessage(error, 'Unable to load this template. Your current email is retained.')); }
     finally { this.composeBusy.set(false); }
   }
@@ -3502,17 +3523,35 @@ export class CrmEditPage implements OnInit {
       // Background persistence must not navigate: router scrolling can move the
       // viewport and disrupt the active editor. Creation/opening owns the draft URL.
       if (!options.background && this.route.snapshot.queryParamMap.get('draft') !== this.sendDraftId()) {
-        await this.router.navigate([], { relativeTo: this.route, queryParams: { draft: this.sendDraftId() }, queryParamsHandling: 'merge', replaceUrl: true });
+        await this.router.navigate([], { relativeTo: this.route, queryParams: { draftOrg: this.organizationId(), draft: this.sendDraftId() }, queryParamsHandling: 'merge', replaceUrl: true });
       }
       return unchanged;
     } catch (error) { this.composeError.set(errorMessage(error, 'Unable to save the draft. Your changes remain on this page.')); this.composeStatus.set('Unable to save'); return false; }
     finally { this.savingSendDraft.set(false); }
   }
-  async openSendDraft(id: string): Promise<void> {
+  private async dismissUnavailableDraftLink(): Promise<void> {
+    await this.router.navigate([], { relativeTo: this.route, queryParams: { draft: null, draftOrg: null }, queryParamsHandling: 'merge', replaceUrl: true });
+    this.draftLinkNotice.set('This draft is unavailable in the current organization. Check your organization or choose another draft.');
+    this.sendDraftPickerOpen.set(!!this.sendDrafts().length || !!this.sendDraftCursor());
+  }
+  async openSendDraft(id: string, fromLink = false): Promise<void> {
     if ((this.form.dirty || this.sendContent.dirty) && !await confirmAction('Open another draft and discard unsaved changes?', { cssClass: 'platform-dialog-accent-header' })) return;
     this.composeBusy.set(true); this.composeError.set('');
     try {
-      const result = await this.composeRequest({ action: 'read', draft_id: id });
+      this.draftLinkNotice.set('');
+      const linkOrg = fromLink && this.route.snapshot.queryParamMap.get('draftOrg');
+      if (linkOrg && linkOrg !== this.organizationId()) return await this.dismissUnavailableDraftLink();
+      // Older links have no organization hint. The API remains authoritative,
+      // including for shared drafts outside the first page of personal drafts.
+      let result: Record<string, unknown>;
+      try {
+        result = await this.composeRequest({ action: 'read', draft_id: id });
+      } catch (error) {
+        if (fromLink && (error as { status?: number })?.status === 400 &&
+            this.organizationId() === this.emailOrganizationId && this.route.snapshot.queryParamMap.get('draft') === id)
+          return await this.dismissUnavailableDraftLink();
+        throw error;
+      }
       if (result['lifecycle_status'] && result['lifecycle_status'] !== 'draft') {
         this.composeError.set('This email has already been submitted. Open Email Communications to review its status or create a new copy.');
         return;
@@ -3540,7 +3579,7 @@ export class CrmEditPage implements OnInit {
       this.choosingSendTemplate.set(false);
       this.sendPreview.set('');
       this.sendAiUndo.set(null);
-      await this.router.navigate([], { relativeTo: this.route, queryParams: { draft: id, template: null }, queryParamsHandling: 'merge', replaceUrl: true });
+      await this.router.navigate([], { relativeTo: this.route, queryParams: { draftOrg: this.organizationId(), draft: id, template: null }, queryParamsHandling: 'merge', replaceUrl: true });
       this.form.markAsPristine(); this.sendContent.markAsPristine(); this.sendLastSavedPayload = JSON.stringify(this.sendDraftPayload()); this.composeStatus.set('Draft restored');
     } catch (error) { this.composeError.set(errorMessage(error, 'Unable to reopen this draft.')); }
     finally { this.composeBusy.set(false); }
@@ -3573,7 +3612,7 @@ export class CrmEditPage implements OnInit {
       ? validateEmail(this.sendDocument()!)
       : null;
     if (documentError) {
-      const unfinished = allEmailBlocks(this.sendDocument()!).find(block => !block.callToAction && EMAIL_RESOURCE_KINDS[block.type] &&
+      const unfinished = allEmailBlocks(this.sendDocument()!).find(block => (!block.callToAction || block.resourceAction) && EMAIL_RESOURCE_KINDS[block.type] &&
         (block.resourceType !== EMAIL_RESOURCE_KINDS[block.type] || !/^[a-zA-Z0-9_-]{1,128}$/.test(block.resourceId || '')));
       if (unfinished) {
         this.sendEmailBuilder?.select(unfinished.id);
@@ -3646,6 +3685,7 @@ export class CrmEditPage implements OnInit {
     if (!this.validateSelectedSendTriggers()) return;
     const scheduleError = this.scheduleValidationError();
     if (scheduleError) { this.composeError.set(scheduleError); return; }
+    if (!this.deliveryAudienceReady()) return;
     const confirmedPayload = JSON.stringify(this.sendDraftPayload());
     const detail = this.emailMode() === 2 ? 'Activate the selected events using this email? Activation will not send an immediate bulk email.'
       : this.emailMode() === 1 ? `Your email will begin sending on ${this.sendScheduleLabel()}. Currently eligible recipients: ${this.emailAudienceSummary()?.eligible ?? 'not checked'}.`

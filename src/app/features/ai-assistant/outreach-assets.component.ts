@@ -1,10 +1,11 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { CrmOutreachService } from '../crm/crm-outreach.service';
-import { arrayFromApi } from '../crm/crm.service';
+import { CrmService, arrayFromApi } from '../crm/crm.service';
 import { instagramImageUrlError } from '../crm/social-post.model';
 import { DropDownListModule } from '@syncfusion/ej2-angular-dropdowns';
 import { appEnvironment, emailBuilderEnabledForOrganization } from '../../core/config/app-environment';
 import { EmailBuilderComponent } from '../../shared/email-builder/email-builder.component';
-import { EmailDocument, EmailResourceOption, validateEmail } from '../../shared/email-builder/email-document';
+import { allEmailBlocks, EmailDocument, EmailResourceOption, validateEmail } from '../../shared/email-builder/email-document';
 import { EmailResourceCatalogService } from '../../shared/email-builder/email-resource-catalog.service';
 import { canConvertPlainEmail, plainEmailDocument, journeyEmailSavePayload } from '../../shared/email-builder/email-journey-draft';
 import { firstValueFrom } from 'rxjs';
@@ -44,6 +45,8 @@ type Item = Record<string, any> & {
   editor_json?: any;
   editor_revision?: any;
   editor_pending?: any;
+  editor_staged?: boolean;
+  localPreview?: string;
   editor_converted_plain_text?: any;
   approved?: any;
   title?: any;
@@ -63,6 +66,7 @@ type Item = Record<string, any> & {
 @Component({
   selector: 'app-outreach-assets',
   imports: [
+    NgTemplateOutlet,
     EmailBuilderComponent,
     EmailPreviewPipe,
     DropDownListModule,
@@ -192,17 +196,6 @@ export class OutreachAssetsComponent implements OnChanges {
     const session = this.sessions.session();
     return !!session && emailBuilderEnabledForOrganization(organizationIdFor(session));
   }
-  get canConvertEmail(): boolean { return this.editValue.key === 'emails' && !this.editing?.editor_json && canConvertPlainEmail(this.editValue.content); }
-  async startVisualEmail(): Promise<void> {
-    if (!this.editorEnabled || this.busy || this.locked || !this.canConvertEmail) return;
-    const editing = this.editing;
-    if (!await confirmAction('Convert this plain-text email to editable blocks? The original body will be retained.')) return;
-    if (this.destroy.destroyed || !editing || this.editing !== editing || this.busy || this.locked || !this.editorEnabled) return;
-    this.editDocument = plainEmailDocument(this.editValue.content);
-    this.convertedPlainText = true;
-    // Notify zoneless Angular after the imperative confirmation callback.
-    this.changeDetector?.markForCheck();
-  }
   async loadEditorResources(kind: string): Promise<void> {
     const session = this.sessions.session(); if (!session) return;
     const organization = organizationIdFor(session); const key = organization + ':' + kind;
@@ -217,19 +210,47 @@ export class OutreachAssetsComponent implements OnChanges {
     } catch { this.editorResourcesError = 'Resources could not be loaded. Select the block again to retry.'; }
     finally { this.resourceRequests.delete(key); this.editorResourcesLoading = this.resourceRequests.size > 0; }
   }
+  actionOptions: readonly Record<string, unknown>[] = [];
+  actionOptionsError = '';
+  get canTrackActions(): boolean {
+    const session = this.sessions.session();
+    return !!session && session.subscriptionInfo?.['subscription'] !== 'free';
+  }
+  private loadActions(): void {
+    const session = this.sessions.session();
+    this.actionOptions = [];
+    this.actionOptionsError = '';
+    if (!session || !this.canTrackActions) return;
+    const organization = organizationIdFor(session);
+    this.injector.get(CrmService).getEmailTemplateActions(organization)
+      .pipe(takeUntilDestroyed(this.destroy)).subscribe({
+        next: response => {
+          const current = this.sessions.session();
+          if (current && organizationIdFor(current) === organization)
+            this.actionOptions = arrayFromApi<Record<string, unknown>>(response, 'actions');
+          this.changeDetector?.markForCheck();
+        },
+        error: () => {
+          this.actionOptionsError = 'Unable to load trackable actions. Reopen the email to retry.';
+          this.changeDetector?.markForCheck();
+        },
+      });
+  }
   private saveEditorDraft(): void {
     if (!this.editing || !this.editDocument || !this.editorEnabled) return;
-    const action = (this.working.actions || []).find((item: Item) => item.action_type === 'edit_outreach_assets');
-    if (!action) { this.editError = 'Reopen the latest outreach review to save this draft.'; return; }
     try {
       const payload = journeyEmailSavePayload(this.editing, this.editValue, this.editDocument, this.convertedPlainText);
-      // Retain a recovery copy without claiming a successful server save or advancing revision.
-      Object.assign(this.editing, { editor_json: payload['editor_json'], subject: payload['subject'], editor_pending: true,
-        editor_converted_plain_text: this.convertedPlainText, week_number: payload['week_number'] });
-      this.task(this.editing).day_number = payload['day_number'];
+      const timing = { week_number: payload['week_number'], day_number: payload['day_number'] };
+      Object.assign(this.editing, timing, {
+        editor_json: payload['editor_json'], subject: payload['subject'], editor_staged: true,
+        editor_revision: payload['editor_revision'], editor_converted_plain_text: this.convertedPlainText,
+        localPreview: allEmailBlocks(this.editDocument).map(block =>
+          block.callToAction?.action_label || block.text || block.alt).filter(Boolean).join('\n'),
+      });
+      delete this.editing.editor_pending;
+      Object.assign(this.task(this.editing), timing);
       this.persist();
-      this.editing = null;
-      this.schedule.emit({ ...action, label: 'Save email draft', payload: { ...action.payload, ...payload } });
+      this.cancelEdit();
     } catch (error) { this.editError = error instanceof Error ? error.message : 'Unable to prepare the email draft.'; }
   }
   imageFailed = false;
@@ -458,6 +479,11 @@ export class OutreachAssetsComponent implements OnChanges {
       week_number: item.week_number || this.task(item).week_number || 1,
       day_number: this.task(item).day_number || item.day_number || 1,
     };
+    if (key === 'emails' && !item.editor_json && this.editorEnabled && canConvertPlainEmail(this.editValue.content)) {
+      this.editDocument = plainEmailDocument(this.editValue.content);
+      this.convertedPlainText = true;
+    }
+    if (this.editDocument && this.editorEnabled) this.loadActions();
     if (key === 'social_posts') void this.loadSocialConnections();
   }
   cancelEdit(): void {
@@ -509,9 +535,16 @@ export class OutreachAssetsComponent implements OnChanges {
     this.editing = null;
     this.persist();
   }
+  get incompletePost(): Item | undefined {
+    return this.items('social_posts').find(post => this.selected(post) && !!this.socialValidation(post));
+  }
+  canAddAction(document: EmailDocument): boolean {
+    const blocks = allEmailBlocks(document);
+    return blocks.length < 100 && blocks.filter(block => block.callToAction).length < 3;
+  }
   get validation(): string {
     if (this.items('emails').some(item => this.selected(item) && item.editor_pending))
-      return 'Wait for the email draft to finish saving, then reopen the Journey before scheduling.';
+      return 'Reopen and save the pending email locally before approval.';
     for (const post of this.items('social_posts').filter(item => this.selected(item))) {
       const error = this.socialValidation(post);
       if (error) return error;
@@ -538,9 +571,10 @@ export class OutreachAssetsComponent implements OnChanges {
     const selected = (key: string) =>
       this.items(key)
         .filter((i) => this.selected(i))
-        .map((i) => ({
+        .map(({ localPreview, ...i }) => ({
           ...this.task(i),
           ...i,
+          ...(i.editor_staged ? { convert_plain_text: !!i.editor_converted_plain_text } : {}),
           day_number: this.task(i).day_number,
           approved: true,
           task_type: key === 'emails' ? 'send_email' : key === 'sms_messages' ? 'send_sms' : 'social_post',

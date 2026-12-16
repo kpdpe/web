@@ -31,6 +31,13 @@ export class EmailTemplateLibraryComponent implements OnChanges, OnDestroy {
   @Input() initialTab = '';
   @Input() unifiedLibrary = true;
   @Input() selectionMode = false;
+  @Input() canImportHtml = false;
+  @Output() importHtml = new EventEmitter<void>();
+
+  get showHtmlImport(): boolean {
+    return this.selectionMode && this.canImportHtml && this.templateTab === 'Designed Templates';
+  }
+
   @Input() selectedTemplateId = '';
   @Output() templateSelected = new EventEmitter<TemplateRow>();
   category = '';

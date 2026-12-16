@@ -540,7 +540,7 @@ export class CrmManagementPage implements OnInit, OnDestroy {
       const newId = stringValue(result['draft_id']);
       if (!newId) throw new Error('The new draft could not be confirmed. Retry this action.');
       this.draftCopyKeys.delete(id);
-      await this.router.navigate([this.crmPath('/crm/email/create')], { queryParams: { draft: newId } });
+      await this.router.navigate([this.crmPath('/crm/email/create')], { queryParams: { draftOrg: this.organizationId(), draft: newId } });
     } catch (error) { this.setStatus('error', errorMessage(error, 'Unable to duplicate this draft. Please retry.')); }
     finally { this.draftActionBusy.set(false); }
   }
@@ -945,7 +945,7 @@ export class CrmManagementPage implements OnInit, OnDestroy {
   editRecord(row: Record<string, unknown>): void {
     if (!this.canEditRecord(row)) return;
     if (this.activeTab() === 'emailMarketing' && (this.emailMarketingView() === 'drafts' || (this.catalogMode() && row['status_state'] === 'draft'))) {
-      void this.router.navigate([this.crmPath('/crm/email/create')], { queryParams: { draft: row['draft_id'] } });
+      void this.router.navigate([this.crmPath('/crm/email/create')], { queryParams: { draftOrg: this.organizationId(), draft: row['draft_id'] } });
       return;
     }
     const route = this.editRoute(row);

@@ -14,7 +14,7 @@
 @if (sendDraftPickerOpen()) {
   <ejs-dialog cssClass="email-draft-picker-dialog platform-dialog-accent-header" header="Your email drafts" [visible]="true" [isModal]="true" [showCloseIcon]="true" [closeOnEscape]="true" (close)="sendDraftPickerOpen.set(false)" width="680px">
     <ng-template #content>
-      <p>Continue working on an existing email.</p>
+      <p>{{ draftLinkNotice() || 'Continue working on an existing email.' }}</p>
       <ejs-textbox placeholder="Search loaded drafts…" [showClearButton]="true" (input)="sendDraftSearch.set($event.value || '')" [htmlAttributes]="{ 'aria-label': 'Search loaded drafts' }" />
       @for (draft of filteredSendDrafts(); track draft['draft_id']) {
         <section class="email-compose-draft-item platform-panel">
@@ -719,7 +719,9 @@
                           }
                         @if (importedHtml()) {
                           <label>Template category<ejs-dropdownlist [dataSource]="emailCategories" [value]="editorCategory()" (change)="editorCategory.set($event.value); form.markAsDirty()"></ejs-dropdownlist></label>
-                          <label>HTML source<ejs-textbox appCrmFieldError [multiline]="true" formControlName="body"></ejs-textbox></label>
+                          <app-imported-email-editor [html]="withImportPreviewAssets(form.controls.body.value || '')">
+                            <label>HTML source<ejs-textbox appCrmFieldError [multiline]="true" formControlName="body"></ejs-textbox></label>
+                          </app-imported-email-editor>
 
                           <p>The original import snapshot is retained. Saving updates this template's working HTML.</p>
                         } @else {
@@ -885,6 +887,7 @@
                     }
                     @if (sendStep() === 'setup') {
                       @if (sendCreationChoice() === 'choose') {
+                        @if (draftLinkNotice() && !sendDraftPickerOpen()) { <p role="status">{{ draftLinkNotice() }}</p> }
                         <app-email-starting-points [selected]="selectedSendCreation()" [disabled]="composeBusy()" [started]="!!sendTemplate()" [availableModes]="availableSendCreationModes" [draftCount]="sendDrafts().length" [hasMoreDrafts]="!!sendDraftCursor()" (selectedChange)="selectedSendCreation.set($event)" (draftsRequested)="sendDraftPickerOpen.set(true)" />
                       }
                       @if (!sendTemplate() && sendCreationChoice() === 'template') {
@@ -952,7 +955,10 @@
                         <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-arrow-clockwise" (click)="refreshSendTemplates()" [disabled]="composeBusy()">Refresh templates</button>
                       </div>
                       @if (choosingSendTemplate()) {
-                        <app-email-template-library [templates]="sendGalleryTemplates()" [organizationId]="organizationId()" [selectionMode]="true" [canManage]="false" [selectedTemplateId]="form.controls.email_template_id.value || ''" [loading]="sendTemplatesLoading() || composeBusy()" (templateSelected)="selectSendTemplate($event)" />
+                        <app-email-template-library [templates]="sendGalleryTemplates()" [organizationId]="organizationId()" [selectionMode]="true" [canManage]="false" [selectedTemplateId]="form.controls.email_template_id.value || ''"
+                          [loading]="sendTemplatesLoading() || composeBusy() || savingSendDraft()"
+                          [canImportHtml]="canStartSendImport()" (importHtml)="openSendHtmlImport()"
+                          (templateSelected)="selectSendTemplate($event)" />
                       } @else if (sendTemplate(); as selected) {
                         <section class="email-compose-selection" aria-label="Selected template">
                           <img class="email-compose-selected-thumbnail" src="/assets/images/email-template-layout.svg" alt="Email template layout" />
@@ -1215,8 +1221,10 @@
                           <app-email-builder #sendEmailBuilder [document]="document" [actionOptions]="templateActionOptions()" [actionOptionsError]="templateActionsError()" [canTrackActions]="canAddTrackableAction()" [disabled]="composeBusy()" [resources]="emailResources()" [resourcesLoading]="emailResourcesLoading()" (resourceTypeRequested)="loadEmailResources($event)" (documentChange)="updateSendDocument($event)" [subject]="form.controls.subject.value || ''" (subjectChange)="form.controls.subject.setValue($event); form.markAsDirty()" [templateName]="form.controls.name.value || ''" [mediaEnabled]="mediaEnabled()" />
                         }
                       } @else if (sendTemplate()?.['import_source']) {
-                        <label for="send-html-source">HTML source</label>
-                        <ejs-textbox appCrmFieldError id="send-html-source" [enabled]="!composeBusy()" [multiline]="true" [formControl]="sendContent.controls.message" />
+                        <app-imported-email-editor [html]="sendContent.controls.message.value || ''">
+                          <label for="send-html-source">HTML source</label>
+                          <ejs-textbox appCrmFieldError id="send-html-source" [enabled]="!composeBusy()" [multiline]="true" [formControl]="sendContent.controls.message" />
+                        </app-imported-email-editor>
                       } @else {
                         <label id="send-body-label">Email content</label>
                         <ejs-richtexteditor appCrmFieldError appRichTextTheme [formControl]="sendContent.controls.message" [height]="500" [toolbarSettings]="templateToolbar" [enableHtmlSanitizer]="true" [htmlAttributes]="{ 'aria-labelledby': 'send-body-label' }" />
@@ -1285,8 +1293,9 @@
                         </button>
                         <div id="email-test-content" [hidden]="!testEmailExpanded()">
                           <label for="send-test-recipient">Test recipient</label>
+                          <p>Tests go only to this address. No audience is required.</p>
                           <div class="email-test-controls">
-                            <ejs-textbox appCrmFieldError id="send-test-recipient" [formControl]="sendContent.controls.test_address" placeholder="name@example.org"
+                            <ejs-textbox appCrmFieldError id="send-test-recipient" (keydown.enter)="$event.preventDefault(); sendDraftTest()" [formControl]="sendContent.controls.test_address" placeholder="name@example.org"
                               [htmlAttributes]="{ 'aria-label': 'Test recipient', 'aria-describedby': 'email-test-validation', 'aria-invalid': ((sendContent.controls.test_address.dirty || sendContent.controls.test_address.touched) && !isTestRecipientValid()).toString(), 'inputmode': 'email' }" />
                             <button ejs-button type="button" class="platform-action-secondary" [iconCss]="testEmailSending() ? 'onboarding-progress-spinner' : 'bi bi-envelope-check'" [disabled]="composeBusy() || saving() || savingSendDraft() || testEmailSending() || !isTestRecipientValid()" (click)="sendDraftTest()" [attr.aria-busy]="testEmailSending()">{{ testEmailSending() ? 'Sending test email…' : testEmailFailed() ? 'Try again' : testEmailFeedback() ? 'Send another test' : 'Send test email' }}</button>
                           </div>
@@ -1402,7 +1411,7 @@
                       </div>
                     } @else {
                       <app-email-workflow-actions [submitForm]="true" [disabled]="composeBusy() || saving()" [saving]="savingSendDraft()"
-                        [saveDisabled]="!sendTemplate()" [nextDisabled]="!!recordLoading() || !!recordLoadError() || !sendTemplate() || (sendStep() === 'review' && !!triggerSaveConfirmation())"
+                        [saveDisabled]="!sendTemplate()" [nextDisabled]="!!recordLoading() || !!recordLoadError() || !sendTemplate() || (sendStep() === 'review' && (!!triggerSaveConfirmation() || (!sendReviewChanged() && !deliveryAudienceReady())))"
                         [nextIcon]="composeBusy() || saving() ? 'onboarding-progress-spinner' : sendStep() === 'review' ? emailMode() === 1 ? 'bi bi-calendar-event' : 'bi bi-send' : 'bi bi-arrow-right'"
                         [nextLabel]="composeBusy() || saving() ? sendOperationLabel() : sendStep() === 'customize' ? 'Continue to review' : sendStep() === 'recipients' || sendReviewChanged() ? deliveryReviewLabel() : triggerSaveConfirmation() ? 'Automation saved' : emailMode() === 1 ? 'Schedule email' : emailMode() === 2 ? 'Activate automation' : 'Send email'"
                         (previous)="backSendWorkflow()" (saveDraft)="saveSendDraft()" />

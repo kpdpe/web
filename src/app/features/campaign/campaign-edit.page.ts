@@ -63,7 +63,8 @@ import {
 import { PLATFORM_ICONS } from '../../shared/ui/platform-icons';
 import { organizationIdFor } from '../../core/auth/auth-session.service';
 import { AccountWorkspaceHeaderComponent } from '../../shared/layout/account-workspace-header.component';
-import { DatePickerModule } from '@syncfusion/ej2-angular-calendars';
+import { DatePickerComponent, DatePickerModule } from '@syncfusion/ej2-angular-calendars';
+import { organizationTimeZone } from '../event/event-time-zone';
 
 import { FilePickerComponent } from '../../shared/ui/file-picker.component';
 import { NgClass } from '@angular/common';
@@ -85,6 +86,7 @@ import {
   FormBuilder,
   ReactiveFormsModule,
   ValidationErrors,
+  ValidatorFn,
   Validators,
 } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -133,7 +135,7 @@ interface CampaignTab {
 
 @Component({
   selector: 'app-campaign-edit-page',
-  imports: [CampaignSupportBannerComponent, CampaignRecommendationCardComponent, DialogModule,CampaignPublishedComponent,
+  imports: [CampaignSupportBannerComponent, CampaignRecommendationCardComponent, DialogModule, CampaignPublishedComponent,
     DownloadFallbackComponent,
     DownloadsComponent,
     TeamsComponent,
@@ -297,9 +299,11 @@ export class CampaignEditPage implements OnInit {
       // upload/removal edits are rolled back with the other staged fields.
       const current = this.campaignForm.getRawValue();
       const preserveGeneratedImage = this.imageRevision === revision;
-      this.campaignForm.patchValue({ ...original, ...(preserveGeneratedImage ? {
-        image: current.image, image_uri: current.image_uri, delete_image: current.delete_image,
-      } : {}) });
+      this.campaignForm.patchValue({
+        ...original, ...(preserveGeneratedImage ? {
+          image: current.image, image_uri: current.image_uri, delete_image: current.delete_image,
+        } : {})
+      });
       if (!preserveGeneratedImage) { this.imageRevision++; this.imagePreview.set(preview); }
       this.generatedDonationTiers = tiers;
       this.generatedGivingModel = model;
@@ -334,8 +338,10 @@ export class CampaignEditPage implements OnInit {
     if (this.saving() || this.guidedDetailsEditing()) return;
     this.newGuidedTierFrequency = frequency;
     this.guidedTierIndex = tier ? Number(tier['source_index']) : null;
-    this.guidedTierForm.reset({ name: String(tier?.['name'] || tier?.['title'] || ''),
-      description: String(tier?.['description'] || ''), amount: tier ? Number(tier['amount']) : null });
+    this.guidedTierForm.reset({
+      name: String(tier?.['name'] || tier?.['title'] || ''),
+      description: String(tier?.['description'] || ''), amount: tier ? Number(tier['amount']) : null
+    });
     this.guidedTierEditing.set(true);
   }
   saveGuidedCampaignTier(): void {
@@ -346,7 +352,7 @@ export class CampaignEditPage implements OnInit {
       this.generatedDonationTiers = [...this.generatedDonationTiers, { ...value, frequency: this.newGuidedTierFrequency }];
       this.selectGivingModel(
         (this.newGuidedTierFrequency !== 'onetime' && this.givingModel === 'one_time') ||
-        (this.newGuidedTierFrequency === 'onetime' && this.givingModel === 'recurring') ? 'both' : this.givingModel,
+          (this.newGuidedTierFrequency === 'onetime' && this.givingModel === 'recurring') ? 'both' : this.givingModel,
       );
     } else {
       this.generatedDonationTiers = this.generatedDonationTiers.map((tier, index) => index !== this.guidedTierIndex ? tier : {
@@ -484,6 +490,21 @@ export class CampaignEditPage implements OnInit {
     pledge_future_donation: [true],
     sponsor: [true],
   });
+  readonly campaignTimeZone = signal('');
+  readonly campaignTimeZoneStatus = signal<'loading' | 'ready' | 'missing'>('loading');
+  private readonly startDateSelection = signal<Date | null>(null);
+  readonly campaignDateMinimum = computed(
+    () => organizationCalendarDate(this.campaignTimeZone()) ?? localCalendarToday(),
+  );
+  readonly campaignEndDateMinimum = computed(() => {
+    const min = this.campaignDateMinimum();
+    const start = this.startDateSelection();
+    if (start instanceof Date && !Number.isNaN(start.getTime())) {
+      const startDay = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+      if (startDay.getTime() > min.getTime()) return startDay;
+    }
+    return min;
+  });
   readonly sharedUpdateDate = (value: string | undefined) => this.formatDisplayDate(value);
   readonly updateForm = createUpdateForm(this.fb);
   readonly intakeIntervals = [
@@ -531,15 +552,26 @@ export class CampaignEditPage implements OnInit {
 
   ngOnInit(): void {
     if (this.supportContext?.creationChannel) this.setCampaignMode(true);
+    if (this.supportContext) {
+      this.setCampaignTimeZone(this.supportContext.value.organization.time_zone);
+    }
     const session = this.session();
     if (session) {
       (this.supportContext ? this.campaignService.getOrganizationEditorProfile(this.organizationId()) : this.accounts.getProfile(session)).pipe(takeUntilDestroyed(this.downloadDestroyRef)).subscribe({
         next: profile => {
           if (session !== this.session()) return;
+          if (!this.supportContext) {
+            this.setCampaignTimeZone(
+              organizationTimeZone(profile) ?? stringValue(profile['time_zone']),
+            );
+          }
           const types = Array.isArray(profile['types']) ? profile['types'] : [];
           this.religiousOrganization.set(isReligiousGivingContext(types.map(type => type?.['category_name'])));
         },
-        error: () => { /* Campaign context can still establish Pledge eligibility. */ },
+        error: () => {
+          if (!this.supportContext) this.setCampaignTimeZone('');
+          // Campaign context can still establish Pledge eligibility.
+        },
       });
     }
     this.syncTeamGoal();
@@ -560,6 +592,12 @@ export class CampaignEditPage implements OnInit {
     this.campaignForm.controls.has_target_timeframe.valueChanges.subscribe(() =>
       this.syncConditionalValidators(),
     );
+    this.campaignForm.controls.start_date.valueChanges
+      .pipe(takeUntilDestroyed(this.downloadDestroyRef))
+      .subscribe((value) => {
+        this.startDateSelection.set(value instanceof Date && !Number.isNaN(value.getTime()) ? value : null);
+        this.campaignForm.controls.end_date.updateValueAndValidity({ emitEvent: false });
+      });
     if (this.isEditMode()) {
       this.loadCampaign();
       this.loadTabData();
@@ -580,6 +618,32 @@ export class CampaignEditPage implements OnInit {
 
   showFieldError(controlName: keyof typeof this.campaignForm.controls): boolean {
     return showControlError(this.campaignForm.controls[controlName]);
+  }
+
+  campaignDateEnabled(): boolean {
+    return this.campaignTimeZoneStatus() !== 'missing';
+  }
+
+  openCampaignDatePicker(picker: DatePickerComponent): void {
+    if (this.campaignDateEnabled()) picker.show();
+  }
+
+  campaignDateError(controlName: 'start_date' | 'end_date'): string {
+    const control = this.campaignForm.controls[controlName];
+    if (!showControlError(control)) return '';
+    if (control.errors?.['required']) {
+      return controlName === 'start_date' ? 'Start Date is required' : 'End Date is required';
+    }
+    if (control.errors?.['organizationTimeZoneRequired']) {
+      return 'A valid organization time zone is required for campaign dates.';
+    }
+    if (control.errors?.['pastCampaignDate']) {
+      return 'Select today or a future date.';
+    }
+    if (control.errors?.['endBeforeStartDate']) {
+      return 'End Date must be on or after Start Date.';
+    }
+    return 'Enter a valid date.';
   }
 
   inputValue(event: Event): string {
@@ -658,11 +722,11 @@ export class CampaignEditPage implements OnInit {
               ) {
                 throw new Error(
                   stringValue(statusResponse['message'] || result?.['image_error']) ||
-                    'Campaign generation failed. Please retry.',
+                  'Campaign generation failed. Please retry.',
                 );
               }
               if (result && guidedDetailFields(result).length &&
-                  (result['status'] === 'needs_input' || result['recommendation_ready'] === false)) {
+                (result['status'] === 'needs_input' || result['recommendation_ready'] === false)) {
                 throw new GuidedDetailsRequired(result);
               }
               return result;
@@ -836,6 +900,22 @@ export class CampaignEditPage implements OnInit {
 
   saveCampaign(publish: boolean): void {
     if (this.saving()) return;
+    if (this.campaignForm.controls.has_target_timeframe.value) {
+      if (this.campaignTimeZoneStatus() !== 'ready') {
+        this.setStatus('error', 'Wait for a valid organization time zone before saving campaign dates.',);
+        return;
+      }
+      const startDate = this.campaignForm.controls.start_date;
+      const endDate = this.campaignForm.controls.end_date;
+      startDate.updateValueAndValidity({ emitEvent: false });
+      endDate.updateValueAndValidity({ emitEvent: false });
+      if (startDate.invalid || endDate.invalid) {
+        startDate.markAsTouched();
+        endDate.markAsTouched();
+        this.setStatus('error', 'Choose today or a future date for the campaign timeframe.');
+        return;
+      }
+    }
     if (publish && this.publishImagePending()) {
       this.setStatus('info', 'Wait for your campaign image to be displayed before publishing.');
       return;
@@ -862,10 +942,10 @@ export class CampaignEditPage implements OnInit {
     this.setStatus('info', publish ? 'Publishing campaign...' : 'Saving campaign...');
     const action = this.isEditMode()
       ? this.campaignService.updateCampaign(
-          session,
-          this.campaignId(),
-          this.toCampaignDetails(publish),
-        )
+        session,
+        this.campaignId(),
+        this.toCampaignDetails(publish),
+      )
       : this.campaignService.createCampaign(session, this.toCampaignDetails(publish));
     action.pipe(finalize(() => {
       this.saving.set(false);
@@ -1150,12 +1230,12 @@ export class CampaignEditPage implements OnInit {
     this.campaignDownloadNotice.set(
       closed
         ? 'This campaign is ' +
-            state +
-            '. You can download its materials, but donations are unavailable until the campaign is reopened.' +
-            downloadScope
+        state +
+        '. You can download its materials, but donations are unavailable until the campaign is reopened.' +
+        downloadScope
         : notOpen
           ? 'This campaign is not yet open. You can download its materials, but donations are unavailable until the campaign is opened.' +
-            downloadScope
+          downloadScope
           : '',
     );
     const savedGivingModel = campaign.giving_model;
@@ -1197,9 +1277,9 @@ export class CampaignEditPage implements OnInit {
   private applyAiRecommendation(response: Record<string, unknown>): void {
     const details = recordValue(
       response['recommended_values'] ??
-        response['campaign_details'] ??
-        response['campaign'] ??
-        response,
+      response['campaign_details'] ??
+      response['campaign'] ??
+      response,
     );
     if (!details) return;
     this.campaignForm.patchValue({
@@ -1247,7 +1327,7 @@ export class CampaignEditPage implements OnInit {
       this.setStatus(
         'error',
         stringValue(response['errorMessage'] || response['message']) ||
-          'The server did not confirm the saved campaign. Please reload before retrying.',
+        'The server did not confirm the saved campaign. Please reload before retrying.',
       );
       return;
     }
@@ -1362,14 +1442,26 @@ export class CampaignEditPage implements OnInit {
         : [],
     );
     startDate.setValidators(
-      this.campaignForm.controls.has_target_timeframe.value ? [Validators.required] : [],
+      this.campaignForm.controls.has_target_timeframe.value ? [Validators.required, notBeforeOrganizationTodayValidator(() => this.campaignTimeZone())] : [],
     );
     endDate.setValidators(
-      this.campaignForm.controls.has_target_timeframe.value ? [Validators.required] : [],
+      this.campaignForm.controls.has_target_timeframe.value ? [Validators.required, notBeforeOrganizationTodayValidator(() => this.campaignTimeZone()), notBeforeStartDateValidator(() => this.campaignForm.controls.start_date.value),] : [],
     );
     goalAmount.updateValueAndValidity({ emitEvent: false });
     startDate.updateValueAndValidity({ emitEvent: false });
     endDate.updateValueAndValidity({ emitEvent: false });
+  }
+
+  private setCampaignTimeZone(timeZone: string): void {
+    const validTimeZone = timeZone.trim();
+    if (organizationCalendarDate(validTimeZone)) {
+      this.campaignTimeZone.set(validTimeZone);
+      this.campaignTimeZoneStatus.set('ready');
+    } else {
+      this.campaignTimeZone.set('');
+      this.campaignTimeZoneStatus.set('missing');
+    }
+    this.syncConditionalValidators();
   }
 
   private setStatus(type: 'success' | 'info' | 'error', message: string): void {
@@ -1391,6 +1483,67 @@ function positiveNumberValidator(control: AbstractControl): ValidationErrors | n
   if (value === null || value === undefined || value === '') return null;
   const parsed = Number(value);
   return Number.isFinite(parsed) && parsed > 0 ? null : { positiveNumber: true };
+}
+
+export function organizationCalendarDate(timeZone: string, now: Date = new Date(),): Date | null {
+  if (!timeZone.trim() || Number.isNaN(now.getTime())) return null;
+
+  try {
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone,
+      year: 'numeric',
+      month: 'numeric',
+      day: 'numeric',
+    }).formatToParts(now);
+    const part = (type: Intl.DateTimeFormatPartTypes) =>
+      Number(parts.find((value) => value.type === type)?.value);
+    const year = part('year');
+    const month = part('month');
+    const day = part('day');
+    if (!year || !month || !day) return null;
+    return new Date(year, month - 1, day);
+  } catch {
+    return null;
+  }
+}
+
+export function localCalendarToday(now: Date = new Date()): Date {
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+}
+
+export function notBeforeStartDateValidator(startDate: () => Date | null,): ValidatorFn {
+  return (control: AbstractControl): ValidationErrors | null => {
+    const value: unknown = control.value;
+    const start = startDate();
+    if (
+      !(value instanceof Date) ||
+      Number.isNaN(value.getTime()) ||
+      !(start instanceof Date) ||
+      Number.isNaN(start.getTime())
+    ) {
+      return null;
+    }
+    const endDay = Date.UTC(value.getFullYear(), value.getMonth(), value.getDate());
+    const startDay = Date.UTC(start.getFullYear(), start.getMonth(), start.getDate());
+    return endDay < startDay ? { endBeforeStartDate: true } : null;
+  };
+}
+
+export function notBeforeOrganizationTodayValidator(timeZone: () => string,): ValidatorFn {
+  return (control: AbstractControl): ValidationErrors | null => {
+    const value: unknown = control.value;
+    if (value === null || value === undefined || value === '') return null;
+    if (!(value instanceof Date) || Number.isNaN(value.getTime())) {
+      return { invalidCampaignDate: true };
+    }
+
+    const today = organizationCalendarDate(timeZone());
+    if (!today) return { organizationTimeZoneRequired: true };
+
+    const selectedDay = Date.UTC(value.getFullYear(), value.getMonth(), value.getDate());
+    const todayValue = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+    return selectedDay < todayValue ? { pastCampaignDate: true } : null;
+  };
 }
 
 function defaultCallToActionButtons() {

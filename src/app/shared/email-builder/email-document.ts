@@ -12,6 +12,7 @@ export interface EmailResourceOption { id: string; name: string; kind: string; i
 export interface EmailColumn { width: number; blocks: EmailBlock[]; }
 export interface EmailBlock {
   callToAction?: EmailCallToAction;
+  resourceAction?: boolean;
   columns?: EmailColumn[];
   id: string;
   type: EmailBlockType;
@@ -119,7 +120,7 @@ export function validateEmail(document: EmailDocument, options: { allowUnboundRe
     if (block.destinationUrl && !safeEmailUrl(block.destinationUrl)) return 'Use a safe HTTPS image destination.';
     if (block.type === 'video' && !block.destinationUrl) return 'Video thumbnails need a destination URL.';
     const resourceKind = EMAIL_RESOURCE_KINDS[block.type];
-    if (!options.allowUnboundResources && resourceKind && !block.callToAction && (block.resourceType !== resourceKind || !/^[a-zA-Z0-9_-]{1,128}$/.test(block.resourceId || ''))) return 'Select a resource for this fundraising block.';
+    if (!options.allowUnboundResources && resourceKind && (!block.callToAction || block.resourceAction) && (block.resourceType !== resourceKind || !/^[a-zA-Z0-9_-]{1,128}$/.test(block.resourceId || ''))) return 'Select a resource for this fundraising block.';
     if ((block.font !== undefined && !EMAIL_FONTS.includes(block.font)) ||
       (block.weight !== undefined && ![400, 600, 700].includes(block.weight)) ||
       (block.lineHeight !== undefined && (!Number.isFinite(block.lineHeight) || block.lineHeight < 1 || block.lineHeight > 2.5)) ||
@@ -195,7 +196,7 @@ export class EmailDocumentHistory {
 export function emailActionHistoryPreview(html: string, section: unknown): string {
   const actions = section && typeof section === 'object' && 'actions' in section && Array.isArray(section.actions) ? section.actions : [];
   const escape = (value: unknown): string => String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
-  return html.replace(/\[EMAIL_ACTION_(\d+)\]/g, (_token, index: string) => {
+  return html.replace(/ href="\[EMAIL_ACTION_\d+\]"/g, '').replace(/\[EMAIL_ACTION_(\d+)\]/g, (_token, index: string) => {
     const action = actions[Number(index)];
     if (!action || typeof action !== 'object') return '<p>Call To Action is unavailable in this saved version.</p>';
     return '<div><strong>' + escape(action['name']) + '</strong><p>' + escape(action['description']) + '</p><span>' + escape(action['action_label']) + '</span></div>';

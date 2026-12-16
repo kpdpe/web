@@ -21,6 +21,21 @@ describe('email template library', () => {
     library.organizationId = 'org-a';
     library.unifiedLibrary = false; // Explicit legacy-mode coverage below.
   });
+  it('offers HTML import only in an enabled Designed Templates picker', () => {
+    library.unifiedLibrary = true;
+    library.selectionMode = true;
+    library.ngOnChanges();
+    expect(library.showHtmlImport).toBe(false);
+    library.canImportHtml = true;
+    expect(library.showHtmlImport).toBe(true);
+    library.selectTab('Classic Templates');
+    expect(library.showHtmlImport).toBe(false);
+    library.selectTab('My Templates');
+    expect(library.showHtmlImport).toBe(false);
+    library.selectTab('Designed Templates');
+    library.selectionMode = false;
+    expect(library.showHtmlImport).toBe(false);
+  });
   it('uses only the marketing adapter and refuses every CRM mutation', async () => {
     library.context = 'PLATFORM_MARKETING';
     library.organizationId = 'platform-marketing';

@@ -19,6 +19,14 @@ export class CrmTemplateActionFieldsComponent {
   @Input() disabled = false;
   readonly actionFields = { text: 'name', value: 'action_id' };
 
+  get urlReadOnly(): boolean {
+    if (this.disabled) return true;
+    const controls = this.action.controls;
+    if (!controls.trackable.value) return false;
+    const option = this.options.find(item => item['action_id'] === controls.action_id.value);
+    return option?.['name'] !== 'Custom';
+  }
+
   select(id: unknown): void {
     if (!this.disabled) selectTemplateAction(this.action, this.options, id);
   }

@@ -202,8 +202,26 @@ export class MarketingEmailsService {
     return this.post(operation, input);
   }
 
-  importHtml(command: object): Promise<Record<string, unknown>> {
-    return this.post('html_import', command);
+  async importHtml(command: object): Promise<Record<string, unknown>> {
+    const result = await this.post<Record<string, unknown>>('html_import', command);
+    if (typeof result['zip_html'] !== 'string') return result;
+    let html = result['zip_html'];
+    const uploads = result['uploads'] as { placeholder: string; name: string; image: string }[];
+    const assets: EmailMediaItem[] = [];
+    // Reuse the dedicated media route for access checks, deduplication and public delivery verification.
+    for (const asset of uploads) {
+      const item = await firstValueFrom(this.media.upload(asset.name, 'image/png', asset.image));
+      if (!validEmailMedia(item) || !item.url.startsWith('https://')) throw new Error('Unable to verify an imported image.');
+      html = html.replaceAll(asset.placeholder, () => item.url);
+      assets.push(item);
+    }
+    if (/email-import\.invalid/i.test(html)) throw new Error('A ZIP image could not be resolved.');
+    // Apply the same size, branding and sanitizer checks as a standalone import after URL expansion.
+    const preview = await this.post<Record<string, unknown>>('html_import', {
+      action: 'preview', input: { source: 'html_paste', html }
+    });
+    const warnings = [result['warnings'], preview['warnings']].flatMap(value => Array.isArray(value) ? value : []);
+    return { ...preview, assets, warnings: [...new Set(warnings)] };
   }
   libraryList(kind: MarketingLibraryKind, cursor = ''): Promise<{ items: Record<string, unknown>[]; next_cursor: string | null }> {
     return this.post('library', { action: 'list', kind, cursor });

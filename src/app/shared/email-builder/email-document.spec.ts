@@ -1,8 +1,12 @@
-import { safeActionUrl } from './email-document';
+import { emailActionHistoryPreview, safeActionUrl } from './email-document';
 import { describe, expect, it } from 'vitest';
 import { blankEmail, EmailDocumentHistory, newEmailBlock, safeEmailUrl, validateEmail } from './email-document';
 
 describe('structured email document', () => {
+  it('keeps historical resource buttons inert without inserting action cards into hrefs', () => {
+    expect(emailActionHistoryPreview('<a href="[EMAIL_ACTION_0]" style="color:red">Give</a>', {}))
+      .toBe('<a style="color:red">Give</a>');
+  });
   it('round trips without losing block content', () => {
     const document = blankEmail();
     document.blocks.push({ ...newEmailBlock('text'), text: 'Hello <script>literal text</script>' });

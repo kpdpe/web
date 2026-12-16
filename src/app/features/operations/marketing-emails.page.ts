@@ -15,6 +15,7 @@ import { EmailWorkflowProgressComponent, EMAIL_WORKFLOW_STEPS } from '../../shar
 import { EmailCreationMode } from '../../shared/email-builder/email-creation-dialog.component';
 import { MarketingAiEmailComponent } from './marketing-ai-email.component';
 import { EmailAiProposal } from '../../shared/email-builder/email-ai-proposal.service';
+import { ImportedEmailEditorComponent } from '../../shared/email-builder/imported-email-editor.component';
 import { EmailHtmlImportComponent, AcceptedEmailImport } from '../../shared/email-builder/email-html-import.component';
 import { blankClassicEmailDocument, hasClassicEmailContent } from './marketing-email-document';
 import { EmailMediaLibraryComponent } from '../../shared/email-builder/email-media-library.component';
@@ -68,7 +69,7 @@ import {
     EmailWorkflowProgressComponent,
     EmailBuilderComponent,
     MarketingAiEmailComponent,
-    EmailHtmlImportComponent,
+    EmailHtmlImportComponent, ImportedEmailEditorComponent,
     EmailMediaLibraryComponent,
     MarketingDesignLibraryComponent,
     MarketingEmailEditorComponent,
@@ -159,7 +160,9 @@ export class MarketingEmailsPage {
   }
   importOpen = false;
   importAsBlock = false;
-  readonly importSources = ['html_paste', 'html_upload'];
+  private readonly htmlSources = ['html_paste', 'html_upload'];
+  private readonly zipSources = [...this.htmlSources, 'zip_upload'];
+  get importSources(): string[] { return this.supportsMedia ? this.zipSources : this.htmlSources; }
   readonly importCategories = ['general-outreach'];
   readonly importCommand = (command: object) => this.service.importHtml(command);
   get isStandalone(): boolean { return this.selection.editor_mode === 'CLASSIC' || this.selection.editor_mode === 'HTML'; }

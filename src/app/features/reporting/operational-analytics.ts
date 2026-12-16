@@ -15,7 +15,7 @@ export const channelNames: Record<string, string> = {
   raffle: 'Raffles',
   store: 'Stores',
   class: 'Class',
-  workshop: 'Class',
+  workshop: 'Workshops',
 };
 export const nameOf = (v: unknown) => {
   const key = String(v ?? '')

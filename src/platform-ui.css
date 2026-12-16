@@ -17039,7 +17039,13 @@ body .e-btn.platform-surface-action:is(:disabled, .e-disabled) { opacity: .55; }
 .email-html-import .e-dlg-content { display: flex; flex-direction: column; gap: var(--platform-field-gap, 16px); }
 .email-html-import label { display: flex; flex-direction: column; gap: var(--platform-label-gap, 6px); }
 .email-html-import textarea.e-textbox { min-height: 240px; font-family: monospace; }
+app-imported-email-editor { display: block; min-width: 0; }
+app-imported-email-editor iframe { display: block; box-sizing: border-box; margin-top: 12px; }
+app-imported-email-editor .imported-email-source[hidden] { display: none !important; }
+app-imported-email-editor .imported-email-source textarea { min-height: 280px; font-family: monospace; }
+app-imported-email-editor iframe,
 .email-html-import iframe { width: 100%; height: 480px; border: 1px solid #d9dfe9; background: var(--platform-panel-background); margin-inline: auto; }
+app-imported-email-editor iframe.email-import-mobile,
 .email-html-import iframe.email-import-mobile { max-width: 375px; }
 .email-html-import .e-footer-content { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--platform-field-gap, 16px); }
 
@@ -17589,6 +17595,7 @@ body :is(button, a, summary):is(.platform-grid-icon-action, .e-icon-btn) :is(.bi
 body :is(button, a, summary):is(.platform-grid-icon-action, .e-icon-btn):focus-visible { outline: 2px solid #542488; outline-offset: 2px; }
 body :is(button, a, summary):is(.platform-grid-icon-action, .e-icon-btn):is(:disabled, .e-disabled) { opacity: .5; }
 /* Keep outreach dialog actions outside its scrolling editor. */
+.e-dialog.outreach-asset-dialog .asset-editor { grid-template-columns: minmax(0, 1fr); }
 .e-dialog.outreach-asset-dialog { display: flex; flex-direction: column; overflow: hidden; }
 .e-dialog.outreach-asset-dialog > .e-dlg-header-content,
 .e-dialog.outreach-asset-dialog > .e-footer-content { flex: 0 0 auto; padding: 16px 24px; }

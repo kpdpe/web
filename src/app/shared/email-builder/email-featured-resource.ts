@@ -14,7 +14,7 @@ export const fundraiserSectionLabels: Record<string, string> = {
   'raffle-promotion': 'Raffle details', 'auction-promotion': 'Auction details', 'workshop-registration': 'Workshop registration',
 };
 export function campaignSections(document: EmailDocument | null): EmailBlock[] {
-  return document ? allEmailBlocks(document).filter(block => !block.callToAction && EMAIL_RESOURCE_KINDS[block.type] === 'campaign') : [];
+  return document ? allEmailBlocks(document).filter(block => (!block.callToAction || block.resourceAction) && EMAIL_RESOURCE_KINDS[block.type] === 'campaign') : [];
 }
 export function restoreFeaturedConfiguration(document: EmailDocument | null, saved?: FeaturedResourceConfiguration): FeaturedResourceConfiguration {
   const sections = campaignSections(document);

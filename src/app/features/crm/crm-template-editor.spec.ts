@@ -1046,17 +1046,46 @@ describe('CRM template editor persistence', () => {
     http.expectNone(req => req.method !== 'GET');
   });
 
+  it('previews from Designed Templates without creating a draft until acceptance', async () => {
+    prepareEmail();
+    page.sendCreationChoice.set('template');
+    vi.spyOn(page, 'builderEnabled').mockReturnValue(true);
+    page.sendDraftCapabilities.set(['blank', 'blank-designed']);
+    page.openSendHtmlImport();
+    expect(page.sendHtmlImportOpen()).toBe(false);
+    page.sendDraftCapabilities.set(['blank', 'blank-designed', 'html-import']);
+    const request = vi.spyOn(page as any, 'composeRequest').mockResolvedValue({
+      revision: 'next', template: { message: '<p>Verified</p>', import_source: 'zip_upload' }
+    });
+    const create = vi.spyOn(page, 'createBlankSendEmail').mockImplementation(async () => {
+      page.sendTemplate.set({});
+      page.sendDraftId.set('new-draft');
+      page.sendDocument.set({ schemaVersion: 1, previewText: '', blocks: [] });
+    });
+    page.openSendHtmlImport();
+    expect(page.sendHtmlImportOpen()).toBe(true);
+    expect(create).not.toHaveBeenCalled();
+    expect(await page.acceptSendHtmlImport({ name: '', category: '', source: 'zip_upload',
+      sessionId: 'verified', html: '<p>Preview</p>', document: null, previewAssets: {} })).toBe(true);
+    expect(create).toHaveBeenCalledWith(false, 'designed');
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(request).toHaveBeenCalledWith(expect.objectContaining({
+      action: 'import-html', draft_id: 'new-draft', session_id: 'verified'
+    }));
+    expect(page.sendContent.controls.message.value).toBe('<p>Verified</p>');
+  });
+
   it('imports into the current draft without changing delivery settings or creating a template', async () => {
     prepareEmail(); page.sendTemplate.set(page.templateOptions()[0]);
-    page.sendDocument.set({ schemaVersion: 1, blocks: [] });
+    page.sendDocument.set({ schemaVersion: 1, previewText: '', blocks: [] });
     page.form.patchValue({ name: 'Draft', subject: 'Subject' });
     page.sendContent.controls.schedule_time.setValue('14:30');
     const before = page.form.getRawValue();
-    const importing = page.acceptSendHtmlImport({ name: '', category: '', source: 'zip_upload', sessionId: 'session-a', html: '<p>Preview only</p>', document: null, previewAssets: {} });
+    const importing = page.acceptSendHtmlImport({ name: '', category: 'newsletter', source: 'zip_upload', sessionId: 'session-a', html: '<p>Preview only</p>', document: null, previewAssets: {} });
     http.expectOne(req => req.body?.compose?.action === 'save').flush({ draft_id: 'draft-1', revision: 'etag-1' });
     await new Promise(resolve => setTimeout(resolve, 0));
     const request = http.expectOne(req => req.body?.compose?.action === 'import-html');
-    expect(request.request.body.compose).toEqual({ action: 'import-html', draft_id: 'draft-1', revision: 'etag-1', session_id: 'session-a' });
+    expect(request.request.body.compose).toEqual({ action: 'import-html', draft_id: 'draft-1', revision: 'etag-1', session_id: 'session-a', category: 'newsletter' });
     request.flush({ draft_id: 'draft-1', revision: 'etag-2', template: { message: '<p>Verified HTML</p>', import_source: 'zip_upload' } });
     expect(await importing).toBe(true); expect(page.form.getRawValue()).toEqual(before);
     expect(page.sendContent.controls.schedule_time.value).toBe('14:30');
@@ -1065,7 +1094,7 @@ describe('CRM template editor persistence', () => {
     expect(navigate).not.toHaveBeenCalled(); http.expectNone(req => req.method !== 'GET');
   });
   it('preserves existing content when replacement is cancelled', async () => {
-    prepareEmail(); page.sendTemplate.set(page.templateOptions()[0]); page.sendDocument.set({ schemaVersion: 1, blocks: [] });
+    prepareEmail(); page.sendTemplate.set(page.templateOptions()[0]); page.sendDocument.set({ schemaVersion: 1, previewText: '', blocks: [] });
     page.sendContent.controls.message.setValue('<p>Original</p>');
     let cancel!: () => void;
     confirmDialog.mockImplementation((options: any) => { cancel = options.cancelButton.click; return { hide: vi.fn(), destroy: vi.fn() }; });
@@ -1077,7 +1106,7 @@ describe('CRM template editor persistence', () => {
   });
   it('preserves editor content after the draft import service fails', async () => {
     prepareEmail(); page.sendTemplate.set(page.templateOptions()[0]);
-    const document = { schemaVersion: 1 as const, blocks: [] }; page.sendDocument.set(document);
+    const document = { schemaVersion: 1 as const, previewText: '', blocks: [] }; page.sendDocument.set(document);
     const importing = page.acceptSendHtmlImport({ name: '', category: '', source: 'html_paste', sessionId: 'session-a', html: '<p>Imported</p>', document: null, previewAssets: {} });
     const rejection = expect(importing).rejects.toBeTruthy();
     http.expectOne(req => req.body?.compose?.action === 'save').flush({ draft_id: 'draft-1', revision: 'etag-1' });
@@ -1139,6 +1168,29 @@ describe('CRM template editor persistence', () => {
       expect(page.sendStep()).toBe('customize');
     } finally { input.remove(); }
   });
+
+  it('offers current drafts without requesting a draft linked to another organization', async () => {
+    prepareEmail();
+    snapshot.queryParamMap = convertToParamMap({ draft: 'other', draftOrg: 'other-org' });
+    page.sendDrafts.set([{ draft_id: 'mine' }]);
+    await page.openSendDraft('other', true);
+    http.expectNone(req => req.body?.compose?.action === 'read');
+    expect(page.sendDraftPickerOpen()).toBe(true);
+    expect(navigate).toHaveBeenCalledWith([], expect.objectContaining({ queryParams: { draft: null, draftOrg: null }, replaceUrl: true }));
+  });
+
+  for (const status of [400, 503]) {
+    it('handles legacy draft link HTTP ' + status + ' without losing retryable links', async () => {
+      prepareEmail();
+      snapshot.queryParamMap = convertToParamMap({ draft: 'legacy' });
+      const opening = page.openSendDraft('legacy', true);
+      http.expectOne(req => req.body?.compose?.action === 'read').flush({}, { status, statusText: 'Failed' });
+      await opening;
+      expect(!!page.draftLinkNotice()).toBe(status === 400);
+      expect(!!page.composeError()).toBe(status === 503);
+      expect(navigate.mock.calls.length).toBe(status === 400 ? 1 : 0);
+    });
+  }
 
   it('does not navigate when manually saving the draft already in the URL', async () => {
     prepareEmail();
@@ -1320,8 +1372,53 @@ describe('CRM template editor persistence', () => {
     http.expectNone(req => req.method !== 'GET');
   });
 
+  it('blocks campaign confirmation until the selected audience is eligible and leaves tests available', async () => {
+    prepareEmail();
+    page.sendStep.set('review');
+    page.form.controls.email_group_type.setValue('managed');
+    page.form.controls.contact_group_ids.setValue([]);
+    page.form.markAsPristine();
+    page.sendContent.markAsPristine();
+    confirmDialog.mockClear();
+    const summary = {total: 1, eligible: 1, excluded: 0, duplicateAddresses: 0};
+    page.emailAudienceSummary.set(summary);
+    expect(page.deliveryAudienceReady()).toBe(false);
+    await page.submitReviewedEmail();
+    expect(confirmDialog).not.toHaveBeenCalled();
+    expect(page.statusMessage()).not.toContain('recipient estimate');
+    page.form.controls.contact_group_ids.setValue(['group'], { emitEvent: false });
+    page.emailAudienceSummary.set(null);
+    expect(page.deliveryAudienceReady()).toBe(false);
+    page.emailAudienceSummary.set({...summary, eligible: 0});
+    expect(page.deliveryAudienceReady()).toBe(false);
+    page.emailAudienceSummary.set(summary);
+    page.emailAudienceLoading.set(true);
+    expect(page.deliveryAudienceReady()).toBe(false);
+    page.emailAudienceLoading.set(false);
+    page.emailAudienceError.set('unavailable');
+    expect(page.deliveryAudienceReady()).toBe(false);
+    page.emailAudienceError.set('');
+    expect(page.deliveryAudienceReady()).toBe(true);
+    page.emailMode.set(1);
+    page.form.controls.email_group_type.setValue('individual');
+    page.form.controls.email_contact_ids.setValue([]);
+    expect(page.deliveryAudienceReady()).toBe(false);
+    page.form.controls.email_contact_ids.setValue(['contact']);
+    expect(page.deliveryAudienceReady()).toBe(false);
+    http.expectOne(req => req.body?.compose?.action === 'audience-summary').flush({
+      unique_contact_count: 1, eligible_recipient_count: 1, excluded_contact_count: 0, duplicate_destination_count: 0,
+    });
+    expect(page.deliveryAudienceReady()).toBe(true);
+    page.emailMode.set(2);
+    page.emailAudienceSummary.set(null);
+    expect(page.deliveryAudienceReady()).toBe(true);
+  });
+
   it('sends a trimmed test address once and reports acceptance inline without changing the audience', async () => {
     prepareEmail(); page.sendStep.set('review'); page.sendDraftId.set('test-draft');
+    page.form.controls.contact_group_ids.setValue([], { emitEvent: false });
+    page.emailAudienceSummary.set(null);
+    expect(page.deliveryAudienceReady()).toBe(false);
     vi.spyOn(page, 'sendReviewChanged').mockReturnValue(false);
     page.sendContent.controls.test_address.setValue('  tester@example.org  ');
     const audience = page.form.controls.contact_group_ids.value;
@@ -1626,7 +1723,7 @@ describe('CRM template editor persistence', () => {
     expect(page.form.controls.name.value).toBe('Monthly newsletter');
     expect(page.form.controls.subject.value).toBe('Our news');
     expect(page.sendContent.controls.preview_text.value).toBe('Inbox summary');
-    expect(navigate).toHaveBeenCalledWith([], expect.objectContaining({ queryParams: { draft: 'independent-draft', template: null }, replaceUrl: true }));
+    expect(navigate).toHaveBeenCalledWith([], expect.objectContaining({ queryParams: { draftOrg: page.organizationId(), draft: 'independent-draft', template: null }, replaceUrl: true }));
     http.expectNone(req => req.body?.compose?.action === 'snapshot');
   });
 
@@ -1773,6 +1870,8 @@ describe('CRM template editor persistence', () => {
   });
   it('allows one confirmation and rejects changes made while it is open', async () => {
     prepareEmail();
+    page.form.controls.email_group_type.setValue('all');
+    page.emailAudienceSummary.set({total: 1, eligible: 1, excluded: 0, duplicateAddresses: 0});
     page.sendStep.set('review');
     page.form.markAsPristine(); page.sendContent.markAsPristine();
     let accept!: () => void;

@@ -698,25 +698,45 @@ describe('Campaign saved journey snapshots', () => {
 
 describe('Shared journey email editor persistence', () => {
   async function setup() {
+    localStorage.clear();
     const { OutreachAssetsComponent } = await import('./outreach-assets.component');
     TestBed.configureTestingModule({ providers: [provideHttpClient()] });
     const card = TestBed.runInInjectionContext(() => new OutreachAssetsComponent());
     vi.spyOn(card, 'editorEnabled', 'get').mockReturnValue(true);
     const { newEmailBlock } = await import('../../shared/email-builder/email-document');
     const document = { schemaVersion: 1, previewText: '', blocks: [{ ...newEmailBlock('text'), text: 'Editable draft' }] };
-    card.data = { result: { emails: [{ asset_id: 'email-a', subject: 'Appeal', body: 'Original body', editor_json: JSON.stringify(document), editor_revision: 4, week_number: 1 }], tasks: [{ asset_id: 'email-a', day_number: 1 }], actions: [{ action_type: 'edit_outreach_assets', payload: { journey_instance_id: 'journey-a' } }] } };
+    card.data = { result: { emails: [{ asset_id: 'email-a', subject: 'Appeal', body: 'Original body', editor_json: JSON.stringify(document), editor_revision: 4, week_number: 1 }], tasks: [{ asset_id: 'email-a', day_number: 1 }], actions: [{ action_type: 'schedule_outreach_tasks', payload: { journey_instance_id: 'journey-a' } }] } };
     card.ngOnChanges();
     return card;
   }
-  it('emits a versioned edit and keeps unacknowledged changes recoverable without advancing the revision', async () => {
+  it('opens plain text directly as a detached email draft', async () => {
+    const card = await setup();
+    const item = card.items('emails')[0];
+    delete item.editor_json;
+    card.edit(item, 'emails');
+    expect(card.editDocument!.blocks[0].text).toBe('Original body');
+    card.editDocument!.blocks[0].text = 'Discard this';
+    card.cancelEdit();
+    expect(item.body).toBe('Original body');
+    expect(item.editor_json).toBeUndefined();
+    card.edit(item, 'emails');
+    const emit = vi.spyOn(card.schedule, 'emit');
+    card.saveEdit();
+    expect(emit).not.toHaveBeenCalled();
+    expect(item.editor_converted_plain_text).toBe(true);
+  });
+  it('stages edits locally and sends the original revision only on approval', async () => {
     const card = await setup();
     const item = card.items('emails')[0]; card.edit(item, 'emails');
     card.editDocument!.blocks[0].text = 'Manual revision';
     const emit = vi.spyOn(card.schedule, 'emit'); card.saveEdit();
-    expect(emit).toHaveBeenCalledWith(expect.objectContaining({ action_type: 'edit_outreach_assets', payload: expect.objectContaining({ email_editor_save: true, editor_revision: 4, journey_instance_id: 'journey-a' }) }));
-    expect(item.editor_revision).toBe(4); expect(item.editor_pending).toBe(true);
+    expect(emit).not.toHaveBeenCalled();
+    expect(item.editor_revision).toBe(4); expect(item.editor_staged).toBe(true);
     expect(JSON.parse(item.editor_json).blocks[0].text).toBe('Manual revision');
-    expect(item.body).toBe('Original body'); card.toggle(item, true); expect(card.validation).toContain('finish saving');
+    expect(item.body).toBe('Original body'); card.toggle(item, true); expect(card.validation).toBe('');
+    card.submit();
+    expect(emit).toHaveBeenCalledTimes(1);
+    expect(emit.mock.calls[0]![0]!['payload'].crm_outreach_assets[0]).toMatchObject({ editor_revision: 4, editor_staged: true, editor_json: item.editor_json });
   });
   it('allows a saved visual email to be selected for scheduling', async () => {
     const card = await setup();

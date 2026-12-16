@@ -19,6 +19,9 @@
       } @else if (source === 'url_import') {
         <label>Public HTTPS URL<ejs-textbox [value]="url" [enabled]="!busy" placeholder="https://example.org/email.html" (input)="url = $event.value || ''"></ejs-textbox></label>
       } @else {
+        @if (source === 'zip_upload' && context === 'PLATFORM_MARKETING') {
+          <p>Choose a ZIP up to 4 MB with HTML, linked CSS and PNG, JPEG, GIF or WebP images. Use relative paths. Previewing adds referenced images to Marketing Media as static PNGs, even if you cancel. Final HTML must fit within 40 KB.</p>
+        }
         <ejs-uploader [autoUpload]="false" [multiple]="false" [enabled]="!busy" [allowedExtensions]="source === 'zip_upload' ? '.zip' : '.html,.htm'" [maxFileSize]="source === 'zip_upload' ? 4194304 : maximumFileBytes" (selected)="fileSelected($event)"></ejs-uploader>
         @if (filename) {
           <p>{{ filename }} · {{ fileBytes }} bytes</p>

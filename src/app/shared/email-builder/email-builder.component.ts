@@ -87,7 +87,7 @@ export class EmailBuilderComponent implements OnChanges, OnDestroy {
     const block = this.selected;
     if (!block || this.disabled || !this.actionBlocks.includes(block.type) || !this.actionModes.includes(mode)) return;
     if (mode === 'Trackable Action' && !this.canTrackActions && !block.callToAction?.trackable) return;
-    if (mode === 'Link only') this.patch({ callToAction: undefined });
+    if (mode === 'Link only') this.patch({ callToAction: undefined, resourceAction: undefined });
     else {
       if (!block.callToAction && allEmailBlocks(this.history.document).filter(item => item.callToAction).length >= 3) return;
       const trackable = mode === 'Trackable Action';
@@ -98,7 +98,7 @@ export class EmailBuilderComponent implements OnChanges, OnDestroy {
         action_url: trackable ? '' : block.callToAction?.action_url || block.url,
         action_id: '', trackable,
       }).getRawValue();
-      this.patch({ callToAction: action });
+      this.patch({ callToAction: action, resourceAction: undefined });
     }
     this.syncActionForm();
   }
@@ -259,7 +259,7 @@ export class EmailBuilderComponent implements OnChanges, OnDestroy {
   get error(): string | null { return validateEmail(this.history.document, { allowUnboundResources: this.nonprofitSaveFlow }); }
   needsResource(block: EmailBlock): boolean {
     const kind = this.resourceKinds[block.type];
-    return !!kind && !block.callToAction &&
+    return !!kind && (!block.callToAction || !!block.resourceAction) &&
       (block.resourceType !== kind || !/^[a-zA-Z0-9_-]{1,128}$/.test(block.resourceId || ''));
   }
   get resourceIssues(): { block: EmailBlock; position: number }[] {
@@ -281,12 +281,12 @@ export class EmailBuilderComponent implements OnChanges, OnDestroy {
     return block.type === 'donation-cta' || (block.type === 'button' && block.resourceType === 'general-fund');
   }
   get resourceChoices(): EmailResourceOption[] {
-    return this.resources.filter(item => this.selected && this.isDonationDestination(this.selected)
+    return this.resources.filter(item => this.selected && !this.selected.resourceAction && this.isDonationDestination(this.selected)
       ? item.kind === 'campaign' || (item.kind === 'general-fund' && !!safeEmailUrl(item.url || ''))
       : item.kind === this.selected?.resourceType);
   }
   resourceKind(block: EmailBlock): string {
-    return block.callToAction ? '' : this.isDonationDestination(block) ? 'campaign' : this.resourceKinds[block.type] || '';
+    return block.callToAction && !block.resourceAction ? '' : this.isDonationDestination(block) ? 'campaign' : this.resourceKinds[block.type] || '';
   }
   selectResource(id: string): void {
     const block = this.selected;

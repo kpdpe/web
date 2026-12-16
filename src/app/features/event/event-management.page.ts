@@ -73,7 +73,7 @@ interface EventMenuItem {
 @Component({
   styleUrl: './event-management.page.css',
   selector: 'app-event-management-page',
-  imports: [EventSupportNavigationComponent,CampaignSupportBannerComponent,
+  imports: [EventSupportNavigationComponent, CampaignSupportBannerComponent,
     PromoCodeGridComponent,
     SponsorshipOrdersComponent,
     EventWorkspaceBannerComponent,
@@ -439,16 +439,16 @@ export class EventManagementPage implements OnInit {
       ? of(this.attributes())
       : organizationId
         ? this.eventService.getOrganizationEventAttributes(organizationId).pipe(
-            map((response) =>
-              arrayFromApi<EventAttribute>(
-                response,
-                'attributesList',
-                'ticketAttributes',
-                'attributes',
-              ),
+          map((response) =>
+            arrayFromApi<EventAttribute>(
+              response,
+              'attributesList',
+              'ticketAttributes',
+              'attributes',
             ),
-            catchError(() => of([] as readonly EventAttribute[])),
-          )
+          ),
+          catchError(() => of([] as readonly EventAttribute[])),
+        )
         : of([] as readonly EventAttribute[]);
 
     loadRecords({
@@ -477,9 +477,9 @@ export class EventManagementPage implements OnInit {
           );
           const matchedById = attributeId
             ? attributes.find(
-                (attribute) =>
-                  trimmedStringValue(attribute.ticket_attribute_id ?? attribute.id) === attributeId,
-              )
+              (attribute) =>
+                trimmedStringValue(attribute.ticket_attribute_id ?? attribute.id) === attributeId,
+            )
             : undefined;
           const admissionFormat = trimmedStringValue(ticketType.admission_format);
           const name =
@@ -491,17 +491,17 @@ export class EventManagementPage implements OnInit {
           const matchedByName =
             !matchedById && name
               ? attributes.find(
-                  (attribute) =>
-                    trimmedStringValue(attribute.name) &&
-                    eventAttributeNameKey(trimmedStringValue(attribute.name)) ===
-                      eventAttributeNameKey(name),
-                )
+                (attribute) =>
+                  trimmedStringValue(attribute.name) &&
+                  eventAttributeNameKey(trimmedStringValue(attribute.name)) ===
+                  eventAttributeNameKey(name),
+              )
               : undefined;
           const matchedAttribute = matchedById ?? matchedByName;
           const description =
             trimmedStringValue(ticketType.description) ||
             trimmedStringValue(ticketType.ticket_attribute?.description) ||
-            trimmedStringValue(matchedAttribute?.description);
+            trimmedStringValue(matchedAttribute?.description) || (name === 'General Admission' ? name : '');
           return {
             ...ticketType,
             name,
@@ -587,8 +587,8 @@ export class EventManagementPage implements OnInit {
     const categories = ticketType.price_categories ?? [];
     if (ticketType.has_price_categories && categories.length) {
       return categories
-                  .map((category) => `${category.name ?? ''} ($${Number(category.price ?? 0).toFixed(2)})`)
-                  .join(', ');
+        .map((category) => `${category.name ?? ''} ($${Number(category.price ?? 0).toFixed(2)})`)
+        .join(', ');
     }
     return `$${Number(ticketType.price ?? 0).toFixed(2)}`;
   }

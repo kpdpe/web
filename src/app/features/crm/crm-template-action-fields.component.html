@@ -62,7 +62,7 @@
                           >Button URL<ejs-textbox appCrmFieldError
                             [enabled]="!disabled" formControlName="action_url"
                             placeholder="Action URL"
-                            [readonly]="action.controls.trackable.value || disabled"
+                            [readonly]="urlReadOnly"
                           ></ejs-textbox
                         ></label>
                         @if (

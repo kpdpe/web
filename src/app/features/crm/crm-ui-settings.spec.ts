@@ -315,7 +315,7 @@ describe('Communication draft management', () => {
     ));
     page.setEmailMarketingView('all');
     await page.duplicateEmailDraft(page.rows()[0]);
-    expect(navigate).toHaveBeenCalledWith(['/crm/email/create'], { queryParams: { draft: 'draft-copy' } });
+    expect(navigate).toHaveBeenCalledWith(['/crm/email/create'], { queryParams: { draftOrg: 'org', draft: 'draft-copy' } });
     page.ngOnDestroy();
   });
 
@@ -371,7 +371,7 @@ describe('Communication draft management', () => {
     expect(crm.sendEmail).toHaveBeenLastCalledWith('org', { compose: { action: 'list-page' } });
     expect(page.draftNextCursor()).toBe('more');
     page.editRecord(page.rows()[0]);
-    expect(navigate).toHaveBeenCalledWith(['/crm/email/create'], { queryParams: { draft: 'draft-1' } });
+    expect(navigate).toHaveBeenCalledWith(['/crm/email/create'], { queryParams: { draftOrg: 'org', draft: 'draft-1' } });
     expect(page.defaultDateSort().columns[0].field).toBe('updated_at');
   });
   it('keeps the older backend draft-list contract working', () => {

@@ -128,7 +128,7 @@
             </div>
           } @else if (inlineId === block.id && textTypes.includes(block.type)) {
             <ejs-textbox [multiline]="true" [value]="block.text" [enabled]="!disabled" (input)="patch({ text: $event.value || '' })"></ejs-textbox>
-          } @else if (block.callToAction) {
+          } @else if (block.callToAction && !block.resourceAction) {
             <strong>{{ block.callToAction.name }}</strong><p>{{ block.callToAction.description }}</p>
             <span class="email-builder-button-preview">{{ block.callToAction.action_label || 'Call To Action' }}</span>
           } @else if (resourceKind(block)) {
@@ -178,7 +178,10 @@
         }
         @if (actionBlocks.includes(block.type)) {
           <label>Call To Action<ejs-dropdownlist [dataSource]="actionModes" [value]="actionMode(block)" [enabled]="!disabled" (change)="setActionMode($event.value)"></ejs-dropdownlist></label>
-          @if (block.callToAction) {
+          @if (block.resourceAction && block.callToAction) {
+            <p>{{ block.callToAction.name }} uses the selected resource below.</p>
+            <label>Button text<ejs-textbox [enabled]="!disabled" [value]="actionForm.controls.action_label.value" (input)="actionForm.controls.action_label.setValue($event.value || '')"></ejs-textbox></label>
+          } @else if (block.callToAction) {
             @if (actionOptionsError) { <p role="alert">{{ actionOptionsError }}</p> }
             <app-crm-template-action-fields [action]="actionForm" [options]="actionOptions" [disabled]="disabled"></app-crm-template-action-fields>
             <p>Uses the same tracked links as the classic editor. Links are inactive in the canvas preview.</p>

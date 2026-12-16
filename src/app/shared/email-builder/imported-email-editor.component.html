@@ -1,0 +1,9 @@
+<div class="email-builder-toolbar">
+  <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-display" [attr.aria-pressed]="!mobile" (click)="mobile = false">Desktop</button>
+  <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-phone" [attr.aria-pressed]="mobile" (click)="mobile = true">Mobile</button>
+  <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-code-slash" [attr.aria-expanded]="showSource" (click)="showSource = !showSource">{{ showSource ? 'Hide HTML' : 'View HTML' }}</button>
+</div>
+<div class="imported-email-source" [hidden]="!showSource">
+  <ng-content />
+</div>
+<iframe title="Imported HTML layout preview" sandbox="" referrerpolicy="no-referrer" [class.email-import-mobile]="mobile" [srcdoc]="html | emailPreview:true"></iframe>

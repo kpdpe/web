@@ -13,7 +13,7 @@
         [imported]="selection.editor_mode === 'HTML'" (closed)="contentPreview.set(null)" />
     }
     @if (importOpen) {
-      <app-email-html-import context="PLATFORM_MARKETING" organizationId="platform-marketing" [allowedSources]="importSources" [maximumFileBytes]="40000" [categories]="importCategories" [canConvert]="supportsDesigner" [commandProvider]="importCommand" (accepted)="acceptHtmlImport($event)" (closed)="importOpen = false" />
+      <app-email-html-import invocation="draft" context="PLATFORM_MARKETING" organizationId="platform-marketing" [allowedSources]="importSources" [maximumFileBytes]="40000" [categories]="importCategories" [canConvert]="supportsDesigner" [commandProvider]="importCommand" (accepted)="acceptHtmlImport($event)" (closed)="importOpen = false" />
     }
     @if (libraryOpen) {
       <app-marketing-design-library [kind]="libraryKind" [documentToSave]="libraryDocument" [subject]="selection.subject" (selected)="useLibraryItem($event)" (closed)="libraryOpen = false" />
@@ -428,9 +428,9 @@
             @if (selection.editor_mode === 'CLASSIC') {
               <app-marketing-email-editor [html]="editorHtml" [selection]="selection" [signature]="selectedSignatureHtml" [disabled]="busy() || !supportsClassic" (htmlChange)="editHtml($event)" (validityChange)="editorValid.set($event)" />
             } @else {
-              <p>Edit the HTML source to retain its layout. Use Review Email to check the sanitized content, branding, and signature before sending.</p>
-              <label>HTML source<ejs-textbox [multiline]="true" [value]="selection.imported_html || ''" [enabled]="!busy() && supportsHtmlImport" (input)="editImportedHtml($event.value || '')" /></label>
-              <iframe class="marketing-rendered-email" title="Imported HTML layout preview" sandbox="" referrerpolicy="no-referrer" [srcdoc]="(selection.imported_html || '') | emailPreview:true"></iframe>
+              <app-imported-email-editor [html]="selection.imported_html || ''">
+                <label>HTML source<ejs-textbox [multiline]="true" [value]="selection.imported_html || ''" [enabled]="!busy() && supportsHtmlImport" (input)="editImportedHtml($event.value || '')" /></label>
+              </app-imported-email-editor>
             }
           }
         </section>

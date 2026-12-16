@@ -263,14 +263,20 @@
                                   >
                                   <span class="campaign-date-input-wrap">
                                     <ejs-datepicker
+                                      #campaignStartDatePicker
                                       id="start-date"
                                       placeholder="mm/dd/yyyy"
                                       format="MM/dd/yyyy"
+                                      [min]="campaignDateMinimum()"
+                                      [strictMode]="true"
+                                      [enabled]="campaignDateEnabled()"
+                                      [openOnFocus]="true"
+                                      (focusin)="openCampaignDatePicker(campaignStartDatePicker)"
                                       formControlName="start_date"
                                     />
                                   </span>
-                                  @if (showFieldError('start_date')) {
-                                    <small class="e-error">Start Date is required</small>
+                                  @if (campaignDateError('start_date'); as error) {
+                                    <small class="e-error">{{ error }}</small>
                                   }
                                 </div>
                               </div>
@@ -281,18 +287,33 @@
                                   <label class="form-lable-update" for="end-date">End Date</label>
                                   <span class="campaign-date-input-wrap">
                                     <ejs-datepicker
+                                      #campaignEndDatePicker
                                       id="end-date"
                                       placeholder="mm/dd/yyyy"
                                       format="MM/dd/yyyy"
+                                      [min]="campaignEndDateMinimum()"
+                                      [strictMode]="true"
+                                      [enabled]="campaignDateEnabled()"
+                                      [openOnFocus]="true"
+                                      (focusin)="openCampaignDatePicker(campaignEndDatePicker)"
                                       formControlName="end_date"
                                     />
                                   </span>
-                                  @if (showFieldError('end_date')) {
-                                    <small class="e-error">End Date is required</small>
+                                  @if (campaignDateError('end_date'); as error) {
+                                    <small class="e-error">{{ error }}</small>
                                   }
                                 </div>
                               </div>
                             </div>
+                            @if (campaignForm.controls.has_target_timeframe.value && campaignTimeZoneStatus() !== 'ready') {
+                              <small class="e-error">
+                                @if (campaignTimeZoneStatus() === 'loading') {
+                                  Loading the organization time zone before enabling campaign dates.
+                                } @else {
+                                  A valid organization time zone must be configured before campaign dates can be selected.
+                                }
+                              </small>
+                            }
                             <div class="form-group mb-2 platform-information-description">
                               <label class="form-lable-update" for="campaign-description"
                                 >Description</label
@@ -662,28 +683,49 @@
                                   <div>
                                     <label for="recommended-start">Start Date</label>
                                     <ejs-datepicker
+                                      #guidedCampaignStartDatePicker
                                       id="recommended-start"
                                       placeholder="Start date"
                                       format="MM/dd/yyyy"
+                                      [min]="campaignDateMinimum()"
+                                      [strictMode]="true"
+                                      [enabled]="campaignDateEnabled()"
+                                      [openOnFocus]="true"
+                                      (focusin)="openCampaignDatePicker(guidedCampaignStartDatePicker)"
                                       formControlName="start_date"
                                     />
-                                    @if (showFieldError('start_date')) {
-                                      <small class="e-error">Start Date is required</small>
+                                    @if (campaignDateError('start_date'); as error) {
+                                      <small class="e-error">{{ error }}</small>
                                     }
                                   </div>
                                   <div>
                                     <label for="recommended-end">End Date</label>
                                     <ejs-datepicker
+                                      #guidedCampaignEndDatePicker
                                       id="recommended-end"
                                       placeholder="End date"
                                       format="MM/dd/yyyy"
+                                      [min]="campaignEndDateMinimum()"
+                                      [strictMode]="true"
+                                      [enabled]="campaignDateEnabled()"
+                                      [openOnFocus]="true"
+                                      (focusin)="openCampaignDatePicker(guidedCampaignEndDatePicker)"
                                       formControlName="end_date"
                                     />
-                                    @if (showFieldError('end_date')) {
-                                      <small class="e-error">End Date is required</small>
+                                    @if (campaignDateError('end_date'); as error) {
+                                      <small class="e-error">{{ error }}</small>
                                     }
                                   </div>
                                 </div>
+                                @if (campaignTimeZoneStatus() !== 'ready') {
+                                  <small class="e-error">
+                                    @if (campaignTimeZoneStatus() === 'loading') {
+                                      Loading the organization time zone before enabling campaign dates.
+                                    } @else {
+                                      A valid organization time zone must be configured before campaign dates can be selected.
+                                    }
+                                  </small>
+                                }
                               }
                             </div>
                           </div>

@@ -313,6 +313,24 @@ describe('classic Call To Action block properties', () => {
     expect(e.history.document.blocks).toHaveLength(1);
     e.ngOnDestroy();
   });
+  it('keeps the destination selector and tracking identity on a designed action', () => {
+    const e = editor();
+    e.add('donation-cta');
+    e.patch({ resourceAction: true, resourceType: 'campaign', callToAction: {
+      name: 'Donation', description: 'Support us', action_label: 'Give', action_url: '[CAMPAIGN_URL]', action_id: 'give', trackable: true
+    } });
+    e.select(e.selectedId);
+    expect(e.needsResource(e.selected!)).toBe(true);
+    expect(e.resourceKind(e.selected!)).toBe('campaign');
+    e.resources = [{ id: 'spring', name: 'Spring', kind: 'campaign' }];
+    e.selectResource('spring');
+    expect(e.selected?.resourceId).toBe('spring');
+    expect(e.selected?.callToAction?.action_id).toBe('give');
+    expect(e.error).toBeNull();
+    e.setActionMode('Link only');
+    expect(e.selected?.resourceAction).toBeUndefined();
+    e.ngOnDestroy();
+  });
   it('uses action properties instead of requiring an unrelated resource destination', () => {
     const e = editor(); e.add('donation-cta'); e.setActionMode('Call To Action');
     e.actionForm.patchValue({ name: 'Donate', description: 'Help today', action_label: 'Give', action_url: '[LEARN_MORE_URL]' });

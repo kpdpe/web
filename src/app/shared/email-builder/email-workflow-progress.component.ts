@@ -23,6 +23,18 @@ export class EmailWorkflowProgressComponent {
   @Input() disabled = false;
   @Input() activation = false;
   @Output() stepSelected = new EventEmitter<'setup' | 'customize' | 'review'>();
+  get workflowTitle(): string {
+    if (this.recipientsStep) return 'Choose your recipients';
+    return this.currentIndex === 0 ? this.setupTitle : this.steps[this.currentIndex].label;
+  }
+
+  get workflowDescription(): string {
+    if (this.recipientsStep) return 'Select the supporters who should receive your message.';
+    if (this.currentIndex === 0) return 'Choose how you would like to get started.';
+    if (this.currentIndex === 1) return 'Choose your recipients, write and personalize your email.';
+    return 'Review your message before sending it to your audience.';
+  }
+
   selectStep(index: number): void {
     if (!this.disabled && index >= 0 && index <= this.currentIndex && this.steps[index])
       this.stepSelected.emit(this.steps[index].key);

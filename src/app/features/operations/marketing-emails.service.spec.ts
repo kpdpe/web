@@ -9,6 +9,33 @@ describe('Platform marketing API', () => {
   let service: MarketingEmailsService; let http: HttpTestingController;
   beforeEach(() => { TestBed.resetTestingModule(); TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), { provide: ApiClientService, useFactory: (client: HttpClient) => new ApiClientService(client), deps: [HttpClient] }] }); service = TestBed.inject(MarketingEmailsService); http = TestBed.inject(HttpTestingController); });
   afterEach(() => http.verify());
+  it('publishes a ZIP image once and previews only durable URLs', async () => {
+    const base = appEnvironment.apiBaseUrl + '/operations/marketing/';
+    const placeholder = 'https://email-import.invalid/logo.png';
+    const url = 'https://example.org/logo.png';
+    const result = service.importHtml({action:'preview',input:{source:'zip_upload'}});
+    http.expectOne(base+'html_import').flush({zip_html:'<img src="'+placeholder+'"><img src="'+placeholder+'">',
+      uploads:[{placeholder,name:'logo.png',image:'YWJj'}],warnings:['Static PNG']});
+    await Promise.resolve();
+    const upload = http.expectOne(base+'media');
+    expect(upload.request.body).toEqual({name:'logo.png',content_type:'image/png',image:'YWJj'});
+    upload.flush({id:'email-media-'+'a'.repeat(64),name:'logo.png',url,thumbnail_url:url,width:20,height:20,version:1});
+    await Promise.resolve();
+    const preview = http.expectOne(base+'html_import');
+    const html = '<img src="'+url+'"><img src="'+url+'">';
+    expect(preview.request.body.input.html).toBe(html);
+    preview.flush({html,template_html:html,session_id:'marketing-preview'});
+    expect(await result).toMatchObject({html,template_html:html,warnings:['Static PNG']});
+  });
+  it('stops before preview when media delivery fails', async () => {
+    const base = appEnvironment.apiBaseUrl + '/operations/marketing/';
+    const result = service.importHtml({action:'preview',input:{source:'zip_upload'}});
+    http.expectOne(base+'html_import').flush({zip_html:'<img src="x">',uploads:[{placeholder:'x',name:'x.png',image:'YWJj'}]});
+    await Promise.resolve();
+    http.expectOne(base+'media').flush({}, {status:400,statusText:'Delivery failed'});
+    await expect(result).rejects.toBeDefined();
+    http.expectNone(base+'html_import');
+  });
   it('uses the dedicated media routes without posting account scope', () => {
     service.media.list('cursor/+').subscribe();
     http.expectOne(`${appEnvironment.apiBaseUrl}/operations/marketing/media?cursor=cursor%2F%2B`).flush({ items: [] });

@@ -13,6 +13,12 @@
     }
   </div>
   }
+  @if (showHtmlImport) {
+    <div class="email-builder-toolbar">
+      <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-code-slash"
+        [disabled]="busy || loading" (click)="importHtml.emit()">Import HTML</button>
+    </div>
+  }
   <div class="email-builder-toolbar" [class.template-library-search-row]="unifiedLibrary">
     <ejs-textbox placeholder="Search templates" aria-label="Search templates" [showClearButton]="true" [value]="search" (input)="selectionMode ? searchTemplates($event.value || '') : search = $event.value || ''"></ejs-textbox>
     @if (selectionMode) {

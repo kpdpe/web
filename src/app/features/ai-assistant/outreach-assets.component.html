@@ -72,7 +72,8 @@
                 <div class="asset-title">
                   <b>{{ label(item) }}</b>
                   <p>{{ preview(item) }}</p>
-                  @if (item.editor_pending) { <small role="status">Draft save requested. Use the latest journey response to confirm persistence.</small> }
+                  @if (item.editor_staged) { <small>Saved locally until approval</small> }
+                  @if (item.editor_pending) { <small role="status">Reopen and save this pending edit before approval.</small> }
                   @if (item.platform) {
                     <small>{{ item.platform }}</small>
                   }
@@ -110,7 +111,9 @@
                   @if (item.subject) {
                     <b>Subject: {{ item.subject }}</b>
                   }
-                                    @if (channel.key === 'emails' && isHtmlEmail(item)) {
+                                    @if (item.editor_staged) {
+                    <p>{{ item.localPreview || 'Open the editor to review the saved layout.' }}</p>
+                  } @else if (channel.key === 'emails' && isHtmlEmail(item)) {
                     <iframe class="email-template-preview" title="Outreach email preview" sandbox="" referrerpolicy="no-referrer" [srcdoc]="item.body | emailPreview"></iframe>
                   } @else {
                     <p>{{ item.body || item.content || task(item).description }}</p>
@@ -127,6 +130,15 @@
     }
     @if (items('sms_messages').length || items('social_posts').length) {
     <p>SMS messages and social posts use the nonprofit's time zone and are scheduled for 10:00 AM on the selected day. SMS includes only consented recipients and requires available credits. Social posts use the connected account selected for each post.</p>
+    }
+    @if (!locked && validation) {
+      <p role="status">{{ validation }}</p>
+      @if (incompletePost; as post) {
+        @if (post.platform !== 'tiktok') {
+          <button ejs-button type="button" class="platform-action-secondary" [disabled]="busy" (click)="edit(post, 'social_posts')">Complete {{ post.platform }} settings</button>
+        }
+        <button ejs-button type="button" class="platform-action-secondary" [disabled]="busy" (click)="toggle(post, false)">Deselect {{ label(post) }}</button>
+      }
     }
     <div class="asset-actions">
       <button
@@ -191,42 +203,19 @@
   [isModal]="true"
   [showCloseIcon]="true"
   [width]="editDocument ? '95%' : '620px'"
-  header="Edit Outreach Asset"
+  [height]="editDocument ? '94dvh' : 'auto'"
+  [header]="editValue.key === 'emails' ? 'Edit email' : 'Edit Outreach Asset'"
   cssClass="ai-journey-editor-dialog outreach-asset-dialog"
   (close)="cancelEdit()"
 >
-  <ng-template #content>
+  <ng-template #content><ng-container [ngTemplateOutlet]="assetFields"></ng-container></ng-template>
+  <ng-template #footerTemplate><ng-container [ngTemplateOutlet]="assetActions"></ng-container></ng-template>
+</ejs-dialog>
+  <ng-template #assetFields>
   @if (editing) {
     <div class="asset-editor">
       @if (editValue.key === 'emails') {
         <label>Subject<ejs-textbox [(ngModel)]="editValue.subject"></ejs-textbox></label>
-      }
-      @if (editDocumentError) { <p role="alert">{{ editDocumentError }}</p> }
-      @if (editDocument; as document) {
-        @if (editorResourcesError) { <p role="alert">{{ editorResourcesError }}</p> }
-        @defer (on immediate) {
-          <app-email-builder [mediaEnabled]="mediaEnabled" [document]="document" [disabled]="!editorEnabled || busy || locked" [resources]="editorResources" [resourcesLoading]="editorResourcesLoading" (resourceTypeRequested)="loadEditorResources($event)" (documentChange)="editDocument = $event"></app-email-builder>
-        }
-      } @else {
-        <label>Content<ejs-textbox [multiline]="true" [htmlAttributes]="{ rows: '8' }" [(ngModel)]="editValue.content" [enabled]="!editDocumentError"></ejs-textbox></label>
-        @if (editorEnabled && canConvertEmail) {
-          <button ejs-button type="button" [disabled]="busy || locked" (click)="startVisualEmail()" iconCss="bi bi-pencil-square" class="platform-action-primary">Open in visual email editor</button>
-        }
-      }
-      @if (editValue.key === 'social_posts') {
-        <label>Connected nonprofit account<ejs-dropdownlist [dataSource]="socialConnections" [fields]="socialFields"
-          [(ngModel)]="editValue.connection_id" [enabled]="!socialLoading" placeholder="Select connected account"
-          (change)="$event.isInteracted && loadSocialPages()"></ejs-dropdownlist></label>
-        @if (editValue.platform === 'facebook' || editValue.platform === 'linkedin') {
-          <label>Nonprofit Page<ejs-dropdownlist [dataSource]="socialPages" [fields]="socialFields"
-            [(ngModel)]="editValue.page_id" [enabled]="!socialLoading" placeholder="Select nonprofit Page"></ejs-dropdownlist></label>
-        }
-        @if (editValue.platform === 'instagram' || editValue.platform === 'facebook' || editValue.platform === 'threads') {
-          <label>{{ editValue.platform === 'instagram' ? 'Public JPEG image URL (required)' : 'Public image URL (optional)' }}
-            <ejs-textbox [(ngModel)]="editValue.image_url"></ejs-textbox></label>
-        }
-        @if (socialLoading) { <p role="status" class="platform-wait">Loading connected accounts and Pages…</p> }
-        @if (socialError) { <p role="alert">{{ socialError }}</p> }
       }
       <div class="outreach-asset-schedule">
         <label>Week<ejs-numerictextbox [step]="1" [validateDecimalOnType]="true"
@@ -245,14 +234,43 @@
           ></ejs-numerictextbox
         ></label>
       </div>
+      @if (editDocumentError) { <p role="alert">{{ editDocumentError }}</p> }
+      @if (editDocument; as document) {
+        @if (editorResourcesError) { <p role="alert">{{ editorResourcesError }}</p> }
+        @defer (on immediate) {
+          <div class="outreach-asset-footer">
+            <button ejs-button type="button" class="platform-action-secondary" [disabled]="busy || locked || !editorEnabled || !canAddAction(document)" (click)="builder.add('button'); builder.setActionMode('Call To Action')">Add Call To Action</button>
+            @if (canTrackActions) {
+              <button ejs-button type="button" class="platform-action-secondary" [disabled]="busy || locked || !editorEnabled || !canAddAction(document)" (click)="builder.add('button'); builder.setActionMode('Trackable Action')">Add Trackable Action</button>
+            }
+          </div>
+          <app-email-builder #builder [actionOptions]="actionOptions" [actionOptionsError]="actionOptionsError" [canTrackActions]="canTrackActions" [mediaEnabled]="mediaEnabled" [document]="document" [disabled]="!editorEnabled || busy || locked" [resources]="editorResources" [resourcesLoading]="editorResourcesLoading" (resourceTypeRequested)="loadEditorResources($event)" (documentChange)="editDocument = $event"></app-email-builder>
+        }
+      } @else {
+        <label>Content<ejs-textbox [multiline]="true" [htmlAttributes]="{ rows: '8' }" [(ngModel)]="editValue.content" [enabled]="!editDocumentError"></ejs-textbox></label>
+      }
+      @if (editValue.key === 'social_posts') {
+        <label>Connected nonprofit account<ejs-dropdownlist [dataSource]="socialConnections" [fields]="socialFields"
+          [(ngModel)]="editValue.connection_id" [enabled]="!socialLoading" placeholder="Select connected account"
+          (change)="$event.isInteracted && loadSocialPages()"></ejs-dropdownlist></label>
+        @if (editValue.platform === 'facebook' || editValue.platform === 'linkedin') {
+          <label>Nonprofit Page<ejs-dropdownlist [dataSource]="socialPages" [fields]="socialFields"
+            [(ngModel)]="editValue.page_id" [enabled]="!socialLoading" placeholder="Select nonprofit Page"></ejs-dropdownlist></label>
+        }
+        @if (editValue.platform === 'instagram' || editValue.platform === 'facebook' || editValue.platform === 'threads') {
+          <label>{{ editValue.platform === 'instagram' ? 'Public JPEG image URL (required)' : 'Public image URL (optional)' }}
+            <ejs-textbox [(ngModel)]="editValue.image_url"></ejs-textbox></label>
+        }
+        @if (socialLoading) { <p role="status" class="platform-wait">Loading connected accounts and Pages…</p> }
+        @if (socialError) { <p role="alert">{{ socialError }}</p> }
+      }
       <p role="alert">{{ editError }}</p>
 
     </div>
   }
   </ng-template>
-  <ng-template #footerTemplate>
+  <ng-template #assetActions>
     <div class="outreach-asset-footer">
-      <button ejs-button type="button" [disabled]="busy || locked || (editValue.key === 'social_posts' && socialLoading) || !!editDocumentError || (!!editDocument && !editorEnabled)" (click)="saveEdit()" class="platform-action-forward" iconCss="bi bi-save">{{ editDocument ? 'Save email draft' : 'Update' }}</button><button ejs-button type="button" (click)="cancelEdit()" class="platform-action-stop" iconCss="bi bi-x-lg">Cancel</button>
+      <button ejs-button type="button" [disabled]="busy || locked || (editValue.key === 'social_posts' && socialLoading) || !!editDocumentError || (!!editDocument && !editorEnabled)" (click)="saveEdit()" class="platform-action-forward" iconCss="bi bi-save">{{ editDocument ? 'Save changes' : 'Update' }}</button><button ejs-button type="button" (click)="cancelEdit()" class="platform-action-stop" iconCss="bi bi-x-lg">Cancel</button>
     </div>
   </ng-template>
-</ejs-dialog>

@@ -1,7 +1,7 @@
 <header class="email-workflow-header">
   <div>
-    <h2 #heading tabindex="-1">{{ recipientsStep ? 'Choose your recipients' : currentIndex === 0 ? setupTitle : currentIndex === 1 ? 'Create your message' : 'Review & send' }}</h2>
-    <p>{{ recipientsStep ? 'Select the supporters who should receive your message.' : currentIndex === 0 ? 'Choose how you would like to get started.' : currentIndex === 1 ? 'Choose your recipients, write and personalize your email.' : 'Review your message before sending it to your audience.' }}</p>
+    <h2 #heading tabindex="-1">{{ workflowTitle }}</h2>
+    <p>{{ workflowDescription }}</p>
   </div>
   <p role="status">{{ status }}</p>
 </header>
