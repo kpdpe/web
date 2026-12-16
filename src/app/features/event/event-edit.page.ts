@@ -114,6 +114,8 @@ export class EventEditPage implements OnInit {
   readonly saving = signal(false);
   readonly previewUrl = signal('');
   eventId = '';
+  // New events cannot start or end in the past (GIVE-3092).
+  readonly today = (() => { const now = new Date(); now.setHours(0, 0, 0, 0); return now; })();
   eventType: any = 'ticket';
   readonly weekDays = [
     'Sunday',
@@ -350,6 +352,16 @@ export class EventEditPage implements OnInit {
         };
         const start = eventDateTime(value.event_start_date, value.event_start_time);
         const end = eventDateTime(value.event_end_date, value.event_end_time);
+        if (!this.eventId) {
+          const startDay = value.event_start_date ? new Date(value.event_start_date) : null;
+          const endDay = value.event_end_date ? new Date(value.event_end_date) : null;
+          startDay?.setHours(0, 0, 0, 0);
+          endDay?.setHours(0, 0, 0, 0);
+          if ((startDay && startDay < this.today) || (endDay && endDay < this.today)) {
+            this.setStatus('error', 'Event start and end dates cannot be in the past. Choose a current or future date.');
+            return;
+          }
+        }
         if (value.recurrence === 'onetime' && value.event_end_date && (!end || !start || end <= start)) {
           this.setStatus('error', 'Choose an event end date and time after its start.');
           return;
