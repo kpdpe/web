@@ -153,6 +153,13 @@ export class ClassEditPage implements OnInit {
   classId = '';
   // Class dates cannot be in the past, on add or edit.
   readonly today = (() => { const now = new Date(); now.setHours(0, 0, 0, 0); return now; })();
+  private originalDates: Record<string, number | null> = {};
+  // Existing past dates must still display on edit; only changing to a
+  // different past date is blocked.
+  dateMinimum(control: 'start_date' | 'class_end_date' | 'recurring_end_datetime'): Date {
+    const original = this.originalDates[control];
+    return original != null && original < this.today.getTime() ? new Date(original) : this.today;
+  }
   private loadedClass: Partial<ClassRecord> = {};
   private generatedImageUri = '';
   private uploadedImage = '';
@@ -251,7 +258,9 @@ export class ClassEditPage implements OnInit {
       day.setHours(0, 0, 0, 0);
       return day < this.today;
     };
-    if (isPastDay(rawDates.start_date) || isPastDay(rawDates.class_end_date) || isPastDay(rawDates.recurring_end_datetime)) {
+    const changedPast = (control: 'start_date' | 'class_end_date' | 'recurring_end_datetime', value: Date | null) =>
+      isPastDay(value) && value!.getTime() !== this.originalDates[control];
+    if (changedPast('start_date', rawDates.start_date) || changedPast('class_end_date', rawDates.class_end_date) || changedPast('recurring_end_datetime', rawDates.recurring_end_datetime)) {
       this.classForm.markAllAsTouched();
       this.setStatus('Class start, end and recurring end dates cannot be in the past. Choose a current or future date.', 'error');
       return;
@@ -408,6 +417,11 @@ export class ClassEditPage implements OnInit {
           postal_code: stringValue(row.location?.postal_code),
           country_code: stringValue(row.location?.country_code) || 'US',
         });
+        this.originalDates = {
+          start_date: this.classForm.controls.start_date.value?.getTime() ?? null,
+          class_end_date: this.classForm.controls.class_end_date.value?.getTime() ?? null,
+          recurring_end_datetime: this.classForm.controls.recurring_end_datetime.value?.getTime() ?? null,
+        };
         const start = calendarMinutes(this.classForm.controls.start_date.value, this.classForm.controls.class_start_time.value);
         if (start !== null && row.transportation_notification_offset != null) {
           const notification = new Date((start - row.transportation_notification_offset) * 60000);

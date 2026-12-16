@@ -116,6 +116,11 @@ export class EventEditPage implements OnInit {
   eventId = '';
   // Event dates cannot be in the past, on add or edit (GIVE-3092).
   readonly today = (() => { const now = new Date(); now.setHours(0, 0, 0, 0); return now; })();
+  private originalDates: Record<string, number | null> = {};
+  dateMinimum(control: 'event_start_date' | 'event_end_date'): Date {
+    const original = this.originalDates[control];
+    return original != null && original < this.today.getTime() ? new Date(original) : this.today;
+  }
   eventType: any = 'ticket';
   readonly weekDays = [
     'Sunday',
@@ -357,7 +362,9 @@ export class EventEditPage implements OnInit {
           const endDay = value.event_end_date ? new Date(value.event_end_date) : null;
           startDay?.setHours(0, 0, 0, 0);
           endDay?.setHours(0, 0, 0, 0);
-          if ((startDay && startDay < this.today) || (endDay && endDay < this.today)) {
+          const startChanged = value.event_start_date?.getTime() !== this.originalDates['event_start_date'];
+          const endChanged = value.event_end_date?.getTime() !== this.originalDates['event_end_date'];
+          if ((startChanged && startDay && startDay < this.today) || (endChanged && endDay && endDay < this.today)) {
             this.setStatus('error', 'Event start and end dates cannot be in the past. Choose a current or future date.');
             return;
           }
@@ -486,6 +493,10 @@ export class EventEditPage implements OnInit {
             event.recurring_settings?.recurring_end_date ?? event.recurring_end_datetime,
           ),
         });
+        this.originalDates = {
+          event_start_date: this.eventForm.controls.event_start_date.value?.getTime() ?? null,
+          event_end_date: this.eventForm.controls.event_end_date.value?.getTime() ?? null,
+        };
         this.previewUrl.set(imageUrl);
       },
       status: (type, message) => this.setStatus(type, message),

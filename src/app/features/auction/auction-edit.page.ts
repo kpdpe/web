@@ -76,6 +76,13 @@ export class AuctionEditPage implements OnInit {
   auctionId = '';
   // Auction dates cannot be in the past, on add or edit (GIVE-3093).
   readonly today = (() => { const now = new Date(); now.setHours(0, 0, 0, 0); return now; })();
+  private originalDates: Record<string, number | null> = {};
+  dateMinimum(control: 'event_datetime' | 'drawing_datetime'): Date {
+    const original = this.originalDates[control];
+    if (original == null) return this.today;
+    const day = new Date(original); day.setHours(0, 0, 0, 0);
+    return day < this.today ? day : this.today;
+  }
   private generatedImageUri = '';
   private base64Image = '';
   private deleteImage = false;
@@ -171,7 +178,9 @@ export class AuctionEditPage implements OnInit {
       day.setHours(0, 0, 0, 0);
       return day < this.today;
     };
-    if (isPastDay(event_datetime) || isPastDay(drawing_datetime)) {
+    const changedPast = (control: 'event_datetime' | 'drawing_datetime', value: Date | null) =>
+      isPastDay(value) && value!.getTime() !== this.originalDates[control];
+    if (changedPast('event_datetime', event_datetime) || changedPast('drawing_datetime', drawing_datetime)) {
       this.auctionForm.markAllAsTouched();
       this.setStatus('error', 'Auction date and draw date cannot be in the past. Choose a current or future date.');
       return;
@@ -261,6 +270,10 @@ export class AuctionEditPage implements OnInit {
           required_additional_info: auction.require_additional_info === true,
           requires_location: auction.requires_location === true,
         });
+        this.originalDates = {
+          event_datetime: this.auctionForm.controls.event_datetime.value?.getTime() ?? null,
+          drawing_datetime: this.auctionForm.controls.drawing_datetime.value?.getTime() ?? null,
+        };
         this.previewUrl.set(imageUrl);
       },
       status: (type, message) => this.setStatus(type, message),

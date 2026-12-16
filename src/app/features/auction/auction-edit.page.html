@@ -199,7 +199,7 @@
                           <label class="form-lable-update">Date Time</label>
                           <ejs-datetimepicker
                             formControlName="event_datetime"
-                            [min]="today"
+                            [min]="dateMinimum('event_datetime')"
                             [strictMode]="true"
                             [step]="15"
                             placeholder="Select Date Time"
@@ -213,7 +213,7 @@
                           <label class="form-lable-update">Draw Date Time</label>
                           <ejs-datetimepicker
                             formControlName="drawing_datetime"
-                            [min]="today"
+                            [min]="dateMinimum('drawing_datetime')"
                             [strictMode]="true"
                             [step]="15"
                             placeholder="Select Draw Date Time"
