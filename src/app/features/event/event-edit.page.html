@@ -313,6 +313,8 @@
                                   ><ejs-datepicker
                                     id="event-repeat-end"
                                     formControlName="recurring_end_datetime"
+                                    [min]="today"
+                                    [strictMode]="true"
                                   />
                                 }
                               </div>

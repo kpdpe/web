@@ -201,6 +201,7 @@
                             formControlName="event_datetime"
                             [min]="dateMinimum('event_datetime')"
                             [strictMode]="true"
+                            [strictMode]="true"
                             [step]="15"
                             placeholder="Select Date Time"
                             [ngClass]="{ 'is-invalid': showFieldError('event_datetime') }"
@@ -214,6 +215,7 @@
                           <ejs-datetimepicker
                             formControlName="drawing_datetime"
                             [min]="dateMinimum('drawing_datetime')"
+                            [strictMode]="true"
                             [strictMode]="true"
                             [step]="15"
                             placeholder="Select Draw Date Time"
