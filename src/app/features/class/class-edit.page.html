@@ -134,7 +134,7 @@
                             <label class="form-lable-update">Start Date</label>
                             <ejs-datepicker
                               formControlName="start_date"
-                              [min]="dateMinimum('start_date')"
+                              [min]="startDateMin"
                               [strictMode]="true"
                               placeholder="Select Start Date"
                             ></ejs-datepicker>
@@ -157,7 +157,7 @@
                             <label class="form-lable-update">End Date</label>
                             <ejs-datepicker
                               formControlName="class_end_date"
-                              [min]="dateMinimum('class_end_date')"
+                              [min]="endDateMin"
                               [strictMode]="true"
                               placeholder="Select End Date"
                             ></ejs-datepicker>
@@ -238,7 +238,7 @@
                             <label class="form-lable-update">Recurring End Date</label>
                             <ejs-datepicker
                               formControlName="recurring_end_datetime"
-                              [min]="dateMinimum('recurring_end_datetime')"
+                              [min]="recurringEndMin"
                               [strictMode]="true"
                               placeholder="Select End Date"
                             ></ejs-datepicker>

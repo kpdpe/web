@@ -156,9 +156,19 @@ export class ClassEditPage implements OnInit {
   private originalDates: Record<string, number | null> = {};
   // Existing past dates must still display on edit; only changing to a
   // different past date is blocked.
-  dateMinimum(control: 'start_date' | 'class_end_date' | 'recurring_end_datetime'): Date {
-    const original = this.originalDates[control];
-    return original != null && original < this.today.getTime() ? new Date(original) : this.today;
+  // Stable minimum-date properties (method bindings returning a new Date on
+  // every change-detection cycle do not reliably reach the picker).
+  startDateMin: Date = this.today;
+  endDateMin: Date = this.today;
+  recurringEndMin: Date = this.today;
+  private refreshDateMinimums(): void {
+    const minFor = (control: string) => {
+      const original = this.originalDates[control];
+      return original != null && original < this.today.getTime() ? new Date(original) : this.today;
+    };
+    this.startDateMin = minFor('start_date');
+    this.endDateMin = minFor('class_end_date');
+    this.recurringEndMin = minFor('recurring_end_datetime');
   }
   private loadedClass: Partial<ClassRecord> = {};
   private generatedImageUri = '';
@@ -422,6 +432,7 @@ export class ClassEditPage implements OnInit {
           class_end_date: this.classForm.controls.class_end_date.value?.getTime() ?? null,
           recurring_end_datetime: this.classForm.controls.recurring_end_datetime.value?.getTime() ?? null,
         };
+        this.refreshDateMinimums();
         const start = calendarMinutes(this.classForm.controls.start_date.value, this.classForm.controls.class_start_time.value);
         if (start !== null && row.transportation_notification_offset != null) {
           const notification = new Date((start - row.transportation_notification_offset) * 60000);

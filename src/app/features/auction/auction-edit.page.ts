@@ -77,11 +77,17 @@ export class AuctionEditPage implements OnInit {
   // Auction dates cannot be in the past, on add or edit (GIVE-3093).
   readonly today = (() => { const now = new Date(); now.setHours(0, 0, 0, 0); return now; })();
   private originalDates: Record<string, number | null> = {};
-  dateMinimum(control: 'event_datetime' | 'drawing_datetime'): Date {
-    const original = this.originalDates[control];
-    if (original == null) return this.today;
-    const day = new Date(original); day.setHours(0, 0, 0, 0);
-    return day < this.today ? day : this.today;
+  eventDateMin: Date = this.today;
+  drawDateMin: Date = this.today;
+  private refreshDateMinimums(): void {
+    const minFor = (control: string) => {
+      const original = this.originalDates[control];
+      if (original == null) return this.today;
+      const day = new Date(original); day.setHours(0, 0, 0, 0);
+      return day < this.today ? day : this.today;
+    };
+    this.eventDateMin = minFor('event_datetime');
+    this.drawDateMin = minFor('drawing_datetime');
   }
   private generatedImageUri = '';
   private base64Image = '';
@@ -274,6 +280,7 @@ export class AuctionEditPage implements OnInit {
           event_datetime: this.auctionForm.controls.event_datetime.value?.getTime() ?? null,
           drawing_datetime: this.auctionForm.controls.drawing_datetime.value?.getTime() ?? null,
         };
+        this.refreshDateMinimums();
         this.previewUrl.set(imageUrl);
       },
       status: (type, message) => this.setStatus(type, message),

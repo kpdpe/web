@@ -117,9 +117,15 @@ export class EventEditPage implements OnInit {
   // Event dates cannot be in the past, on add or edit (GIVE-3092).
   readonly today = (() => { const now = new Date(); now.setHours(0, 0, 0, 0); return now; })();
   private originalDates: Record<string, number | null> = {};
-  dateMinimum(control: 'event_start_date' | 'event_end_date'): Date {
-    const original = this.originalDates[control];
-    return original != null && original < this.today.getTime() ? new Date(original) : this.today;
+  startDateMin: Date = this.today;
+  endDateMin: Date = this.today;
+  private refreshDateMinimums(): void {
+    const minFor = (control: string) => {
+      const original = this.originalDates[control];
+      return original != null && original < this.today.getTime() ? new Date(original) : this.today;
+    };
+    this.startDateMin = minFor('event_start_date');
+    this.endDateMin = minFor('event_end_date');
   }
   eventType: any = 'ticket';
   readonly weekDays = [
@@ -497,6 +503,7 @@ export class EventEditPage implements OnInit {
           event_start_date: this.eventForm.controls.event_start_date.value?.getTime() ?? null,
           event_end_date: this.eventForm.controls.event_end_date.value?.getTime() ?? null,
         };
+        this.refreshDateMinimums();
         this.previewUrl.set(imageUrl);
       },
       status: (type, message) => this.setStatus(type, message),
