@@ -15,13 +15,18 @@ export const channelNames: Record<string, string> = {
   raffle: 'Raffles',
   store: 'Stores',
   class: 'Class',
-  workshop: 'Workshops',
+  workshop: 'Class',
+  sponsorship_package: 'Sponsorship Packages',
+  pledge: 'Pledges',
+  ticket: 'Events',
 };
 export const nameOf = (v: unknown) => {
   const key = String(v ?? '')
     .trim()
     .toLowerCase();
-  return Object.hasOwn(channelNames, key) ? channelNames[key] : key || 'Unassigned';
+  // Unknown/internal channel codes (e.g. test data like 'oc1') are grouped
+  // under 'Other' instead of showing the raw code (GIVE-3026).
+  return Object.hasOwn(channelNames, key) ? channelNames[key] : key ? 'Other' : 'Unassigned';
 };
 export const cents = (v: unknown) => (validMoney(v) ? Math.round(Number(v) * 100) : null);
 export type Amount = number | null;
