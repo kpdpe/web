@@ -9,6 +9,18 @@ import { EmailBuilderComponent } from './email-builder.component';
 import { blankEmail } from './email-document';
 
 describe('shared email builder', () => {
+  it('refreshes the builder when an external shortcut selects an action', () => {
+    const markForCheck = vi.fn();
+    const editor = new EmailBuilderComponent({ markForCheck } as unknown as import('@angular/core').ChangeDetectorRef);
+    editor.document = blankEmail();
+    editor.ngOnChanges();
+    editor.add('button');
+    const id = editor.selectedId;
+    editor.add('text');
+    editor.editResource(id);
+    expect(editor.selected?.id).toBe(id);
+    expect(markForCheck).toHaveBeenCalled();
+  });
   it('inserts, edits, duplicates and deletes blocks with undo', () => {
     const editor = new EmailBuilderComponent();
     editor.document = blankEmail();

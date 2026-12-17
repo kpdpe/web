@@ -4,7 +4,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { organizationIdFor } from '../../core/auth/auth-session.service';
 import { Component, Input, OnChanges, TemplateRef, inject, signal } from '@angular/core';
 import { DropDownListModule } from '@syncfusion/ej2-angular-dropdowns';
-import { IncludedRaffleBundle, RaffleBenefitPrize, RaffleBenefitBundle } from './sponsorship-package.model';
+import { IncludedRaffleBundle, RaffleBenefitBundle, RaffleBenefitEvent, RaffleBenefitPrize } from './sponsorship-package.model';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ButtonModule, CheckBoxModule, SwitchModule } from '@syncfusion/ej2-angular-buttons';
@@ -66,13 +66,15 @@ export class SponsorshipPackagesComponent implements OnChanges {
   readonly showIcons = signal(false);
   readonly rafflePrizes = signal<RaffleBenefitPrize[]>([]);
   readonly raffleBundles = signal<RaffleBenefitBundle[]>([]);
+  readonly raffleDrawingLevel = signal('');
   readonly raffleLoading = signal(false);
   readonly raffleError = signal('');
   private raffleGeneration = 0;
-  // Raffle benefits are only offered for raffle events (GIVE-3067). Raffle is
-  // managed separately, so auction sponsorship packages must not show the
-  // "Included raffle tickets" section or the "Add raffle bundle" button.
+  // Raffle benefits are only offered for prize-level raffle drawings.
   get supportsRaffleBenefits(): boolean {
+    return this.eventType === 'raffle' && this.raffleDrawingLevel() === 'prize';
+  }
+  get isRaffleEvent(): boolean {
     return this.eventType === 'raffle';
   }
   readonly prizeFields = { text: 'name', value: 'raffle_prize_id' };
@@ -99,11 +101,12 @@ export class SponsorshipPackagesComponent implements OnChanges {
   }
   async loadRaffleOptions(): Promise<void> {
     const generation = ++this.raffleGeneration;
-    if (!this.supportsRaffleBenefits) {
+    if (!this.isRaffleEvent) {
       this.raffleLoading.set(false);
       this.raffleError.set('');
       this.rafflePrizes.set([]);
       this.raffleBundles.set([]);
+      this.raffleDrawingLevel.set('');
       this.raffleAllocations.clear();
       return;
     }
@@ -112,19 +115,29 @@ export class SponsorshipPackagesComponent implements OnChanges {
     this.raffleError.set('');
     this.rafflePrizes.set([]);
     this.raffleBundles.set([]);
+    this.raffleDrawingLevel.set('');
     try {
-      const [eventResponse, prizeResponse] = await Promise.all([
-        firstValueFrom(this.service.getRaffleBenefitEvent(organization, eventId, this.eventType)),
-        firstValueFrom(this.service.getRaffleBenefitPrizes(organization, eventId)),
-      ]);
+      const eventResponse = await firstValueFrom(
+        this.service.getRaffleBenefitEvent(organization, eventId, this.eventType),
+      );
       if (generation !== this.raffleGeneration || eventId !== this.eventId || organization !== this.organizationId()) return;
-      const parent = objectFromApi<{ raffle_bundles: RaffleBenefitBundle[] }>(eventResponse, 'event', 'raffle', 'auction');
+      const parent = objectFromApi<RaffleBenefitEvent>(eventResponse, 'event', 'raffle', 'auction');
+      const drawingLevel = String(parent.drawing_level ?? '').trim().toLowerCase();
+      this.raffleDrawingLevel.set(drawingLevel);
       this.raffleBundles.set((parent.raffle_bundles ?? []).filter(bundle => bundle.available && bundle.entries_per_bundle > 0));
-      // this.rafflePrizes.set([...arrayFromApi<RaffleBenefitPrize>(prizeResponse, 'prizes', 'raffle_prizes', 'items')].filter(prize => prize.available_quantity > 0 && prize.status_state?.toLowerCase() === 'open'));
-      this.rafflePrizes.set([...arrayFromApi<RaffleBenefitPrize>(prizeResponse, 'prizes', 'raffle_prizes', 'items')].filter(prize => prize.available_quantity > 0));
-      if (this.rafflePrizes().length && this.raffleBundles().length && !this.raffleAllocations.length) {
-        this.raffleAllocations.push(this.raffleRow());
+      if (drawingLevel !== 'prize') {
+        this.rafflePrizes.set([]);
+        this.raffleBundles.set([]);
+        this.raffleAllocations.clear();
+        return;
       }
+      const prizeResponse = await firstValueFrom(
+        this.service.getRaffleBenefitPrizes(organization, eventId),
+      );
+      if (generation !== this.raffleGeneration || eventId !== this.eventId || organization !== this.organizationId()) return;
+      this.rafflePrizes.set([...arrayFromApi<RaffleBenefitPrize>(prizeResponse, 'prizes', 'raffle_prizes', 'items')].filter(prize => prize.available_quantity > 0));
+      if (this.rafflePrizes().length && this.raffleBundles().length && !this.raffleAllocations.length)
+        this.raffleAllocations.push(this.raffleRow());
     } catch {
       if (generation === this.raffleGeneration) this.raffleError.set('Unable to load raffle prizes and bundles. Retry before saving.');
     } finally {
@@ -346,11 +359,11 @@ export class SponsorshipPackagesComponent implements OnChanges {
       this.form.markAllAsTouched();
       return this.error('Complete the required package fields with valid values.');
     }
-    // Raffle benefits are only offered for raffle events (GIVE-3067). A package
-    // edited here keeps any raffle bundles already stored on it; the form no
-    // longer lets anyone add or change them for other event types.
-    const allocations = this.supportsRaffleBenefits
-      ? this.raffleAllocations.getRawValue()
+    if (this.isRaffleEvent &&
+        (!['event', 'prize'].includes(this.raffleDrawingLevel()) || this.raffleLoading() || this.raffleError()))
+      return this.error('Load raffle event details before saving.');
+    const allocations = this.isRaffleEvent
+      ? this.supportsRaffleBenefits ? this.raffleAllocations.getRawValue() : []
       : (this.loadedPackage?.included_raffle_bundles ?? []);
     if (this.supportsRaffleBenefits) {
       if (this.raffleLoading() || this.raffleError())
@@ -391,7 +404,7 @@ export class SponsorshipPackagesComponent implements OnChanges {
     this.busy.set(true);
     this.saveNotice.begin('Saving sponsorship package…');
     try {
-      const request = packageRequest(this.organizationId(), pkg);
+      const request = packageRequest(this.organizationId(), pkg, this.eventType === 'raffle');
       await firstValueFrom(
         this.packageId
           ? this.service.updateOrganizationSponsorshipPackage(
@@ -455,7 +468,7 @@ export class SponsorshipPackagesComponent implements OnChanges {
           this.service.updateOrganizationSponsorshipPackage(
             this.organizationId(),
             value.sponsorship_package_id,
-            packageRequest(this.organizationId(), { ...value, display_order: index + 1 }),
+            packageRequest(this.organizationId(), { ...value, display_order: index + 1 }, this.eventType === 'raffle'),
           ),
         );
       }

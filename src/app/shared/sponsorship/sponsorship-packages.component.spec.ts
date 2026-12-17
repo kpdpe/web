@@ -69,6 +69,26 @@ describe('Event sponsorship HTTP persistence workflow', () => {
   };
   const req = (method: string, path: string) =>
     http.expectOne((r) => r.method === method && r.url.endsWith(path));
+  const loadRaffleOptionsForLevel = async (drawingLevel: 'event' | 'prize') => {
+    page.eventType = 'raffle';
+    const loading = page.loadRaffleOptions();
+    req('GET', '/organization/org-1/raffles/event-1').flush({
+      raffle: {
+        drawing_level: drawingLevel,
+        raffle_bundles: [
+          { bundle_id: 'bundle', name: 'Five entries', entries_per_bundle: 5, available: true },
+        ],
+      },
+    });
+    if (drawingLevel === 'prize') {
+      await Promise.resolve();
+      req('GET', '/organization/org-1/raffles/event-1/prizes').flush([
+        { raffle_prize_id: 'prize', name: 'Weekend', available_quantity: 1 },
+        { raffle_prize_id: 'unavailable', name: 'Unavailable', available_quantity: 0 },
+      ]);
+    }
+    await loading;
+  };
   beforeEach(async () => {
     // Angular shares bundled helper chunks. Reload after registering this
     // suite's popup mock, including the session injection token it depends on.
@@ -128,9 +148,10 @@ describe('Event sponsorship HTTP persistence workflow', () => {
     vi.mocked(page.loadRaffleOptions).mockRestore();
     page.eventType = 'raffle';
     const loading = page.loadRaffleOptions();
-    req('GET', '/organization/org-1/raffles/event-1').flush({ event: { raffle_bundles: [
+    req('GET', '/organization/org-1/raffles/event-1').flush({ event: { drawing_level: 'prize', raffle_bundles: [
       { bundle_id: 'bundle', name: 'Five entries', entries_per_bundle: 5, available: true },
     ] } });
+    await Promise.resolve();
     req('GET', '/organization/org-1/raffles/event-1/prizes').flush([
       { raffle_prize_id: 'prize', name: 'Weekend', available_quantity: 1, status_state: 'open' },
       { raffle_prize_id: 'blank-status', name: 'New Prize', available_quantity: 1, status_state: ' ' },
@@ -146,23 +167,30 @@ describe('Event sponsorship HTTP persistence workflow', () => {
   it('keeps allocations on catalog failure and blocks saving', async () => {
     vi.mocked(page.loadRaffleOptions).mockRestore();
     page.eventType = 'raffle';
-    page.raffleBundles.set([{ bundle_id: 'bundle', name: 'Five entries', entries_per_bundle: 5, available: true }]);
-    page.addRaffleBundle();
+    await loadRaffleOptionsForLevel('prize');
+    page.raffleAllocations.at(0).setValue({
+      prize_id: 'prize',
+      bundle_id: 'bundle',
+      bundle_quantity: 1,
+    });
     const loading = page.loadRaffleOptions();
     req('GET', '/organization/org-1/raffles/event-1').flush({}, { status: 500, statusText: 'failed' });
-    req('GET', '/organization/org-1/raffles/event-1/prizes').flush([]);
     await loading;
     expect(page.raffleError()).toContain('Retry');
     expect(page.raffleAllocations.length).toBe(1);
+    page.form.patchValue({ ...pkg, price: 100, quantity_available: 2 });
+    await page.save();
+    http.expectNone(request => request.method === 'POST');
   });
   it('allows adding a configured raffle bundle before a prize is available', async () => {
     vi.mocked(page.loadRaffleOptions).mockRestore();
     page.eventType = 'raffle';
     const loading = page.loadRaffleOptions();
     expect(page.canAddRaffleBundle()).toBe(false);
-    req('GET', '/organization/org-1/raffles/event-1').flush({ raffle: { raffle_bundles: [
+    req('GET', '/organization/org-1/raffles/event-1').flush({ raffle: { drawing_level: 'prize', raffle_bundles: [
       { bundle_id: 'bundle', name: 'Five entries', entries_per_bundle: 5, available: true },
     ] } });
+    await Promise.resolve();
     req('GET', '/organization/org-1/raffles/event-1/prizes').flush([]);
     await loading;
     expect(page.canAddRaffleBundle()).toBe(true);
@@ -228,6 +256,135 @@ describe('Event sponsorship HTTP persistence workflow', () => {
     req('GET', '/organization/org-1/sponsorship/packages').flush([{ ...pkg, included_raffle_bundles: stored }]);
     await saving;
     expect(page.failed()).toBe(false);
+  });
+  it('submits the selected available prize and bundle for prize-level raffle package creation', async () => {
+    vi.mocked(page.loadRaffleOptions).mockRestore();
+    page.eventType = 'raffle';
+    await loadRaffleOptionsForLevel('prize');
+    page.form.patchValue({ ...pkg, price: 100, quantity_available: 2 });
+    page.raffleAllocations.at(0).setValue({
+      prize_id: 'prize',
+      bundle_id: 'bundle',
+      bundle_quantity: 1,
+    });
+
+    const saving = page.save();
+    const create = req('POST', '/organization/org-1/sponsorship/packages');
+    expect(create.request.body).toMatchObject({
+      account_id: 'org-1',
+      event_id: 'event-1',
+      sponsorship_package: { event_id: 'event-1', event_type: 'raffle' },
+    });
+    expect(create.request.body.sponsorship_package.included_raffle_bundles).toEqual([
+      { prize_id: 'prize', bundle_id: 'bundle', bundle_quantity: 1 },
+    ]);
+    expect(create.request.body.sponsorship_package).not.toHaveProperty('sponsorship_package_id');
+    create.flush({});
+    await Promise.resolve();
+    req('GET', '/organization/org-1/sponsorship/packages').flush([]);
+    await saving;
+  });
+  it('submits no prize allocations for event-level raffle package creation', async () => {
+    vi.mocked(page.loadRaffleOptions).mockRestore();
+    page.eventType = 'raffle';
+    await loadRaffleOptionsForLevel('prize');
+    page.raffleAllocations.at(0).setValue({
+      prize_id: 'prize',
+      bundle_id: 'bundle',
+      bundle_quantity: 1,
+    });
+    await loadRaffleOptionsForLevel('event');
+    expect(page.supportsRaffleBenefits).toBe(false);
+    expect(page.raffleAllocations.length).toBe(0);
+    http.expectNone(request => request.url.endsWith('/raffles/event-1/prizes'));
+
+    page.form.patchValue({ ...pkg, price: 100, quantity_available: 2 });
+    const saving = page.save();
+    const create = req('POST', '/organization/org-1/sponsorship/packages');
+    expect(create.request.body).toMatchObject({
+      account_id: 'org-1',
+      event_id: 'event-1',
+      sponsorship_package: { event_id: 'event-1', event_type: 'raffle' },
+    });
+    expect(create.request.body.sponsorship_package.included_raffle_bundles).toEqual([]);
+    create.flush({});
+    await Promise.resolve();
+    req('GET', '/organization/org-1/sponsorship/packages').flush([]);
+    await saving;
+  });
+  it('clears stored prize allocations when editing an event-level raffle package', async () => {
+    vi.mocked(page.loadRaffleOptions).mockRestore();
+    page.eventType = 'raffle';
+    const stored = [{ prize_id: 'prize', bundle_id: 'bundle', bundle_quantity: 1 }];
+    const rafflePackage = { ...pkg, event_type: 'raffle', included_raffle_bundles: stored };
+    const editing = page.edit(rafflePackage);
+    req('GET', '/organization/org-1/sponsorship/packages/pkg-1').flush(rafflePackage);
+    await Promise.resolve();
+    req('GET', '/organization/org-1/raffles/event-1').flush({
+      raffle: {
+        drawing_level: 'event',
+        raffle_bundles: [
+          { bundle_id: 'bundle', name: 'Five entries', entries_per_bundle: 5, available: true },
+        ],
+      },
+    });
+    req('GET', '/utility/images/sponsorship-package').flush({ images: [] });
+    await editing;
+    expect(page.raffleAllocations.length).toBe(0);
+    http.expectNone(request => request.url.endsWith('/raffles/event-1/prizes'));
+
+    const saving = page.save();
+    const update = req('PUT', '/organization/org-1/sponsorship/packages/pkg-1');
+    expect(update.request.body).toMatchObject({
+      account_id: 'org-1',
+      event_id: 'event-1',
+      sponsorship_package_id: 'pkg-1',
+      sponsorship_package: { event_id: 'event-1', event_type: 'raffle' },
+    });
+    expect(update.request.body.sponsorship_package.included_raffle_bundles).toEqual([]);
+    expect(update.request.body.sponsorship_package).not.toHaveProperty('sponsorship_package_id');
+    update.flush({});
+    await Promise.resolve();
+    req('GET', '/organization/org-1/sponsorship/packages').flush([rafflePackage]);
+    await saving;
+  });
+  it('submits validated prize allocations when updating a prize-level raffle package', async () => {
+    vi.mocked(page.loadRaffleOptions).mockRestore();
+    page.eventType = 'raffle';
+    const stored = [{ prize_id: 'prize', bundle_id: 'bundle', bundle_quantity: 1 }];
+    const rafflePackage = { ...pkg, event_type: 'raffle', included_raffle_bundles: stored };
+    const editing = page.edit(rafflePackage);
+    req('GET', '/organization/org-1/sponsorship/packages/pkg-1').flush(rafflePackage);
+    await Promise.resolve();
+    req('GET', '/organization/org-1/raffles/event-1').flush({
+      raffle: {
+        drawing_level: 'prize',
+        raffle_bundles: [
+          { bundle_id: 'bundle', name: 'Five entries', entries_per_bundle: 5, available: true },
+        ],
+      },
+    });
+    await Promise.resolve();
+    req('GET', '/organization/org-1/raffles/event-1/prizes').flush([
+      { raffle_prize_id: 'prize', name: 'Weekend', available_quantity: 1 },
+    ]);
+    req('GET', '/utility/images/sponsorship-package').flush({ images: [] });
+    await editing;
+
+    const saving = page.save();
+    const update = req('PUT', '/organization/org-1/sponsorship/packages/pkg-1');
+    expect(update.request.body).toMatchObject({
+      account_id: 'org-1',
+      event_id: 'event-1',
+      sponsorship_package_id: 'pkg-1',
+      sponsorship_package: { event_id: 'event-1', event_type: 'raffle' },
+    });
+    expect(update.request.body.sponsorship_package.included_raffle_bundles).toEqual(stored);
+    expect(update.request.body.sponsorship_package).not.toHaveProperty('sponsorship_package_id');
+    update.flush({});
+    await Promise.resolve();
+    req('GET', '/organization/org-1/sponsorship/packages').flush([rafflePackage]);
+    await saving;
   });
   it('opens management without starting Add unless explicitly requested', async () => {
     const load = vi.spyOn(page, 'load').mockResolvedValue();
@@ -403,6 +560,8 @@ describe('Event sponsorship HTTP persistence workflow', () => {
         benefits: ['Logo'],
       },
     });
+    expect(update.request.body.event_id).toBeUndefined();
+    expect(update.request.body.sponsorship_package.sponsorship_package_id).toBe('pkg-1');
     update.flush({});
     await Promise.resolve();
     req('GET', '/organization/org-1/sponsorship/packages').flush([
@@ -434,7 +593,10 @@ describe('Event sponsorship HTTP persistence workflow', () => {
     const saving = page.reorder(silver, 1);
     expect(saveNotice.notice()?.type).toBe('info');
     const first = req('PUT', '/organization/org-1/sponsorship/packages/pkg-2');
-    expect(first.request.body.sponsorship_package).toMatchObject({ ...silver, display_order: 1 });
+    expect(first.request.body.sponsorship_package).toMatchObject({
+      ...silver,
+      display_order: 1,
+    });
     first.flush({});
     await Promise.resolve();
     const second = req('PUT', '/organization/org-1/sponsorship/packages/pkg-1');

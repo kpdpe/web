@@ -9,6 +9,10 @@ export interface IncludedRaffleBundle {
 }
 export interface RaffleBenefitPrize { raffle_prize_id: string; name: string; available_quantity: number; status_state: string; }
 export interface RaffleBenefitBundle { bundle_id: string; name: string; entries_per_bundle: number; available: boolean; }
+export interface RaffleBenefitEvent {
+  drawing_level?: string;
+  raffle_bundles?: RaffleBenefitBundle[];
+}
 export interface EventSponsorshipPackage {
   sponsorship_package_id?: string;
   event_id: string;
@@ -43,7 +47,17 @@ export interface SponsorshipPackageRequest {
 export function packageRequest(
   organizationId: string,
   value: EventSponsorshipPackage,
+  useRaffleRequestShape = false,
 ): SponsorshipPackageRequest {
+  if (useRaffleRequestShape) {
+    const { sponsorship_package_id, ...sponsorship_package } = value;
+    return {
+      account_id: organizationId,
+      event_id: value.event_id,
+      ...(sponsorship_package_id ? { sponsorship_package_id } : {}),
+      sponsorship_package,
+    };
+  }
   return {
     account_id: organizationId,
     ...(value.sponsorship_package_id

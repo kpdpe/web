@@ -6,7 +6,7 @@ import { EmailMediaLibraryComponent } from './email-media-library.component';
 import { EmailMediaAdapter, EmailMediaItem, validEmailMedia } from './email-media.service';
 import { EmailAiAssistantComponent, EmailProposalApplication } from './email-ai-assistant.component';
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnChanges, OnDestroy, Output } from '@angular/core';
+import { ChangeDetectorRef, ChangeDetectionStrategy, Component, EventEmitter, Input, OnChanges, OnDestroy, Output } from '@angular/core';
 import { FormsModule, Validators } from '@angular/forms';
 import { ButtonModule, CheckBoxModule } from '@syncfusion/ej2-angular-buttons';
 import { NumericTextBoxModule, TextBoxModule } from '@syncfusion/ej2-angular-inputs';
@@ -22,6 +22,7 @@ import { allEmailBlocks, emailBlockLocation, emailContainer, EmailBlock, EmailBl
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EmailBuilderComponent implements OnChanges, OnDestroy {
+  constructor(private readonly changes?: ChangeDetectorRef) {}
   @Input() config: EmailDesignerContext = NONPROFIT_EMAIL_CONTEXT;
   @Input() extensionBlocks: readonly { type: string; label: string }[] = [];
   @Output() extensionRequested = new EventEmitter<string>();
@@ -271,6 +272,8 @@ export class EmailBuilderComponent implements OnChanges, OnDestroy {
     this.previewOnly = false;
     this.propertyTab = 'Content';
     this.select(id);
+    // This shortcut runs in the parent view, outside the OnPush builder.
+    this.changes?.markForCheck();
   }
   removeResourceBlock(id: string): void {
     if (this.disabled) return;

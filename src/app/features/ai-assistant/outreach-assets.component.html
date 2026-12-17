@@ -135,9 +135,9 @@
       <p role="status">{{ validation }}</p>
       @if (incompletePost; as post) {
         @if (post.platform !== 'tiktok') {
-          <button ejs-button type="button" class="platform-action-secondary" [disabled]="busy" (click)="edit(post, 'social_posts')">Complete {{ post.platform }} settings</button>
+          <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-gear" [disabled]="busy" (click)="edit(post, 'social_posts')">Complete {{ post.platform }} settings</button>
         }
-        <button ejs-button type="button" class="platform-action-secondary" [disabled]="busy" (click)="toggle(post, false)">Deselect {{ label(post) }}</button>
+        <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-dash-circle" [disabled]="busy" (click)="toggle(post, false)">Deselect {{ label(post) }}</button>
       }
     }
     <div class="asset-actions">
@@ -238,12 +238,28 @@
       @if (editDocument; as document) {
         @if (editorResourcesError) { <p role="alert">{{ editorResourcesError }}</p> }
         @defer (on immediate) {
-          <div class="outreach-asset-footer">
-            <button ejs-button type="button" class="platform-action-secondary" [disabled]="busy || locked || !editorEnabled || !canAddAction(document)" (click)="builder.add('button'); builder.setActionMode('Call To Action')">Add Call To Action</button>
-            @if (canTrackActions) {
-              <button ejs-button type="button" class="platform-action-secondary" [disabled]="busy || locked || !editorEnabled || !canAddAction(document)" (click)="builder.add('button'); builder.setActionMode('Trackable Action')">Add Trackable Action</button>
+          <section class="journey-actions" aria-label="Action section">
+            <header>
+              <h3>Action section · {{ actionBlocks(document).length }} of 3</h3>
+              <div class="outreach-asset-footer">
+                <button ejs-button type="button" class="platform-action-forward" iconCss="bi bi-plus-lg" [disabled]="busy || locked || !editorEnabled || !canAddAction(document)" (click)="builder.add('button'); builder.setActionMode('Call To Action')">Add Call To Action</button>
+                @if (canTrackActions) {
+                  <button ejs-button type="button" class="platform-action-forward" iconCss="bi bi-plus-lg" [disabled]="busy || locked || !editorEnabled || !canAddAction(document)" (click)="builder.add('button'); builder.setActionMode('Trackable Action')">Add Trackable Action</button>
+                }
+              </div>
+            </header>
+            @for (block of actionBlocks(document); track block.id) {
+              <div class="journey-action">
+                <strong>{{ block.callToAction?.action_label || 'New action' }}</strong>
+                <span>{{ builder.actionMode(block) }} · {{ block.callToAction?.name || 'Complete the action details' }}</span>
+                <button ejs-button type="button" class="platform-action-secondary" iconCss="bi bi-pencil-square"
+                  [disabled]="busy || locked || !editorEnabled" (click)="builder.editResource(block.id)">Edit action</button>
+              </div>
+            } @empty {
+              <p>No actions yet. Add a button to make a link trackable. Plain text links are not tracked.</p>
             }
-          </div>
+            @if (actionOptionsError) { <p role="alert">{{ actionOptionsError }}</p> }
+          </section>
           <app-email-builder #builder [actionOptions]="actionOptions" [actionOptionsError]="actionOptionsError" [canTrackActions]="canTrackActions" [mediaEnabled]="mediaEnabled" [document]="document" [disabled]="!editorEnabled || busy || locked" [resources]="editorResources" [resourcesLoading]="editorResourcesLoading" (resourceTypeRequested)="loadEditorResources($event)" (documentChange)="editDocument = $event"></app-email-builder>
         }
       } @else {

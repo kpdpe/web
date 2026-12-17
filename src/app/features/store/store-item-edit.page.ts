@@ -1550,4 +1550,3 @@ function storeItemSaveErrorMessage(error: unknown): string {
     ? 'An item with this name already exists. Please choose a different name.'
     : message;
 }
-

@@ -7,7 +7,7 @@ import { appEnvironment, emailBuilderEnabledForOrganization } from '../../core/c
 import { EmailBuilderComponent } from '../../shared/email-builder/email-builder.component';
 import { allEmailBlocks, EmailDocument, EmailResourceOption, validateEmail } from '../../shared/email-builder/email-document';
 import { EmailResourceCatalogService } from '../../shared/email-builder/email-resource-catalog.service';
-import { canConvertPlainEmail, plainEmailDocument, journeyEmailSavePayload } from '../../shared/email-builder/email-journey-draft';
+import { canConvertPlainEmail, plainEmailDocument, journeyEmailSavePayload, journeyActionDocument } from '../../shared/email-builder/email-journey-draft';
 import { firstValueFrom } from 'rxjs';
 import { organizationIdFor } from '../../core/auth/auth-session.service';
 import { confirmAction } from '../../shared/ui/confirm-action';
@@ -216,7 +216,12 @@ export class OutreachAssetsComponent implements OnChanges {
     const session = this.sessions.session();
     return !!session && session.subscriptionInfo?.['subscription'] !== 'free';
   }
+  actionBlocks(document: EmailDocument) {
+    return allEmailBlocks(document).filter(block => block.callToAction);
+  }
   private loadActions(): void {
+    const original = this.editDocument;
+    const asset = this.editing;
     const session = this.sessions.session();
     this.actionOptions = [];
     this.actionOptionsError = '';
@@ -226,11 +231,20 @@ export class OutreachAssetsComponent implements OnChanges {
       .pipe(takeUntilDestroyed(this.destroy)).subscribe({
         next: response => {
           const current = this.sessions.session();
-          if (current && organizationIdFor(current) === organization)
-            this.actionOptions = arrayFromApi<Record<string, unknown>>(response, 'actions');
+          if (!current || organizationIdFor(current) !== organization || asset !== this.editing) return;
+          this.actionOptions = arrayFromApi<Record<string, unknown>>(response, 'actions');
+          // A late catalog response must never replace edits or reopen a canceled dialog.
+          if (original && this.editDocument === original && this.canTrackActions) {
+            const source = (this.working['actions'] || []).find((a: Item) => a.action_type === 'schedule_outreach_tasks')?.payload;
+            const kind = source?.resource_type || this.campaign['source_type'] || this.campaign['resource_type'];
+            const id = source?.resource_id || this.campaign['source_id'] || this.campaign['resource_id'] || this.campaign[kind + '_id'];
+            const url = this.campaign['source_url'] || this.campaign['resource_url'] || this.campaign[kind + '_url'] || '';
+            if (kind && id) this.editDocument = journeyActionDocument(original, kind, id, organization, url, this.actionOptions) || original;
+          }
           this.changeDetector?.markForCheck();
         },
         error: () => {
+          if (asset !== this.editing) return;
           this.actionOptionsError = 'Unable to load trackable actions. Reopen the email to retry.';
           this.changeDetector?.markForCheck();
         },
