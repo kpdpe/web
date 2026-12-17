@@ -1006,7 +1006,11 @@ export class StoreItemEditPage implements OnInit {
 
       maximum_allow: 0,
 
-      number_on_hand: 0,
+      // Backend reads the item-level total; per-variant counts ride in
+      // inventory_field_items below (GIVE-3098).
+      number_on_hand: value.has_attributes && value.manage_inventory
+        ? this.inventoryRows().reduce((sum, row) => sum + (row.number_on_hand || 0), 0)
+        : 0,
 
       storefront_item_id: this.storeItemId || undefined,
 
@@ -1050,7 +1054,11 @@ export class StoreItemEditPage implements OnInit {
 
             ...attribute,
 
-            fields: attribute.fields ?? attribute.attribute_fields ?? [],
+            fields: (attribute.fields ?? attribute.attribute_fields ?? []).map((field) => {
+              if (!value.manage_inventory || this.selectedAttributes().length !== 1) return field;
+              const row = this.inventoryRows().find((r) => r.key_values[0]?.value === field.label);
+              return row ? { ...field, number_on_hand: row.number_on_hand } : field;
+            }),
 
           }))
 
