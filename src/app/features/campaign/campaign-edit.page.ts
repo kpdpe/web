@@ -572,9 +572,21 @@ export class CampaignEditPage implements OnInit {
         next: profile => {
           if (session !== this.session()) return;
           if (!this.supportContext) {
-            this.setCampaignTimeZone(
-              organizationTimeZone(profile) ?? stringValue(profile['time_zone']),
-            );
+            const zone = organizationTimeZone(profile) ?? stringValue(profile['time_zone']);
+            if (zone) {
+              this.setCampaignTimeZone(zone);
+            } else {
+              // Staff logins carry no organization time zone on their own
+              // profile (GIVE-3100); read it from the organization profile.
+              this.campaignService.getOrganizationEditorProfile(this.organizationId())
+                .pipe(takeUntilDestroyed(this.downloadDestroyRef))
+                .subscribe({
+                  next: orgProfile => this.setCampaignTimeZone(
+                    organizationTimeZone(orgProfile) ?? stringValue(orgProfile['time_zone']),
+                  ),
+                  error: () => this.setCampaignTimeZone(''),
+                });
+            }
           }
           const types = Array.isArray(profile['types']) ? profile['types'] : [];
           this.religiousOrganization.set(isReligiousGivingContext(types.map(type => type?.['category_name'])));
