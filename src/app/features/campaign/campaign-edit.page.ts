@@ -493,11 +493,22 @@ export class CampaignEditPage implements OnInit {
   readonly campaignTimeZone = signal('');
   readonly campaignTimeZoneStatus = signal<'loading' | 'ready' | 'missing'>('loading');
   private readonly startDateSelection = signal<Date | null>(null);
-  readonly campaignDateMinimum = computed(
-    () => organizationCalendarDate(this.campaignTimeZone()) ?? localCalendarToday(),
-  );
+  // Saved campaign dates: edit must show them as-is even when in the past;
+  // only changing to a different past date is blocked.
+  private readonly originalStartDate = signal<Date | null>(null);
+  private readonly originalEndDate = signal<Date | null>(null);
+  readonly campaignDateMinimum = computed(() => {
+    const today = organizationCalendarDate(this.campaignTimeZone()) ?? localCalendarToday();
+    const original = this.originalStartDate();
+    return original && original < today ? original : today;
+  });
+  readonly campaignEndMinimum = computed(() => {
+    const today = organizationCalendarDate(this.campaignTimeZone()) ?? localCalendarToday();
+    const original = this.originalEndDate();
+    return original && original < today ? original : today;
+  });
   readonly campaignEndDateMinimum = computed(() => {
-    const min = this.campaignDateMinimum();
+    const min = this.campaignEndMinimum();
     const start = this.startDateSelection();
     if (start instanceof Date && !Number.isNaN(start.getTime())) {
       const startDay = new Date(start.getFullYear(), start.getMonth(), start.getDate());
@@ -1265,6 +1276,8 @@ export class CampaignEditPage implements OnInit {
       pledge_future_donation: buttons.pledge_future_donation !== false,
       sponsor: buttons.sponsor !== false,
     });
+    this.originalStartDate.set(inputDateValue(campaign.start_date));
+    this.originalEndDate.set(inputDateValue(campaign.end_date));
     this.campaignGivingLoaded = true;
     this.restoreGivingFromIntake();
     this.imagePreview.set(stringValue(campaign.image_url));
@@ -1442,10 +1455,10 @@ export class CampaignEditPage implements OnInit {
         : [],
     );
     startDate.setValidators(
-      this.campaignForm.controls.has_target_timeframe.value ? [Validators.required, notBeforeOrganizationTodayValidator(() => this.campaignTimeZone())] : [],
+      this.campaignForm.controls.has_target_timeframe.value ? [Validators.required, notBeforeOrganizationTodayValidator(() => this.campaignTimeZone(), () => this.originalStartDate())] : [],
     );
     endDate.setValidators(
-      this.campaignForm.controls.has_target_timeframe.value ? [Validators.required, notBeforeOrganizationTodayValidator(() => this.campaignTimeZone()), notBeforeStartDateValidator(() => this.campaignForm.controls.start_date.value),] : [],
+      this.campaignForm.controls.has_target_timeframe.value ? [Validators.required, notBeforeOrganizationTodayValidator(() => this.campaignTimeZone(), () => this.originalEndDate()), notBeforeStartDateValidator(() => this.campaignForm.controls.start_date.value),] : [],
     );
     goalAmount.updateValueAndValidity({ emitEvent: false });
     startDate.updateValueAndValidity({ emitEvent: false });
@@ -1529,7 +1542,7 @@ export function notBeforeStartDateValidator(startDate: () => Date | null,): Vali
   };
 }
 
-export function notBeforeOrganizationTodayValidator(timeZone: () => string,): ValidatorFn {
+export function notBeforeOrganizationTodayValidator(timeZone: () => string, originalDate?: () => Date | null,): ValidatorFn {
   return (control: AbstractControl): ValidationErrors | null => {
     const value: unknown = control.value;
     if (value === null || value === undefined || value === '') return null;
@@ -1542,7 +1555,9 @@ export function notBeforeOrganizationTodayValidator(timeZone: () => string,): Va
 
     const selectedDay = Date.UTC(value.getFullYear(), value.getMonth(), value.getDate());
     const todayValue = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
-    return selectedDay < todayValue ? { pastCampaignDate: true } : null;
+    const original = originalDate?.();
+    const isOriginal = !!original && Date.UTC(original.getFullYear(), original.getMonth(), original.getDate()) === selectedDay;
+    return selectedDay < todayValue && !isOriginal ? { pastCampaignDate: true } : null;
   };
 }
 
