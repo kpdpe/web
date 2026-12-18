@@ -124,7 +124,7 @@
                           width="100"
                           textAlign="Left"
                           headerTextAlign="Left"
-                        ></e-column>
+                        ><ng-template #template let-item>{{ item.createDate | nonprofitDate:'day':item }}</ng-template></e-column>
                         <e-column
                           [sortComparer]="compareGridDates(platformDateGrid1, 'startDate')"
                           field="startDate"

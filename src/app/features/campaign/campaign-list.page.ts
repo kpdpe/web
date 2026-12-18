@@ -1,3 +1,4 @@
+import { NonprofitDatePipe, ScreenZones } from '../../shared/ui/nonprofit-date.pipe';
 import { ManagementBannerComponent } from '../../shared/layout/management-banner.component';
 import { searchGrid } from '../../shared/search/grid-search';
 import { stringValue } from '../../shared/forms/value-conversion';
@@ -40,7 +41,7 @@ interface CampaignRow {
 
 @Component({
   selector: 'app-campaign-list-page',
-  imports: [
+  imports: [NonprofitDatePipe,
     ManagementBannerComponent,
     AccountWorkspaceHeaderComponent,
     GuideDialogComponent,
@@ -49,7 +50,7 @@ interface CampaignRow {
     ButtonModule,
     RouterLink,
   ],
-  providers: [PageService, SearchService, SortService],
+  providers: [ScreenZones, PageService, SearchService, SortService],
   templateUrl: './campaign-list.page.html',
   styleUrl: './campaign-list.page.css',
 })
@@ -281,12 +282,12 @@ function formatDate(value: unknown): string {
   if (!value) {
     return '-';
   }
-  const date = new Date(String(value));
+  const date = new Date(String(value).slice(0, 10) + "T00:00:00Z");
   if (Number.isNaN(date.getTime()) || date.getFullYear() < 1900) {
     return '-';
   }
   return new Intl.DateTimeFormat('en-US', {
-    month: '2-digit',
+    timeZone: 'UTC', month: '2-digit',
     day: '2-digit',
     year: 'numeric',
   }).format(date);

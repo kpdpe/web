@@ -1,7 +1,8 @@
+import { NonprofitDatePipe, ScreenZones } from '../../shared/ui/nonprofit-date.pipe';
 import { Component, DestroyRef, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { CurrencyPipe, DatePipe } from '@angular/common';
+import { CurrencyPipe } from '@angular/common';
 import { ButtonModule } from '@syncfusion/ej2-angular-buttons';
 import { DropDownListModule } from '@syncfusion/ej2-angular-dropdowns';
 import { GridModule, PageService, SortService } from '@syncfusion/ej2-angular-grids';
@@ -18,8 +19,8 @@ type Draft = ReturnType<typeof draftRow>;
 @Component({
   selector: 'app-store-item-list',
   standalone: true,
-  imports: [ButtonModule, DropDownListModule, GridModule, RouterLink, TabModule, CurrencyPipe, DatePipe],
-  providers: [PageService, SortService],
+  imports: [ButtonModule, DropDownListModule, GridModule, RouterLink, TabModule, CurrencyPipe, NonprofitDatePipe],
+  providers: [ScreenZones, PageService, SortService],
   templateUrl: './store-item-list.component.html',
   styleUrl: './store-item-list.component.css'
 })

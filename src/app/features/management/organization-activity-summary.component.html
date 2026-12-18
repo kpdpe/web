@@ -18,7 +18,7 @@
   </header>
   <div class="summary-content">
     @if (!loading() && timeZoneMissing()) {
-      <p class="text-muted" role="status">Organization time zone is unavailable; dates are shown in UTC.</p>
+      <p class="text-muted" role="status">Organization time zone is unavailable; dates are shown in Pacific time.</p>
     }
     @if (loading()) {<p role="status" class="platform-wait loading">Loading {{ platformScope() ? 'platform' : 'organization' }} activity…</p>}
     @if (!loading() && contactsLoading()) {<p role="status" class="platform-wait loading">Loading contact activity… Financial totals are ready.</p>}

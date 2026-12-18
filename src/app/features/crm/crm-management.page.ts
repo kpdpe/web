@@ -1,3 +1,7 @@
+import { organizationDisplayZone } from '../../shared/ui/organization-display-zone';
+import { emailDisplayName } from './email-display';
+import { displayZone, organizationDateTime, PACIFIC_ZONE } from '../../shared/ui/organization-date';
+import { apiDate } from '../../shared/forms/api-date';
 import { effect, untracked } from '@angular/core';
 import { assertApiSuccess } from '../../core/api/api-response';
 import { EmailHealthComponent } from '../../shared/email-deliverability/email-health.component';
@@ -117,7 +121,7 @@ export class CrmManagementPage implements OnInit, OnDestroy {
     if (this.activeTab() === 'emailMarketing' && this.emailMarketingView() === 'automatic' && this.catalogEnabled()) return { columns: [] };
     const dateField =
       this.activeTab() === 'emailMarketing'
-        ? this.catalogMode() ? 'updated_at' : this.emailMarketingView() === 'drafts' ? 'updated_at' : this.emailMarketingView() === 'sent'
+        ? this.catalogMode() ? (this.emailMarketingView() === 'sent' ? 'delivery_at' : 'updated_at') : this.emailMarketingView() === 'drafts' ? 'updated_at' : this.emailMarketingView() === 'sent'
           ? 'sent_timestamp'
           : 'notify_date'
         : this.activeTab() === 'pledges'
@@ -373,7 +377,9 @@ export class CrmManagementPage implements OnInit, OnDestroy {
   readonly communicationHistoryLoading = signal(false);
   readonly communicationIndexIncomplete = computed(() => this.activeTab() === 'emailMarketing'
     && this.catalogMode() && !this.communicationCountsComplete());
-  readonly communicationTimeZone = signal('UTC');
+  readonly communicationTimeZone = signal(PACIFIC_ZONE);
+  private readonly profileZone = organizationDisplayZone(() =>
+    this.activeTab() === 'emailMarketing' && !(this.support && !this.support.canSendEmail) ? '' : this.organizationId());
   readonly communicationStatusOptions = [
     { id: 'all', name: 'All statuses' }, { id: 'draft', name: 'Draft' }, { id: 'scheduled', name: 'Scheduled' },
     { id: 'processing', name: 'Sending' }, { id: 'sent', name: 'Sent' }, { id: 'needs_review', name: 'Needs review / partially sent' },
@@ -388,15 +394,19 @@ export class CrmManagementPage implements OnInit, OnDestroy {
   private communicationSearch = '';
   private communicationCursor = '';
   readonly communicationPreviousCursors = signal<readonly string[]>([]);
-  private communicationSort = 'updated_at';
+  private communicationSort = '';
   private communicationSortDirection = 'descending';
   private communicationSearchTimer?: ReturnType<typeof setTimeout>;
 
   readonly communicationDateValue = (field: string, data: Record<string, unknown>): string => {
     const raw = data[field];
-    const date = raw instanceof Date ? raw : new Date(stringValue(raw));
-    if (!Number.isFinite(date.getTime())) return '—';
-    return new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short', timeZone: this.communicationTimeZone() || 'UTC' }).format(date);
+    if (field === 'notify_date' && data['notificationDay'])
+      return organizationDateTime(data['notificationDay']);
+    if (field === 'delivery_at' && data['deliveryDateOnly'] && raw instanceof Date)
+      return organizationDateTime(raw, 'UTC', true);
+    const email = this.activeTab() === 'emailMarketing';
+    const zone = email && !(this.support && !this.support.canSendEmail) ? this.communicationTimeZone() : this.profileZone();
+    return organizationDateTime(raw, zone, field === 'due_date');
   };
 
   private communicationQuery(): Record<string, unknown> {
@@ -407,7 +417,7 @@ export class CrmManagementPage implements OnInit, OnDestroy {
       status: this.emailMarketingView() === 'all' ? this.communicationStatus : this.emailMarketingView() === 'drafts' ? 'draft'
         : this.emailMarketingView() === 'scheduled' ? 'scheduled,paused,needs_attention' : 'sent',
       search: this.communicationSearch, date_from: day(this.communicationFrom), date_to: day(this.communicationTo),
-      sort: this.communicationSort, direction: this.communicationSortDirection,
+      sort: this.communicationSort || (this.emailMarketingView() === 'sent' ? 'delivery_at' : 'updated_at'), direction: this.communicationSortDirection,
     };
   }
 
@@ -425,7 +435,7 @@ export class CrmManagementPage implements OnInit, OnDestroy {
       this.catalogCapabilityKnown.set(true);
       this.catalogEnabled.set(capabilities.includes('communications-list'));
       this.draftCapabilities.set(capabilities);
-      this.communicationTimeZone.set(stringValue(context['time_zone']) || 'UTC');
+      this.communicationTimeZone.set(displayZone(stringValue(context['time_zone'])));
       // Resolve the data source before every view, including the initial Scheduled
       // visit. Tab history must not decide which records or schema are displayed.
       this.catalogMode.set(this.catalogEnabled() && this.emailMarketingView() !== 'automatic');
@@ -798,6 +808,8 @@ export class CrmManagementPage implements OnInit, OnDestroy {
     this.activeTab.set(tab);
     if (tab === 'emailMarketing') {
       this.emailMarketingView.set('scheduled');
+      this.communicationSort = '';
+      this.communicationSortDirection = 'descending';
       this.communicationCursor = '';
       this.communicationPreviousCursors.set([]);
       this.communicationNextCursor.set('');
@@ -823,6 +835,8 @@ export class CrmManagementPage implements OnInit, OnDestroy {
     this.communicationCursor = ""; this.communicationPreviousCursors.set([]);
     this.communicationNextCursor.set('');
     if (view === "automatic") this.catalogMode.set(false);
+    this.communicationSort = '';
+    this.communicationSortDirection = 'descending';
     this.emailMarketingView.set(view);
     this.rows.set([]);
     this.load();
@@ -1226,7 +1240,7 @@ export class CrmManagementPage implements OnInit, OnDestroy {
     finally { this.scheduleActionBusy.set(false); }
   }
 
-  private load(completedMessage = ''): void {
+  private load(completedMessage = '', refreshCatalog = false): void {
     clearTimeout(this.sentRefreshTimer);
     clearTimeout(this.communicationSearchTimer);
     this.recordsRequest?.unsubscribe();
@@ -1236,8 +1250,10 @@ export class CrmManagementPage implements OnInit, OnDestroy {
       return;
     }
 
-    this.loadingRecords.set(true);
-    this.setStatus('info', 'Loading CRM records…');
+    if (!refreshCatalog) {
+      this.loadingRecords.set(true);
+      this.setStatus('info', 'Loading CRM records…');
+    }
     const tab = this.activeTab();
     const version = ++this.loadVersion;
     if (tab === 'contacts') {
@@ -1258,7 +1274,7 @@ export class CrmManagementPage implements OnInit, OnDestroy {
         : tab === 'groups'
           ? this.crm.getGroups(orgId)
           : tab === 'emailMarketing'
-            ? this.loadEmailPage(orgId)
+            ? refreshCatalog ? this.crm.sendEmail(orgId, { compose: this.communicationQuery() }) : this.loadEmailPage(orgId)
             : tab === 'fromEmails'
               ? this.crm.getFromEmails(orgId)
               : tab === 'templates'
@@ -1303,12 +1319,26 @@ export class CrmManagementPage implements OnInit, OnDestroy {
         if (!current()) return;
         this.loadingRecords.set(false);
         this.setStatus('error', errorMessage(error, 'Unable to load CRM records. Reload this page to retry.'));
-        this.refreshPendingSentEmail([], current);
+        this.refreshPendingSentEmail(refreshCatalog ? this.rows() : [], current);
       },
     });
   }
 
   private refreshPendingSentEmail(rows: readonly Record<string, unknown>[], current: () => boolean): void {
+    if (this.activeTab() === 'emailMarketing' && this.emailMarketingView() === 'all' && this.catalogMode()) {
+      const pending = this.pendingSentEmailId;
+      const accepted = pending && rows.find(row => row['sent_email_id'] === pending);
+      if (accepted && accepted['status_state'] !== 'processing') this.pendingSentEmailId = '';
+      // A newly queued send can take a few seconds to appear in the catalog.
+      const waiting = this.pendingSentEmailId && Date.now() < this.sentRefreshDeadline;
+      if (waiting || rows.some(row => row['status_state'] === 'processing')) {
+        this.sentRefreshTimer = setTimeout(() => {
+          if (current() && this.activeTab() === 'emailMarketing' && this.emailMarketingView() === 'all')
+            this.load('', true);
+        }, waiting ? 3000 : 15000);
+      }
+      return;
+    }
     if (!this.pendingSentEmailId || this.activeTab() !== 'emailMarketing'
       || this.emailMarketingView() !== 'sent') return;
     if (rows.some(row => row['sent_email_id'] === this.pendingSentEmailId)) {
@@ -1339,11 +1369,14 @@ export class CrmManagementPage implements OnInit, OnDestroy {
         ...row,
         email_type: row['notification_id'] ? 'schedule' : 'ad-hoc',
         status_label: stringValue(row['status_state']).replaceAll('_', ' '),
-        updated_at: row['updated_at'] ? new Date(stringValue(row['updated_at'])) : null,
-        delivery_at: row['delivery_at'] ? new Date(stringValue(row['delivery_at'])) : null,
+        name: emailDisplayName(row['name'], row['subject']),
+        updated_at: row['updated_at'] ? apiDate(row['updated_at']) : null,
+        deliveryDateOnly: /^\d{4}-\d{2}-\d{2}$/.test(stringValue(row['delivery_at'])),
+        delivery_at: row['delivery_at'] ? apiDate(/^\d{4}-\d{2}-\d{2}$/.test(stringValue(row['delivery_at']))
+          ? row['delivery_at'] + 'T00:00:00Z' : row['delivery_at']) : null,
       }));
     if (tab === 'emailMarketing' && this.emailMarketingView() === 'drafts')
-      return arrayFromApi<Record<string, unknown>>(response, 'drafts');
+      return arrayFromApi<Record<string, unknown>>(response, 'drafts').map(row => ({ ...row, name: emailDisplayName(row['name'], row['subject']) }));
     if (tab === 'emailMarketing')
       return arrayFromApi<CrmEmail>(
         response,
@@ -1353,12 +1386,13 @@ export class CrmManagementPage implements OnInit, OnDestroy {
         'notifications',
         'emails',
       ).filter(email => this.emailMarketingView() === 'sent' || (this.emailMarketingView() === 'automatic' ? email.email_type === 'trigger' : email.email_type !== 'trigger')).map((email) => {
-        // A schedule date is a calendar day, not a UTC instant.
-        const day = email.notify_date?.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        const day = /^\d{4}-\d{2}-\d{2}$/.test(email.notify_date ?? '');
         return {
           ...email,
+          notificationDay: day ? email.notify_date : undefined,
+          notify_date: day ? apiDate(email.notify_date) : email.notify_date,
+          name: emailDisplayName(Reflect.get(email, 'name'), email.subject),
           status_label: stringValue(email.status_state || email.status || (this.emailMarketingView() === 'sent' ? 'sent' : 'scheduled')).replaceAll('_', ' '),
-          notify_date: day ? new Date(Number(day[1]), Number(day[2]) - 1, Number(day[3])) : email.notify_date,
           contact_group_names: email.contact_group_names ?? email.group_names?.join(', ') ?? '',
           recipient_count: email.recipient_count ?? email.sent_emails ?? 0,
         };

@@ -80,7 +80,7 @@
         <section class="platform-panel crm-metrics-history">
           <h2 class="platform-section-title-bar">Monthly CRM History</h2>
           <div class="platform-channel-section-body">
-            <p>Last 12 calendar months, including the current partial month. Dates use each organization’s saved time zone; {{ overview()!.coverage!.utc_fallback_organizations | number }} {{ overview()!.coverage!.utc_fallback_organizations === 1 ? 'organization uses' : 'organizations use' }} UTC because the time zone is missing.</p>
+            <p>Last 12 calendar months, including the current partial month. Dates use each organization’s local time. Organizations with missing or invalid time zones use {{ overview()!.coverage!.pacific_fallback_organizations != null ? 'Pacific time (PST/PDT)' : 'UTC' }} ({{ overview()!.coverage!.pacific_fallback_organizations ?? overview()!.coverage!.utc_fallback_organizations | number }} total).</p>
             <p>New contacts use recorded creation dates. Donors count unique contacts who gave that month. Email engagement follows the message’s recorded month. This is activity reconstructed from current records, not archived contact balances.</p>
             <ejs-grid [dataSource]="historyRows()" [allowSorting]="false" width="100%" [allowTextWrap]="true" [textWrapSettings]="{wrapMode:'Content'}">
               <e-columns>
@@ -95,7 +95,7 @@
             </ejs-grid>
             <p>{{ overview()!.coverage!.contacts_without_date | number }} contacts, {{ overview()!.coverage!.donations_without_date | number }} matched gifts and {{ overview()!.coverage!.emails_without_date | number }} messages have no valid date and are excluded from history.</p>
             <p>{{ overview()!.donations!.unmatched | number }} successful gifts in the selected organizations could not be matched to a unique CRM contact. They are excluded from CRM donation totals.</p>
-            <small>Updated {{ overview()!.read_at | date:'medium':'UTC' }} UTC. Contact filters below apply to every report; creation-date filters select contacts, not donation or email dates.</small>
+            <small>Updated {{ overview()!.read_at | nonprofitDate:'audit' }}. Contact filters below apply to every report; creation-date filters select contacts, not donation or email dates.</small>
           </div>
         </section>
       }
@@ -109,8 +109,8 @@
               <label>Saved contact type<ejs-textbox name="contactType" [(ngModel)]="contactType" placeholder="Any type" [showClearButton]="true" /></label>
               <label>Saved status<ejs-textbox name="status" [(ngModel)]="status" placeholder="Any status" [showClearButton]="true" /></label>
               <label>Sort contacts<ejs-dropdownlist name="sort" [(ngModel)]="sort" [dataSource]="sortOptions" [fields]="{text:'text', value:'value'}" /></label>
-              <label>Created from (UTC)<ejs-datepicker name="createdFrom" [(ngModel)]="createdFrom" format="MMM d, yyyy" /></label>
-              <label>Created to (UTC)<ejs-datepicker name="createdTo" [(ngModel)]="createdTo" format="MMM d, yyyy" /></label>
+              <label>Created from<ejs-datepicker name="createdFrom" [(ngModel)]="createdFrom" format="MMM d, yyyy" /></label>
+              <label>Created to<ejs-datepicker name="createdTo" [(ngModel)]="createdTo" format="MMM d, yyyy" /></label>
               <button ejs-button type="submit" cssClass="e-primary platform-action-forward" [disabled]="loading()" iconCss="bi bi-funnel">Apply filters</button>
               <button ejs-button type="button" (click)="clear()" iconCss="bi bi-eraser" class="platform-action-secondary">Clear filters</button>
             </form>
@@ -126,7 +126,7 @@
                     <e-column textAlign="Left" headerTextAlign="Left" field="organization_name" headerText="Organization" width="180" />
                     <e-column textAlign="Left" headerTextAlign="Left" field="contact_type" headerText="Saved Type" width="125" />
                     <e-column textAlign="Left" headerTextAlign="Left" field="status_state" headerText="Status" width="100" />
-                    <e-column textAlign="Left" headerTextAlign="Left" field="create_date" headerText="Created (UTC)" width="140"><ng-template #template let-row>{{ row.create_date | date:'mediumDate':'UTC' }}</ng-template></e-column>
+                    <e-column textAlign="Left" headerTextAlign="Left" field="create_date" headerText="Created" width="140"><ng-template #template let-row>{{ row.create_date | nonprofitDate:'day':{ organization_id: organization() } }}</ng-template></e-column>
                     <e-column textAlign="Left" headerTextAlign="Left" field="delivery_status" headerText="Delivery Issue" width="135" />
                   </e-columns>
                 </ejs-grid>
@@ -145,7 +145,7 @@
                   @if (detailLoading()) { <p role="status" class="platform-wait">Loading contact details…</p> }
                   @if (detailError()) { <p role="alert">{{ detailError() }}</p> }
                   @if (detailTab() === 0) {
-                    <dl><dt>Saved type</dt><dd>{{ row.contact_type }}</dd><dt>Created</dt><dd>{{ row.create_date | date:'mediumDate':'UTC' }}</dd><dt>Delivery status</dt><dd>{{ row.delivery_status || 'No recorded error' }}</dd></dl>
+                    <dl><dt>Saved type</dt><dd>{{ row.contact_type }}</dd><dt>Created</dt><dd>{{ row.create_date | nonprofitDate:'day':{ organization_id: organization() } }}</dd><dt>Delivery status</dt><dd>{{ row.delivery_status || 'No recorded error' }}</dd></dl>
                     @if (contact(); as details) { <dl><dt>Phone</dt><dd>{{ details['phone'] || 'Not recorded' }}</dd><dt>Email consent</dt><dd>{{ details['email_optin'] === true ? 'Opted in' : details['email_optin'] === false ? 'Opted out' : 'Not recorded' }}</dd></dl> }
                     <a [routerLink]="contactPath('contacts/{id}/contact-groups')">View organization donor groups</a>
                   }

@@ -1,8 +1,9 @@
+import { NonprofitDatePipe, ScreenZones } from '../../shared/ui/nonprofit-date.pipe';
 import { inject as injectVisibility } from '@angular/core';
 import { OperationsAccessService as VisibilityService } from '../../core/auth/operations-access.service';
 import { apiDate } from '../../shared/forms/api-date';
 import { Component, Input, Output, EventEmitter } from '@angular/core';
-import { CurrencyPipe, DatePipe, PercentPipe } from '@angular/common';
+import { CurrencyPipe, PercentPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { ButtonModule } from '@syncfusion/ej2-angular-buttons';
 import {
@@ -23,7 +24,7 @@ import { GivingRecord } from './platform-giving.model';
   selector: 'app-giving-overview',
   imports: [
     CurrencyPipe,
-    DatePipe,
+    NonprofitDatePipe,
     PercentPipe,
     PercentPipe,
     RouterLink,
@@ -31,7 +32,7 @@ import { GivingRecord } from './platform-giving.model';
     ChartModule,
     AccumulationChartModule,
   ],
-  providers: [
+  providers: [ScreenZones,
     CategoryService,
     ColumnSeriesService,
     LegendService,

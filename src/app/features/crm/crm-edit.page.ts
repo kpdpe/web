@@ -1,3 +1,5 @@
+import { emailDisplayName } from './email-display';
+import { organizationDateTime } from '../../shared/ui/organization-date';
 import { EmailContentPreviewComponent } from '../../shared/email-builder/email-content-preview.component';
 import { EmailFormatSelectorComponent } from '../../shared/email-builder/email-format-selector.component';
 import { EmailMessageDetailsComponent } from '../../shared/email-builder/email-message-details.component';
@@ -2709,11 +2711,8 @@ export class CrmEditPage implements OnInit {
   });
 
   sendDraftEditedLabel(value: unknown): string {
-    const date = new Date(String(value));
-    if (!Number.isFinite(date.getTime())) return 'Date unavailable';
-    const options: Intl.DateTimeFormatOptions = { dateStyle: 'medium', timeStyle: 'short', timeZone: this.organizationTimeZone() || 'UTC' };
-    try { return new Intl.DateTimeFormat(undefined, options).format(date); }
-    catch { return new Intl.DateTimeFormat(undefined, { ...options, timeZone: 'UTC' }).format(date) + ' UTC'; }
+    const result = organizationDateTime(value, this.organizationTimeZone());
+    return result === '—' ? 'Date unavailable' : result;
   }
 
   sendCreationAvailable(method: string): boolean {
@@ -2811,7 +2810,7 @@ export class CrmEditPage implements OnInit {
 
   previousEmailTitle(row: Record<string, unknown>): string {
     const name = stringValue(row['name']);
-    return !name || /^(new|untitled) email$/i.test(name) ? stringValue(row['subject']) || 'Untitled email' : name;
+    return emailDisplayName(/^(new|untitled) email$/i.test(name) ? '' : name, row['subject']);
   }
   searchPreviousEmails(value: string): void {
     if (this.reuseLibrary().phase === 'copy') return;
@@ -3379,7 +3378,7 @@ export class CrmEditPage implements OnInit {
       this.sendContent.controls.preview_text.setValue(keepPreheader ? preheader : stringValue(source['preview_text']) || this.sendDocument()?.previewText || '');
       this.choosingSendTemplate.set(false);
       if (!this.form.controls.name.value?.trim())
-        this.form.controls.name.setValue(stringValue(source['name']) || stringValue(source['subject']) || 'New email');
+        this.form.controls.name.setValue(emailDisplayName(source['name'], source['subject']));
       this.sendStep.set('customize');
       this.form.markAsDirty();
       if (this.sendDraftId())
@@ -3564,7 +3563,7 @@ export class CrmEditPage implements OnInit {
       this.sendDocument.set(draft['editor_json'] ? JSON.parse(String(draft['editor_json'])) : null);
       this.restoreFundraiserConfiguration(draft['featured_resource_configuration'] as FeaturedResourceConfiguration | undefined);
       this.emailMode.set(Number(draft['mode']) || 0);
-      this.form.patchValue({ name: stringValue(draft['name']), subject: stringValue(draft['subject']), body: stringValue(draft['description']),
+      this.form.patchValue({ name: emailDisplayName(draft['name'], draft['subject']), subject: stringValue(draft['subject']), body: stringValue(draft['description']),
         email_template_id: stringValue(draft['source_template_id']), from_email_address_id: stringValue(draft['sender_id']),
         email_group_type: stringValue(draft['group_type']), email_contact_ids: (draft['contact_ids'] || []) as string[], contact_group_ids: (draft['group_ids'] || []) as string[],
         email_event_id: stringValue(draft['event_id']), email_trigger_template_ids: (draft['trigger_ids'] || []) as string[],

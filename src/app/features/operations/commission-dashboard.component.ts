@@ -1,3 +1,4 @@
+import { displayZone } from '../../shared/ui/organization-date';
 import { CurrencyPipe, DecimalPipe, PercentPipe } from '@angular/common';
 import {
   Component,
@@ -100,7 +101,7 @@ export class CommissionDashboardComponent implements OnInit {
     this.sampleMode() ? SAMPLE_AS_OF : (this.snapshot()?.asOf ?? new Date()),
   );
   readonly timeZone = computed(() =>
-    this.sampleMode() ? SAMPLE_TIME_ZONE : (this.snapshot()?.timeZone ?? ''),
+    this.sampleMode() ? SAMPLE_TIME_ZONE : displayZone(this.snapshot()?.timeZone),
   );
   readonly currency = computed(() => this.filters().currency || 'USD');
   readonly moneyFormat = computed(() => ({ format: 'C2', currency: this.currency() }));

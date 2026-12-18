@@ -5,7 +5,7 @@
       <h1>{{ stringValue(admissionInfo()?.['class']) || 'Class Admission' }}</h1>
       <p>
         {{
-          stringValue(admissionInfo()?.['class_start_datetime']) | date: 'EEEE - MMMM d, y h:mm a'
+          stringValue(admissionInfo()?.['class_start_datetime']) | nonprofitDate:'full':admissionInfo()
         }}
       </p>
       <p>{{ stringValue(admissionInfo()?.['location_name']) }}</p>

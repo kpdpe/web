@@ -148,7 +148,7 @@ export class ReportingPage implements OnInit, OnDestroy {
   private readonly navigationState = this.router.getCurrentNavigation?.()?.extras.state;
   private readonly reportingService = inject(ReportingService);
   private readonly sessions = inject(AuthSessionService);
-  readonly timeZone = signal('UTC');
+  readonly timeZone = signal('America/Los_Angeles');
   readonly timeZoneMissing = signal(false);
   private profileRequest?: Subscription;
   private reportRequest?: Subscription;
@@ -797,7 +797,7 @@ export class ReportingPage implements OnInit, OnDestroy {
     }
     this.profileRequest = this.reportingService.getOrganizationProfile(this.organizationId()).pipe(catchError(() => of(null))).subscribe(profile => {
       const zone = profile ? organizationTimeZone(profile) : null;
-      this.timeZone.set(zone ?? 'UTC');
+      this.timeZone.set(zone ?? 'America/Los_Angeles');
       this.timeZoneMissing.set(!zone);
       if (!Array.isArray(dateRange) || dateRange.length !== 2) {
         const today = calendarDate(organizationDay(new Date().toISOString(), this.timeZone()));

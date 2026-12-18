@@ -134,7 +134,7 @@
                         width="120"
                         textAlign="Left"
                         headerTextAlign="Left"
-                      ></e-column>
+                      ><ng-template #template let-row>{{ row.date | nonprofitDate:'stamp':row }}</ng-template></e-column>
                       <e-column
                         field="status"
                         headerText="Status"

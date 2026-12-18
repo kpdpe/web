@@ -15,7 +15,7 @@ export interface ChannelCreationOverview {
   source_months: { channel: string; month: string; creation_source: string; count: number }[];
   fundraising: (CreationCount & { measure: string; currency: string; amount: number | null; previous_amount: number | null })[];
   coverage: { class_available: boolean; store_provenance_available: boolean; history_complete: boolean };
-  quality: { organizations_using_utc: number; conflicting_transactions: number; unattributed_transactions: number };
+  quality: { organizations_using_pacific_fallback?: number; organizations_using_utc: number; conflicting_transactions: number; unattributed_transactions: number };
 }
 
 export function creationMetrics(rows: CreationCount[], previous = false) {

@@ -1,17 +1,19 @@
-import { DatePipe } from '@angular/common';
+import { NonprofitDatePipe, ScreenZones } from '../../../shared/ui/nonprofit-date.pipe';
 import { Component, Input, OnChanges, OnDestroy, inject, signal } from '@angular/core';
 import { ButtonModule } from '@syncfusion/ej2-angular-buttons';
 import { SupportService } from './support.service';
 import { SupportActivity, supportError } from './support.models';
 
 @Component({
+  providers: [ScreenZones],
   selector: 'app-incident-activity',
-  imports: [DatePipe, ButtonModule],
+  imports: [NonprofitDatePipe, ButtonModule],
   templateUrl: './incident-activity.component.html',
   styleUrl: './incident-activity.component.css',
 })
 export class IncidentActivityComponent implements OnChanges, OnDestroy {
   @Input({ required: true }) incidentId = '';
+  @Input() organizationId: string | null = null;
   @Input() revision = 0;
   private readonly service = inject(SupportService);
   private request = 0;

@@ -1,6 +1,7 @@
+import { organizationDateTime } from '../../shared/ui/organization-date';
 import { SupportComponent } from './support/support.component';
 import { Component, effect, inject, input, signal } from '@angular/core';
-import { DatePipe, JsonPipe } from '@angular/common';
+import { JsonPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { ButtonModule } from '@syncfusion/ej2-angular-buttons';
@@ -25,12 +26,13 @@ export interface CampaignActivityPage { items: CampaignSupportActivity[]; next_c
 
 @Component({
   selector: 'app-campaign-support-history',
-  imports: [SupportComponent, DatePipe, JsonPipe, FormsModule, ButtonModule, TextBoxModule],
+  imports: [SupportComponent, JsonPipe, FormsModule, ButtonModule, TextBoxModule],
   templateUrl: './campaign-support-history.component.html',
   styleUrl: './campaign-support-history.component.css',
 })
 export class CampaignSupportHistoryComponent {
   readonly context = input.required<CampaignSupportContext>();
+  readonly activityDate = (value: unknown) => organizationDateTime(value, this.context().organization.time_zone);
   private readonly campaigns = inject(CampaignService);
   private requests = new Subscription();
   private pageRequest?: Subscription;

@@ -12,7 +12,7 @@ export interface CampaignOverview {
   active_campaigns: number | null;
   active_general_funds: number;
   ai_assisted_rate: number | null;
-  quality: { organizations_using_utc?: number; organizations_without_timezone: number; conflicting_transactions: number; unattributed_transactions: number; unknown_currency_donations: number };
+  quality: { organizations_using_pacific_fallback?: number; organizations_using_utc?: number; organizations_without_timezone: number; conflicting_transactions: number; unattributed_transactions: number; unknown_currency_donations: number };
 }
 
 export const creationSources = [

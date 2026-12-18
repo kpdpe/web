@@ -1,8 +1,8 @@
+import { NonprofitDatePipe, ScreenZones } from '../../../shared/ui/nonprofit-date.pipe';
 import { Router, ActivatedRoute } from '@angular/router';
 import { KeyValuePipe } from '@angular/common';
 import { DialogModule } from '@syncfusion/ej2-angular-popups';
 import { appEnvironment } from '../../../core/config/app-environment';
-import { DatePipe } from '@angular/common';
 import { Component, Input, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from '@syncfusion/ej2-angular-buttons';
@@ -16,8 +16,8 @@ import { SUPPORT_STATUSES, SupportFilters, SupportIncident, SupportSummary, supp
 
 @Component({
   selector: 'app-operations-support',
-  providers: [SortService],
-  imports: [DialogModule, KeyValuePipe, DatePipe, FormsModule, ButtonModule, DateRangePickerModule, DropDownListModule, GridModule, TextBoxModule, IncidentDetailComponent],
+  providers: [ScreenZones, SortService],
+  imports: [DialogModule, KeyValuePipe, NonprofitDatePipe, FormsModule, ButtonModule, DateRangePickerModule, DropDownListModule, GridModule, TextBoxModule, IncidentDetailComponent],
   templateUrl: './support.component.html',
   styleUrl: './support.component.css',
 })

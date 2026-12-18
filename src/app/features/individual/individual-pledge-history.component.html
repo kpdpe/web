@@ -20,7 +20,7 @@
       <section>
         <span>Due Date:</span
         ><strong>{{
-          stringValue(details()?.["due_date"]) | date: "MM/dd/yyyy"
+          stringValue(details()?.["due_date"]).slice(0, 10) | nonprofitDate:'day':details()
         }}</strong>
       </section>
       <section>
@@ -62,7 +62,7 @@
             format="MM/dd/yyyy"
             textAlign="Left"
             headerTextAlign="Left"
-          ></e-column>
+          ><ng-template #template let-item>{{ item.create_date | nonprofitDate:'day':details() }}</ng-template></e-column>
           <e-column
             field="pledge_amount"
             headerText="Donation"

@@ -75,7 +75,7 @@
             <section class="platform-panel">
               <h2 class="platform-section-title-bar">Account Trends</h2>
               <div class="platform-channel-section-body">
-                <p>New accounts by creation month (UTC), last 12 months including the current partial month. Historical active-account counts are unavailable.</p>
+                <p>New accounts by local creation month for the last 12 months, including the current month. Missing or invalid time zones use Pacific time (PST/PDT). Historical active-account counts are unavailable.</p>
                 <div class="account-dashboard-bars">
                   @for (month of overview()?.trends ?? []; track month.label) {
                     <div><span>{{ month.label }}</span><meter min="0" [max]="trendMaximum()" [value]="month.value" [attr.aria-label]="month.label + ': ' + month.value + ' new accounts'"></meter><strong>{{ month.value | number }}</strong></div>
@@ -108,7 +108,7 @@
             </section>
           </aside>
         </div>
-        @if (overview(); as data) { <p class="platform-channel-note">Reporting snapshot: {{ apiDate(data.as_of) | date:'medium':'UTC' }} UTC.</p> }
+        @if (overview(); as data) { <p class="platform-channel-note">Reporting snapshot: {{ data.as_of | nonprofitDate:'audit' }}.</p> }
       }
 
       @if (state.view() === 1 || state.view() === 2) {
@@ -164,7 +164,7 @@
     }
     <button ejs-button type="button" cssClass="e-primary platform-action-forward" (click)="apply()" iconCss="bi bi-funnel">Apply Filters</button>
     <p class="platform-channel-note">
-      Dates use each organization's time zone, with UTC when unavailable. Onboarding reflects the saved account status;
+      Dates use each organization's time zone, with Pacific time when unavailable. Onboarding reflects the saved account status;
       payment-provider verification is separate.
     </p>
 

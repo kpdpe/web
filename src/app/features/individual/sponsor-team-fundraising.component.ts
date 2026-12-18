@@ -1,3 +1,4 @@
+import { NonprofitDatePipe, ScreenZones } from '../../shared/ui/nonprofit-date.pipe';
 import { performTeamAction } from '../../shared/teams/team-action';
 import { teamDetails } from '../../shared/teams/team-response';
 
@@ -24,7 +25,7 @@ import { IndividualTeamCaptainComponent } from './individual-team-captain.compon
 
 @Component({
   selector: 'app-sponsor-team-fundraising',
-  imports: [
+  imports: [NonprofitDatePipe,
     ButtonModule,
     CheckBoxModule,
     GridModule,
@@ -34,7 +35,7 @@ import { IndividualTeamCaptainComponent } from './individual-team-captain.compon
     TabModule,
     IndividualTeamCaptainComponent,
   ],
-  providers: [PageService, SearchService, SortService, ToolbarService],
+  providers: [ScreenZones, PageService, SearchService, SortService, ToolbarService],
   templateUrl: './sponsor-team-fundraising.component.html',
   styleUrl: './sponsor-team-fundraising.component.css',
 })

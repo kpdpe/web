@@ -65,7 +65,6 @@ export function smsWallClockUtc(
 
 export function smsDisplayTime(value: unknown, zone: string | null): string {
   if (!value) return "—";
-  if (!zone) return "Organization time zone is missing; configure it before scheduling";
   return formatEventTime(
     value instanceof Date ? value.toISOString() : value,
     zone,

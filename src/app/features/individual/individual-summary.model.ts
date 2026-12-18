@@ -4,6 +4,7 @@ export interface GivingEntry {
   date: Date | null;
   campaign: string;
   organization: string;
+  organizationid?: string;
 }
 
 // transactionreport uses giveamount and transactiondate in the existing Web reports.
@@ -18,6 +19,7 @@ export function givingEntries(rows: readonly Record<string, unknown>[]): GivingE
         amount,
         date: date && Number.isFinite(date.getTime()) ? date : null,
         campaign: String(row['campaign'] || 'Other giving'),
+        organizationid: String(row['organizationid'] || ''),
         organization: String(row['organizationid'] || row['organizationname'] || ''),
       },
     ];

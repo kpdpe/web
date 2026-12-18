@@ -1,3 +1,5 @@
+import { organizationDisplayZone } from '../../shared/ui/organization-display-zone';
+import { organizationDateTime } from '../../shared/ui/organization-date';
 import { CAMPAIGN_EDITOR_CONTEXT } from '../../core/auth/campaign-editor-context';
 import { CampaignSupportBannerComponent } from '../../core/auth/campaign-support-banner.component';
 import { recordValueOrUndefined as recordValue } from '../../shared/forms/value-conversion';
@@ -584,7 +586,7 @@ export class HomePageConfigurationPage {
     teams: this.teams,
     contributionForm: this.contributionForm,
     teamLoadVersion: 0,
-    formatTeam: toCampaignTeamRow,
+    formatTeam: (team: CampaignTeam) => toCampaignTeamRow(team, this.displayZone()),
     compareTeams: sortByCreateDateDescending,
     normalizeUpdates: (response) => {
       const rows = arrayFromApi<CampaignUpdate>(response, 'updates');
@@ -988,13 +990,14 @@ export class HomePageConfigurationPage {
     downloadCampaignAsset(this.downloadWorkflow, eventType, resultType);
   }
 
+  private readonly displayZone = organizationDisplayZone(() => this.organizationId());
   formatDate(value: string | undefined): string {
     if (!value) {
       return '-';
     }
 
     const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString();
+    return Number.isNaN(date.getTime()) ? value : organizationDateTime(value, this.displayZone(), true);
   }
 
   formatCurrency(value: number | undefined): string {
@@ -1284,10 +1287,10 @@ function toCommunityGridRow(community: CommunityRow): CommunityGridRow {
   };
 }
 
-function toCampaignTeamRow(team: CampaignTeam): CampaignTeam {
+function toCampaignTeamRow(team: CampaignTeam, zone: string): CampaignTeam {
   return {
     ...team,
-    create_date_str: formatDateTime(team.create_date),
+    create_date_str: team.create_date ? organizationDateTime(team.create_date, zone) : '',
   };
 }
 
@@ -1297,21 +1300,4 @@ function sortByCreateDateDescending(left: CampaignTeam, right: CampaignTeam): nu
 
 function communityIdOf(community: CommunityRow): string {
   return stringValue(community.community_id ?? community.id);
-}
-
-function formatDateTime(value: string | undefined): string {
-  if (!value) {
-    return '';
-  }
-
-  const date = new Date(value);
-  return Number.isNaN(date.getTime())
-    ? value
-    : date.toLocaleString([], {
-        month: '2-digit',
-        day: '2-digit',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-      });
 }

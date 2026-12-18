@@ -596,7 +596,9 @@
                               clipMode="EllipsisWithTooltip"
                               textAlign="Left"
                               headerTextAlign="Left"
-                            ></e-column>
+                            >
+                              <ng-template #template let-data>{{ displayRaffleTime(data.date, timeZone()) }}</ng-template>
+                            </e-column>
                             <e-column
                               field="status_state"
                               headerText="Status"

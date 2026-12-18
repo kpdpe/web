@@ -22,7 +22,10 @@ import { organizationIdFor } from '../../core/auth/auth-session.service';
 import { AccountWorkspaceHeaderComponent } from '../../shared/layout/account-workspace-header.component';
 import { ImageFieldComponent } from '../../shared/image-field/image-field.component';
 import { NgClass } from '@angular/common';
-import { Component, OnInit, ViewChild, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, ViewChild, inject, signal } from '@angular/core';
+import { organizationDateTimeForPicker, organizationDateTimeToUtc, organizationTimeZone, } from '../event/event-time-zone';
+import { displayZone, PACIFIC_ZONE } from '../../shared/ui/organization-date';
+import { MyAccountService } from '../my-account/my-account.service';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ButtonModule, SwitchModule } from '@syncfusion/ej2-angular-buttons';
@@ -35,7 +38,7 @@ import { SponsorshipPackagesComponent } from '../../shared/sponsorship/sponsorsh
 
 @Component({
   selector: 'app-auction-edit-page',
-  imports: [ChannelSupportNavigationComponent,CampaignSupportBannerComponent,ChannelGuidedCreationComponent,CampaignSelectorComponent,
+  imports: [ChannelSupportNavigationComponent, CampaignSupportBannerComponent, ChannelGuidedCreationComponent, CampaignSelectorComponent,
     LocationFieldsComponent,
     RegistrationAdditionalInfoComponent,
     ModuleGuideComponent,
@@ -65,6 +68,9 @@ export class AuctionEditPage implements OnInit {
   private readonly auctionService = inject(AuctionService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly accounts = inject(MyAccountService, { optional: true });
+  readonly timeZone = signal(PACIFIC_ZONE);
 
   readonly showPackages = signal(
     this.route.snapshot.queryParamMap?.get('section') === 'sponsorshippackages',
@@ -141,6 +147,17 @@ export class AuctionEditPage implements OnInit {
   }
 
   ngOnInit(): void {
+    if (this.supportContext) {
+      this.timeZone.set(displayZone(this.supportContext.value.organization.time_zone));
+    } else {
+      const session = this.sessions.session();
+      if (session && this.accounts) {
+        this.accounts.getProfile(session).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+          next: (profile) => this.timeZone.set(displayZone(organizationTimeZone(profile))),
+          error: () => { },
+        });
+      }
+    }
     this.auctionId = stringValue(this.route.snapshot.paramMap.get('auctionid'));
     if (this.auctionId) {
       this.loadAuction();
@@ -210,14 +227,16 @@ export class AuctionEditPage implements OnInit {
       prepare: (_session, organizationId) => {
         organizationId = this.supportContext?.value.organization.organization_id ?? organizationId;
         const value = this.auctionForm.getRawValue();
+        const zone = displayZone(this.timeZone());
+        const toUtc = (date: Date | null) => date ? organizationDateTimeToUtc(date, zone).toISOString() : date;
         const request: Record<string, unknown> = {
           ...(!this.auctionId ? { creation_source: 'expert' as const } : {}),
           ...(this.sessions.session()?.accountType.toLowerCase() === 'staff'
             ? { owner_account_id: organizationId }
             : {}),
           ...channelDetailsRequest(value, { omitEmptyCampaign: false }),
-          event_datetime: value.event_datetime,
-          drawing_datetime: value.drawing_datetime,
+          event_datetime: toUtc(value.event_datetime),
+          drawing_datetime: toUtc(value.drawing_datetime),
           ...channelImageRequest(
             {
               localImage: this.base64Image,
@@ -268,11 +287,13 @@ export class AuctionEditPage implements OnInit {
 
         this.generatedImageUri = imageS3Uri(auction);
         const imageUrl = stringValue(auction.image_url ?? auction.image_uri ?? auction.image);
+        const zone = displayZone(this.timeZone());
+        const pickerDate = (raw: unknown) => organizationDateTimeForPicker(raw, zone) ?? dateValue(raw);
         this.auctionForm.patchValue({
           ...channelEditorValues(auction),
           event_id: stringValue(auction.event_id ?? auction.auction_id ?? auction.id),
-          event_datetime: dateValue(auction.event_datetime),
-          drawing_datetime: dateValue(auction.drawing_datetime),
+          event_datetime: pickerDate(auction.event_datetime),
+          drawing_datetime: pickerDate(auction.drawing_datetime),
           required_additional_info: auction.require_additional_info === true,
           requires_location: auction.requires_location === true,
         });

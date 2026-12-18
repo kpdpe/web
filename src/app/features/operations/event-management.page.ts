@@ -71,7 +71,7 @@ export class EventManagementPage {
   supportInventory(row: CampaignInventoryRecord): void { this.support({record_id:row.record_id,channel:this.channel,organization_id:row.organization_id,organization_name:row.organization_name,name:row.name,time_zone:row.time_zone || '',currency:row.currency}); }
   support(row: PlatformChannelRecord): void { this.view.set('support'); this.organization.set(row.organization_id); void this.state.open(row,false);
     void this.router.navigate([], {relativeTo:this.route,queryParams:{organization:row.organization_id},queryParamsHandling:'merge'}); }
-  date(value: string | undefined, zone: string): string { const effective=zone?.trim() || 'UTC'; const result=organizationDate(value,effective); return result==='—'?result:result+(effective==='UTC'?' (UTC)':''); }
+  date(value: string | undefined, zone: string): string { const effective=zone?.trim() || ''; const result=organizationDate(value,effective); return result; }
   source(value?: string): string { return value==='ai_guided'?'AI Guided':value==='ai_assistant_journey'?'AI Assistant Journey':'Expert'; }
   url(row: PlatformChannelRecord): string { const url=normalizeTrustedResourceUrl(row.give_now_url); return url==='about:blank'?'':url; }
 }

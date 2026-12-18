@@ -1,9 +1,10 @@
+import { NonprofitDatePipe, ScreenZones } from '../../shared/ui/nonprofit-date.pipe';
 import { modulesForPath } from '../../core/auth/operations-modules';
 import { inject as injectVisibility } from '@angular/core';
 import { OperationsAccessService as VisibilityService } from '../../core/auth/operations-access.service';
 import { apiDate } from '../../shared/forms/api-date';
 import { Component, ViewChild, computed, effect, inject, signal, untracked } from '@angular/core';
-import { DatePipe, DecimalPipe, NgTemplateOutlet, TitleCasePipe } from '@angular/common';
+import { DecimalPipe, NgTemplateOutlet, TitleCasePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { map, tap } from 'rxjs';
@@ -29,10 +30,10 @@ import type { StaffMember } from '../staff-member/staff-member.service';
 
 @Component({
   selector: 'app-platform-account-page',
-  imports: [DatePipe, DecimalPipe, NgTemplateOutlet, TitleCasePipe, RouterLink, ButtonModule,
+  imports: [NonprofitDatePipe, DecimalPipe, NgTemplateOutlet, TitleCasePipe, RouterLink, ButtonModule,
     DateRangePickerModule, DropDownListModule, GridModule, TabModule, DialogModule,
     AccountWorkspaceHeaderComponent, ManagementBannerComponent, OperationsFilterBarComponent, AccumulationChartModule],
-  providers: [SortService, ExcelExportService, PieSeriesService, AccumulationLegendService, AccumulationTooltipService],
+  providers: [ScreenZones, SortService, ExcelExportService, PieSeriesService, AccumulationLegendService, AccumulationTooltipService],
   templateUrl: './platform-account.page.html',
   styleUrl: './platform-account.page.css',
 })
@@ -73,8 +74,8 @@ export class PlatformAccountPage {
   });
   readonly compareGridDates = compareGridDates;
   readonly formatDate = (value: string | undefined, zone: string | undefined) => {
-    const result = organizationDate(value, zone?.trim() || 'UTC');
-    return result === '—' ? result : result + (!zone?.trim() ? ' (UTC)' : '');
+    const result = organizationDate(value, zone?.trim() || '');
+    return result;
   };
   readonly issues = accountAttention;
   readonly onboardingLabel = onboardingLabel;

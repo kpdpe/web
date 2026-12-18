@@ -6,7 +6,7 @@
       <h3>Bank verification required</h3>
       <p>
         Please verify your bank account before
-        {{ verificationExpiresAt() | date: 'EEEE - MMMM d, y h:mm a' }}.
+        {{ verificationExpiresAt() | nonprofitDate:'full' }}.
       </p>
       <p>It may take up to 24 hours for micro-deposits to appear in your bank account.</p>
     </section>

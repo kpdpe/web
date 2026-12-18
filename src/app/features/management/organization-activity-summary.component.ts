@@ -85,7 +85,7 @@ export class OrganizationActivitySummaryComponent implements OnInit {
   readonly reportError = signal(false);
   readonly contactError = signal(false);
   readonly days = signal(30);
-  readonly timeZone = signal('UTC');
+  readonly timeZone = signal('America/Los_Angeles');
   readonly timeZoneMissing = signal(false);
   activityDate(value: Date): string { return formatEventTime(value.toISOString(), this.timeZone()); }
   readonly rows = signal<readonly SummaryRow[]>([]);
@@ -203,7 +203,7 @@ export class OrganizationActivitySummaryComponent implements OnInit {
       .pipe(
         switchMap((session) => {
           this.platformScope.set(false);
-          this.timeZone.set('UTC');
+          this.timeZone.set('America/Los_Angeles');
           this.timeZoneMissing.set(false);
           this.rows.set([]);
           this.contacts.set([]);
@@ -255,7 +255,7 @@ export class OrganizationActivitySummaryComponent implements OnInit {
               );
               const contactRequest = profile.pipe(
                 switchMap(value => this.crm.getContactActivitySummary(
-                  organizationId, value ? organizationTimeZone(value) ?? 'UTC' : 'UTC',
+                  organizationId, value ? organizationTimeZone(value) ?? 'America/Los_Angeles' : 'America/Los_Angeles',
                 )),
               );
               this.contactsLoading.set(this.canCrm);
@@ -292,7 +292,7 @@ export class OrganizationActivitySummaryComponent implements OnInit {
       )
       .subscribe((activity) => {
         const zone = activity.profile ? organizationTimeZone(activity.profile) : null;
-        this.timeZone.set(zone ?? 'UTC');
+        this.timeZone.set(zone ?? 'America/Los_Angeles');
         this.timeZoneMissing.set(!zone);
         const reportRows = activity.report?.data_set;
         if (activity.report && !Array.isArray(reportRows)) {

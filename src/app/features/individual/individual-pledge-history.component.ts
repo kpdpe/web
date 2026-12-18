@@ -1,7 +1,8 @@
+import { NonprofitDatePipe, ScreenZones } from '../../shared/ui/nonprofit-date.pipe';
 import { compareGridDates } from "../../shared/ui/grid-date-sort";
 import { IndividualFeatureShellComponent } from "./individual-feature-shell.component";
 
-import { CurrencyPipe, DatePipe } from "@angular/common";
+import { CurrencyPipe } from "@angular/common";
 import { Component, OnInit, inject, signal } from "@angular/core";
 
 
@@ -24,12 +25,12 @@ import { numberValue, stringValue } from "./individual-page-support";
   imports: [
     ButtonModule,
     CurrencyPipe,
-    DatePipe,
+    NonprofitDatePipe,
     GridModule,
     IndividualFeatureShellComponent,
     RouterLink,
   ],
-  providers: [PageService, SearchService, SortService],
+  providers: [ScreenZones, PageService, SearchService, SortService],
   templateUrl: "./individual-pledge-history.component.html",
   styleUrl: "./individual-pledge-history.component.css",
 })
@@ -57,7 +58,7 @@ export class IndividualPledgeHistoryComponent implements OnInit {
           this.receiptError.set('Unable to load pledge payments. Please reopen the pledge to retry.');
           return;
         }
-        this.details.set(result);
+        this.details.set({ ...result, organization_id: organizationId });
         this.rows.set(
           arrayFromApi<IndividualGridRow>(result, "pledge_payments").map(payment => ({
             ...payment,

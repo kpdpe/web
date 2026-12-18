@@ -2,7 +2,9 @@ import { EmailCreationDialogComponent, EmailCreationMode } from './email-creatio
 import { EmailPreviewPipe } from '../ui/email-preview.pipe';
 import { emailActionHistoryPreview } from './email-document';
 import { Component, ChangeDetectorRef, EventEmitter, Input, Output, OnChanges, OnDestroy, inject } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { organizationDateTime } from '../ui/organization-date';
+import { organizationDisplayZone } from '../ui/organization-display-zone';
+import { signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { ButtonModule } from '@syncfusion/ej2-angular-buttons';
 import { NumericTextBoxModule, TextBoxModule } from '@syncfusion/ej2-angular-inputs';
@@ -20,7 +22,7 @@ type TemplateRow = Record<string, unknown>;
 @Component({
   host: { 'data-crm-error-scope': '' },
   selector: 'app-email-template-library',
-  imports: [EmailCreationDialogComponent, EmailPreviewPipe, DatePipe, ButtonModule, NumericTextBoxModule, TextBoxModule, DropDownListModule, DialogModule, TabModule],
+  imports: [EmailCreationDialogComponent, EmailPreviewPipe, ButtonModule, NumericTextBoxModule, TextBoxModule, DropDownListModule, DialogModule, TabModule],
   templateUrl: './email-template-library.component.html',
   styleUrl: './email-template-library.component.css',
 })
@@ -71,6 +73,11 @@ export class EmailTemplateLibraryComponent implements OnChanges, OnDestroy {
   removeRow: TemplateRow | null = null;
   success = "";
   thumbnails: Record<string, string> = {};
+  private readonly profileId = signal('');
+  private readonly displayZone = organizationDisplayZone(this.profileId);
+  updatedLabel(value: unknown): string {
+    return organizationDateTime(value, this.displayZone(), true);
+  }
   private previewCache = new Map<string, Promise<string>>();
   private previewGeneration = 0;
   private destroyed = false;
@@ -302,6 +309,7 @@ export class EmailTemplateLibraryComponent implements OnChanges, OnDestroy {
       this.removedIds.add(this.id(row));
       this.removeRow = null;
       this.success = `“${String(row['name'] || 'Email template')}” was removed from the library.`;
+    this.profileId.set(this.organizationId);
       this.changed.emit();
     } catch (error) {
       if (organization === this.organizationId && !this.destroyed) this.error = topLevelErrorMessage(error, 'Unable to remove this template. Please try again.');

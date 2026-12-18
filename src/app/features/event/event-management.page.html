@@ -480,7 +480,7 @@
                               clipMode="EllipsisWithTooltip"
                               textAlign="Left"
                               headerTextAlign="Left"
-                            ></e-column>
+                            ><ng-template #template let-item>{{ item.date | nonprofitDate:'day':{ time_zone: timeZone() } }}</ng-template></e-column>
                             <e-column
                               field="status_state"
                               headerText="Status"

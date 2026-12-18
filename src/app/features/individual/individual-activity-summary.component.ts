@@ -1,3 +1,4 @@
+import { NonprofitDatePipe, ScreenZones } from '../../shared/ui/nonprofit-date.pipe';
 import type { AxisModel } from '@syncfusion/ej2-charts';
 import { comparisonLabel } from '../../shared/ui/summary-format';
 import {
@@ -9,7 +10,7 @@ import {
   PieSeriesService,
   TooltipService,
 } from '@syncfusion/ej2-angular-charts';
-import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
+import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
@@ -30,14 +31,14 @@ import {
   selector: 'app-individual-activity-summary',
   imports: [
     CurrencyPipe,
-    DatePipe,
+    NonprofitDatePipe,
     DecimalPipe,
     RouterLink,
     ChartModule,
     AccumulationChartModule,
     DropDownListModule,
   ],
-  providers: [
+  providers: [ScreenZones,
     AreaSeriesService,
     CategoryService,
     TooltipService,

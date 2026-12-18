@@ -48,7 +48,7 @@
                             width="150"
                             textAlign="Left"
                             headerTextAlign="Left"
-                          ></e-column>
+                          ><ng-template #template let-item>{{ item.start_date | nonprofitDate:'day':item }}</ng-template></e-column>
                           <e-column
                             field="program_name"
                             headerText="Name"

@@ -4,7 +4,7 @@
       <span class="individual-status-kicker">Ticket Information</span>
       <h1>{{ ticketTitle() }}</h1>
       <p class="individual-status-meta">
-        {{ stringValue(ticketInfo()?.['event_date']) | date: 'EEEE - MMMM d, y h:mm a' }}
+        {{ stringValue(ticketInfo()?.['event_date']) | nonprofitDate:'full':ticketInfo() }}
       </p>
       <p class="individual-status-meta">{{ stringValue(ticketInfo()?.['location_name']) }}</p>
 

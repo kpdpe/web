@@ -1,6 +1,7 @@
+import { NonprofitDatePipe, ScreenZones } from '../../shared/ui/nonprofit-date.pipe';
 import { compareGridDates } from "../../shared/ui/grid-date-sort";
 import { Component } from "@angular/core";
-import { CurrencyPipe, DatePipe } from "@angular/common";
+import { CurrencyPipe } from "@angular/common";
 import { ReactiveFormsModule } from "@angular/forms";
 import { ButtonModule } from "@syncfusion/ej2-angular-buttons";
 import { DatePickerModule } from "@syncfusion/ej2-angular-calendars";
@@ -44,7 +45,7 @@ const column = (
   selector: "app-referral-dashboard",
   imports: [
     CurrencyPipe,
-    DatePipe,
+    NonprofitDatePipe,
     ReactiveFormsModule,
     ButtonModule,
     DatePickerModule,
@@ -54,7 +55,7 @@ const column = (
     TabModule,
     DialogModule,
   ],
-  providers: [
+  providers: [ScreenZones,
     PageService,
     SortService,
     SearchService,

@@ -1,3 +1,4 @@
+import { organizationDateTime } from '../ui/organization-date';
 import { CrmFieldErrorDirective } from '../forms/crm-field-error.directive';
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { DecimalPipe, PercentPipe } from '@angular/common';
@@ -42,6 +43,7 @@ interface EmailHealth extends Record<string, unknown> {
 })
 export class EmailHealthComponent {
   readonly organizationId = input('');
+  readonly eventTimestamp = organizationDateTime;
   readonly platform = input(false);
   private readonly crm = inject(CrmService);
   private readonly marketing = inject(MarketingEmailsService);

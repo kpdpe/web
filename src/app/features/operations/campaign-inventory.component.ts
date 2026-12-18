@@ -169,7 +169,7 @@ export class CampaignInventoryComponent {
   }
   source(value: string): string { return this.sources.find(source => source.value && source.value === value)?.text ?? 'Expert'; }
   formatDate(value: string | null, zone: string | null): string {
-    const effectiveZone = zone?.trim() || 'UTC';
+    const effectiveZone = zone?.trim() || '';
     const date = organizationDate(value ?? undefined, effectiveZone);
     return date === '—' ? date : `${date}${effectiveZone === 'UTC' ? ' (UTC)' : ''}`;
   }

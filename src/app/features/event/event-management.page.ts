@@ -1,3 +1,4 @@
+import { NonprofitDatePipe, ScreenZones } from '../../shared/ui/nonprofit-date.pipe';
 import { SaveNoticeService } from '../../shared/ui/save-notice.service';
 import { EventSupportNavigationComponent } from './event-support-navigation.component';
 import { CampaignSupportBannerComponent } from '../../core/auth/campaign-support-banner.component';
@@ -73,7 +74,7 @@ interface EventMenuItem {
 @Component({
   styleUrl: './event-management.page.css',
   selector: 'app-event-management-page',
-  imports: [EventSupportNavigationComponent, CampaignSupportBannerComponent,
+  imports: [NonprofitDatePipe, EventSupportNavigationComponent, CampaignSupportBannerComponent,
     PromoCodeGridComponent,
     SponsorshipOrdersComponent,
     EventWorkspaceBannerComponent,
@@ -86,7 +87,7 @@ interface EventMenuItem {
     RouterLink,
     TabSectionHeadingComponent,
   ],
-  providers: [PageService, SearchService, SortService],
+  providers: [ScreenZones, PageService, SearchService, SortService],
   templateUrl: './event-management.page.html',
 })
 export class EventManagementPage implements OnInit {
@@ -99,7 +100,7 @@ export class EventManagementPage implements OnInit {
   private readonly sessions = inject(AuthSessionService);
   private readonly eventService = inject(EventService);
   private readonly accounts = inject(MyAccountService);
-  readonly timeZone = signal('UTC');
+  readonly timeZone = signal('America/Los_Angeles');
   readonly timeZoneWarning = signal('');
   readonly formatEventTime = formatEventTime;
   private readonly route = inject(ActivatedRoute);
@@ -179,14 +180,14 @@ export class EventManagementPage implements OnInit {
       this.accounts.getProfile(session).subscribe({
         next: (profile) => {
           const zone = organizationTimeZone(profile);
-          this.timeZone.set(zone || 'UTC');
+          this.timeZone.set(zone || 'America/Los_Angeles');
           this.timeZoneWarning.set(
-            zone ? '' : 'Organization time zone is unavailable. Times are shown explicitly in UTC.',
+            zone ? '' : 'Organization time zone is unavailable. Times are shown in Pacific time.',
           );
         },
         error: () =>
           this.timeZoneWarning.set(
-            'Organization time zone could not be loaded. Times are shown explicitly in UTC.',
+            'Organization time zone could not be loaded. Times are shown in Pacific time.',
           ),
       });
     this.activeTab.set(this.tabFromRoute());

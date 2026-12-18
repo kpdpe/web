@@ -10,9 +10,9 @@ describe('Event organization time-zone presentation', () => {
     expect(formatEventTime('2026-01-15T18:30:00Z', 'America/Los_Angeles')).toContain('10:30 AM PST');
     expect(formatEventTime('2026-07-15T18:30:00', 'America/Los_Angeles')).toContain('11:30 AM PDT');
   });
-  it('uses explicit UTC for missing or invalid organization zones', () => {
+  it('uses Pacific time for missing or invalid organization zones', () => {
     for (const zone of ['', 'invalid-zone', undefined]) {
-      expect(formatEventTime('2026-07-15T18:30:00Z', zone)).toContain('6:30 PM UTC');
+      expect(formatEventTime('2026-07-15T18:30:00Z', zone)).toContain('11:30 AM PDT');
     }
   });
   it('does not display invalid or unset dates as real events', () => {

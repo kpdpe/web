@@ -1,3 +1,5 @@
+import { organizationDisplayZone } from '../../shared/ui/organization-display-zone';
+import { organizationDateTime } from '../../shared/ui/organization-date';
 import { CrmFieldErrorDirective } from '../../shared/forms/crm-field-error.directive';
 import { TabSectionHeadingComponent } from '../../shared/ui/tab-section-heading/tab-section-heading.component';
 import { CRM_SUPPORT_CONTEXT } from '../../core/auth/crm-support-context';
@@ -286,6 +288,10 @@ export class CrmOutreachPage implements OnInit {
   get linkedinContentLength(): number {
     return (this.socialForm.controls.content.value ?? '').length;
   }
+
+  private readonly profileZone = organizationDisplayZone(() => this.organizationId());
+  readonly localTimestamp = (field: string, row: Record<string, unknown>) =>
+    organizationDateTime(row[field], this.profileZone(), field === 'due_date');
 
   ngOnInit(): void {
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {

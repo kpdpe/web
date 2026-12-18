@@ -1,3 +1,5 @@
+import { apiTimestamp } from '../../shared/forms/api-date';
+import { organizationDateTime } from '../../shared/ui/organization-date';
 import { OperationsAccessService } from '../../core/auth/operations-access.service';
 import { ModuleId } from '../../core/auth/operations-modules';
 import { OrganizationReportingComponent } from './organization-reporting.component';
@@ -569,9 +571,9 @@ function latestDate(rows: readonly Record<string, unknown>[]): string {
     .flatMap((row) =>
       Object.entries(row)
         .filter(([key]) => key.toLowerCase().includes('date'))
-        .map(([, value]) => Date.parse(String(value))),
+        .map(([, value]) => apiTimestamp(value)),
     )
     .filter(Number.isFinite);
   if (!dates.length) return '';
-  return new Date(Math.max(...dates)).toLocaleDateString('en-US');
+  return organizationDateTime(Math.max(...dates), undefined, true);
 }

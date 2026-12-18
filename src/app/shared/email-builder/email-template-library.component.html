@@ -55,7 +55,7 @@
             @if (templateTab === 'My Templates') { <span class="email-template-format">{{ formatLabel(row) }}</span> }<span class="email-template-format">{{ format(row) }}{{ format(row) === 'Visual' ? ' · Drag and drop' : format(row) === 'HTML' ? ' · HTML source editor' : ' · Form editor' }}</span>
           <p>{{ row['description'] }}</p>
           <p>{{ row['editor_category'] || row['template_type'] }} · {{ status(row) }}</p>
-          <p>{{ row['editor_source'] || (owned(row) ? 'Organization' : 'GiveAnywhere') }} · Updated {{ $any(row['last_update']) | date:'mediumDate' }}</p>
+          <p>{{ row['editor_source'] || (owned(row) ? 'Organization' : 'GiveAnywhere') }} · Updated {{ updatedLabel(row['last_update']) }}</p>
           @if (row['editor_published_version']) { <p>Published version {{ row['editor_published_version'] }}</p> }
           }
           @if (unifiedLibrary) {

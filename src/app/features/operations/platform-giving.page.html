@@ -84,8 +84,7 @@
     }
 
     <p class="platform-channel-note">
-      Campaign and general-fund donation records, plus CRM pledges. Dates use each organization's
-      time zone, with UTC when no time zone is recorded; list date filters use UTC. Recorded values do not prove capture or
+      Campaign and general-fund donation records, plus CRM pledges. Dates and filters use each organization's local time. Missing or invalid zones use Pacific time (PST/PDT). Recorded values do not prove capture or
       settlement. Pledge amounts use the organization's configured currency.
     </p>
     @if (state.loading() && state.view() !== 0) {
@@ -105,7 +104,7 @@
             (selected)="selectOrganization($event)"
           />
         </div>
-        <div><label for="giving-overview-dates">Recorded dates (UTC)</label>
+        <div><label for="giving-overview-dates">Recorded dates</label>
           <ejs-daterangepicker id="giving-overview-dates" placeholder="All time" [value]="state.dateRange()" (change)="state.dateRange.set($event.value || null)" />
         </div>
         <button ejs-button type="button" class="btn custom-btn lightBtn platform-action-secondary" (click)="refreshOverview()" [disabled]="donationLoading() || pledgeLoading()" iconCss="bi bi-arrow-clockwise">Refresh Overview</button>
@@ -340,7 +339,7 @@
         <strong>Operating Context</strong>
         <p>
           {{ row.organization_name || row.organization_id }} ·
-          {{ row.time_zone || 'Time zone missing' }}
+          {{ row.time_zone || 'Pacific time (PST/PDT) by default' }}
         </p>
         <p>Platform oversight · {{ row.record_id }}</p>
       </div>

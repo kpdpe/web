@@ -108,8 +108,13 @@ export class IndividualService {
     const accountId = this.accountId(session);
     if (!accountId) return of([]);
 
-    const sql = `SELECT transactiondate, givemethod, organizationname, campaign, giveamount, accounttype, tax_receipt_url, donation_type, statusstate, transactionid FROM transactionallstatus where payerAccountId = '${escapeSql(accountId)}' order by transactiondate desc`;
+    const sql = `SELECT transactiondate, givemethod, organizationid, organizationname, campaign, giveamount, accounttype, tax_receipt_url, donation_type, statusstate, transactionid FROM transactionallstatus where payerAccountId = '${escapeSql(accountId)}' order by transactiondate desc`;
     return this.reporting.runSql(sql).pipe(
+      // Older report views may lack the nonprofit identifier.
+      catchError(error => {
+        if (!/organizationid/i.test(String(error?.message ?? error))) throw error;
+        return this.reporting.runSql(sql.replace('organizationid, ', ''));
+      }),
       map((response) =>
         arrayFromApi<IndividualGridRow>(response, 'data_set').map((row) => ({
           ...row,

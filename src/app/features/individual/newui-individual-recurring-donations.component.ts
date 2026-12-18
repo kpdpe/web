@@ -1,9 +1,9 @@
+import { NonprofitDatePipe, ScreenZones } from '../../shared/ui/nonprofit-date.pipe';
 import { loadIndividualRows } from './individual-page-support';
 import { compareGridDates } from '../../shared/ui/grid-date-sort';
 import { IndividualFeatureShellComponent } from './individual-feature-shell.component';
 import { RecurringDonation } from './recurring-donation.model';
 import { DialogModule } from '@syncfusion/ej2-angular-popups';
-import { DatePipe } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ButtonModule } from '@syncfusion/ej2-angular-buttons';
@@ -21,13 +21,13 @@ import { IndividualService } from './individual.service';
   selector: 'app-individual-recurring-donations',
   imports: [
     ButtonModule,
-    DatePipe,
+    NonprofitDatePipe,
     DialogModule,
     GridModule,
     IndividualFeatureShellComponent,
     RouterLink,
   ],
-  providers: [PageService, SearchService, SortService, ToolbarService],
+  providers: [ScreenZones, PageService, SearchService, SortService, ToolbarService],
   templateUrl: './newui-individual-recurring-donations.component.html',
   styleUrl: './newui-individual-recurring-donations.component.css',
 })

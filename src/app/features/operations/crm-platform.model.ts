@@ -30,7 +30,7 @@ export interface CrmOverview {
   active_donors?: number;
   email?: { messages: number; delivered: number; engaged: number; clicked: number; failed: number; rate: number | null };
   history?: CrmHistoryMonth[];
-  coverage?: { organizations_without_zone: number; utc_fallback_organizations: number; contacts_without_date: number; donations_without_date: number; emails_without_date: number };
+  coverage?: { pacific_fallback_organizations?: number; organizations_without_zone: number; utc_fallback_organizations: number; contacts_without_date: number; donations_without_date: number; emails_without_date: number };
   total_contacts: number;
   organizations: number;
   types: { label: string; value: number }[];

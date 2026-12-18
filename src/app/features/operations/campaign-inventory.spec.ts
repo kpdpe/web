@@ -1,3 +1,7 @@
+vi.mock('@syncfusion/ej2-angular-popups', () => new Proxy({}, {
+  has: () => true,
+  get: (_target, name) => name === 'then' ? undefined : class {},
+}));
 // These tests exercise inventory state; the browser verifies Syncfusion rendering.
 vi.mock('@syncfusion/ej2-angular-buttons', () => new Proxy({}, {
   has: () => true,
@@ -32,7 +36,8 @@ const empty: CampaignInventoryPage = { items: [], total: 0, page: 1, page_size: 
 describe('Server campaign inventory', () => {
   it('defaults creation paths and missing created-date zones while preserving explicit values', () => {
     const format = CampaignInventoryComponent.prototype.formatDate;
-    expect(format('2026-10-14T00:30:00Z', null)).toBe('Oct 14, 2026 (UTC)');
+    expect(format('2026-10-14T00:30:00Z', null)).toBe('Oct 13, 2026');
+    expect(format('2026-10-14T00:30:00Z', 'UTC')).toBe('Oct 14, 2026 (UTC)');
     expect(format('2026-10-14T00:30:00Z', 'America/Los_Angeles')).toBe('Oct 13, 2026');
     expect(format('', null)).toBe('—');
     const source = CampaignInventoryComponent.prototype.source;

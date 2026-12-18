@@ -153,17 +153,9 @@ export class CampaignPublishedComponent implements OnChanges {
     }
     if (this.resourceType === 'workshop') {
       const zone = String(values['time_zone'] || values['organization_time_zone'] || '').trim();
-      let firstSession = 'Organization time zone unavailable';
-      if (zone) {
-        try {
-          new Intl.DateTimeFormat('en-US', { timeZone: zone });
-          firstSession = formatEventTime(values['start_date'] || values['workshop_date'], zone)
-            .replace(', ', ' / ')
-            .replace(/ ([^ ]+)$/, ' ($1)');
-        } catch {
-          // Do not substitute the viewer's time zone for the organization's setting.
-        }
-      }
+      const firstSession = formatEventTime(values['start_date'] || values['workshop_date'], zone)
+        .replace(', ', ' / ')
+        .replace(/ ([^ ]+)$/, ' ($1)');
       add('First Session', firstSession, 'bi-calendar3');
       add('Location', values['location'], 'bi-geo-alt');
       add(
@@ -366,7 +358,7 @@ export class CampaignPublishedComponent implements OnChanges {
   }
   get eventDate(): string {
     const values = this.channelValues;
-    const zone = this.eventTimeZone() || 'UTC';
+    const zone = this.eventTimeZone() || 'America/Los_Angeles';
     if (values['event_datetime']) return formatEventTime(values['event_datetime'], zone);
     if (values['event_datetime_str']) return `${values['event_datetime_str']} (${zone})`;
     const date = String(values['event_date'] || '');

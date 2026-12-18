@@ -1,5 +1,5 @@
+import { NonprofitDatePipe, ScreenZones } from '../../shared/ui/nonprofit-date.pipe';
 import { Component, inject, OnDestroy, OnInit, signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ButtonModule } from '@syncfusion/ej2-angular-buttons';
@@ -21,8 +21,9 @@ interface PendingBankAccount {
 }
 
 @Component({
+  providers: [ScreenZones],
   selector: 'app-verify-bank-account',
-  imports: [DatePipe, ButtonModule, NumericTextBoxModule, TextBoxModule, ReactiveFormsModule],
+  imports: [NonprofitDatePipe, ButtonModule, NumericTextBoxModule, TextBoxModule, ReactiveFormsModule],
   templateUrl: './verify-bank-account.component.html',
   styleUrl: './verify-bank-account.component.css',
 })

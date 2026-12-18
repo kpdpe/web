@@ -85,7 +85,7 @@
       <h2 class="platform-section-title-bar">Donation &amp; Collection Trends</h2>
       <div class="platform-channel-section-body">
         <p>
-          Recorded and matched collected gifts over the last 12 UTC calendar months, including the
+          Recorded and matched collected gifts over the last 12 local calendar months, including the
           current partial month. Collected series uses matched successful transaction-report gifts,
           excluding supporter fees. Missing or conflicting report matches are excluded, not assumed
           collected.
@@ -152,7 +152,7 @@
         <p>
           Known stored CRM paid amounts and remaining balances (incomplete records contribute only
           their known fields) use the organization's current currency. Aging uses the pledge's
-          single due date in the organization's time zone. Missing dates/zones remain unknown. The
+          single due date in the organization's time zone. Missing or invalid time zones use Pacific time (PST/PDT). Missing due dates remain unknown. The
           mirror does not expose installment schedules or cancellation status; balances are not
           certified collectible.
         </p>
@@ -231,7 +231,7 @@
         @for (row of donations?.recent || []; track row.record_id) {
           <button ejs-button class="platform-channel-record-link platform-action-secondary" (click)="openRecord.emit(row)" iconCss="bi bi-plus-lg">
             <span
-              >{{ apiDate(row.create_date) | date: 'MMM d, y HH:mm' : 'UTC' }} UTC ·
+              >{{ row.create_date | nonprofitDate:'stamp':row }} ·
               {{ row.organization_name }} · {{ row.campaign }}</span
             ><span>
               @if (row.currency) {

@@ -1,3 +1,4 @@
+import { NonprofitDatePipe, ScreenZones } from '../../shared/ui/nonprofit-date.pipe';
 import { deleteOperationsRecord } from './operations-editor';
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -12,8 +13,8 @@ import { compareGridDates } from '../../shared/ui/grid-date-sort';
 
 @Component({
   selector: 'app-referral-program',
-  imports: [RouterLink, ButtonModule, TextBoxModule, GridModule],
-  providers: [PageService, SortService],
+  imports: [NonprofitDatePipe, RouterLink, ButtonModule, TextBoxModule, GridModule],
+  providers: [ScreenZones, PageService, SortService],
   templateUrl: './referral-program.component.html',
   styleUrl: './referral-program.component.css',
 })

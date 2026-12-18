@@ -10,7 +10,7 @@
 @if (saved()) { <p role="status">{{ saved() }}</p> }
 @if (error()) { <p role="alert">{{ error() }}</p> }
 <h3>Recent Activity &amp; Audit History</h3>
-<p>Organization-wide history, newest first. Times are UTC. Notes are retained with their original operator identity.</p>
+<p>Organization-wide history, newest first. Times use the nonprofit’s time zone or Pacific time. Notes are retained with their original operator identity.</p>
 <div class="platform-page-actions">
   <button ejs-button type="button" [disabled]="loading()" (click)="reload()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">Refresh History</button>
   <button ejs-button type="button" [disabled]="loading() || page() === 0" (click)="move(false)" iconCss="bi bi-arrow-left" class="platform-action-secondary">Newer</button>
@@ -19,7 +19,7 @@
 @if (loading()) { <p role="status" class="platform-wait">Loading internal activity…</p> }
 @for (item of items(); track item.operation_id) {
   <article class="platform-information-section">
-    <p><strong>{{ item.action === 'support_note' ? 'Support note' : item.action }}</strong> · {{ item.result }} · {{ item.timestamp | date:'medium':'UTC' }} UTC</p>
+    <p><strong>{{ item.action === 'support_note' ? 'Support note' : item.action }}</strong> · {{ item.result }} · {{ activityDate(item.timestamp) }}</p>
     <p>Operator: {{ item.operator_id }} @if (item.record_id) { · {{ item.record_type }}: {{ item.record_id }} }</p>
     @if (item.note) { <p class="platform-support-note">{{ item.note }}</p> }
     @if (item.before || item.after) {

@@ -161,7 +161,7 @@
           format="MM/dd/yyyy"
           textAlign="Left"
           headerTextAlign="Left"
-        />
+        ><ng-template #template let-item>{{ item.create_date | nonprofitDate:'day':item }}</ng-template></e-column>
         <e-column
           field="organization"
           headerText="Organization"

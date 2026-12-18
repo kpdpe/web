@@ -406,7 +406,7 @@
                         <label>Time Zone
                           <ejs-dropdownlist formControlName="timeZone" [dataSource]="timeZones"
                             [allowFiltering]="true" placeholder="Select organization time zone"></ejs-dropdownlist>
-                          <small>Times use this time zone. If none is available, times are shown in UTC.</small>
+                          <small>Times use this time zone. If none is available, times are shown in Pacific time.</small>
                         </label>
                         <div class="account-form-actions organization-profile-span-3">
                           <button
@@ -613,7 +613,7 @@
                               width="140"
                               textAlign="Left"
                               headerTextAlign="Left"
-                            ></e-column>
+                            ><ng-template #template let-row>{{ row.message_datetime_str | nonprofitDate:'stamp':row }}</ng-template></e-column>
                             <e-column
                               field="from_account_name"
                               headerText="From"

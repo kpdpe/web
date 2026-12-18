@@ -33,6 +33,13 @@ import { EventWorkspaceBannerComponent } from './event-workspace-banner.componen
 import { EventOrderNavigationComponent } from './event-order-navigation.component';
 import { organizationIdFor } from '../../core/auth/auth-session.service';
 import { eventDateTime } from './event-datetime';
+import {
+  organizationDateTimeForPicker,
+  organizationDateTimeToUtc,
+  organizationTimeZone,
+} from './event-time-zone';
+import { displayZone, PACIFIC_ZONE } from '../../shared/ui/organization-date';
+import { MyAccountService } from '../my-account/my-account.service';
 import { SponsorshipPackagesComponent } from '../../shared/sponsorship/sponsorship-packages.component';
 import { AccountWorkspaceHeaderComponent } from '../../shared/layout/account-workspace-header.component';
 import { NgClass } from '@angular/common';
@@ -99,6 +106,8 @@ export class EventEditPage implements OnInit {
   private readonly eventService = inject(EventService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly accounts = inject(MyAccountService, { optional: true });
+  readonly timeZone = signal(PACIFIC_ZONE);
 
   readonly showPackages = signal(
     this.route.snapshot.queryParamMap?.get('section') === 'sponsorshippackages',
@@ -276,7 +285,19 @@ export class EventEditPage implements OnInit {
   });
 
   ngOnInit(): void {
-    if (this.supportContext) { this.showPackages.set(this.route.snapshot.data['eventSection'] === 'sponsorshippackages'); this.showDownloads.set(this.route.snapshot.data['eventSection'] === 'downloads'); }
+    if (this.supportContext) {
+      this.showPackages.set(this.route.snapshot.data['eventSection'] === 'sponsorshippackages');
+      this.showDownloads.set(this.route.snapshot.data['eventSection'] === 'downloads');
+      this.timeZone.set(displayZone(this.supportContext.value.organization.time_zone));
+    } else {
+      const session = this.sessions.session();
+      if (session && this.accounts) {
+        this.accounts.getProfile(session).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+          next: (profile) => this.timeZone.set(displayZone(organizationTimeZone(profile))),
+          error: () => { },
+        });
+      }
+    }
     this.eventId = stringValue(this.route.snapshot.paramMap.get('eventid'));
     this.eventForm.controls.recurrence.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -387,6 +408,8 @@ export class EventEditPage implements OnInit {
           this.setStatus('error', 'The recurrence end date must follow the start date.');
           return;
         }
+        const zone = displayZone(this.timeZone());
+        const recurringEnd = value.recurring_end_datetime ? organizationDateTimeToUtc(value.recurring_end_datetime, zone) : value.recurring_end_datetime;
         const request = {
           ...(!this.eventId ? { creation_source: 'expert' as const } : {}),
           ...(session.accountType.toLowerCase() === 'staff'
@@ -394,11 +417,8 @@ export class EventEditPage implements OnInit {
             : {}),
           ...(this.eventId ? { event_id: this.eventId, delete_image: this.deleteImage } : {}),
           ...channelDetailsRequest(value),
-          event_datetime: eventDateTime(value.event_start_date, value.event_start_time),
-          event_end_datetime:
-            value.recurrence === 'onetime'
-              ? eventDateTime(value.event_end_date, value.event_end_time)
-              : null,
+          event_datetime: eventDateTime(value.event_start_date, value.event_start_time, zone),
+          event_end_datetime: value.recurrence === 'onetime' ? eventDateTime(value.event_end_date, value.event_end_time, zone) : null,
           recurring_settings: {
             frequency: value.recurrence,
             ...(value.recurrence === 'monthly'
@@ -411,10 +431,10 @@ export class EventEditPage implements OnInit {
               ? { days_in_week: value.days_in_week }
               : {}),
             ...(value.recurrence !== 'onetime'
-              ? { recurring_end_date: value.recurring_end_datetime }
+              ? { recurring_end_date: recurringEnd }
               : {}),
           },
-          recurring_end_datetime: value.recurring_end_datetime,
+          recurring_end_datetime: recurringEnd,
           ...channelImageRequest(
             {
               localImage: this.uploadedImage,
@@ -484,18 +504,21 @@ export class EventEditPage implements OnInit {
         const imageUrl = stringValue(event.image_url ?? event.image_uri ?? event.image);
 
         this.eventType = event.event_type || 'ticket';
+        const zone = displayZone(this.timeZone());
+        const pickerDate = (raw: unknown) =>
+          organizationDateTimeForPicker(raw, zone) ?? dateValue(raw);
         this.eventForm.patchValue({
           ...channelEditorValues(event),
-          event_start_date: dateValue(event.event_start_date ?? event.event_datetime),
-          event_start_time: dateValue(event.event_start_time ?? event.event_datetime),
-          event_end_date: dateValue(event.event_end_date ?? event.event_end_datetime),
-          event_end_time: dateValue(event.event_end_time ?? event.event_end_datetime),
+          event_start_date: pickerDate(event.event_start_date ?? event.event_datetime),
+          event_start_time: pickerDate(event.event_start_time ?? event.event_datetime),
+          event_end_date: pickerDate(event.event_end_date ?? event.event_end_datetime),
+          event_end_time: pickerDate(event.event_end_time ?? event.event_end_datetime),
           required_additional_info:
             (event.require_additional_info ?? event.required_additional_info) === true,
           recurrence: event.recurring_settings?.frequency || event.recurrence || 'onetime',
           days_in_week: event.recurring_settings?.days_in_week || [],
           recurring_interval: event.recurring_settings?.recurring_interval || 1,
-          recurring_end_datetime: dateValue(
+          recurring_end_datetime: pickerDate(
             event.recurring_settings?.recurring_end_date ?? event.recurring_end_datetime,
           ),
         });

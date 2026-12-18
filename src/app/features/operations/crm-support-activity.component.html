@@ -1,12 +1,12 @@
 <section class="container-new platform-panel">
   <h2 class="platform-section-title-bar">Support activity</h2>
   <div class="platform-channel-section-body">
-    <p>Internal notes are visible to platform operators and are separate from the organization's contact notes. Times are shown in UTC.</p>
+    <p>Internal notes are visible to platform operators and are separate from the organization's contact notes. Times use the nonprofit’s time zone or Pacific time.</p>
     @if (error()) { <p role="alert">{{ error() }}</p> }
     <div class="platform-page-actions"><button ejs-button [disabled]="loading()" (click)="load()" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">Refresh</button></div>
     <ejs-grid #activityGrid [dataSource]="rows()" [allowPaging]="true" [allowSorting]="true" [sortSettings]="{ columns: [{ field: 'timestamp', direction: 'Descending' }] }" [pageSettings]="{ pageSize: 20 }">
       <e-columns>
-        <e-column field="timestamp" headerText="Time (UTC)" width="220" textAlign="Left" headerTextAlign="Left" [sortComparer]="compareGridDates(activityGrid, 'timestamp')" />
+        <e-column field="timestamp" headerText="Time" width="220" textAlign="Left" headerTextAlign="Left" [sortComparer]="compareGridDates(activityGrid, 'timestamp')" ><ng-template #template let-row>{{ row.timestamp | nonprofitDate:'stamp':scope.value.organization }}</ng-template></e-column>
         <e-column field="operator_id" headerText="Operator" width="240" textAlign="Left" headerTextAlign="Left" />
         <e-column field="action" headerText="Action" width="260" textAlign="Left" headerTextAlign="Left" />
         <e-column field="result" headerText="Result" width="130" textAlign="Left" headerTextAlign="Left" />

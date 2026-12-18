@@ -34,7 +34,7 @@
             <div class="store-item-summary">
               <small>{{ row.fulfillment }}</small>
               <small>{{ row.price | currency:'USD' }} {{ row.price != null ? '·' : '' }}
-                {{ row.draftId ? (row.saved | date:'MMM d, h:mm a') : row.inventory }}</small>
+                {{ row.draftId ? (row.saved | nonprofitDate:'stamp') : row.inventory }}</small>
             </div>
             @if (row.draftId && row.itemId) { <small class="d-block">Changes to published item</small> }
             @if (row.item?.status) { <small class="d-block">{{ row.item.status }}</small> }
@@ -43,7 +43,7 @@
         <e-column field="fulfillment" textAlign="Left" headerTextAlign="Left" headerText="Fulfillment" width="155" hideAtMedia="(min-width: 768px)" />
         @if (draftTab) {
           <e-column field="saved" headerText="Last saved" type="datetime" format="MMM d, y h:mm a" hideAtMedia="(min-width: 768px)"
-            [sortComparer]="compareDates(itemGrid, 'saved')" width="190" textAlign="Left" headerTextAlign="Left" />
+            [sortComparer]="compareDates(itemGrid, 'saved')" width="190" textAlign="Left" headerTextAlign="Left" ><ng-template #template let-item>{{ item.saved | nonprofitDate:'stamp':item }}</ng-template></e-column>
         } @else {
           <e-column field="inventory" textAlign="Left" headerTextAlign="Left" headerText="Inventory" width="135" hideAtMedia="(min-width: 768px)" />
         }

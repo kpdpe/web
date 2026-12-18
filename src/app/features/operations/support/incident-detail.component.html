@@ -15,11 +15,11 @@
       <div><dt>Service / component</dt><dd>{{ item.service }} / {{ item.component }}</dd></div>
       <div><dt>Source / Runway</dt><dd>{{ item.source }} / {{ item.runway || item.environment }}</dd></div>
       @if (!item.is_manual) {
-      <div><dt>First detected (UTC)</dt><dd>{{ item.first_seen | date:'MMM d, y HH:mm:ss':'UTC' }}</dd></div>
-      <div><dt>Last detected (UTC)</dt><dd>{{ item.last_seen | date:'MMM d, y HH:mm:ss':'UTC' }}</dd></div>
+      <div><dt>First detected</dt><dd>{{ item.first_seen | nonprofitDate:'audit':item }}</dd></div>
+      <div><dt>Last detected</dt><dd>{{ item.last_seen | nonprofitDate:'audit':item }}</dd></div>
       <div><dt>Occurrences</dt><dd>{{ item.occurrences }}</dd></div>
       }
-      <div><dt>Created (UTC)</dt><dd>{{ item.created_at | date:'MMM d, y HH:mm:ss':'UTC' }}</dd></div>
+      <div><dt>Created</dt><dd>{{ item.created_at | nonprofitDate:'audit':item }}</dd></div>
       <div><dt>Assignee</dt><dd>{{ item.assigned_to || 'Unassigned' }}</dd></div>
       <div><dt>Owning team</dt><dd>{{ item.owner }}</dd></div>
       @if (!item.is_manual) { <div><dt>Listener state</dt><dd>{{ item.listener_status }}</dd></div> }
@@ -58,6 +58,6 @@
       </e-accordionitems>
     </ejs-accordion>
     }
-    <app-incident-activity [incidentId]="item.incident_id" [revision]="item.version" />
+    <app-incident-activity [organizationId]="item.organization_id" [incidentId]="item.incident_id" [revision]="item.version" />
   </section>
 }

@@ -5,7 +5,7 @@
   @if (error()) { <p role="alert" class="alert alert-danger">{{ error() }}</p><button ejs-button type="button" (click)="load(true)" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">Retry activity</button> }
   <ol class="support-timeline">
     @for (event of events(); track $index) {
-      <li><div><strong>{{ event.action }}</strong> · {{ event.timestamp | date:'MMM d, y HH:mm:ss':'UTC' }} UTC</div>
+      <li><div><strong>{{ event.action }}</strong> · {{ event.timestamp | nonprofitDate:'audit':{ organization_id: organizationId } }}</div>
         <div>{{ event.actor }} · Generation {{ event.generation.slice(0, 12) }}</div><p>{{ event.details }}</p></li>
     } @empty { @if (!loading() && !error()) { <li>No recorded activity yet.</li> } }
   </ol>

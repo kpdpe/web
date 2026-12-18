@@ -145,8 +145,9 @@
                               : undefined
                           "
                           clipMode="EllipsisWithTooltip"
-                          [type]="column.type"
-                          [format]="column.format"
+                          [type]="column.type === 'dateTime' ? 'string' : column.type"
+                          [valueAccessor]="column.type === 'dateTime' ? localTimestamp : undefined"
+                          [format]="column.type === 'dateTime' ? undefined : column.format"
                         ></e-column>
                       }
                       <e-column

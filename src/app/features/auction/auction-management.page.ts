@@ -81,7 +81,7 @@ export class AuctionManagementPage implements OnInit {
   private readonly sessions = inject(AuthSessionService);
   private readonly auctionService = inject(AuctionService);
   private readonly profiles = inject(HomePageConfigurationService);
-  readonly timeZone = signal('UTC');
+  readonly timeZone = signal('America/Los_Angeles');
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
@@ -330,7 +330,7 @@ export class AuctionManagementPage implements OnInit {
       rows: this.auctions,
       map: (response) => {
         const result = response as { auctions: unknown; profile: Record<string, unknown> | null };
-        this.timeZone.set(result.profile ? organizationTimeZone(result.profile) ?? 'UTC' : 'UTC');
+        this.timeZone.set(result.profile ? organizationTimeZone(result.profile) ?? 'America/Los_Angeles' : 'America/Los_Angeles');
         return arrayFromApi<AuctionRecord>(result.auctions, 'auctionList', 'auctions', 'events').map(auction => ({...auction, event_datetime_str: formatEventTime(auction.event_datetime, this.timeZone())}));
       },
       status: (type, message) => this.setStatus(type, message),

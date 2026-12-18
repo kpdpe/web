@@ -71,7 +71,7 @@
       <li><strong>Channel matching:</strong> {{ data.quality.unattributed_transactions | number }} transactions could not be matched to a channel record and are excluded from the table.</li>
       <li><strong>Conflicting records:</strong> {{ data.quality.conflicting_transactions | number }} transactions have conflicting report rows and are excluded.</li>
       <li><strong>Creation source:</strong> Expert includes records without stored creation-source metadata. It is not proof that every record was manually created. See tracking coverage above.</li>
-      <li><strong>Time zones:</strong> {{ data.quality.organizations_using_utc | number }} organizations have no reporting time zone and use UTC. This is an organization count, not a transaction count.</li>
+      <li><strong>Time zones:</strong> {{ data.quality.organizations_using_pacific_fallback ?? data.quality.organizations_using_utc | number }} organizations use {{ data.quality.organizations_using_pacific_fallback != null ? 'Pacific time (PST/PDT)' : 'UTC' }} because their time zone is missing or invalid.</li>
     </ul>
   </section></details>
   }
@@ -80,6 +80,6 @@
 @if (!embedded() && snapshot() && reportingUnavailable()) { <app-operations-health [organizationId]="organizationId()" [channel]="selectedChannel()" /> }
 <details class="platform-reporting-details"><summary>Reporting Details ⓘ</summary>
   <p>AI-assisted rate = (AI Guided + AI Assistant Journey) ÷ all classified creations, including the Expert default. Records without a stored creation source default to Expert. Tracking coverage counts only explicitly recorded sources; defaulted historical records are excluded from tracking coverage. Summary cards include all sources for the selected channel and organization; the source filter applies to the detail grids and chart. General Funds and child items are excluded.</p>
-<p>Reporting uses each organization's time zone, with UTC fallback when absent. Prior periods use the preceding equal number of completed months. Creation metrics are period-based, not current active inventory. General Funds and child items are excluded. Source provenance does not establish revenue causation.</p>
+<p>Reporting uses each organization's local time. See the coverage summary for fallback details. Prior periods use the preceding equal number of completed months. Creation metrics are period-based, not current active inventory. General Funds and child items are excluded. Source provenance does not establish revenue causation.</p>
 </details>
 </section>

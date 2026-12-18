@@ -336,7 +336,7 @@
                 <p>
                   {{ item.event.action }} · Version {{ item.event.version }} ·
                   {{ item.event.actor_id || 'Not recorded' }} ·
-                  {{ item.event.create_date || 'Not recorded' }}
+                  {{ item.time }}
                 </p>
                 @if (item.event.changed_fields?.length) {
                   <p>Changed fields · {{ item.event.changed_fields.join(', ') }}</p>
@@ -369,8 +369,8 @@
         ><span role="status">{{ copied() }}</span>
       </p>
       <p>Record version · {{ r.version }}</p>
-      <p>Created · {{ r.create_date || 'Not recorded' }}</p>
-      <p>Last updated · {{ r.updated_at || 'Not recorded' }}</p>
+      <p>Created · {{ time(r.create_date, r.time_zone) }}</p>
+      <p>Last updated · {{ time(r.updated_at, r.time_zone) }}</p>
     </details>
   </div>
   <div class="ov-links">

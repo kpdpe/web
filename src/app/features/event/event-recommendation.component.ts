@@ -1,3 +1,5 @@
+import { organizationDisplayZone } from '../../shared/ui/organization-display-zone';
+import { organizationDateTime } from '../../shared/ui/organization-date';
 import { RecommendationImageComponent } from '../../shared/image-field/recommendation-image.component';
 import { CampaignSelectorComponent } from '../../shared/campaign-selector/campaign-selector.component';
 import { AuthSessionService, organizationIdFor } from '../../core/auth/auth-session.service';
@@ -260,8 +262,9 @@ export class EventRecommendationComponent {
   private firstText(...values: unknown[]): string {
     return values.map((value) => String(value ?? '').trim()).find(Boolean) ?? '';
   }
+  private readonly displayZone = organizationDisplayZone(() => this.campaignOrganizationId);
   formatDate(value: unknown): string {
-    return dateValue(value)?.toLocaleString() ?? '';
+    return value ? organizationDateTime(value, this.displayZone()) : '';
   }
   titleCase(value: string): string {
     return value.charAt(0).toUpperCase() + value.slice(1);

@@ -1,3 +1,4 @@
+import { NonprofitDatePipe, ScreenZones } from '../ui/nonprofit-date.pipe';
 import { SponsorLogoEditorComponent } from './sponsor-logo-editor.component';
 import { CAMPAIGN_EDITOR_CONTEXT } from "../../core/auth/campaign-editor-context";
 import { CommonModule } from "@angular/common";
@@ -33,7 +34,7 @@ import { SponsorshipOrder } from "./sponsorship-order.model";
 
 @Component({
   selector: "app-sponsorship-orders",
-  imports: [
+  imports: [NonprofitDatePipe,
     SponsorLogoEditorComponent,
     CommonModule,
     RouterLink,
@@ -42,7 +43,7 @@ import { SponsorshipOrder } from "./sponsorship-order.model";
     GridModule,
     DialogModule,
   ],
-  providers: [PageService, SortService],
+  providers: [ScreenZones, PageService, SortService],
   templateUrl: "./sponsorship-orders.component.html",
   styleUrl: "./sponsorship-orders.component.css",
 })

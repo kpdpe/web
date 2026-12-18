@@ -232,7 +232,7 @@
                 <strong>Donated {{ entry.amount | currency }} to {{ entry.campaign }}</strong>
                 <p>Donation</p>
               </div>
-              <time>{{ entry.date | date: 'MMM d' }}</time>
+              <time>{{ entry.date | nonprofitDate:'short':entry }}</time>
             </li>
           }
         </ul>

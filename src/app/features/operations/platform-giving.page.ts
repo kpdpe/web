@@ -297,7 +297,7 @@ export class PlatformGivingPage {
   readonly issues = (row: GivingRecord) =>
     row.issues ?? givingAttention(row, this.state.evaluatedAt());
   readonly date = (value: string | undefined, zone: string | undefined) =>
-    organizationDate(value, zone?.trim() || 'UTC');
+    organizationDate(value, zone?.trim() || '');
   readonly pledgeDue = (value: string | undefined, zone: string | undefined) =>
     value?.trim() ? this.date(value, zone) : '0';
   readonly compareGridDates = compareGridDates;

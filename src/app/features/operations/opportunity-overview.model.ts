@@ -1,3 +1,4 @@
+import { displayZone } from '../../shared/ui/organization-date';
 import { amountIssue, validProbability } from './business-dashboard.model';
 import { apiTimestamp } from '../../shared/forms/api-date';
 import {
@@ -43,7 +44,7 @@ export function activityTitle(event: OpportunityActivity) {
 export function activityTime(value: string, zone: string) {
   const time = apiTimestamp(value);
   if (!Number.isFinite(time)) return 'Time not recorded';
-  if (!zone) return 'Time zone required';
+  zone = displayZone(zone);
   try {
     return new Intl.DateTimeFormat('en-US', {
       timeZone: zone,

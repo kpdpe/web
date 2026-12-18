@@ -57,7 +57,7 @@
       }}</strong
       ><small>{{
         earnings()["next_payout_date"]
-          ? (date(earnings()["next_payout_date"]) | date: "MM/dd/yyyy")
+          ? (earnings()["next_payout_date"] | nonprofitDate:'day')
           : "No payout scheduled"
       }}</small>
     </div>

@@ -1,3 +1,4 @@
+import { NonprofitDatePipe, ScreenZones } from '../../shared/ui/nonprofit-date.pipe';
 import { ChannelDownloadNoticeComponent } from '../../shared/downloads/channel-download-notice.component';
 import { compareGridDates } from '../../shared/ui/grid-date-sort';
 import { PLATFORM_ICONS } from '../../shared/ui/platform-icons';
@@ -307,7 +308,7 @@ const moduleConfigs: Record<ModuleKey, ModuleConfig> = {
 
 @Component({
   selector: 'app-post-login-module-page',
-  imports: [ChannelDownloadNoticeComponent, 
+  imports: [NonprofitDatePipe, ChannelDownloadNoticeComponent,
     AccountWorkspaceHeaderComponent,
     AccordionModule,
     ButtonModule,
@@ -321,7 +322,7 @@ const moduleConfigs: Record<ModuleKey, ModuleConfig> = {
     TabSectionHeadingComponent,
     TextBoxModule,
   ],
-  providers: [PageService, SortService],
+  providers: [ScreenZones, PageService, SortService],
   templateUrl: './post-login-module.page.html',
   styleUrl: './post-login-module.page.css',
 })

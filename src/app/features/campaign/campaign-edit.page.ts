@@ -1,3 +1,4 @@
+import { localDisplay } from '../../shared/ui/nonprofit-date.pipe';
 import { legacyAmountsForInterval } from '../../shared/intake-editor/donation-intervals';
 import { CAMPAIGN_EDITOR_CONTEXT } from '../../core/auth/campaign-editor-context';
 import { CampaignSupportBannerComponent } from '../../core/auth/campaign-support-banner.component';
@@ -572,21 +573,9 @@ export class CampaignEditPage implements OnInit {
         next: profile => {
           if (session !== this.session()) return;
           if (!this.supportContext) {
-            const zone = organizationTimeZone(profile) ?? stringValue(profile['time_zone']);
-            if (zone) {
-              this.setCampaignTimeZone(zone);
-            } else {
-              // Staff logins carry no organization time zone on their own
-              // profile (GIVE-3100); read it from the organization profile.
-              this.campaignService.getOrganizationEditorProfile(this.organizationId())
-                .pipe(takeUntilDestroyed(this.downloadDestroyRef))
-                .subscribe({
-                  next: orgProfile => this.setCampaignTimeZone(
-                    organizationTimeZone(orgProfile) ?? stringValue(orgProfile['time_zone']),
-                  ),
-                  error: () => this.setCampaignTimeZone(''),
-                });
-            }
+            this.setCampaignTimeZone(
+              organizationTimeZone(profile) ?? stringValue(profile['time_zone']),
+            );
           }
           const types = Array.isArray(profile['types']) ? profile['types'] : [];
           this.religiousOrganization.set(isReligiousGivingContext(types.map(type => type?.['category_name'])));
@@ -674,7 +663,7 @@ export class CampaignEditPage implements OnInit {
   }
 
   formatDisplayDate(value: unknown): string {
-    return formatDisplayDate(value);
+    return formatDisplayDate(value, this.campaignTimeZone());
   }
 
   generateAiRecommendation(): void {
@@ -1005,7 +994,7 @@ export class CampaignEditPage implements OnInit {
     teams: this.teams,
     contributionForm: this.contributionForm,
     teamLoadVersion: 0,
-    formatTeam: toCampaignTeamRow,
+    formatTeam: (team: CampaignTeam) => toCampaignTeamRow(team, this.campaignTimeZone()),
     compareTeams: sortByCreateDateDescending,
     normalizeUpdates: (response) => arrayFromResponse<CampaignUpdate>(response, 'updates'),
     normalizeTeams: (response) => arrayFromResponse<CampaignTeam>(response, 'teams'),
@@ -1641,12 +1630,10 @@ function inputDateValue(value: unknown): Date | null {
   return date;
 }
 
-function formatDisplayDate(value: unknown): string {
+function formatDisplayDate(value: unknown, zone: string): string {
   if (!value) return '-';
-  const date = new Date(String(value));
-  return Number.isNaN(date.getTime()) || date.getFullYear() < 1900
-    ? '-'
-    : new Intl.DateTimeFormat('en-US').format(date);
+  if (value instanceof Date) return new Intl.DateTimeFormat('en-US').format(value);
+  return localDisplay(value, 'day', zone);
 }
 
 function numberOrNull(value: unknown): number | null {
@@ -1671,10 +1658,10 @@ function filterRows<T>(rows: readonly T[], search: string): readonly T[] {
   return rows.filter((row) => JSON.stringify(row).toLowerCase().includes(needle));
 }
 
-function toCampaignTeamRow(team: CampaignTeam): CampaignTeam {
+function toCampaignTeamRow(team: CampaignTeam, zone: string): CampaignTeam {
   return {
     ...team,
-    create_date_str: team.create_date_str || formatDisplayDate(team.create_date),
+    create_date_str: team.create_date ? formatDisplayDate(team.create_date, zone) : team.create_date_str || '-',
   };
 }
 

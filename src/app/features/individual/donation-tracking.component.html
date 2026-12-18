@@ -76,7 +76,7 @@
         format="MM/dd/yyyy"
         textAlign="Left"
         headerTextAlign="Left"
-      />
+      ><ng-template #template let-item>{{ item.transactionDate | nonprofitDate:'day':item }}</ng-template></e-column>
       <e-column
         field="giveMethod"
         headerText="Currency Type"

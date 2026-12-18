@@ -12,7 +12,7 @@
         <span [class]="'operator-icon ' + card.color"><i [class]="'bi ' + card.icon" aria-hidden="true"></i></span>
         <div><h2>{{ card.label }}</h2>
           <strong>{{ card.metric?.value == null ? '—' : card.money ? (card.metric!.value | currency:'USD':'symbol':'1.0-2') : (card.metric!.value | number:'1.0-0') }}</strong>
-          @if (card.key === 'newOrganizations' && card.metric?.value != null) { <span class="operator-muted">This month (UTC)</span> }
+          @if (card.key === 'newOrganizations' && card.metric?.value != null) { <span class="operator-muted">This month</span> }
           @else if (card.metric?.change != null) { <span class="operator-change" [class.negative]="card.metric!.change! < 0" title="Compared with the preceding period">{{ changeLabel(card.metric!.change!) }}</span> }
           @else { <span class="operator-muted">{{ loading() ? 'Loading…' : card.metric?.value == null ? (card.metric?.note || 'No metric returned. Retry loading the dashboard.') : 'No prior comparison' }}</span> }
         </div>
@@ -49,7 +49,7 @@
       } @else { <p>Channel totals could not be loaded. Retry loading the dashboard.</p> }
     </article>
   </div>
-  @if (data()) { <details class="operator-definitions"><summary>Metric definitions and availability</summary><p>Reporting periods use complete UTC days.</p><ul>@for (card of cards(); track card.key) { <li><strong>{{ card.label }}:</strong> {{ card.metric?.note }}</li> }</ul></details> }
+  @if (data()) { <details class="operator-definitions"><summary>Metric definitions and availability</summary><p>Donation and revenue totals cover days completed in every participating organization’s time zone. Missing or invalid zones use Pacific time (PST/PDT). Bank payouts follow the processor’s settlement calendar.</p><ul>@for (card of cards(); track card.key) { <li><strong>{{ card.label }}:</strong> {{ card.metric?.note }}</li> }</ul></details> }
   </div>
 </section>
 

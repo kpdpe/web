@@ -1,3 +1,4 @@
+import { NonprofitDatePipe, ScreenZones } from '../../shared/ui/nonprofit-date.pipe';
 import { apiDate } from '../../shared/forms/api-date';
 import { compareGridDates } from '../../shared/ui/grid-date-sort';
 import { CurrencyPipe } from '@angular/common';
@@ -22,7 +23,7 @@ import type { RowInput } from 'jspdf-autotable';
 
 @Component({
   selector: 'app-donation-tracking',
-  imports: [
+  imports: [NonprofitDatePipe,
     CurrencyPipe,
     TextBoxModule,
     ButtonModule,
@@ -31,7 +32,7 @@ import type { RowInput } from 'jspdf-autotable';
     DropDownListModule,
     GridModule,
   ],
-  providers: [PageService, SortService, SearchService, ToolbarService, ExcelExportService],
+  providers: [ScreenZones, PageService, SortService, SearchService, ToolbarService, ExcelExportService],
   templateUrl: './donation-tracking.component.html',
   styleUrl: './donation-tracking.component.css',
 })

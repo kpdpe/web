@@ -1,7 +1,7 @@
 <section class="platform-panel">
   <h2 class="platform-section-title-bar">Email Deliverability</h2>
   <div class="platform-channel-section-body">
-    <p>Organization reports use the configured organization time zone. Platform-wide reports use UTC. Rates are application measurements, not SES account reputation scores.</p>
+    <p>Reports group events by each organization’s local time. Missing or invalid time zones use Pacific time (PST/PDT). Rates are application measurements, not SES account reputation scores.</p>
     <div class="row">
       <div class="col-md-4"><label>Measurement month (YYYY-MM)</label><ejs-textbox appCrmFieldError [(ngModel)]="month" placeholder="YYYY-MM"></ejs-textbox></div>
       @if (platform()) {
@@ -59,7 +59,9 @@
             <e-column field="counts.Send" headerText="Submitted" width="130" textAlign="Right" headerTextAlign="Right"></e-column>
             <e-column field="counts.Delivery" headerText="Delivered" width="130" textAlign="Right" headerTextAlign="Right"></e-column>
             <e-column field="counts.Complaint" headerText="Reported as spam" width="160" textAlign="Right" headerTextAlign="Right"></e-column>
-            <e-column field="last_event" headerText="Last event (UTC)" width="240" [sortComparer]="compareEventTimes" textAlign="Left" headerTextAlign="Left"></e-column>
+            <e-column field="last_event" headerText="Last event" width="240" [sortComparer]="compareEventTimes" textAlign="Left" headerTextAlign="Left">
+              <ng-template #template let-row>{{ eventTimestamp(row.last_event, health.measurement_timezone) }}</ng-template>
+            </e-column>
           </e-columns>
         </ejs-grid>
       }
@@ -70,7 +72,7 @@
           <e-columns>
             <e-column field="recipient" headerText="Recipient" width="180" textAlign="Left" headerTextAlign="Left"></e-column>
             <e-column field="event_type" headerText="Event" width="150" textAlign="Left" headerTextAlign="Left"></e-column>
-            <e-column field="timestamp" headerText="Event time (reporting zone)" width="240" textAlign="Left" headerTextAlign="Left" [sortComparer]="compareEventTimes"></e-column>
+            <e-column field="timestamp" headerText="Event time" width="240" textAlign="Left" headerTextAlign="Left" [sortComparer]="compareEventTimes"><ng-template #template let-row>{{ eventTimestamp(row.timestamp, row.time_zone) }}</ng-template></e-column>
             <e-column field="ses_message_id" headerText="SES message ID" width="280" textAlign="Left" headerTextAlign="Left"></e-column>
             <e-column field="processing_status" headerText="Processing status" width="200" textAlign="Left" headerTextAlign="Left"></e-column>
           </e-columns>
@@ -94,7 +96,7 @@
           <e-columns>
             <e-column field="recipient" headerText="Contact email" width="260" textAlign="Left" headerTextAlign="Left"></e-column>
             <e-column field="event_type" headerText="Issue" width="160" textAlign="Left" headerTextAlign="Left"></e-column>
-            <e-column field="timestamp" headerText="Event time" width="240" textAlign="Left" headerTextAlign="Left" [sortComparer]="compareEventTimes"></e-column>
+            <e-column field="timestamp" headerText="Event time" width="240" textAlign="Left" headerTextAlign="Left" [sortComparer]="compareEventTimes"><ng-template #template let-row>{{ eventTimestamp(row.timestamp, issueZone()) }}</ng-template></e-column>
             <e-column field="reason" headerText="Reason" width="280" textAlign="Left" headerTextAlign="Left"></e-column>
             <e-column field="follow_up" headerText="Follow-up guidance" width="480" textAlign="Left" headerTextAlign="Left"></e-column>
             <e-column field="communication_id" headerText="Communication" width="280" textAlign="Left" headerTextAlign="Left"></e-column>

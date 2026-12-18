@@ -49,7 +49,7 @@
           headerTextAlign="Left"
         >
           <ng-template #template let-order>{{
-            order.create_date | date: "MM/dd/yyyy"
+            order.create_date | nonprofitDate:'day':order
           }}</ng-template>
         </e-column>
         <e-column

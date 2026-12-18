@@ -3,7 +3,7 @@
     <app-incident-detail [incident]="incident" (closed)="closeDetail()" />
   } @else {
     <p>Manage platform incidents and channel support cases. Internal notes remain visible only to platform operators.</p>
-    <p class="text-muted">Runway: {{ environment() || 'Loading' }} · Platform incident dates and daily totals use UTC.</p>
+    <p class="text-muted">Runway: {{ environment() || 'Loading' }} · Incident times use the nonprofit time zone or Pacific time. Daily totals use UTC.</p>
     @if (showSummary) {
     @if (summary(); as counts) {
       <div class="support-summary">
@@ -93,9 +93,9 @@
           <e-column [allowSorting]="false" field="source" headerText="Source" width="190" textAlign="Left" headerTextAlign="Left" />
           }
           <e-column [allowSorting]="false" field="status" headerText="Status" width="130" textAlign="Left" headerTextAlign="Left" />
-          <e-column field="created_at" headerText="Created (UTC)" width="180" textAlign="Left" headerTextAlign="Left"><ng-template #template let-data>{{ data.created_at | date:'MMM d, y HH:mm':'UTC' }}</ng-template></e-column>
+          <e-column field="created_at" headerText="Created" width="180" textAlign="Left" headerTextAlign="Left"><ng-template #template let-data>{{ data.created_at | nonprofitDate:'audit':data }}</ng-template></e-column>
           @if (mode === 'platform') {
-          <e-column [allowSorting]="false" field="updated_at" headerText="Updated (UTC)" width="180" textAlign="Left" headerTextAlign="Left"><ng-template #template let-data>{{ data.updated_at | date:'MMM d, y HH:mm':'UTC' }}</ng-template></e-column>
+          <e-column [allowSorting]="false" field="updated_at" headerText="Updated" width="180" textAlign="Left" headerTextAlign="Left"><ng-template #template let-data>{{ data.updated_at | nonprofitDate:'audit':data }}</ng-template></e-column>
           }
           @if (mode === 'platform') {
           <e-column [allowSorting]="false" headerText="Duration" width="110" textAlign="Left" headerTextAlign="Left"><ng-template #template let-data>{{ duration(data) }}</ng-template></e-column>
@@ -141,7 +141,7 @@
       </ejs-dialog>
     }
 
-    <p class="text-muted">Refreshes every minute while this list is visible. @if (refreshedAt()) { Last refreshed {{ refreshedAt() | date:'HH:mm:ss':'UTC' }} UTC. } Counts and lists may briefly differ as the index updates.</p>
+    <p class="text-muted">Refreshes every minute while this list is visible. @if (refreshedAt()) { Last refreshed {{ refreshedAt() | nonprofitDate:'audit' }}. } Counts and lists may briefly differ as the index updates.</p>
   }
 </section>
 

@@ -1,3 +1,4 @@
+import { displayZone, organizationDateTime } from '../../shared/ui/organization-date';
 import { parseDate } from '../../shared/forms/value-conversion';
 
 /** The organization profile exposes its configured zone through geo_info. */
@@ -14,11 +15,9 @@ export function organizationTimeZone(profile: Record<string, unknown>): string |
 }
 
 /** Backend event timestamps are UTC, including legacy values without a suffix. */
-export function formatEventTime(value: unknown, timeZone: string = 'UTC'): string {
-  // Display fallback is explicit UTC, never the browser's local zone.
-  try { new Intl.DateTimeFormat('en-US', { timeZone }); }
-  catch { timeZone = 'UTC'; }
-  if (!timeZone) timeZone = 'UTC';
+export function formatEventTime(value: unknown, zone?: string | null): string {
+  const timeZone = displayZone(zone);
+  if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) return organizationDateTime(value, timeZone);
   const text = String(value || '').trim();
   if (!text || /^000[01]-/.test(text)) return '—';
   const utcText = /^\d{4}-\d{2}-\d{2}T/.test(text) && !/(Z|[+-]\d{2}:?\d{2})$/i.test(text)

@@ -1,3 +1,4 @@
+import { organizationDay } from '../../shared/ui/organization-date';
 /** Scheduled giving contract used by Web's RecurringGivingService. */
 export interface RecurringDonation {
   readonly [key: string]: unknown;
@@ -17,9 +18,9 @@ export interface RecurringDonation {
 }
 
 /** Retains Web's schedule calculation, with invalid dates handled explicitly. */
-export function nextRecurringDonationDate(payment: RecurringDonation, today = new Date()): string {
-  const nextDate = new Date(payment.start_date);
-  const endDate = payment.end_date ? new Date(payment.end_date) : null;
+export function nextRecurringDonationDate(payment: RecurringDonation, today = new Date(organizationDay(new Date().toISOString(), String(payment['time_zone_name'] || payment['time_zone'] || '')) + 'T00:00:00')): string {
+  const nextDate = new Date(payment.start_date.slice(0, 10) + 'T00:00:00');
+  const endDate = payment.end_date ? new Date(payment.end_date.slice(0, 10) + 'T00:00:00') : null;
   if (Number.isNaN(nextDate.getTime()) || (endDate && Number.isNaN(endDate.getTime()))) {
     return 'Invalid Date';
   }

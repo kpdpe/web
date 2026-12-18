@@ -1,5 +1,6 @@
+import { NonprofitDatePipe, ScreenZones } from '../../../shared/ui/nonprofit-date.pipe';
 import { RouterLink } from '@angular/router';
-import { DatePipe, JsonPipe, KeyValuePipe } from '@angular/common';
+import { JsonPipe, KeyValuePipe } from '@angular/common';
 import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from '@syncfusion/ej2-angular-buttons';
@@ -12,8 +13,9 @@ import { SupportService } from './support.service';
 import { SUPPORT_STATUSES, SupportIncident, supportError } from './support.models';
 
 @Component({
+  providers: [ScreenZones],
   selector: 'app-incident-detail',
-  imports: [RouterLink, DatePipe, JsonPipe, KeyValuePipe, FormsModule, ButtonModule, DropDownListModule, TextBoxModule, AccordionModule, IncidentActivityComponent],
+  imports: [RouterLink, NonprofitDatePipe, JsonPipe, KeyValuePipe, FormsModule, ButtonModule, DropDownListModule, TextBoxModule, AccordionModule, IncidentActivityComponent],
   templateUrl: './incident-detail.component.html',
   styleUrl: './incident-detail.component.css',
 })

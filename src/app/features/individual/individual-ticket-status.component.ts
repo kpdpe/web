@@ -1,4 +1,5 @@
-import { CurrencyPipe, DatePipe } from '@angular/common';
+import { NonprofitDatePipe, ScreenZones } from '../../shared/ui/nonprofit-date.pipe';
+import { CurrencyPipe } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 
 import { ActivatedRoute } from '@angular/router';
@@ -15,8 +16,9 @@ import {
 } from './individual-page-support';
 
 @Component({
+  providers: [ScreenZones],
   selector: 'app-individual-ticket-status',
-  imports: [ButtonModule, CurrencyPipe, DatePipe],
+  imports: [ButtonModule, CurrencyPipe, NonprofitDatePipe],
   templateUrl: './individual-ticket-status.component.html',
   styleUrl: './individual-ticket-status.component.css',
 })

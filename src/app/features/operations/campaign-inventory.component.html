@@ -17,7 +17,7 @@
   <div><label for="inventory-page-size">Records per page</label><ejs-dropdownlist id="inventory-page-size" name="pageSize" [dataSource]="pageSizes" [(ngModel)]="filters.page_size" /></div>
   <div class="platform-channel-grid-actions"><button ejs-button type="submit" [disabled]="loading() || !permitted()" iconCss="bi bi-search" class="platform-action-secondary">Search</button><button ejs-button type="button" (click)="reset()" [disabled]="loading()" iconCss="bi bi-eraser" class="platform-action-secondary">Reset filters</button></div>
 </form>
-<p class="platform-channel-note">Created and Start dates use the organization's time zone, with UTC as the default. End dates require an organization time zone; records without one are excluded from end date filters. Amounts are saved lifetime totals in the displayed currency; unavailable totals show —.</p>
+<p class="platform-channel-note">Created and Start dates use the organization's time zone, with Pacific time as the default. Amounts are saved lifetime totals in the displayed currency; unavailable totals show —.</p>
 @if (loading()) { <p role="status" class="platform-wait">Loading records…</p> }
 @if (error()) { <div role="alert"><p>{{ error() }}</p><button ejs-button type="button" (click)="revision.set(revision() + 1)" iconCss="bi bi-arrow-clockwise" class="platform-action-secondary">Retry</button></div> }
 @if (result(); as pageResult) {

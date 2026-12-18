@@ -1,3 +1,4 @@
+import { NonprofitDatePipe, ScreenZones } from '../../shared/ui/nonprofit-date.pipe';
 import { PasswordFieldComponent } from '../../shared/forms/password-field.component';
 import { apiDate } from '../../shared/forms/api-date';
 import { IndividualService } from '../individual/individual.service';
@@ -62,7 +63,7 @@ interface GridRow {
 
 @Component({
   selector: 'app-my-account-page',
-  imports: [PasswordFieldComponent,
+  imports: [NonprofitDatePipe, PasswordFieldComponent,
     PasswordRequirementsComponent,
     AccountWorkspaceHeaderComponent,
     ReferralDashboardComponent,
@@ -81,7 +82,7 @@ interface GridRow {
     TextBoxModule,
     UploaderModule,
   ],
-  providers: [PageService, SearchService, SortService],
+  providers: [ScreenZones, PageService, SearchService, SortService],
   templateUrl: './my-account.page.html',
   styleUrl: './my-account.page.css',
 })
@@ -684,9 +685,7 @@ export class MyAccountPage implements OnInit {
               ...message,
               from_account_name: message.from_account_name?.trim() || '—',
               message: message.message?.trim() || message.message_content?.trim() || '',
-              message_datetime_str: message.create_date
-                ? new Date(message.create_date).toLocaleString()
-                : '',
+              message_datetime_str: message.create_date || '',
             }))
             .sort((a, b) =>
               String(b.create_date ?? '').localeCompare(String(a.create_date ?? '')),
@@ -887,7 +886,7 @@ export class MyAccountPage implements OnInit {
   private bankingActivityDate(value: unknown): Date {
     const text = String(value ?? '').trim();
     if (/^\d{4}-\d{2}-\d{2}$/.test(text)) return apiDate(text);
-    const timeZone = organizationTimeZone(this.rawProfile()) || 'UTC';
+    const timeZone = organizationTimeZone(this.rawProfile()) || 'America/Los_Angeles';
     return organizationDateTimeForPicker(value, timeZone) ?? apiDate(value);
   }
 
@@ -1057,7 +1056,7 @@ export class MyAccountPage implements OnInit {
     const date = apiDate(value);
     if (!Number.isFinite(date.getTime())) return '—';
     return new Intl.DateTimeFormat('en-US', {
-      timeZone: organizationTimeZone(profile) || 'UTC',
+      timeZone: organizationTimeZone(profile) || 'America/Los_Angeles',
       year: 'numeric',
       month: '2-digit',
       day: '2-digit',

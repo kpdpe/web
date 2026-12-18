@@ -1,3 +1,4 @@
+import { organizationDateTime } from '../../shared/ui/organization-date';
 import { apiDate } from '../../shared/forms/api-date';
 import { organizationTimeZone } from '../event/event-time-zone';
 import { environment } from '../../../environments/environment';
@@ -112,8 +113,8 @@ export class OutreachDashboardComponent {
   this.context.set(outreachContext(this.messages,id));this.filter.set('all');this.search.set('');this.loadMetrics();
  }
  date(value:unknown):string {
-  if(!value)return 'Not scheduled';const d=apiDate(value);
-  return Number.isNaN(d.getTime())?'Not scheduled':this.organizationZone() ? d.toLocaleString('en-US', { timeZone: this.organizationZone()! }) : 'Organization time zone required';
+  const label = organizationDateTime(value, this.organizationZone());
+  return label === '—' ? 'Not scheduled' : label;
  }
 }
 

@@ -1,10 +1,11 @@
+import { NonprofitDatePipe, ScreenZones } from '../../shared/ui/nonprofit-date.pipe';
 import { inject as injectVisibility } from '@angular/core';
 import { OperationsAccessService as VisibilityService } from '../../core/auth/operations-access.service';
 import { permits, routeAllowed } from '../../core/auth/operations-modules';
 import { EmailHealthComponent } from '../../shared/email-deliverability/email-health.component';
 import { CrmWorkspaceNavigationComponent } from './crm-workspace-navigation.component';
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -25,10 +26,10 @@ import { CrmCurrencyTotal, CrmInventory, CrmOverview, PlatformCrmContact } from 
 
 @Component({
   selector: 'app-crm-support-page',
-  imports: [EmailHealthComponent, CrmWorkspaceNavigationComponent, RouterLink, FormsModule, DatePipe, DecimalPipe, ButtonModule, TextBoxModule, GridModule,
+  imports: [EmailHealthComponent, CrmWorkspaceNavigationComponent, RouterLink, FormsModule, NonprofitDatePipe, DecimalPipe, ButtonModule, TextBoxModule, GridModule,
     TabModule, DatePickerModule, DropDownListModule, AccumulationChartModule, AccountWorkspaceHeaderComponent,
     ManagementBannerComponent],
-  providers: [PieSeriesService, AccumulationTooltipService, AccumulationLegendService],
+  providers: [ScreenZones, PieSeriesService, AccumulationTooltipService, AccumulationLegendService],
   templateUrl: './crm-support.page.html',
   styleUrl: './crm-support.page.css',
 })

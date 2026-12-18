@@ -37,6 +37,21 @@ describe('CRM shared UI settings', () => {
     return TestBed.runInInjectionContext(() => new CrmManagementPage());
   }
 
+  it('orders the Sent catalog by delivery and keeps date-only schedules on their stated day', () => {
+    const page = createPage();
+    page.activeTab.set('emailMarketing');
+    page.catalogMode.set(true);
+    page.emailMarketingView.set('sent');
+    expect(page.defaultDateSort().columns).toEqual([{ field: 'delivery_at', direction: 'Descending' }]);
+    expect(page['communicationQuery']()['sort']).toBe('delivery_at');
+    page.communicationTimeZone.set('America/Chicago');
+    expect(page.communicationDateValue('delivery_at', { delivery_at: '2026-12-16T16:00:00' }))
+      .toBe('Dec 16, 2026, 10:00 AM');
+    expect(page.communicationDateValue('delivery_at', {
+      delivery_at: new Date('2026-12-16T00:00:00Z'), deliveryDateOnly: true,
+    })).toBe('Dec 16, 2026');
+  });
+
   it('uses each email view’s relevant date and preserves settings on a data refresh', () => {
     const page = createPage();
     page.activeTab.set('emailMarketing');
@@ -115,6 +130,7 @@ describe('Email history grid regression', () => {
       {contact_group_names: 'Scheduled group', recipient_count: 0, sent_emails: 4, notify_date: '2026-11-14'},
     ]);
     expect(rows[0]).toMatchObject({contact_group_names: 'Group A, Group B', recipient_count: 1, sent_email_id: 'sent'});
+    expect(view.communicationDateValue('notify_date', rows[1])).toBe('Nov 14, 2026');
     expect(rows[1]).toMatchObject({contact_group_names: 'Scheduled group', recipient_count: 0, notify_date: new Date(2026, 10, 14)});
   });
 });
@@ -159,6 +175,37 @@ describe('Queued email Sent refresh', () => {
     expect(service.getSentEmails).toHaveBeenCalledTimes(1);
     vi.advanceTimersByTime(2_000);
     expect(service.getSentEmails).toHaveBeenCalledTimes(2);
+  });
+
+  it('updates All Emails in place after a delayed processing row and stops at sent', () => {
+    const send = (service as any).sendEmail;
+    const row = { sent_email_id: 'new-send', status_state: 'processing' };
+    send.mockReturnValueOnce(of({ draft_capabilities: ['communications-list'] }))
+      .mockReturnValueOnce(of({ communications: [] }))
+      .mockReturnValueOnce(of({ communications: [row] }))
+      .mockReturnValueOnce(of({ communications: [{ ...row, status_state: 'sent', sent_count: 1 }] }));
+    view.setEmailMarketingView('all');
+    vi.advanceTimersByTime(3000);
+    expect(view.rows()[0]['status_label']).toBe('processing');
+    vi.advanceTimersByTime(3000);
+    expect(view.rows()[0]).toMatchObject({ status_label: 'sent', sent_count: 1 });
+    vi.advanceTimersByTime(60000);
+    expect(send).toHaveBeenCalledTimes(4);
+    expect(send.mock.calls[3]).toEqual(send.mock.calls[1]);
+  });
+
+  it('refreshes processing rows without a pending URL and cancels on tab change', () => {
+    Object.assign(view, { pendingSentEmailId: '' });
+    const send = (service as any).sendEmail;
+    send.mockImplementation((_: string, request: any) => request.compose.action === 'context'
+      ? of({ draft_capabilities: ['communications-list'] })
+      : of({ communications: [{ status_state: 'processing' }] }));
+    view.setEmailMarketingView('all');
+    vi.advanceTimersByTime(15000);
+    expect(send).toHaveBeenCalledTimes(3);
+    view.setEmailMarketingView('sent');
+    vi.advanceTimersByTime(60000);
+    expect(send).toHaveBeenCalledTimes(5);
   });
 
   it('preserves queued-send tracking when the Email channel tab initializes', () => {
@@ -238,6 +285,16 @@ describe('Communication draft management', () => {
     page.activeTab.set('emailMarketing');
     return { page, crm, navigate };
   }
+  it('keeps date-only deliveries on their calendar day and converts precise timestamps', () => {
+    const { page } = create();
+    page.catalogMode.set(true);
+    page.communicationTimeZone.set('America/New_York');
+    const rows = (page as any).rowsFor('emailMarketing', { communications: [
+      { delivery_at: '2026-12-16' }, { delivery_at: '2026-12-16T15:00:00Z' },
+    ] });
+    expect(page.communicationDateValue('delivery_at', rows[0])).toBe('Dec 16, 2026');
+    expect(page.communicationDateValue('delivery_at', rows[1])).toContain('10:00 AM');
+  });
   it('uses the same scheduled catalog before and after Drafts, Automatic, and sidebar navigation', () => {
     const { page, crm } = create();
     crm.sendEmail.mockImplementation((_org: string, request: any) => of(

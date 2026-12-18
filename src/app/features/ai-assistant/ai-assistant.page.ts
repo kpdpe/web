@@ -1,3 +1,5 @@
+import { organizationDisplayZone } from '../../shared/ui/organization-display-zone';
+import { organizationDateTime } from '../../shared/ui/organization-date';
 import { imagePublicationBlocked, isChannelPublishAction, recommendationImageUrl } from '../../shared/image-field/recommendation-image-policy';
 import { CampaignRecommendationCardComponent } from '../campaign/campaign-recommendation-card.component';
 import { campaignDrawing, campaignTiers, campaignHasRecurring, campaignGivingLabel, campaignReasons } from '../campaign/campaign-recommendation-display';
@@ -1511,10 +1513,11 @@ export class AiAssistantPage implements OnInit {
     return tasks.length > 0 && tasks.every((task) => task['approved'] === true);
   }
 
+  private readonly displayZone = organizationDisplayZone(() => this.campaignOrganizationId);
   formatDate(value: unknown): string {
     if (!value) return '';
-    const date = new Date(String(value));
-    return Number.isNaN(date.getTime()) ? '' : date.toLocaleString();
+    const label = organizationDateTime(value, this.displayZone());
+    return label === '—' ? '' : label;
   }
 
   titleCase(value: unknown): string {

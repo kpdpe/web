@@ -340,8 +340,8 @@
                                   : undefined
                               "
                               clipMode="EllipsisWithTooltip"
-                              [type]="catalogMode() && column.type === 'dateTime' ? 'string' : column.type"
-                              [format]="column.format" [valueAccessor]="catalogMode() && column.type === 'dateTime' ? communicationDateValue : undefined"
+                              [type]="column.type === 'dateTime' ? 'string' : column.type"
+                              [format]="column.type === 'dateTime' ? undefined : column.format" [valueAccessor]="column.type === 'dateTime' ? communicationDateValue : undefined"
                             ></e-column>
                           }
                           @if (catalogMode() || activeTab() !== 'emailMarketing' || emailMarketingView() !== 'sent') {
@@ -464,7 +464,7 @@
           <summary>Activity history</summary>
           <ul>
             @for (event of communicationHistory(); track $index) {
-              <li>{{ communicationAuditLabel(event) }} · {{ event['timestamp'] }} · {{ event['actor_id'] }}</li>
+              <li>{{ communicationAuditLabel(event) }} · {{ communicationDateValue('timestamp', event) }} · {{ event['actor_id'] }}</li>
             } @empty {
               <li>No activity has been recorded for this older communication.</li>
             }

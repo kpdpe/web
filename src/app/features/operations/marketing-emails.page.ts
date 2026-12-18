@@ -1116,7 +1116,7 @@ resourceChoice?: MarketingOption;
     return labels[value] || value.replaceAll('_', ' ');
   }
   displayDate(value: string): string {
-    return formatEventTime(value, this.timezone || 'UTC');
+    return formatEventTime(value, this.timezone);
   }
   private emptySelection(): MarketingSelection {
     return {

@@ -1,3 +1,4 @@
+import { NonprofitDatePipe, ScreenZones } from '../../shared/ui/nonprofit-date.pipe';
 import { TabModule } from '@syncfusion/ej2-angular-navigations';
 import { SponsorDownloadsComponent } from '../../shared/downloads/sponsor-downloads.component';
 import { compareGridDates } from '../../shared/ui/grid-date-sort';
@@ -21,7 +22,7 @@ import { SponsorTeamFundraisingComponent } from './sponsor-team-fundraising.comp
 
 @Component({
   selector: 'app-sponsorship-tracking',
-  imports: [
+  imports: [NonprofitDatePipe,
     TabModule,
     SponsorDownloadsComponent,
     RouterLink,
@@ -33,7 +34,7 @@ import { SponsorTeamFundraisingComponent } from './sponsor-team-fundraising.comp
     ReactiveFormsModule,
     DialogModule,
   ],
-  providers: [PageService, SortService, SearchService, ToolbarService],
+  providers: [ScreenZones, PageService, SortService, SearchService, ToolbarService],
   templateUrl: './sponsorship-tracking.component.html',
   styleUrl: './sponsorship-tracking.component.css',
 })

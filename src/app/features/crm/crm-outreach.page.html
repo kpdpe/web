@@ -360,8 +360,8 @@
               <e-column field="status" headerText="Status" width="110" textAlign="Left"
                 headerTextAlign="Left"></e-column>
               <e-column [sortComparer]="compareGridDates(platformDateGrid1, 'scheduled_date_utc')"
-                field="scheduled_date_utc" headerText="Scheduled" width="150" type="dateTime"
-                format="MM/dd/yyyy hh:mm a" textAlign="Left" headerTextAlign="Left"></e-column>
+                field="scheduled_date_utc" headerText="Scheduled" width="150" type="string"
+                [valueAccessor]="localTimestamp" textAlign="Left" headerTextAlign="Left"></e-column>
               <e-column headerText="Action" width="380" textAlign="Center" headerTextAlign="Center">
                 <ng-template #template let-data>
                   <div class="crm-grid-actions">

@@ -103,6 +103,7 @@ export class RaffleManagementPage implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
+  readonly displayRaffleTime = formatEventTime;
   readonly timeZone = signal<string | null>(null);
   readonly activeTab = signal<RaffleTab>('raffles');
   readonly successMessage = signal(this.navigationSuccessMessage());
@@ -445,12 +446,8 @@ export class RaffleManagementPage implements OnInit {
           (raffle) => ({
             ...raffle,
             event_id: this.raffleId(raffle),
-            event_datetime_str: timeZone
-              ? formatEventTime(raffle.event_datetime, timeZone)
-              : 'Time zone required',
-            drawing_datetime_str: timeZone
-              ? formatEventTime(raffle.drawing_datetime, timeZone)
-              : 'Time zone required',
+            event_datetime_str: formatEventTime(raffle.event_datetime, timeZone),
+            drawing_datetime_str: formatEventTime(raffle.drawing_datetime, timeZone),
           }),
         );
       },

@@ -1,3 +1,5 @@
+import { organizationDisplayZone } from '../../shared/ui/organization-display-zone';
+import { organizationDateTime } from '../../shared/ui/organization-date';
 import { appEnvironment } from '../../core/config/app-environment';
 import { CRM_SUPPORT_CONTEXT } from '../../core/auth/crm-support-context';
 import { CrmFeedbackComponent } from './crm-feedback.component';
@@ -96,6 +98,10 @@ export class CrmContactActivityPage implements OnInit {
       icon: PLATFORM_ICONS.contactDocuments,
     },
   ];
+
+  private readonly profileZone = organizationDisplayZone(() => this.organizationId());
+  readonly localTimestamp = (field: string, row: Record<string, unknown>) =>
+    organizationDateTime(row[field], this.profileZone(), field === 'due_date');
 
   ngOnInit(): void {
     const type = this.route.snapshot.data['activityType'];

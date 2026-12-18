@@ -309,7 +309,7 @@
         }
         @if (batch && tab() === 'Revenue') {
           @for (g of batch.mail?.gifts; track g.key) {
-            <p>{{ g.date.slice(0, 10) }} UTC · {{ g.currency }} {{ g.amount }}</p>
+            <p>{{ giftDate(g.date) }} · {{ g.currency }} {{ g.amount }}</p>
           }
         }
         <div class="mail-gift-stats">

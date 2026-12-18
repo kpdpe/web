@@ -115,10 +115,11 @@ describe('Giving records and authorization', () => {
       'Pledge overdue',
     );
   });
-  it('does not guess dates or currency when configuration is missing', () => {
+  it('uses Pacific pledge aging and flags missing configuration', () => {
     expect(givingAttention({ ...pledge, time_zone: '', currency: '' }, now + 86400000)).toEqual([
       'Currency not recorded',
       'Organization time zone missing',
+      'Pledge overdue',
     ]);
   });
   it('does not infer payment success from a donation amount', () => {
@@ -298,19 +299,20 @@ describe('Shared giving organization filter', () => {
 
 
 describe('Giving table date display', () => {
-  it('uses UTC for missing or blank time zones and retains configured organization dates', async () => {
+  it('uses Pacific time for missing or blank time zones and retains configured organization dates', async () => {
     const { page } = await setup();
     const instant = '2026-10-12T01:00:00Z';
-    expect(page.date(instant, undefined)).toBe('Oct 12, 2026');
-    expect(page.date(instant, '  ')).toBe('Oct 12, 2026');
+    expect(page.date(instant, undefined)).toBe('Oct 11, 2026');
+    expect(page.date(instant, '  ')).toBe('Oct 11, 2026');
     expect(page.date(instant, 'America/Los_Angeles')).toBe('Oct 11, 2026');
-    expect(page.date(instant, 'invalid-zone')).toBe('Invalid organization time zone');
+    expect(page.date(instant, 'invalid-zone')).toBe('Oct 11, 2026');
+    expect(page.date(instant, 'UTC')).toBe('Oct 12, 2026');
   });
   it('shows zero only for absent pledge due dates and retains actual due dates', async () => {
     const { page } = await setup();
     expect(page.pledgeDue(undefined, undefined)).toBe('0');
     expect(page.pledgeDue('', 'UTC')).toBe('0');
     expect(page.pledgeDue('  ', 'UTC')).toBe('0');
-    expect(page.pledgeDue('2026-10-12T01:00:00Z', undefined)).toBe('Oct 12, 2026');
+    expect(page.pledgeDue('2026-10-12T01:00:00Z', undefined)).toBe('Oct 11, 2026');
   });
 });

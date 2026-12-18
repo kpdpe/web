@@ -105,7 +105,7 @@
           headerTextAlign="Left"
         >
           <ng-template #template let-data>{{
-            data.paid_date ? (data.paid_date | date: 'MM/dd/yyyy') : '-'
+            data.paid_date ? (data.paid_date | nonprofitDate:'day':data) : '-'
           }}</ng-template>
         </e-column>
         <e-column

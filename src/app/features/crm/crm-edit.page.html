@@ -1,7 +1,7 @@
 @if (pendingDeleteSendDraft(); as draft) {
   <ejs-dialog cssClass="platform-dialog-accent-header" header="Delete draft?" width="480px" [visible]="true" [isModal]="true" [showCloseIcon]="!deletingSendDraft()" [closeOnEscape]="!deletingSendDraft()" (close)="cancelDeleteSendDraft()">
     <ng-template #content>
-      <p>Delete “{{ draft['name'] || 'Untitled email' }}” from your drafts?</p>
+      <p>Delete “{{ previousEmailTitle(draft) }}” from your drafts?</p>
       <p>Your reusable templates and sent emails will stay unchanged.</p>
       @if (deleteSendDraftError()) { <p role="alert">{{ deleteSendDraftError() }}</p> }
     </ng-template>
@@ -18,7 +18,7 @@
       <ejs-textbox placeholder="Search loaded drafts…" [showClearButton]="true" (input)="sendDraftSearch.set($event.value || '')" [htmlAttributes]="{ 'aria-label': 'Search loaded drafts' }" />
       @for (draft of filteredSendDrafts(); track draft['draft_id']) {
         <section class="email-compose-draft-item platform-panel">
-          <h3>{{ draft['name'] || 'Untitled email' }}</h3>
+          <h3>{{ previousEmailTitle(draft) }}</h3>
           @if (draft['subject']) { <p>Subject: {{ draft['subject'] }}</p> }
           @if (draft['updated_at']) { <p>Last edited: {{ sendDraftEditedLabel(draft['updated_at']) }}</p> }
           <button ejs-button type="button" class="platform-action-forward" iconCss="bi bi-pencil-square" [disabled]="composeBusy()" (click)="resumeSelectedSendDraft(draft['draft_id'])">Resume draft</button>
@@ -922,7 +922,7 @@
                                 <button ejs-button type="button" class="platform-action-secondary email-reuse-row" iconCss="bi bi-envelope" [class.is-selected]="reuseLibrary().selected === email" [attr.aria-pressed]="reuseLibrary().selected === email" [disabled]="reuseLibrary().phase === 'copy'" (click)="selectPreviousEmail(email)">
                                   <strong>{{ previousEmailTitle(email) }}</strong>
                                   @if (email['subject'] && email['subject'] !== previousEmailTitle(email)) { <span>{{ email['subject'] }}</span> }
-                                  <span>Sent {{ sendDraftEditedLabel(email['delivery_at'] || email['updated_at']) }}</span>
+                                  <span>Sent {{ sendDraftEditedLabel(email['delivery_at']) }}</span>
                                   <span>{{ email['sent_count'] }} accepted by email provider{{ email['status_state'] === 'needs_review' ? ' · Needs review' : '' }}</span>
                                 </button>
                               } @empty {

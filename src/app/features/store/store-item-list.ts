@@ -1,3 +1,4 @@
+import { apiDate } from '../../shared/forms/api-date';
 import type { StoreItem, StoreDraftSummary } from './store.service';
 
 export function publishedRow(item: StoreItem, store: string) {
@@ -22,6 +23,6 @@ export function draftRow(draft: StoreDraftSummary, store: string) {
     store, itemId: draft.item_id || '', draftId: draft.draft_id,
     name: draft.name?.trim() || 'Untitled draft', price: draft.price,
     fulfillment: draft.pod ? 'Print on Demand' : 'Inventory on Hand',
-    saved: new Date(draft.saved_at), description: '', item: null
+    saved: apiDate(draft.saved_at), description: '', item: null
   };
 }

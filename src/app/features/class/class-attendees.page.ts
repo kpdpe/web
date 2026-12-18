@@ -1,3 +1,4 @@
+import { NonprofitDatePipe, ScreenZones } from '../../shared/ui/nonprofit-date.pipe';
 import { Location, NgClass } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -20,7 +21,7 @@ import { stringValue } from '../../shared/forms/value-conversion';
 
 @Component({
   selector: 'app-class-attendees-page',
-  imports: [
+  imports: [NonprofitDatePipe,
     CampaignSupportBannerComponent,
     ClassNavigationComponent,
     AccountWorkspaceHeaderComponent,
@@ -29,7 +30,7 @@ import { stringValue } from '../../shared/forms/value-conversion';
     NgClass,
     RouterLink,
   ],
-  providers: [PageService, SortService],
+  providers: [ScreenZones, PageService, SortService],
   templateUrl: './class-attendees.page.html',
   styleUrl: './class-attendees.page.css',
 })

@@ -11,13 +11,12 @@
   @if (snapshot(); as data) {
     <app-operations-summary [cards]="cards()" />
     <p class="platform-reporting-scope">Period totals include Campaigns and General Funds. Currency applies to amounts; donation counts and current inventory include all currencies.</p>
-    @if (!data.calendar.length) { <p role="status">Period reporting is unavailable: no eligible organization has a usable reporting time zone. Current inventory is shown separately.</p> }
+    @if (!data.calendar.length) { <p role="status">No eligible organizations have data for this period. Current inventory is shown separately.</p> }
     @if (currency() && !selectedTotal()) { <p role="status">No amount reporting is available for {{ currency() }} in this scope. Select an available currency.</p> }
-    @if (data.quality.organizations_using_utc || data.quality.organizations_without_timezone || data.quality.conflicting_transactions || data.quality.unattributed_transactions || data.quality.unknown_currency_donations) {
+    @if (data.quality.organizations_using_pacific_fallback || data.quality.organizations_using_utc || data.quality.organizations_without_timezone || data.quality.conflicting_transactions || data.quality.unattributed_transactions || data.quality.unknown_currency_donations) {
       <div class="platform-campaign-report-error" role="status"><strong>Reporting coverage notice</strong>
         <p>
-          @if (data.quality.organizations_using_utc) { <span>{{ data.quality.organizations_using_utc | number }} organizations use UTC fallback. </span> }
-          @if (data.quality.organizations_without_timezone) { <span>{{ data.quality.organizations_without_timezone | number }} organizations lack a usable reporting zone. </span> }
+          @if (data.quality.organizations_without_timezone) { <span>{{ data.quality.organizations_without_timezone | number }} organizations have no valid time zone. </span> }
           @if (data.quality.conflicting_transactions) { <span>{{ data.quality.conflicting_transactions | number }} conflicting transactions excluded. </span> }
           @if (data.quality.unattributed_transactions) { <span>{{ data.quality.unattributed_transactions | number }} donations lack a matching Campaign or General Fund. </span> }
           @if (data.quality.unknown_currency_donations) { <span>{{ data.quality.unknown_currency_donations | number }} donations have no recorded currency and contribute to counts only.</span> }
@@ -54,8 +53,8 @@
     </nav>
     <details class="platform-reporting-details">
       <summary>Reporting Details ⓘ</summary>
-      <p>Period metrics cover {{ months() }} completed calendar months in each organization’s time zone, or UTC where no usable zone is saved. Comparisons use the preceding {{ months() }} completed months; a missing or zero prior value has no percentage comparison.</p>
-      <p>UTC fallback: {{ data.quality.organizations_using_utc ?? 0 | number }} organizations. Current active counts use open states (Created, Active, Open, Running); expired Campaigns are excluded using the organization’s time zone, with UTC for missing zones. General Funds are excluded from Campaign counts. Inventory counts are not historical period counts and are not currency filtered.</p>
+      <p>Period metrics cover {{ months() }} completed calendar months in each organization’s time zone, with {{ data.quality.organizations_using_pacific_fallback != null ? 'Pacific time (PST/PDT)' : 'UTC' }} for missing or invalid zones. Comparisons use the preceding {{ months() }} completed months. A missing or zero prior value has no percentage comparison.</p>
+      <p>{{ data.quality.organizations_using_pacific_fallback ?? data.quality.organizations_using_utc ?? 0 | number }} organizations use the fallback time zone. Current active counts use open states (Created, Active, Open, Running); expired Campaigns are excluded using the same local calendar. General Funds are excluded from Campaign counts. Inventory counts are not historical period counts and are not currency filtered.</p>
       <p>Successful positive gifts exclude supporter fees, following the existing transaction report. Tracking rows are deduplicated. Refunds and adjustments absent from that report are not reflected. Amounts use recorded transaction currency; no conversion or account-currency assumption.</p>
       <h4>General Fund Onboarding</h4>
       <p>{{ data.general_funds_initialized | number }} current General Funds were initialized in the period. Stored lifecycle states are shown separately; Created is not inferred to mean Draft or Published.</p>

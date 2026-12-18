@@ -65,7 +65,7 @@ export class LearningReviewComponent {
 
   displayDate(value: string): string {
     const zone = this.scope()?.organizationTimeZone;
-    return zone ? formatEventTime(value, zone) : '';
+    return formatEventTime(value, zone);
   }
 
   downloadDraft(): void {

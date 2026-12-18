@@ -1,3 +1,4 @@
+import { NonprofitDatePipe, ScreenZones } from '../../shared/ui/nonprofit-date.pipe';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -11,8 +12,8 @@ import { compareGridDates } from '../../shared/ui/grid-date-sort';
 
 @Component({
   selector: 'app-crm-support-activity',
-  imports: [FormsModule, ButtonModule, TextBoxModule, GridModule],
-  providers: [PageService, SortService],
+  imports: [NonprofitDatePipe, FormsModule, ButtonModule, TextBoxModule, GridModule],
+  providers: [ScreenZones, PageService, SortService],
   templateUrl: './crm-support-activity.component.html',
   styleUrl: './crm-support-activity.component.css',
 })

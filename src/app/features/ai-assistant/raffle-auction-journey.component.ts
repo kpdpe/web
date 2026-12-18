@@ -1,3 +1,4 @@
+import { displayZone } from '../../shared/ui/organization-date';
 import { parseDate } from '../../shared/forms/value-conversion';
 import { raffleBundleError } from '../raffle/raffle-bundle-validation';
 import { RecommendationImageComponent } from '../../shared/image-field/recommendation-image.component';
@@ -110,12 +111,11 @@ export class RaffleAuctionJourneyComponent implements OnChanges {
     const hasOffset = /(?:Z|[+-]\d{2}:?\d{2})$/.test(value);
     const parsed = new Date(hasOffset ? value : `${value}Z`);
     if (!value || Number.isNaN(parsed.getTime())) return 'To be confirmed';
-    if (hasOffset && !this.values['time_zone']) return 'Set the organization time zone';
     // Zone-free strings already represent the organization's wall clock. UTC here
     // is only a formatting carrier, never a substitute scheduling time zone.
     return parsed.toLocaleString(undefined, {
       dateStyle: 'long', timeStyle: 'short',
-      timeZone: hasOffset ? this.values['time_zone'] : 'UTC',
+      timeZone: hasOffset ? displayZone(this.values['time_zone']) : 'UTC',
     });
   }
   scheduleDateValue(key: string): Date | null {

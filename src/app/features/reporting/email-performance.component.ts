@@ -1,3 +1,4 @@
+import { organizationDate } from '../../shared/ui/organization-date';
 import { Component, computed, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from '@syncfusion/ej2-angular-buttons';
@@ -36,6 +37,7 @@ export class EmailPerformanceComponent {
   days = input.required<number>();
   start = input.required<string>();
   zone = input.required<string>();
+  readonly giftDate = (value: string) => organizationDate(value, this.zone());
   detail = input<Batch | undefined>();
   tab = input('Overview');
   updated = input('');

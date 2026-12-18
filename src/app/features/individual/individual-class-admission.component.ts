@@ -1,4 +1,5 @@
-import { CurrencyPipe, DatePipe } from '@angular/common';
+import { NonprofitDatePipe, ScreenZones } from '../../shared/ui/nonprofit-date.pipe';
+import { CurrencyPipe } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 
 import { ActivatedRoute } from '@angular/router';
@@ -15,8 +16,9 @@ import {
 } from './individual-page-support';
 
 @Component({
+  providers: [ScreenZones],
   selector: 'app-individual-class-admission',
-  imports: [ButtonModule, CurrencyPipe, DatePipe],
+  imports: [ButtonModule, CurrencyPipe, NonprofitDatePipe],
   templateUrl: './individual-class-admission.component.html',
   styleUrl: './individual-class-admission.component.css',
 })
